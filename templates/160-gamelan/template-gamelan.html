@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="id" data-gtheme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gamelan · Sanggar Kelas, Sewa Ruang Latihan, dan Pentas (contoh)</title>
+<meta name="description" content="Gamelan: contoh halaman sanggar untuk kelas anak dan dewasa, sewa ruang latihan, dan pesanan pentas. Pilih laras, alat, dan tempo, perangkat gamelan 3D ikut berbunyi. Semua nama, harga, dan angka di halaman ini fiktif.">
+<meta name="theme-color" content="#f4ece0">
+<!-- Libraries: Vuetify 4.3.6 (MIT) · Vue 3.5.47 (MIT) · @mdi/font 7.4.47 (ikon Pictogrammers, Apache-2.0 / SIL OFL) · three.js 0.170.0 (MIT) · fon Cormorant Garamond + Nunito Sans (SIL OFL 1.1) -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito+Sans:opsz,wght@6..12,400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@mdi/font@7.4.47/css/materialdesignicons.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vuetify@4.3.6/dist/vuetify.min.css">
+<script>
+  /* Tema terang bawaan; pilihan gelap disimpan. Tidak mengikuti prefers-color-scheme. */
+  (function(){var t='light';try{if(localStorage.getItem('gamelan-theme')==='dark')t='dark'}catch(e){}
+  document.documentElement.dataset.gtheme=t;window.__gTheme=t;})();
+</script>
+<style>
+  :root{--font:'Nunito Sans',system-ui,'Segoe UI',Roboto,Arial,sans-serif;--disp:'Cormorant Garamond',Georgia,'Times New Roman',serif}
+  html{background:#f4ece0;scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-width:thin}
+  html[data-gtheme=dark]{background:#15100c}
+  html::-webkit-scrollbar,body ::-webkit-scrollbar{width:4px;height:4px;background:transparent}
+  html::-webkit-scrollbar-thumb,body ::-webkit-scrollbar-thumb{background:#8d7a63;border-radius:4px}
+  html{scrollbar-color:#8d7a63 transparent}
+  *,*::before,*::after{box-sizing:border-box}
+  body{margin:0;font-family:var(--font);overflow-x:clip;-webkit-font-smoothing:antialiased}
+  [v-cloak]{display:none}
+  code,kbd,pre,samp,button,input,select,textarea{font-family:inherit}
+  .no-tr *,.no-tr *::before,.no-tr *::after{transition:none !important}
+
+  /* Vuetify memakai fon Nunito Sans; judul memakai Cormorant */
+  .v-application,.v-application *,.v-overlay-container *{font-family:var(--font)}
+  .v-application .disp,.v-application h1,.v-application h2,.v-application .brand-name{font-family:var(--disp)}
+  .v-application .mdi,.v-application .mdi::before,.v-overlay-container .mdi::before{font-family:'Material Design Icons'}
+  .v-application{background:transparent !important;position:relative;z-index:1}
+  .v-btn{text-transform:none;letter-spacing:0;font-weight:700;white-space:nowrap}
+  .v-tab{text-transform:none;letter-spacing:0;font-weight:700;white-space:nowrap}
+  .num,.v-chip{font-variant-numeric:tabular-nums}
+  .muted{color:rgba(var(--v-theme-on-surface),.74)}
+  :focus-visible{outline:2px solid rgb(var(--v-theme-tertiary));outline-offset:3px}
+  section{scroll-margin-top:70px}
+  .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+
+  /* kanvas 3D tetap di belakang isi */
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity .8s}
+  #gl.ready{opacity:1}
+  .fallback{position:fixed;inset:0;z-index:0;display:none;place-items:center;padding:24px;text-align:center;color:#5b5249;background:linear-gradient(180deg,#f4ece0,#e8dccb)}
+  body.no-webgl .fallback{display:grid}
+  body.no-webgl #gl{display:none}
+  .skip{position:absolute;left:-999px;top:8px;z-index:3000;background:#241a12;color:#fff;padding:8px 14px;border-radius:8px}
+  .skip:focus{left:12px}
+
+  /* panel setengah tembus di atas adegan */
+  .v-card.pane{background:rgba(var(--v-theme-surface),.86);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);border:1px solid rgba(var(--v-theme-on-surface),.14);border-radius:24px;padding:20px 22px;box-shadow:none;color:rgb(var(--v-theme-on-surface))}
+  .v-card.pane.tight{padding:14px 18px 16px}
+
+  /* navigasi */
+  .v-toolbar.appbar{background:rgba(var(--v-theme-surface),.84);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid rgba(var(--v-theme-on-surface),.14);color:rgb(var(--v-theme-on-surface))}
+  .v-toolbar.appbar .v-toolbar__content{padding:0}
+  .bar{display:flex;align-items:center;gap:4px;width:min(1180px,100% - 24px);margin-inline:auto;min-height:64px}
+  .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;white-space:nowrap}
+  .brand svg{width:34px;height:34px;color:rgb(var(--v-theme-primary));flex:0 0 auto}
+  .brand-name{font-weight:700;font-size:1.65rem;line-height:1}
+  .brand small{font-size:.72rem;font-weight:600;color:rgba(var(--v-theme-on-surface),.72);margin-left:2px}
+  .nav-links{display:flex;gap:2px}
+  @media (max-width:900px){.nav-links{display:none}}
+  @media (max-width:480px){.brand small{display:none}.nav-cta .lbl-long{display:none}}
+
+  /* cerita bergulir: kolom teks di kiri (laptop) atau di bawah (HP) */
+  .story{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:90px 0 48px}
+  .col{width:min(560px,100%);display:grid;gap:14px}
+  .hero h1{font-size:clamp(2.6rem,5vw,4.2rem);line-height:1.02;font-weight:700;margin:0;letter-spacing:-.01em}
+  .hero .lead{font-size:1.05rem;line-height:1.6;margin:0;color:rgba(var(--v-theme-on-surface),.8)}
+  .acts{display:flex;flex-wrap:wrap;gap:10px}
+  .tagline{display:inline-flex;width:fit-content;align-items:center;gap:6px;font-size:.78rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:rgb(var(--v-theme-secondary))}
+  h2.sec-title{font-size:clamp(2rem,3.6vw,2.9rem);line-height:1.05;font-weight:700;margin:6px 0 10px}
+  .head p{margin:0;line-height:1.6}
+  @media (max-width:900px){
+    .story{align-items:flex-end;padding-top:48vh;padding-top:48svh}
+    .hero{padding-top:44vh;padding-top:44svh}
+  }
+
+  /* kontrol */
+  .grp{display:grid;gap:6px;margin-top:10px}
+  .grp>.lbl,.grp>label{font-size:.76rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:rgba(var(--v-theme-on-surface),.74)}
+  .grp>label b{text-transform:none;letter-spacing:0;color:rgb(var(--v-theme-on-surface));font-size:.88rem;margin-left:6px}
+  .ctrl h6{font-size:1.02rem;font-weight:800;margin:0 0 2px;line-height:1.3}
+  .ctrl .v-slider{margin-inline:6px}
+  .ctrl .v-switch{margin-top:2px}
+  .readout{margin:8px 0 0;font-size:.9rem;color:rgba(var(--v-theme-on-surface),.74)}
+  .readout b{color:rgb(var(--v-theme-on-surface))}
+
+  /* kelas, sewa, pentas */
+  .kelas{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 14px;align-items:center}
+  .kelas .ico{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:rgba(var(--v-theme-primary),.16);color:rgb(var(--v-theme-primary))}
+  .kelas h3{font-size:1.08rem;font-weight:800;margin:0;line-height:1.25}
+  .kelas .facts{grid-column:2/3;margin:0;padding:0;list-style:none;font-size:.88rem;color:rgba(var(--v-theme-on-surface),.76);display:grid;gap:1px}
+  .kelas .side{grid-column:3/4;grid-row:1/3;text-align:right;display:grid;gap:8px;justify-items:end}
+  .price{font-family:var(--font);font-size:1.45rem;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .price small{font-family:var(--font);font-size:.74rem;font-weight:600;color:rgba(var(--v-theme-on-surface),.72);display:block;margin-top:2px}
+  @media (max-width:560px){
+    .kelas{grid-template-columns:auto minmax(0,1fr)}
+    .kelas .facts{grid-column:1/-1}
+    .kelas .side{grid-column:1/-1;grid-row:auto;grid-auto-flow:column;justify-content:space-between;align-items:center;text-align:left}
+  }
+  .sewa-list .v-list-item-title{font-weight:800;white-space:normal}
+  .sewa-list .v-list-item-subtitle{opacity:1;color:rgba(var(--v-theme-on-surface),.74)}
+  .sewa-list .price{font-size:1.2rem}
+  .evt{display:flex;flex-wrap:wrap;gap:8px}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+  .stat b{display:block;font-family:var(--font);font-size:2rem;line-height:1.1;color:rgb(var(--v-theme-primary));font-weight:800;font-variant-numeric:tabular-nums}
+  .stat span{font-size:.84rem;color:rgba(var(--v-theme-on-surface),.76);line-height:1.35;display:block;margin-top:2px}
+  .cta h2{font-size:clamp(2rem,3.6vw,2.8rem);line-height:1.05;font-weight:700;margin:0 0 8px}
+  .cta p{margin:0 0 14px}
+  .site-footer{position:relative;z-index:1;padding:30px 0 26px;background:rgba(var(--v-theme-surface),.92);border-top:1px solid rgba(var(--v-theme-on-surface),.14);font-size:.9rem;color:rgb(var(--v-theme-on-surface))}
+  .site-footer.dark-bg{background:#1f1812}
+  .foot{display:flex;justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+  .foot a{color:inherit;text-decoration:none;margin-right:16px}
+  .foot a:hover{color:rgb(var(--v-theme-primary))}
+  .dlg-sub{font-size:.85rem;color:rgba(var(--v-theme-on-surface),.74);white-space:normal}
+
+  /* masuk halaman: naik pelan */
+  @keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .masuk{animation:naik .75s cubic-bezier(.2,.7,.2,1) both}
+  .masuk.d2{animation-delay:.12s}
+  .masuk.d3{animation-delay:.24s}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .masuk,.masuk.d2,.masuk.d3{animation:none}
+    *{transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="15" fill="currentColor"/>
+      <circle cx="16" cy="16" r="10.5" fill="none" stroke="#fff" stroke-width="1.3" opacity=".55"/>
+      <circle cx="16" cy="16" r="5" fill="#f6d27a"/>
+      <circle cx="16" cy="16" r="2" fill="#7a4a10"/>
+    </symbol>
+  </defs>
+</svg>
+<canvas id="gl" role="img" aria-label="Adegan 3D: perangkat gamelan berisi bonang, saron, dan gong bergantung pada rangka kayu; alat yang dipilih menyala dan bergetar saat ditabuh"></canvas>
+<div class="fallback">Adegan 3D butuh WebGL. Peramban ini tidak menyediakannya, tetapi seluruh isi halaman tetap bisa dibaca.</div>
+
+<div id="app" v-cloak>
+<v-app>
+  <v-app-bar flat class="appbar" height="64">
+    <div class="bar">
+      <a class="brand" href="#top" aria-label="Gamelan, ke atas">
+        <svg aria-hidden="true"><use href="#logo"></use></svg>
+        <span class="brand-name">Gamelan<small>Sanggar Laras Sari</small></span>
+      </a>
+      <v-spacer></v-spacer>
+      <div class="nav-links">
+        <v-btn variant="text" href="#kelas">Kelas</v-btn>
+        <v-btn variant="text" href="#sewa">Sewa ruang</v-btn>
+        <v-btn variant="text" href="#pentas">Pentas</v-btn>
+      </div>
+      <v-btn icon variant="text" :aria-label="isDark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'" @click="toggleTheme">
+        <v-icon :icon="isDark ? 'mdi-white-balance-sunny' : 'mdi-weather-night'"></v-icon>
+      </v-btn>
+      <v-btn color="primary" variant="flat" class="nav-cta" prepend-icon="mdi-music-clef-treble" @click="openDlg('Daftar kelas', 'Kelas Dewasa')">Daftar<span class="lbl-long">&nbsp;kelas</span></v-btn>
+    </div>
+  </v-app-bar>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="story hero" id="top">
+      <div class="wrap"><div class="col">
+        <span class="tagline masuk"><v-icon size="small" icon="mdi-information-outline"></v-icon>Contoh: sanggar dan angka fiktif</span>
+        <h1 class="masuk">Belajar menabuh gamelan dari ketukan pertama.</h1>
+        <p class="lead masuk d2">Sanggar Laras Sari membuka kelas untuk anak dan dewasa, menyewakan ruang latihan, dan menerima pesanan pentas. Atur laras, alat, dan tempo di bawah ini, lalu lihat perangkat gamelan di belakang ikut berbunyi.</p>
+        <div class="acts masuk d2">
+          <v-btn color="primary" variant="flat" size="large" href="#kelas" prepend-icon="mdi-school-outline">Lihat kelas</v-btn>
+          <v-btn variant="outlined" size="large" href="#pentas">Pesan pentas</v-btn>
+        </div>
+        <v-card class="pane tight ctrl masuk d3" variant="flat" aria-label="Atur perangkat gamelan">
+          <h6>Atur perangkat gamelan</h6>
+          <div class="grp"><span class="lbl" id="lblLaras">Laras</span>
+            <v-tabs v-model="st.laras" color="primary" density="comfortable" grow aria-labelledby="lblLaras">
+              <v-tab value="pelog">Pelog, 7 nada</v-tab>
+              <v-tab value="slendro">Slendro, 5 nada</v-tab>
+            </v-tabs>
+          </div>
+          <div class="grp"><span class="lbl" id="lblInst">Alat yang ditabuh</span>
+            <v-chip-group v-model="st.inst" mandatory column color="primary" aria-labelledby="lblInst">
+              <v-chip value="semua" filter variant="outlined">Semua</v-chip>
+              <v-chip value="bonang" filter variant="outlined">Bonang</v-chip>
+              <v-chip value="saron" filter variant="outlined">Saron</v-chip>
+              <v-chip value="gong" filter variant="outlined">Gong</v-chip>
+            </v-chip-group>
+          </div>
+          <div class="grp"><label id="lblTempo">Tempo <b class="num">{{ st.tempo }} ketukan per menit</b></label>
+            <v-slider v-model="st.tempo" :min="40" :max="140" :step="5" color="primary" hide-details aria-label="Tempo ketukan per menit"></v-slider>
+          </div>
+          <v-switch v-model="st.auto" color="primary" hide-details density="compact" :disabled="reduce" label="Gamelan main sendiri"></v-switch>
+          <p class="readout" aria-live="off">Ketukan terakhir: <b class="num">{{ nada }}</b> · {{ jumlahNada }} nada dalam laras {{ st.laras }}.</p>
+        </v-card>
+      </div></div>
+    </section>
+
+    <!-- KELAS -->
+    <section class="story" id="kelas">
+      <div class="wrap"><div class="col">
+        <v-card class="pane head" variant="flat">
+          <span class="tagline">Kelas</span>
+          <h2 class="sec-title">Tiga kelas, satu ruang latihan.</h2>
+          <p class="muted">Pemula tidak perlu membawa apa pun. Kamera di belakang bergeser ke saron, alat pertama yang diajarkan di semua kelas. Jadwal dan harga di sini contoh.</p>
+        </v-card>
+        <v-card v-for="k in kelas" :key="k.judul" class="pane kelas" variant="flat">
+          <span class="ico"><v-icon :icon="k.ikon"></v-icon></span>
+          <h3>{{ k.judul }}</h3>
+          <ul class="facts"><li v-for="f in k.fakta" :key="f">{{ f }}</li></ul>
+          <div class="side">
+            <div class="price num">{{ k.harga }}<small>{{ k.satuan }}</small></div>
+            <v-btn size="small" variant="flat" color="primary" @click="openDlg('Daftar ' + k.judul, k.judul)">Daftar</v-btn>
+          </div>
+        </v-card>
+      </div></div>
+    </section>
+
+    <!-- SEWA -->
+    <section class="story" id="sewa">
+      <div class="wrap"><div class="col">
+        <v-card class="pane head" variant="flat">
+          <span class="tagline">Sewa ruang latihan</span>
+          <h2 class="sec-title">Ruang berisi satu perangkat lengkap.</h2>
+          <p class="muted">Kelompok karawitan, sekolah, dan komunitas bisa menyewa ruang latihan dengan bonang, saron, dan gong dalam dua laras. Kamera kini menyorot bonang.</p>
+        </v-card>
+        <v-card class="pane" variant="flat">
+          <v-list lines="two" bg-color="transparent" class="sewa-list" aria-label="Paket sewa ruang latihan">
+            <v-list-item v-for="(r, n) in sewa" :key="n" :title="r.paket" :subtitle="r.kap">
+              <template v-slot:append><b class="price num">{{ r.harga }}</b></template>
+            </v-list-item>
+          </v-list>
+          <p class="muted" style="margin:10px 0 12px;font-size:.88rem">Harga contoh. Gamelan pelog dan slendro, tikar, dan air minum sudah termasuk.</p>
+          <v-btn color="primary" variant="flat" prepend-icon="mdi-calendar-check-outline" @click="openDlg('Cek jadwal ruang', 'Sewa ruang latihan')">Cek jadwal ruang</v-btn>
+        </v-card>
+      </div></div>
+    </section>
+
+    <!-- PENTAS -->
+    <section class="story" id="pentas">
+      <div class="wrap"><div class="col">
+        <v-card class="pane head" variant="flat">
+          <span class="tagline">Pentas</span>
+          <h2 class="sec-title">Gamelan untuk hari penting Anda.</h2>
+          <p class="muted">Delapan belas penabuh sanggar tampil dengan gong ageng di belakang mereka. Kamera naik ke rangka gong, tempat satu pukulan terdengar paling lama.</p>
+        </v-card>
+        <v-card class="pane" variant="flat">
+          <div class="evt" role="list" aria-label="Jenis acara yang dilayani">
+            <v-chip v-for="e in acara" :key="e.t" role="listitem" :prepend-icon="e.i" variant="tonal" color="secondary">{{ e.t }}</v-chip>
+          </div>
+          <div class="stats" style="margin:16px 0">
+            <div class="stat"><b class="num">18</b><span>penabuh dan sinden</span></div>
+            <div class="stat"><b class="num">3 jam</b><span>durasi paket standar</span></div>
+            <div class="stat"><b class="num">2 laras</b><span>pelog dan slendro</span></div>
+          </div>
+          <p class="muted" style="margin:0 0 12px;font-size:.9rem">Paket pentas mulai <b class="num">Rp 3.500.000</b> (contoh), sudah termasuk angkutan perangkat di dalam kota.</p>
+          <v-btn color="primary" variant="flat" prepend-icon="mdi-party-popper" @click="openDlg('Ajukan pentas', 'Pentas')">Ajukan pentas</v-btn>
+        </v-card>
+      </div></div>
+    </section>
+
+    <!-- DAFTAR -->
+    <section class="story" id="daftar">
+      <div class="wrap"><div class="col">
+        <v-card class="pane cta" variant="flat">
+          <h2>Mulai dari satu pukulan gong.</h2>
+          <p>Isi formulir untuk kelas, ruang, atau pentas. Formulir ini contoh dan tidak mengirim data ke mana pun.</p>
+          <div class="acts">
+            <v-btn color="primary" variant="flat" size="large" prepend-icon="mdi-music-clef-treble" @click="openDlg('Daftar kelas', 'Kelas Anak')">Daftar sekarang</v-btn>
+            <v-btn variant="outlined" size="large" href="#top">Atur gamelan lagi</v-btn>
+          </div>
+        </v-card>
+      </div></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div><b>Gamelan</b> · template contoh, sanggar dan angka fiktif.</div>
+      <div><a href="#kelas">Kelas</a><a href="#sewa">Sewa ruang</a><a href="#pentas">Pentas</a></div>
+      <div class="muted">UI: Vuetify 4.3.6 dan Vue 3.5.47 (MIT) · 3D: three.js 0.170.0 (MIT)</div>
+    </div>
+  </footer>
+
+  <v-dialog v-model="dlg.open" max-width="520" scrollable>
+    <v-card :title="dlg.title" rounded="xl">
+      <v-card-text>
+        <p class="dlg-sub" style="margin:0 0 14px">Data tidak dikirim. Formulir ini hanya memperlihatkan komponen Vuetify.</p>
+        <v-text-field v-model="dlg.nama" label="Nama" variant="outlined" density="comfortable" autocomplete="off"></v-text-field>
+        <v-select v-model="dlg.jenis" :items="jenisItems" label="Keperluan" variant="outlined" density="comfortable"></v-select>
+        <v-text-field v-model="dlg.kontak" label="Nomor telepon (contoh)" variant="outlined" density="comfortable" autocomplete="off"></v-text-field>
+        <v-textarea v-model="dlg.catatan" label="Catatan jadwal" variant="outlined" density="comfortable" rows="2" auto-grow hide-details></v-textarea>
+      </v-card-text>
+      <v-card-actions>
+        <v-spacer></v-spacer>
+        <v-btn variant="text" @click="dlg.open = false">Batal</v-btn>
+        <v-btn color="primary" variant="flat" @click="kirim">Kirim contoh</v-btn>
+      </v-card-actions>
+    </v-card>
+  </v-dialog>
+  <v-snackbar v-model="snack" :timeout="4000" color="primary">Permintaan contoh dicatat. Tidak ada data yang dikirim.</v-snackbar>
+</v-app>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.47/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vuetify@4.3.6/dist/vuetify.min.js"></script>
+<script>
+/* ---------- Vue + Vuetify: seluruh UI halaman ---------- */
+(function(){
+  const { createApp, reactive, ref, computed, watch } = Vue;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const st = reactive({ laras: 'pelog', inst: 'semua', tempo: 80, auto: !reduce });
+  /* adegan 3D dibaca dari sini; sesudah itu hanya lewat event */
+  window.__gamelanState = { laras: st.laras, inst: st.inst, tempo: st.tempo, auto: st.auto };
+
+  const vuetify = Vuetify.createVuetify({
+    theme: {
+      defaultTheme: window.__gTheme || 'light',
+      themes: {
+        light: { dark: false, colors: {
+          background: '#f4ece0', surface: '#fbf5ea', 'surface-variant': '#e8dccb', 'on-surface-variant': '#4a3f33',
+          primary: '#8a4f0f', 'on-primary': '#ffffff', secondary: '#7b2a38', 'on-secondary': '#ffffff',
+          tertiary: '#1f5c5a', 'on-tertiary': '#ffffff', 'on-background': '#241a12', 'on-surface': '#241a12' } },
+        dark: { dark: true, colors: {
+          background: '#15100c', surface: '#1f1812', 'surface-variant': '#3a3027', 'on-surface-variant': '#d3c5b0',
+          primary: '#e3b25d', 'on-primary': '#2b1a02', secondary: '#f0a3ad', 'on-secondary': '#3a0d15',
+          tertiary: '#7fd0cc', 'on-tertiary': '#00201f', 'on-background': '#f0e6d8', 'on-surface': '#f0e6d8' } }
+      }
+    }
+  });
+
+  createApp({
+    setup(){
+      const theme = Vuetify.useTheme();
+      const isDark = computed(() => theme.global.name.value === 'dark');
+      const nada = ref('belum ada');
+      const snack = ref(false);
+      const dlg = reactive({ open: false, title: '', nama: '', jenis: '', kontak: '', catatan: '' });
+      const jumlahNada = computed(() => st.laras === 'pelog' ? 7 : 5);
+
+      watch(st, () => {
+        window.__gamelanState = { laras: st.laras, inst: st.inst, tempo: st.tempo, auto: st.auto };
+        window.dispatchEvent(new CustomEvent('gamelan:state', { detail: { ...window.__gamelanState } }));
+      }, { deep: true });
+
+      function applyTheme(){
+        const d = isDark.value;
+        document.documentElement.dataset.gtheme = d ? 'dark' : 'light';
+        document.querySelector('meta[name=theme-color]').content = d ? '#15100c' : '#f4ece0';
+        document.querySelector('.site-footer')?.classList.toggle('dark-bg', d);
+        window.dispatchEvent(new CustomEvent('gamelan:theme', { detail: { dark: d } }));
+      }
+      function toggleTheme(){
+        document.documentElement.classList.add('no-tr');
+        theme.change(isDark.value ? 'light' : 'dark');
+        try { localStorage.setItem('gamelan-theme', isDark.value ? 'dark' : 'light'); } catch (e) {}
+        Vue.nextTick(() => { applyTheme(); requestAnimationFrame(() => requestAnimationFrame(() => document.documentElement.classList.remove('no-tr'))); });
+      }
+      Vue.onMounted(() => applyTheme());
+
+      window.addEventListener('gamelan:beat', e => { nada.value = e.detail.nada; });
+
+      let pemicu = null; // tombol pembuka dialog, supaya fokus kembali ke sana sesudah ditutup
+      function openDlg(title, jenis){ pemicu = document.activeElement; dlg.title = title; dlg.jenis = jenis; dlg.open = true; }
+      watch(() => dlg.open, (buka) => { if (!buka && pemicu && pemicu.focus) setTimeout(() => pemicu.focus(), 0); });
+      function kirim(){ dlg.open = false; snack.value = true; dlg.nama = ''; dlg.kontak = ''; dlg.catatan = ''; }
+
+      return {
+        st, reduce, isDark, nada, snack, dlg, jumlahNada, toggleTheme, openDlg, kirim,
+        jenisItems: ['Kelas Anak', 'Kelas Dewasa', 'Kelas Privat', 'Sewa ruang latihan', 'Pentas'],
+        kelas: [
+          { ikon: 'mdi-human-child', judul: 'Kelas Anak', fakta: ['Usia 7 sampai 12 tahun', 'Sabtu 09.00 sampai 10.30', '8 pertemuan, maksimal 10 anak'], harga: 'Rp 480.000', satuan: 'per paket' },
+          { ikon: 'mdi-account-group-outline', judul: 'Kelas Dewasa', fakta: ['Pemula sampai menengah', 'Selasa dan Kamis 19.30 sampai 21.00', '10 pertemuan, maksimal 14 orang'], harga: 'Rp 750.000', satuan: 'per paket' },
+          { ikon: 'mdi-account-music-outline', judul: 'Kelas Privat', fakta: ['Satu murid, satu pelatih', 'Jadwal dicocokkan dengan Anda', 'Boleh memilih saron, bonang, atau gong'], harga: 'Rp 180.000', satuan: 'per sesi' }
+        ],
+        sewa: [
+          { paket: 'Latihan 2 jam', kap: 'sampai 12 orang', harga: 'Rp 150.000' },
+          { paket: 'Latihan 4 jam', kap: 'sampai 12 orang', harga: 'Rp 260.000' },
+          { paket: 'Sehari penuh', kap: 'sampai 20 orang', harga: 'Rp 480.000' }
+        ],
+        acara: [
+          { t: 'Pernikahan', i: 'mdi-ring' }, { t: 'Pembukaan acara', i: 'mdi-ribbon' },
+          { t: 'Sekolah dan kampus', i: 'mdi-school-outline' }, { t: 'Sambutan tamu', i: 'mdi-handshake-outline' }
+        ]
+      };
+    }
+  }).use(vuetify).mount('#app');
+})();
+</script>
+
+<script type="module">
+/* ---------- Adegan 3D: modul biasa di luar reaktivitas Vue; Vue dan adegan hanya bicara lewat event ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const body = document.body, root = document.documentElement;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+window.__gamelan = {};
+
+let st = { laras: 'pelog', inst: 'semua', tempo: 80, auto: true, ...(window.__gamelanState || {}) };
+let dark = root.dataset.gtheme === 'dark';
+
+let THREE = null, RoomEnvironment = null;
+try {
+  const c = document.createElement('canvas');
+  if (c.getContext('webgl2') || c.getContext('webgl')) {
+    THREE = await import('three');
+    ({ RoomEnvironment } = await import('three/addons/environments/RoomEnvironment.js'));
+  }
+} catch (e) { console.warn('three.js tidak dimuat', e); }
+if (!THREE) body.classList.add('no-webgl');
+
+if (THREE) try {
+  const canvas = $('#gl');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, 1, .1, 200);
+  scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), .04).texture;
+
+  const PAL = {
+    pelog:   { wall: { l: ['#c58a70', '#f0d6c2'], d: ['#2b1015', '#4d1f27'] }, floor: { l: '#8a6d46', d: '#2a1c14' }, rug: { l: '#7a2a34', d: '#5e1f2a' }, metal: '#c78b34', glow: '#ffa640' },
+    slendro: { wall: { l: ['#6faaa5', '#d6ebe5'], d: ['#0a2226', '#17444b'] }, floor: { l: '#7c7855', d: '#1c2420' }, rug: { l: '#1a4f5e', d: '#143c48' }, metal: '#d6bd78', glow: '#8ff0d8' }
+  };
+  const pal = () => PAL[st.laras];
+  const nNotes = () => st.laras === 'pelog' ? 7 : 5;
+  const LABEL = { pelog: ['1', '2', '3', '4', '5', '6', '7'], slendro: ['1', '2', '3', '5', '6'] };
+
+  /* ----- latar: dinding bergradasi, lantai, tikar ----- */
+  const wallCv = document.createElement('canvas'); wallCv.width = 4; wallCv.height = 256;
+  const wallTex = new THREE.CanvasTexture(wallCv); wallTex.colorSpace = THREE.SRGBColorSpace;
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.MeshBasicMaterial({ map: wallTex }));
+  wall.position.set(0, 12, -6); scene.add(wall);
+  const floorMat = new THREE.MeshStandardMaterial({ roughness: .85, metalness: 0, envMapIntensity: .3 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.z = 10; scene.add(floor);
+  const rugMat = new THREE.MeshStandardMaterial({ roughness: .95, envMapIntensity: .2 });
+  const rug = new THREE.Mesh(new THREE.PlaneGeometry(11.5, 5.4), rugMat); rug.rotation.x = -Math.PI / 2; rug.position.set(0, .012, -.4); scene.add(rug);
+  const rugTrimMat = new THREE.MeshStandardMaterial({ color: '#d9b25d', roughness: .8, envMapIntensity: .2 });
+  const rugTrim = new THREE.Mesh(new THREE.PlaneGeometry(11.9, 5.8), rugTrimMat); rugTrim.rotation.x = -Math.PI / 2; rugTrim.position.set(0, .006, -.4); scene.add(rugTrim);
+
+  /* ----- bahan ----- */
+  const woodMat = new THREE.MeshStandardMaterial({ color: '#6e3f1f', roughness: .7, envMapIntensity: .5 });
+  const woodDark = new THREE.MeshStandardMaterial({ color: '#3f2412', roughness: .75, envMapIntensity: .4 });
+  const metalMat = () => new THREE.MeshStandardMaterial({ color: '#c78b34', metalness: .9, roughness: .32, emissive: '#ffa640', emissiveIntensity: 0 });
+  const mk = (geo, mat, x, y, z, parent = scene) => { const o = new THREE.Mesh(geo, mat); o.position.set(x, y, z); parent.add(o); return o; };
+  const BOX = new THREE.BoxGeometry(1, 1, 1);
+
+  /* bayang lembut di bawah tiap alat */
+  const shCv = document.createElement('canvas'); shCv.width = shCv.height = 64;
+  { const g = shCv.getContext('2d'), r = g.createRadialGradient(32, 32, 2, 32, 32, 32); r.addColorStop(0, 'rgba(0,0,0,.55)'); r.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = r; g.fillRect(0, 0, 64, 64); }
+  const shTex = new THREE.CanvasTexture(shCv);
+  const blob = (w, d, x, z) => { const o = mk(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }), x, .02, z); o.rotation.x = -Math.PI / 2; return o; };
+
+  /* pendar lantai di bawah alat yang dipilih */
+  const poolCv = document.createElement('canvas'); poolCv.width = poolCv.height = 128;
+  { const g = poolCv.getContext('2d'), q = g.createRadialGradient(64, 64, 4, 64, 64, 64); q.addColorStop(0, 'rgba(255,255,255,1)'); q.addColorStop(.55, 'rgba(255,255,255,.55)'); q.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = q; g.fillRect(0, 0, 128, 128); }
+  const poolTex = new THREE.CanvasTexture(poolCv);
+  const pool = (w, d, x, z) => { const m = new THREE.MeshBasicMaterial({ map: poolTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }); const o = mk(new THREE.PlaneGeometry(w, d), m, x, .03, z); o.rotation.x = -Math.PI / 2; return m; };
+  const pools = { bonang: pool(8, 5, -2.3, .55), saron: pool(7.4, 4.4, 2.5, .55), gong: pool(9.5, 4.2, 0, -2.2) };
+
+  const items = { bonang: [[], []], saron: [], gong: [] };  /* tiap butir: {mesh, mat, e, x, tx, s, ts, ...} */
+
+  /* ----- bonang: dua baris kuali di rak kayu ----- */
+  const BX = -2.3, BZ = .55, WB = 3.6;
+  const bonang = new THREE.Group(); bonang.position.set(BX, 0, BZ); scene.add(bonang);
+  for (const lx of [-1, 1]) for (const lz of [-.82, .82]) mk(BOX, woodMat, lx * (WB / 2 + .25), .2, lz, bonang).scale.set(.14, .4, .14);
+  for (const rz of [-.7, 0, .7]) mk(BOX, woodDark, 0, .42, rz, bonang).scale.set(WB + .7, .08, .1);
+  for (const lx of [-1, 1]) mk(BOX, woodMat, lx * (WB / 2 + .25), .38, 0, bonang).scale.set(.12, .1, 1.7);
+  blob(WB + 1.4, 2.7, BX, BZ);
+  const potGeo = (() => {
+    const pts = [[1, 0], [1.04, .12], [.95, .3], [.7, .46], [.34, .56], [.0, .58]].map(p => new THREE.Vector2(p[0], p[1]));
+    return new THREE.LatheGeometry(pts, 28);
+  })();
+  const bossGeo = new THREE.SphereGeometry(.3, 16, 12);
+  for (let row = 0; row < 2; row++) for (let i = 0; i < 7; i++) {
+    const mat = metalMat(), g = new THREE.Group();
+    mk(potGeo, mat, 0, 0, 0, g); const b = mk(bossGeo, mat, 0, .58, 0, g); b.scale.y = .62;
+    g.position.set(0, .46, row ? .35 : -.35); bonang.add(g);
+    items.bonang[row].push({ mesh: g, mat, e: 0, x: 0, tx: 0, s: 0, ts: 0, row, i });
+  }
+
+  /* ----- saron: tujuh bilah di atas palung resonansi ----- */
+  const SX = 2.5, SZ = .55, WS = 3.3;
+  const saron = new THREE.Group(); saron.position.set(SX, 0, SZ); scene.add(saron);
+  mk(BOX, woodMat, 0, .23, 0, saron).scale.set(WS + .5, .46, .95);
+  for (const rz of [-.26, .26]) mk(BOX, woodDark, 0, .485, rz, saron).scale.set(WS + .3, .05, .09);
+  for (const lx of [-1, 1]) mk(BOX, woodDark, lx * (WS / 2 + .3), .32, 0, saron).scale.set(.1, .64, 1.05);
+  blob(WS + 1.3, 2.1, SX, SZ);
+  for (let i = 0; i < 7; i++) {
+    const mat = metalMat(), m = mk(BOX, mat, 0, .56, 0, saron);
+    items.saron.push({ mesh: m, mat, e: 0, x: 0, tx: 0, s: 0, ts: 0, i });
+  }
+
+  /* ----- gong: rangka kayu di belakang, satu gong ageng dan tiga kempul ----- */
+  const GZ = -2.5, BEAM = 3.5;
+  const gayor = new THREE.Group(); gayor.position.z = GZ; scene.add(gayor);
+  for (const lx of [-1, 1]) {
+    mk(BOX, woodMat, lx * 3.9, 1.75, 0, gayor).scale.set(.26, 3.5, .26);
+    mk(BOX, woodMat, lx * 3.9, .08, 0, gayor).scale.set(.5, .16, 1.9);
+    mk(new THREE.ConeGeometry(.2, .5, 12), woodDark, lx * 3.9, 3.78, 0, gayor);
+  }
+  mk(BOX, woodMat, 0, BEAM, 0, gayor).scale.set(8.2, .24, .3);
+  blob(8.6, 3.2, 0, GZ);
+  const rimGeo = new THREE.TorusGeometry(1, .06, 10, 40), faceGeo = new THREE.CylinderGeometry(.97, .97, .1, 40);
+  const bossG = new THREE.SphereGeometry(1, 20, 12), ringG = new THREE.TorusGeometry(1, .035, 8, 28);
+  function makeGong(x, r, drop){
+    const piv = new THREE.Group(); piv.position.set(x, BEAM - .05, 0); gayor.add(piv);
+    const mat = metalMat(), d = new THREE.Group(); d.position.y = -(drop + r); piv.add(d);
+    const face = mk(faceGeo, mat, 0, 0, 0, d); face.rotation.x = Math.PI / 2; face.scale.set(r, 1, r);
+    const rim = mk(rimGeo, mat, 0, 0, 0, d); rim.scale.setScalar(r);
+    const boss = mk(bossG, mat, 0, 0, .06, d); boss.scale.set(r * .3, r * .3, r * .15);
+    const ring = mk(ringG, mat, 0, 0, .1, d); ring.scale.setScalar(r * .42);
+    const cordMat = new THREE.LineBasicMaterial({ color: '#3f2412' });
+    const cg = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-r * .35, -drop - r * .06, 0), new THREE.Vector3(0, 0, 0), new THREE.Vector3(r * .35, -drop - r * .06, 0)]);
+    piv.add(new THREE.Line(cg, cordMat));
+    items.gong.push({ mesh: piv, mat, e: 0, r });
+  }
+  makeGong(-1.5, 1.2, .5); makeGong(.7, .56, .4); makeGong(1.95, .5, .4); makeGong(3.05, .44, .4);
+
+  /* ----- cahaya ----- */
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x8a6a48, 1), sun = new THREE.DirectionalLight(0xfff0dc, 2);
+  sun.position.set(3, 7, 8); scene.add(hemi, sun);
+  const warm = new THREE.PointLight(0xffa640, 0, 16, 1.4); warm.position.set(0, 3.2, 3); scene.add(warm);
+
+  /* ----- tata letak menurut jumlah nada ----- */
+  function layout(){
+    const n = nNotes();
+    for (const row of items.bonang) row.forEach((k, i) => {
+      const sp = WB / n, on = i < n;
+      k.tx = -WB / 2 + sp * (i + .5);
+      k.ts = on ? sp * .5 * (1.12 - .26 * i / Math.max(1, n - 1)) : 0;
+    });
+    items.saron.forEach((k, i) => {
+      const sp = WS / n, on = i < n;
+      k.tx = -WS / 2 + sp * (i + .5);
+      k.ts = on ? sp * .88 : 0;
+      k.len = .82 - .24 * i / Math.max(1, n - 1);
+    });
+  }
+
+  /* ----- warna menurut laras dan tema ----- */
+  const col = h => new THREE.Color(h);
+  function retheme(){
+    const P = pal(), k = dark ? 'd' : 'l', g = wallCv.getContext('2d'), gr = g.createLinearGradient(0, 0, 0, 256);
+    gr.addColorStop(0, P.wall[k][0]); gr.addColorStop(1, P.wall[k][1]); g.fillStyle = gr; g.fillRect(0, 0, 4, 256); wallTex.needsUpdate = true;
+    floorMat.color.set(P.floor[k]); rugMat.color.set(P.rug[k]);
+    rugTrimMat.color.set(dark ? '#8f7234' : '#a07a30');
+    hemi.intensity = dark ? .45 : 1.0; hemi.color.set(dark ? 0xa8b4e8 : 0xffffff); hemi.groundColor.set(dark ? 0x3a2a1c : 0x8a6a48);
+    sun.intensity = dark ? 1.1 : 2.0; sun.color.set(dark ? 0xc4cdff : 0xfff0dc);
+    warm.color.set(P.glow); warm.intensity = dark ? 26 : 5;
+    scene.environmentIntensity = dark ? .5 : .9;
+    woodMat.color.set(dark ? '#7a4a28' : '#6e3f1f');
+    metalBase.set(P.metal); glowCol.set(P.glow);
+  }
+  const metalBase = new THREE.Color(), glowCol = new THREE.Color();
+
+  /* ----- sorot alat yang dipilih: yang lain meredup ----- */
+  const focus = { bonang: 1, saron: 1, gong: 1 };
+  const wanted = n => (st.inst === 'semua' || st.inst === n) ? 1 : 0;
+  const tmpC = new THREE.Color();
+  function paintMetal(name, mat, e){
+    const f = focus[name];
+    mat.color.copy(metalBase).multiplyScalar(.2 + .8 * f);
+    mat.emissive.copy(glowCol);
+    mat.emissiveIntensity = (dark ? .34 : .16) * f * (st.inst === 'semua' ? .7 : 1) + e * (dark ? 1.5 : 1.0);
+    mat.envMapIntensity = .35 + .65 * f;
+  }
+
+  /* ----- irama balungan ----- */
+  const PAT = [2, 3, 4, 3, 2, 1, 0, 1, 2, 4, 3, 2, 1, 2, 0, 0];
+  let step = -1, acc = 0, half = false;
+  const on = n => st.inst === 'semua' || st.inst === n;
+  function strike(k){ if (k) k.e = 1; }
+  function beat(){
+    step = (step + 1) % 16;
+    const n = nNotes(), p = PAT[step] % n;
+    if (on('saron')) strike(items.saron[p]);
+    if (on('bonang')) strike(items.bonang[0][p]);
+    if (on('gong')) {
+      if (st.inst === 'gong') { strike(items.gong[1 + step % 3]); if (step % 8 === 0) strike(items.gong[0]); }
+      else if (step === 0) strike(items.gong[0]);
+      else if (step % 4 === 0) strike(items.gong[1 + (step / 4 | 0) % 3]);
+    }
+    window.dispatchEvent(new CustomEvent('gamelan:beat', { detail: { nada: LABEL[st.laras][p] } }));
+  }
+  function halfBeat(){ if (on('bonang')) strike(items.bonang[1][PAT[(step + 1) % 16] % nNotes()]); }
+
+  /* ----- kamera: lima titik, mengikuti seksi di layar ----- */
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const KEYS = [
+    { p: V(0, 4.2, 16.5), t: V(0, 1.3, -.4), w: 12.6 },
+    { p: V(2.9, 3.6, 11), t: V(2.3, .6, .5), w: 5.6 },
+    { p: V(-1.6, 3.8, 11), t: V(-2.2, .6, .5), w: 5.8 },
+    { p: V(-1.2, 3.0, 11.5), t: V(-.6, 1.8, -2.5), w: 7.6 },
+    { p: V(-1.8, 4.0, 16.5), t: V(0, 1.2, -.4), w: 12.6 }
+  ];
+  const SECS = ['#top', '#kelas', '#sewa', '#pentas', '#daftar'].map(s => $(s));
+  let anchors = [], prog = 0, shown = 0, aspect = 1, w0 = 1, h0 = 1;
+  function measure(){ anchors = SECS.map(s => s.offsetTop + s.offsetHeight / 2); }
+  function readProg(){
+    const y = scrollY + innerHeight * .5; let f = 0;
+    if (y >= anchors[anchors.length - 1]) f = SECS.length - 1;
+    else for (let i = 0; i < anchors.length - 1; i++) if (y < anchors[i + 1]) { f = i + clamp((y - anchors[i]) / (anchors[i + 1] - anchors[i]), 0, 1); break; }
+    prog = Math.max(0, f);
+  }
+
+  let raf = 0, last = 0, tAcc = 0;
+  const tVec = new THREE.Vector3(), pVec = new THREE.Vector3();
+  const ease = (a, b, k) => a + (b - a) * k;
+  function frame(now){
+    const still = rmq.matches, dt = last ? Math.min((now - last) / 1000, .1) : .016; last = now;
+    if (!still) tAcc += dt;
+    const time = tAcc, kk = still ? 1 : Math.min(1, dt * 6);
+
+    shown += (prog - shown) * (still ? 1 : Math.min(1, dt * 4)); if (Math.abs(prog - shown) < 1e-3) shown = prog;
+    const i = Math.min(KEYS.length - 2, Math.floor(shown)), k = smooth(0, 1, shown - i), A = KEYS[i], B = KEYS[i + 1];
+    tVec.copy(A.t).lerp(B.t, k); pVec.copy(A.p).lerp(B.p, k);
+    const need = ease(A.w, B.w, k) * (aspect < 1 ? .8 : 1), tanH = Math.tan(cam.fov * Math.PI / 360), dist = pVec.distanceTo(tVec);
+    const fit = clamp(need / (2 * tanH * aspect * dist), 1, 3.2);
+    pVec.sub(tVec).multiplyScalar(fit).add(tVec);
+    if (!still) pVec.x += Math.sin(time * .25) * .22;
+    cam.position.copy(pVec); cam.lookAt(tVec);
+    const hero = 1 - smooth(0, .9, shown);
+    if (aspect > 1.15) cam.setViewOffset(w0, h0, -w0 * (.12 + .08 * hero), 0, w0, h0);
+    else cam.setViewOffset(w0, h0, 0, h0 * .2, w0, h0);
+
+    /* irama */
+    if (!still && st.auto) {
+      acc += dt * st.tempo / 60;
+      if (!half && acc >= .5) { half = true; halfBeat(); }
+      if (acc >= 1) { acc -= 1; half = false; beat(); }
+    }
+    for (const n of ['bonang', 'saron', 'gong']) {
+      focus[n] = ease(focus[n], wanted(n), kk);
+      pools[n].opacity = ease(pools[n].opacity, st.inst === 'semua' ? .2 : (st.inst === n ? .9 : 0), kk);
+      pools[n].color.copy(glowCol);
+    }
+
+    /* butir bonang */
+    for (const name of ['bonang', 'saron']) for (const k of (name === 'bonang' ? items.bonang.flat() : items.saron)) {
+      k.x = ease(k.x, k.tx, kk); k.s = ease(k.s, k.ts, kk); k.e *= Math.exp(-dt * (name === 'bonang' ? 3 : 4));
+      const vis = k.s > .01; k.mesh.visible = vis; if (!vis) continue;
+      paintMetal(name, k.mat, k.e);
+      if (name === 'bonang') {
+        const pulse = 1 + k.e * .07 * (1 + Math.sin(time * 40)) ;
+        k.mesh.position.x = k.x; k.mesh.scale.set(k.s, k.s * 1.7, k.s); k.mesh.scale.multiplyScalar(pulse);
+      } else {
+        k.mesh.position.x = k.x; k.mesh.position.y = .56 - k.e * .035 + Math.sin(time * 55) * k.e * .006;
+        k.mesh.scale.set(k.s, .07, k.len);
+      }
+    }
+    items.gong.forEach(g => {
+      g.e *= Math.exp(-dt * .9); paintMetal('gong', g.mat, g.e);
+      g.mesh.rotation.x = g.e * .06 * Math.sin(time * 8); g.mesh.rotation.z = g.e * .03 * Math.sin(time * 6.3);
+    });
+    renderer.render(scene, cam);
+    raf = (!still && !document.hidden) ? requestAnimationFrame(frame) : 0; if (!raf) last = 0;
+  }
+  function request(){ if (!raf) raf = requestAnimationFrame(frame); }
+  function resize(){
+    const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
+    w0 = w; h0 = h; aspect = w / h; cam.aspect = aspect; cam.updateProjectionMatrix(); measure(); readProg(); request();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(() => { measure(); readProg(); request(); }).observe(body);
+  addEventListener('scroll', () => { readProg(); request(); }, { passive: true });
+  document.addEventListener('visibilitychange', request);
+  rmq.addEventListener('change', request);
+  addEventListener('gamelan:state', e => { const was = st.laras; st = { ...st, ...e.detail }; if (st.laras !== was) { layout(); retheme(); } request(); });
+  addEventListener('gamelan:theme', e => { dark = e.detail.dark; retheme(); request(); });
+
+  layout(); retheme(); items.bonang.flat().concat(items.saron).forEach(k => { k.x = k.tx; k.s = k.ts; });
+  for (const n of ['bonang', 'saron', 'gong']) { focus[n] = wanted(n); pools[n].opacity = st.inst === 'semua' ? .2 : (st.inst === n ? .9 : 0); }
+  resize(); shown = prog;
+  canvas.classList.add('ready');
+  /* untuk pengujian: gambar satu bingkai pasti dan kembalikan PNG */
+  window.__gamelan.snap = () => { shown = prog; frame(performance.now()); return canvas.toDataURL('image/png'); };
+  window.__gamelan.state = () => st;
+} catch (e) { console.warn('Adegan 3D gagal', e); body.classList.add('no-webgl'); }
+</script>
+</body>
+</html>

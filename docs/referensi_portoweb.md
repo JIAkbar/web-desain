@@ -93,6 +93,8 @@ Semua dimuat live dari CDN dengan versi dikunci; tidak ada kode pustaka yang dis
 | Siemens iX `@siemens/ix` (+ `@siemens/ix-icons` 4.0.1 MIT) | 6.0.0 (rilis 24 Nov 2026) | MIT; tema `community` terbuka, tanpa tema/fon/logo merek Siemens (fon diganti Archivo) | `https://cdn.jsdelivr.net/npm/@siemens/ix@6.0.0/` | 157-bayu |
 | Beer CSS `beercss` | 5.0.3 | MIT; Material Design 3, palet diganti nila/soga lewat variabel CSS; `material-dynamic-colors` tidak dipakai | `https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/` (`beer.min.css`, `beer.min.js` modul) | 158-tenun |
 | Franken UI `franken-ui` | 2.1.2 | MIT; `core.min.css` + `core.iife.js`, tema `uk-theme-zinc` + `.dark`; fon Geist bawaan (nol bergaris) diganti Figtree/Sora | `https://cdn.jsdelivr.net/npm/franken-ui@2.1.2/dist/` | 159-cakrawala |
+| Vuetify `vuetify` (+ Vue 3.5.47, `@mdi/font` 7.4.47) | 4.3.6 | MIT; build global CDN tanpa langkah build; tema lewat `theme.change()` | `https://cdn.jsdelivr.net/npm/vuetify@4.3.6/dist/` | 160-gamelan |
+| Element Plus `element-plus` (+ Vue 3.5.47, `@element-plus/icons-vue` 2.3.2) | 2.14.9 | MIT; `index.full.min.js` + `theme-chalk/dark/css-vars.css`; fon DM Sans menimpa `--el-font-family` | `https://cdn.jsdelivr.net/npm/element-plus@2.14.9/dist/` | 161-dermaga |
 | GSAP + ScrollTrigger | 3.12.5 | lisensi standar GreenSock (gratis untuk situs) | `https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/` | 130-ruang, 131-rapatin |
 | Google Fonts tambahan | — | OFL | Space Grotesk (pengganti fon mono di 48 template), Roboto, Manrope, IBM Plex Sans, Geist, dan fon isi landing 3D | template |
 
