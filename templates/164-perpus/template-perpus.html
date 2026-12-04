@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Perpus · Taman Bacaan Kampung, Pinjam Buku dan Jadi Relawan (contoh)</title>
+<meta name="description" content="Perpus: contoh halaman taman bacaan masyarakat di sebuah kampung. Sorot rak buku per genre, atur cahaya ruang baca, pinjam buku, dan daftar jadi relawan. Semua nama, jadwal, dan angka di halaman ini fiktif.">
+<meta name="theme-color" content="#f6efe2">
+<!--
+  Library:
+  - Lion 0.28.0 (@lion/ui, MIT, dikembangkan ING): komponen web aksesibel TANPA gaya (white-label). Dimuat dari esm.sh dengan versi dipatok.
+    Dipakai: lion-tabs, lion-input-range, lion-switch, lion-button, lion-dialog, lion-input, lion-select-rich (+ lion-options, lion-option),
+    lion-checkbox-group (+ lion-checkbox). Tidak ada merek, warna, atau logo ING di sini.
+  - Karena Lion tanpa gaya, seluruh tampilan ditulis sendiri: custom property CSS di :root, selektor light DOM (slot tab/panel/input/label),
+    dan satu lembar gaya yang dipasang ke shadow root tombol saklar lewat adoptedStyleSheets (lihat themeShadow di skrip).
+  - three.js 0.170.0 (MIT) · fon Bitter + Nunito (SIL OFL 1.1)
+  - Mode gelap: kelas html.dark buatan sendiri (Lion tidak punya mekanisme tema).
+-->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
+} }
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@500..800&family=Nunito:wght@400..800&display=swap" rel="stylesheet">
+<script>
+  /* Tema terang bawaan; pilihan gelap disimpan. Tidak mengikuti prefers-color-scheme. */
+  (function(){var t;try{t=localStorage.getItem('perpus-theme')}catch(e){}
+  if(t==='dark')document.documentElement.classList.add('dark');})();
+</script>
+<style>
+  :root{
+    --bg:#f6efe2;--panel:#fbf6ec;--ink:#2a2118;--ink-2:#5b4d3e;--line:#d8cbb6;
+    --accent:#2c6a5c;--accent-ink:#fff;--accent-soft:#d6ebe3;--warm:#b8641c;--warm-soft:#f6dcbc;
+    --shadow:0 1px 0 rgba(0,0,0,.04);
+    --font:'Nunito',system-ui,'Segoe UI',Roboto,Arial,sans-serif;--disp:'Bitter',Georgia,'Times New Roman',serif;
+    color-scheme:light;
+  }
+  html.dark{
+    --bg:#17130f;--panel:#201a14;--ink:#f0e6d6;--ink-2:#c3b49e;--line:#3d3328;
+    --accent:#7fd0b8;--accent-ink:#0d2a22;--accent-soft:#1f3a33;--warm:#f0a458;--warm-soft:#4a3320;
+    color-scheme:dark;
+  }
+  *,*::before,*::after{box-sizing:border-box}
+  .no-tr,.no-tr *{transition:none !important}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-width:thin;scrollbar-color:var(--ink-2) transparent}
+  html::-webkit-scrollbar,body ::-webkit-scrollbar{width:4px;height:4px;background:transparent}
+  html::-webkit-scrollbar-thumb,body ::-webkit-scrollbar-thumb{background:var(--ink-2);border-radius:4px}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:1rem;line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s}
+  code,kbd,pre,samp,button,input,select,textarea{font-family:inherit}
+  h1,h2,h3,h4{margin:0;color:var(--ink)}
+  h1,h2{font-family:var(--disp);font-weight:700;line-height:1.1;letter-spacing:-.01em}
+  h3,h4{font-weight:750;line-height:1.25}
+  p{margin:0 0 1em}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+  :focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+  .skip{position:absolute;left:-999px;top:8px;z-index:200;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px}
+  .skip:focus{left:12px}
+  section{scroll-margin-top:70px}
+  .muted{color:var(--ink-2)}
+  button,.btn,.chip{white-space:nowrap}
+
+  /* kanvas 3D tetap di belakang isi */
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity .8s}
+  #gl.ready{opacity:1}
+  .fallback{position:fixed;inset:0;z-index:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--ink-2);background:linear-gradient(180deg,var(--bg),var(--panel))}
+  body.no-webgl .fallback{display:grid}
+  body.no-webgl #gl{display:none}
+  main,.site-footer{position:relative;z-index:1}
+
+  /* panel setengah tembus di atas adegan */
+  .pane{background:color-mix(in srgb,var(--panel) 86%,transparent);backdrop-filter:blur(10px) saturate(1.15);-webkit-backdrop-filter:blur(10px) saturate(1.15);border:1px solid color-mix(in srgb,var(--line) 85%,transparent);border-radius:18px;padding:22px 24px;margin:0}
+  .pane.tight{padding:16px 18px}
+
+  /* tombol: lion-button tanpa gaya, ditata di sini */
+  lion-button,.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid transparent;background:var(--accent);color:var(--accent-ink);font:700 .95rem/1 var(--font);cursor:pointer;text-decoration:none;box-sizing:border-box;user-select:none;transition:filter .15s,background-color .15s}
+  lion-button:hover,.btn:hover{filter:brightness(1.08)}
+  lion-button[disabled]{opacity:.5;cursor:not-allowed}
+  lion-button.ghost,.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink-2)}
+  lion-button.soft{background:var(--accent-soft);color:var(--ink)}
+  lion-button.sm{min-height:38px;padding:0 14px;font-size:.88rem}
+  lion-button.icon{width:44px;padding:0}
+  lion-button svg{width:18px;height:18px;flex:0 0 auto}
+  lion-button:focus-visible,.btn:focus-visible{outline:2px solid var(--warm);outline-offset:3px}
+
+  /* navigasi */
+  header.top{position:fixed;inset:0 0 auto 0;z-index:50;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);border-bottom:1px solid var(--line)}
+  header.top nav{width:min(1180px,100% - 24px);margin-inline:auto;display:flex;align-items:center;gap:6px;min-height:64px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--disp);font-weight:800;font-size:1.45rem;white-space:nowrap}
+  .brand svg{width:32px;height:32px;color:var(--accent);flex:0 0 auto}
+  .brand small{font-family:var(--font);font-weight:600;font-size:.72rem;color:var(--ink-2);margin-left:2px}
+  .grow{flex:1}
+  .nav-links{display:flex;gap:2px}
+  .nav-links a{color:var(--ink);text-decoration:none;padding:8px 12px;border-radius:999px;font-weight:700;font-size:.92rem}
+  .nav-links a:hover{background:var(--accent-soft)}
+  @media (max-width:860px){.nav-links{display:none}}
+  @media (max-width:480px){.brand small{display:none}.nav-cta .long{display:none}}
+  .nav-cta svg{margin-right:6px}
+  .hero .tagline{background:var(--panel);padding:4px 10px;border-radius:999px} /* tagline di atas kanvas tetap terbaca */
+
+  /* hero */
+  .hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:88px 0 40px}
+  .hero-col{width:min(520px,100%);display:grid;gap:14px}
+  .hero h1{font-size:clamp(2.2rem,4.4vw,3.6rem)}
+  .lead{font-size:1.05rem;color:var(--ink-2);margin:0}
+  .acts{display:flex;flex-wrap:wrap;gap:10px}
+  .tagline{display:inline-flex;width:fit-content;align-items:center;gap:6px;font-size:.78rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--warm)}
+  .hero{position:relative}
+  .hero::before{content:'';position:absolute;inset:0 38% 0 0;background:linear-gradient(90deg,color-mix(in srgb,var(--bg) 88%,transparent) 55%,transparent);pointer-events:none}
+  .hero .wrap{position:relative}
+  @media (max-width:900px){
+    .hero::before{inset:34svh 0 0 0;background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--bg) 82%,transparent) 20%)}
+    .hero{align-items:flex-end;padding-top:76px}
+    .hero-col{width:100%;margin-top:34svh}
+  }
+
+  /* area kontrol Lion: tersembunyi sampai komponen terdaftar */
+  .zone-ph{display:grid;gap:10px}
+  .zone-ph i{display:block;height:34px;border-radius:10px;background:linear-gradient(90deg,var(--line),color-mix(in srgb,var(--line) 40%,transparent),var(--line));background-size:200% 100%;animation:shim 1.4s linear infinite}
+  .zone-ph i:nth-child(1){height:40px}.zone-ph i:nth-child(2){height:84px}
+  body.lion-ready .zone-ph{display:none}
+  body:not(.lion-ready) .zone{display:none}
+  @keyframes shim{to{background-position:-200% 0}}
+  .ctrl h2{font-family:var(--font);font-size:.95rem;letter-spacing:0;font-weight:800;margin-bottom:10px}
+
+  /* lion-tabs */
+  lion-tabs{display:block;max-width:100%;overflow-x:auto;scrollbar-width:thin} /* 5 tab genre lebih lebar dari layar 320 px: tab digulir, halaman tidak luber */
+  .hero-col>*,.pane{min-width:0}
+  lion-tabs [slot=tab]{appearance:none;background:transparent;border:0;border-bottom:3px solid transparent;color:var(--ink-2);font:700 .88rem/1 var(--font);padding:12px 10px;cursor:pointer;white-space:nowrap;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+  lion-tabs [slot=tab]:hover{color:var(--ink)}
+  lion-tabs [slot=tab][aria-selected=true]{color:var(--ink);border-bottom-color:var(--g,var(--warm))}
+  lion-tabs [slot=tab]:focus-visible{outline:2px solid var(--warm);outline-offset:-2px;border-radius:6px}
+  lion-tabs [slot=panel]{padding:10px 2px 2px;font-size:.92rem;color:var(--ink-2);min-height:4.4em}
+  lion-tabs .dot{width:10px;height:10px;border-radius:50%;background:var(--g);flex:0 0 auto}
+  @media (max-width:480px){lion-tabs [slot=tab]{padding:12px 7px;font-size:.82rem;gap:4px}}
+
+  /* lion-input-range, lion-switch, lion-input, lion-select-rich, lion-checkbox */
+  lion-input-range,lion-switch,lion-input,lion-select-rich,lion-checkbox-group{display:block;margin-top:14px}
+  [slot=label]{font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+  [slot=help-text]{font-size:.82rem;color:var(--ink-2)}
+  [slot=feedback]{font-size:.82rem;color:#b3261e}
+  html.dark [slot=feedback]{color:#ff9a90}
+  lion-input-range input[type=range]{width:100%;height:28px;margin:6px 0 0;accent-color:var(--warm);background:transparent;cursor:pointer}
+  lion-input-range input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#a9c9f5,#f6d38a 55%,#f08a3c 78%,#2a3466)}
+  lion-input-range input[type=range]::-moz-range-track{height:6px;border-radius:6px;background:linear-gradient(90deg,#a9c9f5,#f6d38a 55%,#f08a3c 78%,#2a3466)}
+  lion-input-range input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:var(--panel);border:3px solid var(--warm)}
+  lion-input-range input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--panel);border:3px solid var(--warm)}
+  lion-input-range [slot=input]{display:block}
+      lion-input input{width:100%;min-height:44px;padding:0 14px;margin-top:4px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font:600 1rem var(--font)}
+  lion-input input:focus{outline:2px solid var(--warm);outline-offset:1px;border-color:var(--warm)}
+  lion-select-rich [slot=invoker],lion-select-invoker{display:flex;align-items:center;justify-content:space-between;min-height:44px;margin-top:4px;padding:0 14px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;font:600 1rem var(--font);cursor:pointer;box-sizing:border-box}
+  lion-select-rich [slot=input]{display:block}
+  lion-options{display:block;background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:12px;padding:4px;box-shadow:0 12px 30px rgba(0,0,0,.25);min-width:220px}
+  lion-option{display:block;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+  lion-option[active]{background:var(--accent-soft)}
+  lion-option[checked]{background:var(--accent);color:var(--accent-ink)}
+  lion-checkbox{display:block;margin-top:6px}
+  lion-checkbox input[type=checkbox]{width:20px;height:20px;accent-color:var(--accent);margin:0 8px 0 0;vertical-align:middle}
+  lion-checkbox label,lion-checkbox [slot=label]{text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:600;color:var(--ink)}
+  lion-switch [slot=label]{text-transform:none;letter-spacing:0;font-size:.95rem;font-weight:700;color:var(--ink)}
+  lion-switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  lion-switch [slot=input]{display:block}
+  .readout{margin:12px 0 0;font-size:.88rem;color:var(--ink-2)}
+  .readout b{color:var(--ink)}
+
+  /* seksi */
+  .sec{padding:clamp(56px,9vw,110px) 0}
+  .sec-head{display:grid;gap:8px;max-width:640px;margin-bottom:22px}
+  .sec-head h2{font-size:clamp(1.8rem,3.6vw,2.8rem)}
+  .sec-head p{margin:0}
+  .pane-head{display:inline-block;max-width:680px}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media (max-width:1023px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:600px){.grid4{grid-template-columns:minmax(0,1fr)}}
+  .book{display:flex;flex-direction:column;gap:6px;height:100%}
+  .spine{height:78px;border-radius:8px;border:1px solid var(--line);display:flex;align-items:flex-end;padding:8px 10px;font:800 .72rem var(--font);letter-spacing:.05em;text-transform:uppercase;color:#fff;background:var(--g)}
+  .book h3{font-size:1.08rem}
+  .book .meta{font-size:.86rem;color:var(--ink-2);margin:0}
+  .book .stok{font-size:.86rem;font-weight:700;color:var(--accent);margin:4px 0 8px}
+  .book .row-b{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .step .no{font-family:var(--disp);font-size:2.1rem;line-height:1;color:var(--warm);font-weight:800}
+  .step h3{font-size:1.1rem;margin:8px 0 6px}
+  .step p{font-size:.93rem;color:var(--ink-2);margin:0}
+  .stat b{display:block;font-family:var(--disp);font-size:clamp(2rem,3.4vw,2.7rem);line-height:1.05;color:var(--accent);font-variant-numeric:tabular-nums}
+  .stat span{font-size:.92rem;color:var(--ink-2)}
+  .split{margin-top:18px;display:grid;gap:12px}
+  .split .row-s{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:.9rem}
+  .bar{height:8px;border-radius:8px;background:var(--line);overflow:hidden}
+  .bar i{display:block;height:100%;background:var(--accent);border-radius:8px}
+  @media (max-width:520px){.split .row-s{grid-template-columns:minmax(0,1fr) auto}.split .row-s .bar{grid-column:1/-1}}
+  .jadwal{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:6px}
+  .jadwal th,.jadwal td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+  .jadwal th{font-size:.76rem;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-2)}
+  .cta{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;background:color-mix(in srgb,var(--accent-soft) 90%,transparent)}
+  .cta h2{font-size:clamp(1.7rem,3.2vw,2.6rem)}
+  .cta p{margin:8px 0 0}
+  .cta .acts{justify-content:flex-end}
+  @media (max-width:820px){.cta{grid-template-columns:minmax(0,1fr)}.cta .acts{justify-content:flex-start}}
+  .site-footer{padding:34px 0 28px;margin-top:20px;background:color-mix(in srgb,var(--panel) 94%,transparent);border-top:1px solid var(--line);font-size:.9rem}
+  .foot{display:flex;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+  .foot a{color:var(--ink);text-decoration:none;margin-right:16px}
+  .foot a:hover{color:var(--accent)}
+  .toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,20px);z-index:90;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;font-size:.92rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;max-width:calc(100vw - 24px)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* lion-dialog: konten dipindah Lion ke wadah overlay global, jadi selektornya global */
+  .global-overlays__backdrop{background:rgba(20,14,8,.55) !important}
+  .dlg{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:22px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;box-shadow:0 24px 60px rgba(0,0,0,.4)}
+  lion-dialog:not(:defined) [slot=content]{display:none}
+  .dlg h2{font-size:1.35rem;margin-bottom:4px}
+  .dlg .muted{margin:0 0 4px;font-size:.9rem}
+  .dlg .acts{justify-content:flex-end;margin-top:18px;flex-wrap:nowrap}
+  .dlg [hidden]{display:none !important}
+  .dlg .err{color:#b3261e;font-size:.85rem;min-height:1.2em;margin:8px 0 0}
+  html.dark .dlg .err{color:#ff9a90}
+
+  /* masuk halaman: naik pelan */
+  @keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .masuk{animation:naik .75s cubic-bezier(.2,.7,.2,1) both}
+  .masuk.d2{animation-delay:.12s}
+  .masuk.d3{animation-delay:.24s}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .masuk,.masuk.d2,.masuk.d3,.zone-ph i{animation:none}
+    *{transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32">
+      <rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor"/>
+      <rect x="6" y="9" width="4" height="15" rx="1" fill="#fff" opacity=".9"/>
+      <rect x="11.5" y="7" width="4" height="17" rx="1" fill="#f2c460"/>
+      <rect x="17" y="10" width="4" height="14" rx="1" fill="#fff" opacity=".9"/>
+      <path d="M22.4 11.4l3.7-1 3 12.2-3.7 1z" fill="#f2c460" transform="translate(-3 0)"/>
+      <path d="M5 26h22" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="currentColor"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5C4 4.7 4.7 4 5.5 4H11v15H5.5C4.7 19 4 18.3 4 17.5zM13 4h5.5c.8 0 1.5.7 1.5 1.5v12c0 .8-.7 1.5-1.5 1.5H13z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+<canvas id="gl" role="img" aria-label="Adegan 3D: ruang baca dengan rak buku berpunggung warna-warni, jendela, lampu baca berdiri, pojok anak berkarpet, dan buku terbuka yang melayang pelan"></canvas>
+<div class="fallback">Adegan 3D butuh WebGL. Peramban ini tidak menyediakannya, tetapi seluruh isi halaman tetap bisa dibaca.</div>
+
+<header class="top">
+  <nav>
+    <a class="brand" href="#top" aria-label="Perpus, ke atas">
+      <svg aria-hidden="true"><use href="#logo"/></svg>
+      <span>Perpus<small>Taman bacaan kampung</small></span>
+    </a>
+    <div class="grow"></div>
+    <div class="nav-links">
+      <a href="#koleksi">Koleksi</a>
+      <a href="#anak">Pojok anak</a>
+      <a href="#relawan">Relawan</a>
+    </div>
+    <lion-button class="icon ghost" id="themeBtn" aria-label="Ganti ke tema gelap"><svg aria-hidden="true"><use href="#i-moon"/></svg></lion-button>
+    <lion-button class="nav-cta" id="navPinjam"><svg aria-hidden="true"><use href="#i-book"/></svg><span><span class="long">Pinjam </span>buku</span></lion-button>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-col">
+        <span class="tagline masuk">Contoh: taman bacaan fiktif</span>
+        <h1 class="masuk">Satu rumah, ribuan cerita, gratis dipinjam.</h1>
+        <p class="lead masuk d2">Perpus adalah taman bacaan di sebuah kampung fiktif bernama Jatirasa. Pilih genre untuk menyorot rak, geser waktu dari pagi ke malam, dan nyalakan lampu baca. Ruang 3D di belakang ikut berubah.</p>
+        <div class="acts masuk d2">
+          <a class="btn" href="#koleksi"><svg width="18" height="18" aria-hidden="true"><use href="#i-book"/></svg><span>Lihat koleksi</span></a>
+          <a class="btn ghost" href="#relawan"><span>Jadi relawan</span></a>
+        </div>
+        <article class="pane tight ctrl masuk d3" aria-label="Atur ruang baca">
+          <h2>Atur ruang baca</h2>
+          <div class="zone-ph" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="zone">
+            <lion-tabs id="tabs">
+              <button slot="tab" style="--g:#8a8f98"><span class="dot"></span>Semua</button>
+              <div slot="panel">Seluruh rak terlihat. Pilih satu genre untuk menyorot buku dan meredupkan yang lain.</div>
+              <button slot="tab" style="--g:#e0902f"><span class="dot"></span>Anak</button>
+              <div slot="panel">Cerita bergambar dan dongeng daerah, untuk usia 4 sampai 10 tahun. 412 judul (angka contoh).</div>
+              <button slot="tab" style="--g:#2a8c98"><span class="dot"></span>Sains</button>
+              <div slot="panel">Buku tentang alam, tubuh, dan cara kerja benda sehari-hari. 268 judul (angka contoh).</div>
+              <button slot="tab" style="--g:#a63a4c"><span class="dot"></span>Sejarah</button>
+              <div slot="panel">Kisah kampung, sungai, dan orang-orang yang pernah tinggal di sini. 193 judul (angka contoh).</div>
+              <button slot="tab" style="--g:#4a9244"><span class="dot"></span>Kebun</button>
+              <div slot="panel">Berkebun, masak, dan kerajinan tangan dari bahan sekitar. 367 judul (angka contoh).</div>
+            </lion-tabs>
+            <lion-input-range id="waktu" label="Waktu, dari pagi ke malam" min="0" max="100" step="1"></lion-input-range>
+                        <lion-switch id="lampu" label="Lampu baca dan lampu gantung"></lion-switch>
+            <p class="readout" aria-live="polite"><b id="outJam" class="num">16.00</b> · <span id="outLampu">lampu menyala</span> · sorotan: <b id="outGenre">semua rak</b></p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- KOLEKSI -->
+  <section class="sec" id="koleksi">
+    <div class="wrap">
+      <article class="pane pane-head sec-head">
+        <span class="tagline">Koleksi</span>
+        <h2>Buku yang baru naik rak.</h2>
+        <p class="muted">Tombol Sorot menandai genre buku itu di rak 3D. Tombol Pinjam membuka formulir contoh, tidak ada data yang dikirim.</p>
+      </article>
+      <div class="grid4">
+        <article class="pane book">
+          <div class="spine" style="--g:#e0902f">Anak</div>
+          <h3>Si Kancil dan Buaya Pemalu</h3>
+          <p class="meta">Cerita bergambar, 32 halaman</p>
+          <p class="stok num">Tersedia 3 dari 4 salinan</p>
+          <div class="row-b"><lion-button class="soft sm" data-genre="1">Sorot</lion-button><lion-button class="sm" data-pinjam="Si Kancil dan Buaya Pemalu">Pinjam</lion-button></div>
+        </article>
+        <article class="pane book">
+          <div class="spine" style="--g:#2a8c98">Sains</div>
+          <h3>Mengapa Langit Biru?</h3>
+          <p class="meta">Seratus pertanyaan anak, 120 halaman</p>
+          <p class="stok num">Tersedia 2 dari 2 salinan</p>
+          <div class="row-b"><lion-button class="soft sm" data-genre="2">Sorot</lion-button><lion-button class="sm" data-pinjam="Mengapa Langit Biru?">Pinjam</lion-button></div>
+        </article>
+        <article class="pane book">
+          <div class="spine" style="--g:#a63a4c">Sejarah</div>
+          <h3>Perahu dari Hulu</h3>
+          <p class="meta">Kisah pedagang sungai Jatirasa, 188 halaman</p>
+          <p class="stok num">Tersedia 1 dari 2 salinan</p>
+          <div class="row-b"><lion-button class="soft sm" data-genre="3">Sorot</lion-button><lion-button class="sm" data-pinjam="Perahu dari Hulu">Pinjam</lion-button></div>
+        </article>
+        <article class="pane book">
+          <div class="spine" style="--g:#4a9244">Kebun</div>
+          <h3>Kebun di Atas Genting</h3>
+          <p class="meta">Menanam di lahan sempit, 96 halaman</p>
+          <p class="stok num">Tersedia 4 dari 5 salinan</p>
+          <div class="row-b"><lion-button class="soft sm" data-genre="4">Sorot</lion-button><lion-button class="sm" data-pinjam="Kebun di Atas Genting">Pinjam</lion-button></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- POJOK ANAK -->
+  <section class="sec" id="anak">
+    <div class="wrap">
+      <article class="pane">
+        <div class="sec-head">
+          <span class="tagline">Pojok anak</span>
+          <h2>Karpet, bantal, dan dongeng tiap akhir pekan.</h2>
+          <p class="muted">Pojok anak ada di sudut kanan ruang, dengan rak rendah yang bisa dijangkau anak umur empat tahun. Jadwal berikut contoh.</p>
+        </div>
+        <div class="grid3">
+          <div class="stat"><b class="num">86</b><span>anak terdaftar sebagai anggota, usia 4 sampai 12 tahun</span></div>
+          <div class="stat"><b class="num">2 sesi</b><span>dongeng tiap pekan, dipandu relawan secara bergantian</span></div>
+          <div class="stat"><b class="num">0 rupiah</b><span>iuran anggota, denda keterlambatan diganti membacakan satu cerita</span></div>
+        </div>
+        <table class="jadwal">
+          <thead><tr><th>Hari</th><th>Jam</th><th>Kegiatan</th></tr></thead>
+          <tbody>
+            <tr><td>Sabtu</td><td class="num">09.00</td><td>Dongeng bersama dan mewarnai sampul buku</td></tr>
+            <tr><td>Minggu</td><td class="num">15.30</td><td>Membaca bergiliran, anak membacakan untuk adiknya</td></tr>
+            <tr><td>Rabu</td><td class="num">16.00</td><td>Klub sains kecil, satu percobaan dengan bahan dapur</td></tr>
+          </tbody>
+        </table>
+      </article>
+    </div>
+  </section>
+
+  <!-- RELAWAN -->
+  <section class="sec" id="relawan">
+    <div class="wrap">
+      <article class="pane pane-head sec-head">
+        <span class="tagline">Relawan</span>
+        <h2>Tiga jam seminggu menjaga rumah baca.</h2>
+        <p class="muted">Perpus dijalankan warga. Tidak perlu latar belakang perpustakaan, cukup mau menata buku dan menyapa pengunjung.</p>
+      </article>
+      <div class="grid3">
+        <article class="pane step"><div class="no num">01</div><h3>Jaga meja pinjam</h3><p>Mencatat buku yang keluar dan kembali di buku besar, lalu menyusunnya lagi ke rak sesuai warna label genre.</p></article>
+        <article class="pane step"><div class="no num">02</div><h3>Pandu dongeng</h3><p>Membacakan cerita untuk kelompok kecil di karpet. Buku dan naskahnya sudah disiapkan, Anda tinggal membaca dengan suara hangat.</p></article>
+        <article class="pane step"><div class="no num">03</div><h3>Rawat buku</h3><p>Menyampul ulang, menempel sobekan, dan mendata sumbangan. Sabtu pagi biasanya paling ramai, jadi bantuan paling terasa di sana.</p></article>
+      </div>
+      <article class="pane" style="margin-top:14px">
+        <div class="stat"><b class="num">14 relawan</b><span>tercatat bulan ini (angka contoh), dari target 20 orang</span></div>
+        <div class="split" role="group" aria-label="Contoh sebaran shift relawan">
+          <div class="row-s"><span>Meja pinjam</span><div class="bar"><i style="width:80%"></i></div><b class="num">8 dari 10</b></div>
+          <div class="row-s"><span>Dongeng anak</span><div class="bar"><i style="width:50%"></i></div><b class="num">3 dari 6</b></div>
+          <div class="row-s"><span>Rawat buku</span><div class="bar"><i style="width:30%"></i></div><b class="num">3 dari 10</b></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- AJAKAN -->
+  <section class="sec" id="gabung">
+    <div class="wrap">
+      <article class="pane cta">
+        <div>
+          <h2>Datang, pinjam, atau ikut menjaga.</h2>
+          <p>Buka Selasa sampai Minggu, pukul 08.00 sampai 17.00 (contoh). Formulir di sini hanya mencontohkan komponen Lion dan tidak mengirim data ke mana pun.</p>
+        </div>
+        <div class="acts">
+          <lion-dialog id="dialog">
+            <lion-button slot="invoker" id="ctaRelawan"><svg aria-hidden="true"><use href="#i-hand"/></svg><span>Daftar relawan</span></lion-button>
+            <div slot="content" class="dlg" role="dialog" aria-labelledby="dlgTitle">
+              <h2 id="dlgTitle">Pinjam buku</h2>
+              <p class="muted" id="dlgLead">Contoh formulir, data tidak dikirim.</p>
+              <lion-input id="fNama" label="Nama lengkap" autocomplete="off"></lion-input>
+              <lion-select-rich id="fPilih" label="Lama pinjam"><lion-options slot="input" name="pilih" id="fOpsi"></lion-options></lion-select-rich>
+              <lion-checkbox-group id="fTugas" name="tugas" label="Tugas yang diminati" hidden></lion-checkbox-group>
+              <p class="err" id="dlgErr" role="alert"></p>
+              <div class="acts"><lion-button class="ghost" id="dlgBatal">Batal</lion-button><lion-button id="dlgKirim">Kirim contoh</lion-button></div>
+            </div>
+          </lion-dialog>
+          <a class="btn ghost" href="#koleksi"><span>Lihat koleksi</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <div><b>Perpus</b> · template contoh, taman bacaan dan angkanya fiktif.</div>
+    <div><a href="#koleksi">Koleksi</a><a href="#anak">Pojok anak</a><a href="#relawan">Relawan</a></div>
+    <div class="muted">UI: Lion 0.28.0 (MIT) · 3D: three.js 0.170.0 (MIT)</div>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement, body = document.body;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+const bus = new EventTarget();
+window.__perpus = {};
+
+/* keadaan yang dibaca adegan */
+const S = { genre: 0, time: 55, on: true };
+const GENRE = ['semua rak', 'rak anak', 'rak sains', 'rak sejarah', 'rak kebun'];
+const hh = t => { const m = Math.round(6 * 60 + t / 100 * 16 * 60); return String(Math.floor(m / 60)).padStart(2, '0') + '.' + String(m % 60).padStart(2, '0'); };
+
+/* ---------- Tema ---------- */
+const isDark = () => root.classList.contains('dark');
+const themeBtn = $('#themeBtn');
+function syncThemeBtn(){ $('use', themeBtn).setAttribute('href', isDark() ? '#i-sun' : '#i-moon'); themeBtn.setAttribute('aria-label', isDark() ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'); }
+function toggleTheme(){
+  body.classList.add('no-tr');
+  root.classList.toggle('dark');
+  try { localStorage.setItem('perpus-theme', isDark() ? 'dark' : 'light'); } catch (e) {}
+  $('meta[name=theme-color]').content = isDark() ? '#17130f' : '#f6efe2';
+  syncThemeBtn(); bus.dispatchEvent(new Event('theme'));
+  requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('no-tr')));
+}
+themeBtn.addEventListener('click', toggleTheme);
+themeBtn.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleTheme(); } });
+syncThemeBtn();
+
+/* ---------- Lion: muat dari esm.sh (butuh beberapa detik), tunggu terdaftar ---------- */
+const LION = 'https://esm.sh/@lion/ui@0.28.0/define/';
+const DEFS = ['lion-button', 'lion-tabs', 'lion-input-range', 'lion-switch', 'lion-dialog', 'lion-input', 'lion-select-rich', 'lion-option', 'lion-options', 'lion-checkbox-group', 'lion-checkbox'];
+let lionOK = false;
+try {
+  /* Lion memakai scoped-elements; tiap berkas define di esm.sh membawa salinan sendiri, jadi polyfill registri dipasang dulu */
+  await import('https://esm.sh/@webcomponents/scoped-custom-element-registry@0.0.10');
+  await Promise.race([
+    Promise.all(DEFS.map(n => import(LION + n + '.js'))),
+    new Promise((_, rej) => setTimeout(() => rej(new Error('esm.sh terlalu lama')), 25000))
+  ]);
+  await Promise.all(DEFS.map(n => customElements.whenDefined(n)));
+  lionOK = true;
+} catch (e) { console.warn('Lion gagal dimuat', e); }
+if (!lionOK) document.querySelectorAll('.zone').forEach(z => { z.insertAdjacentHTML('beforebegin', '<p class="lion-gagal" role="status">Kontrol ruang baca gagal dimuat dari jaringan. Muat ulang halaman untuk mencoba lagi.</p>'); z.hidden = true; });
+
+const toast = msg => { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 3800); };
+
+/* Lion tanpa gaya: bagian di shadow root hanya bisa digayakan dengan lembar yang dipasang sendiri */
+function themeShadow(el, css){
+  if (!el || !el.shadowRoot) return;
+  const sh = new CSSStyleSheet(); sh.replaceSync(css);
+  el.shadowRoot.adoptedStyleSheets = [...el.shadowRoot.adoptedStyleSheets, sh];
+}
+
+if (lionOK) {
+  const tabs = $('#tabs'), rng = $('#waktu'), sw = $('#lampu');
+  await Promise.all([tabs, rng, sw].map(e => e.updateComplete));
+  rng.modelValue = S.time; sw.checked = true;
+  await sw.updateComplete;
+  /* saklar: trek, ibu jari, dan warna ikut token tema */
+  const sb = sw.querySelector('lion-switch-button') || sw._inputNode;
+  const SW_CSS = `:host{display:inline-block}.btn{display:inline-flex;align-items:center;cursor:pointer;position:relative;width:54px;height:30px}.switch-button__track{display:block;position:absolute;inset:0;width:54px;height:30px;border-radius:30px;background:var(--line,#ccc);border:1.5px solid var(--ink-2,#777);box-sizing:border-box;transition:background-color .2s,border-color .2s}.switch-button__thumb{position:absolute;top:4px;left:4px;width:22px;height:22px;border-radius:50%;background:var(--ink,#222);transition:transform .2s,background-color .2s;box-shadow:0 1px 3px rgba(0,0,0,.4)}:host([checked]) .switch-button__track{background:var(--warm,#e08a30);border-color:var(--warm,#e08a30)}:host([checked]) .switch-button__thumb{transform:translateX(24px);background:#fff}:host(:focus-visible){outline:2px solid var(--warm,#e08a30);outline-offset:3px;border-radius:30px}`;
+  themeShadow(rng, '.input-range__value,.input-range__unit{display:none}.input-range__limits{display:none}');
+  if (sb) { await (sb.updateComplete || 0); themeShadow(sb, SW_CSS); }
+  /* kontrol -> keadaan -> adegan */
+  const outG = $('#outGenre'), outJ = $('#outJam'), outL = $('#outLampu');
+  const sync = () => { outG.textContent = GENRE[S.genre]; outJ.textContent = hh(S.time); outL.textContent = S.on ? 'lampu menyala' : 'lampu mati'; bus.dispatchEvent(new Event('scene')); };
+  tabs.addEventListener('selected-changed', () => { S.genre = tabs.selectedIndex; sync(); });
+  rng.addEventListener('model-value-changed', () => { const v = Number(rng.modelValue); if (!isNaN(v)) { S.time = clamp(v, 0, 100); sync(); } });
+  sw.addEventListener('checked-changed', () => { S.on = !!sw.checked; sync(); });
+  $$('[data-genre]').forEach(b => b.addEventListener('click', () => { tabs.selectedIndex = +b.dataset.genre; $('#top').scrollIntoView({ behavior: rmq.matches ? 'auto' : 'smooth' }); }));
+  window.__perpus.set = (p) => { if ('genre' in p) tabs.selectedIndex = p.genre; if ('time' in p) rng.modelValue = p.time; if ('on' in p) sw.checked = p.on; };
+  sync();
+
+  /* ---------- Dialog: pinjam atau daftar relawan ---------- */
+  const dlg = $('#dialog'), fNama = $('#fNama'), fPilih = $('#fPilih'), fOpsi = $('#fOpsi'), fTugas = $('#fTugas'), err = $('#dlgErr');
+  let mode = 'pinjam', judul = '';
+  fOpsi.registrationTarget = fPilih; /* Lion: lion-options perlu tahu pemiliknya sebelum dipindah ke wadah overlay */
+  const setOpts = list => { fOpsi.innerHTML = list.map(t => `<lion-option>${t}</lion-option>`).join(''); [...fOpsi.children].forEach((o, i) => { o.choiceValue = list[i]; }); };
+  let pemicu = null; // Lion mengembalikan fokus ke invokernya sendiri (#ctaRelawan); paksa kembali ke tombol yang membuka
+  dlg.addEventListener('opened-changed', () => { if (!dlg.opened && pemicu && pemicu.focus) setTimeout(() => pemicu.focus(), 60); });
+  function openDlg(m, buku){
+    pemicu = document.activeElement; mode = m; judul = buku || ''; err.textContent = '';
+    $('#dlgTitle').textContent = m === 'pinjam' ? 'Pinjam buku' : 'Daftar relawan';
+    $('#dlgLead').textContent = m === 'pinjam' ? (buku ? 'Buku: ' + buku + '. Contoh formulir, data tidak dikirim.' : 'Contoh formulir, data tidak dikirim.') : 'Pilih shift dan tugas. Contoh formulir, data tidak dikirim.';
+    fPilih.label = m === 'pinjam' ? 'Lama pinjam' : 'Shift per pekan';
+    setOpts(m === 'pinjam' ? ['7 hari', '14 hari', '21 hari'] : ['Sabtu pagi, 08.00 sampai 11.00', 'Minggu sore, 14.00 sampai 17.00', 'Rabu sore, 15.00 sampai 17.00']);
+    fTugas.hidden = m === 'pinjam';
+    dlg.opened = true;
+    setTimeout(() => { try { fPilih.checkedIndex = 0; } catch (e) {} }, 120);
+  }
+  /* tugas relawan sebagai lion-checkbox-group */
+  fTugas.innerHTML = ['Meja pinjam', 'Dongeng anak', 'Rawat buku'].map(t => `<lion-checkbox label="${t}"></lion-checkbox>`).join('');
+  [...fTugas.children].forEach((c, i) => { c.choiceValue = ['pinjam', 'dongeng', 'rawat'][i]; });
+  $$('[data-pinjam]').forEach(b => b.addEventListener('click', () => openDlg('pinjam', b.dataset.pinjam)));
+  $('#navPinjam').addEventListener('click', () => openDlg('pinjam', ''));
+  $('#ctaRelawan').addEventListener('click', () => openDlg('relawan', ''));
+  $('#dlgBatal').addEventListener('click', () => { dlg.opened = false; });
+  $('#dlgKirim').addEventListener('click', () => {
+    const nama = String(fNama.modelValue || '').trim();
+    if (nama.length < 3) { err.textContent = 'Isi nama lengkap, minimal tiga huruf.'; return; }
+    dlg.opened = false; fNama.modelValue = '';
+    toast(mode === 'pinjam' ? 'Peminjaman contoh dicatat. Tidak ada data yang dikirim.' : 'Pendaftaran relawan contoh dicatat. Tidak ada data yang dikirim.');
+  });
+}
+body.classList.add('lion-ready');
+
+/* ---------- three.js ---------- */
+let THREE = null;
+try {
+  const c = document.createElement('canvas');
+  if (c.getContext('webgl2') || c.getContext('webgl')) THREE = await import('three');
+} catch (e) { console.warn('three.js tidak dimuat', e); }
+if (!THREE) body.classList.add('no-webgl');
+
+if (THREE) try {
+  const canvas = $('#gl');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, 1, .1, 200);
+  const C = h => new THREE.Color(h);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  /* ruangan: lantai papan, tiga dinding, langit-langit */
+  const FY = -2.4, RW = 8, BZ = -3.2;
+  function planks(){
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512; const g = c.getContext('2d');
+    for (let i = 0; i < 8; i++) { const l = 120 + rnd() * 40; g.fillStyle = `hsl(28 ${38 + rnd() * 10}% ${l / 3.4}%)`; g.fillRect(0, i * 64, 512, 64); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(0, i * 64, 512, 2); for (let k = 0; k < 3; k++) g.fillRect(rnd() * 512, i * 64, 2, 64); }
+    const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  const floorMat = new THREE.MeshStandardMaterial({ map: planks(), roughness: .75 });
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(RW * 2, 14), floorMat); floor.rotation.x = -Math.PI / 2; floor.position.set(0, FY, 3); scene.add(floor);
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0xe9dcc4, roughness: .95 });
+  const back = new THREE.Mesh(new THREE.PlaneGeometry(RW * 2, 7.4), wallMat); back.position.set(0, FY + 3.7, BZ); scene.add(back);
+  const sideL = new THREE.Mesh(new THREE.PlaneGeometry(14, 7.4), wallMat); sideL.rotation.y = Math.PI / 2; sideL.position.set(-RW, FY + 3.7, 3); scene.add(sideL);
+  const sideR = new THREE.Mesh(new THREE.PlaneGeometry(14, 7.4), wallMat); sideR.rotation.y = -Math.PI / 2; sideR.position.set(RW, FY + 3.7, 3); scene.add(sideR);
+  const ceilMat = new THREE.MeshStandardMaterial({ color: 0xd9c9ad, roughness: 1 });
+  const ceil = new THREE.Mesh(new THREE.PlaneGeometry(RW * 2, 14), ceilMat); ceil.rotation.x = Math.PI / 2; ceil.position.set(0, FY + 7.4, 3); scene.add(ceil);
+
+  /* jendela di tengah dinding belakang */
+  const skyMat = new THREE.MeshBasicMaterial({ color: 0xbfdcff });
+  const sky = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 3.2), skyMat); sky.position.set(0, .7, BZ + .02); scene.add(sky);
+  const wood = new THREE.MeshStandardMaterial({ color: 0x7b5a3a, roughness: .8 });
+  const woodL = new THREE.MeshStandardMaterial({ color: 0xa27a4e, roughness: .8 });
+  const add = (g, m, x, y, z, p = scene) => { const o = new THREE.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
+  const B = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+  [[4.6, .12, 0, 2.34], [4.6, .12, 0, -.94], [.12, 3.3, -2.25, .7], [.12, 3.3, 2.25, .7], [.08, 3.2, 0, .7], [4.4, .08, 0, .7]].forEach(([w, h, x, y]) => add(B(w, h, .12), wood, x, y, BZ + .06));
+  add(B(5, .12, .4), wood, 0, -.98, BZ + .2);
+
+  /* rak buku: papan dan punggung buku sebagai InstancedMesh */
+  const GC = [['#e0902f', '#eeb04a', '#cc5a2e', '#f2c85a'], ['#2a8c98', '#3aaab0', '#206e86', '#62c4c0'], ['#a63a4c', '#bf4a58', '#7e2a3c', '#cf6a70'], ['#4a9244', '#66b04e', '#336b38', '#92c862']];
+  const books = [];
+  function shelf(cx, w, rows, rowH, baseY, z){
+    const d = .7, x0 = cx - w / 2;
+    add(B(.1, rows * rowH + .16, d), wood, x0 + .05, baseY + rows * rowH / 2 + .08, z); add(B(.1, rows * rowH + .16, d), wood, x0 + w - .05, baseY + rows * rowH / 2 + .08, z);
+    add(B(w, rows * rowH + .16, .06), wood, cx, baseY + rows * rowH / 2 + .08, z - d / 2 + .03);
+    for (let r = 0; r <= rows; r++) add(B(w, .08, d), woodL, cx, baseY + r * rowH + .04, z);
+    for (let r = 0; r < rows; r++) {
+      let x = x0 + .16, g = Math.floor(rnd() * 4), run = 3 + Math.floor(rnd() * 4);
+      while (x < x0 + w - .22) {
+        if (rnd() < .035) { x += .2 + rnd() * .3; continue; }
+        if (--run <= 0) { g = Math.floor(rnd() * 4); run = 3 + Math.floor(rnd() * 5); }
+        const bw = .09 + rnd() * .12, bh = rowH * (.62 + rnd() * .3), bd = .42 + rnd() * .12;
+        if (x + bw > x0 + w - .15) break;
+        books.push({ x: x + bw / 2, y: baseY + r * rowH + .08 + bh / 2, z: z + .02 + (.5 - bd) * .05, w: bw, h: bh, d: bd, g, col: C(GC[g][Math.floor(rnd() * 4)]) });
+        x += bw + .012;
+      }
+    }
+  }
+  shelf(-4.9, 3.2, 5, 1.0, FY, BZ + .4); shelf(4.9, 3.2, 5, 1.0, FY, BZ + .4);
+  shelf(0, 4.6, 1, 1.0, FY, BZ + .4);
+  const NB = books.length;
+  const bookMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .7 });
+  const inst = new THREE.InstancedMesh(B(1, 1, 1), bookMat, NB); scene.add(inst);
+  const dm = new THREE.Object3D(), tmpC = new THREE.Color(), dimC = new THREE.Color();
+  const vCur = new Float32Array(NB), vTar = new Float32Array(NB);
+  function paintBooks(){
+    for (let i = 0; i < NB; i++) {
+      const b = books[i], v = vCur[i];
+      dm.position.set(b.x, b.y, b.z + Math.max(v, 0) * .18); dm.scale.set(b.w, b.h, b.d); dm.updateMatrix(); inst.setMatrixAt(i, dm.matrix);
+      tmpC.copy(b.col);
+      if (v > 0) tmpC.multiplyScalar(1 + .55 * v); else tmpC.lerp(dimC, -v * .72);
+      inst.setColorAt(i, tmpC);
+    }
+    inst.instanceMatrix.needsUpdate = true; inst.instanceColor.needsUpdate = true;
+  }
+  function setTargets(){ for (let i = 0; i < NB; i++) vTar[i] = S.genre === 0 ? 0 : (books[i].g === S.genre - 1 ? 1 : -1); }
+
+  /* karpet dan pojok anak */
+  const rugC = document.createElement('canvas'); rugC.width = rugC.height = 256; const rg = rugC.getContext('2d');
+  ['#3d6f8c', '#f1d9a0', '#c8553d', '#f1d9a0', '#5b8c5a'].forEach((c, i) => { rg.fillStyle = c; rg.beginPath(); rg.arc(128, 128, 126 - i * 22, 0, 7); rg.fill(); });
+  const rugTex = new THREE.CanvasTexture(rugC); rugTex.colorSpace = THREE.SRGBColorSpace;
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(2, 48), new THREE.MeshStandardMaterial({ map: rugTex, roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(3.1, FY + .01, 1.3); scene.add(rug);
+  [['#e0902f', 2.2, 2.0], ['#2a8c98', 3.9, 2.3], ['#a63a4c', 3.3, .4]].forEach(([c, x, z]) => { const s = new THREE.Mesh(new THREE.SphereGeometry(.42, 20, 14), new THREE.MeshStandardMaterial({ color: c, roughness: .95 })); s.scale.y = .5; s.position.set(x, FY + .2, z); scene.add(s); });
+  [['#4a9244', 2.5, .5], ['#c8553d', 4.1, 1.3]].forEach(([c, x, z]) => add(new THREE.CylinderGeometry(.24, .26, .42, 18), new THREE.MeshStandardMaterial({ color: c, roughness: .7 }), x, FY + .21, z));
+  GC.forEach((p, k) => add(B(.62, .08, .46), new THREE.MeshStandardMaterial({ color: p[0], roughness: .7 }), 3.0 + k * .02, FY + .06 + k * .09, 1.3 + k * .04).rotation.y = k * .45);
+
+  /* lampu baca berdiri di kiri */
+  const lampG = new THREE.Group(); lampG.position.set(-3, FY, 1); scene.add(lampG);
+  const metal = new THREE.MeshStandardMaterial({ color: 0x3a3028, roughness: .4, metalness: .6 });
+  add(new THREE.CylinderGeometry(.4, .46, .08, 24), metal, 0, .04, 0, lampG); add(new THREE.CylinderGeometry(.04, .04, 3.1, 12), metal, 0, 1.6, 0, lampG);
+  const shadeMat = new THREE.MeshStandardMaterial({ color: 0xf2d9a8, emissive: 0xffb050, emissiveIntensity: 1, side: THREE.DoubleSide, roughness: .8 });
+  add(new THREE.CylinderGeometry(.34, .66, .75, 28, 1, true), shadeMat, 0, 3.15, 0, lampG);
+  const bulb = add(new THREE.SphereGeometry(.14, 14, 10), new THREE.MeshBasicMaterial({ color: 0xffe2a8 }), 0, 3.0, 0, lampG);
+  const lampL = new THREE.PointLight(0xffc880, 40, 14, 2); lampL.position.set(-3, FY + 3, 1); scene.add(lampL);
+  /* lampu gantung di langit-langit */
+  const pendMat = new THREE.MeshStandardMaterial({ color: 0xf2d9a8, emissive: 0xffb050, emissiveIntensity: 1, roughness: .8 });
+  add(new THREE.CylinderGeometry(.015, .015, 2.3, 6), metal, .4, FY + 6.25, 1.2);
+  add(new THREE.CylinderGeometry(.18, .5, .45, 24, 1, true), pendMat, .4, FY + 5.0, 1.2).material.side = THREE.DoubleSide;
+  const pendL = new THREE.PointLight(0xffd6a0, 30, 16, 2); pendL.position.set(.4, FY + 4.7, 1.2); scene.add(pendL);
+
+  /* buku terbuka melayang */
+  function pageTex(seedN){
+    const c = document.createElement('canvas'); c.width = 256; c.height = 340; const g = c.getContext('2d');
+    g.fillStyle = '#fbf5e6'; g.fillRect(0, 0, 256, 340); g.fillStyle = '#4a3c2c';
+    let s2 = seedN; const r2 = () => (s2 = (s2 * 16807) % 2147483647) / 2147483647;
+    for (let l = 0; l < 17; l++) { const wL = 150 + r2() * 56; g.globalAlpha = .62; g.fillRect(24, 30 + l * 17, l % 6 === 5 ? wL * .5 : wL, 5); }
+    g.globalAlpha = 1; const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  }
+  const bk = new THREE.Group(); bk.position.set(.6, .3, 1.4); bk.rotation.set(-.62, -.18, 0); bk.scale.setScalar(.95); scene.add(bk);
+  function pageGeo(side){ const g = new THREE.PlaneGeometry(1.35, 1.8, 14, 1), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setX(i, x + side * .675); p.setZ(i, Math.pow(Math.abs(x + side * .675) / 1.35, 1.8) * .2); } g.computeVertexNormals(); return g; }
+  add(pageGeo(-1), new THREE.MeshStandardMaterial({ map: pageTex(11), roughness: .9, side: THREE.DoubleSide }), 0, 0, .02, bk);
+  add(pageGeo(1), new THREE.MeshStandardMaterial({ map: pageTex(29), roughness: .9, side: THREE.DoubleSide }), 0, 0, .02, bk);
+  const cov = new THREE.MeshStandardMaterial({ color: 0x8a3d2c, roughness: .6 });
+  add(B(1.45, 1.9, .05), cov, -.7, 0, -.05, bk).rotation.y = .08; add(B(1.45, 1.9, .05), cov, .7, 0, -.05, bk).rotation.y = -.08;
+  const flipG = new THREE.Group(); bk.add(flipG); flipG.position.z = .05;
+  const flipGeo = new THREE.PlaneGeometry(1.3, 1.75); flipGeo.translate(.65, 0, 0);
+  const flip = add(flipGeo, new THREE.MeshStandardMaterial({ map: pageTex(53), roughness: .9, side: THREE.DoubleSide }), 0, 0, 0, flipG);
+
+  /* debu cahaya di udara */
+  const NM = 90, mp = new Float32Array(NM * 3), mb = new Float32Array(NM * 3);
+  for (let i = 0; i < NM; i++) { mb[i * 3] = (rnd() - .5) * 11; mb[i * 3 + 1] = FY + .5 + rnd() * 4.5; mb[i * 3 + 2] = -2 + rnd() * 6; }
+  mp.set(mb);
+  const mgeo = new THREE.BufferGeometry(); mgeo.setAttribute('position', new THREE.BufferAttribute(mp, 3));
+  const motes = new THREE.Points(mgeo, new THREE.PointsMaterial({ color: 0xfff0cc, size: .045, transparent: true, opacity: .55, depthWrite: false })); scene.add(motes);
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x8a6a48, 1), sun = new THREE.DirectionalLight(0xfff0dc, 1.5);
+  sun.position.set(0, 3, 7); scene.add(hemi, sun);
+
+  /* cahaya dan warna mengikuti waktu, saklar, dan tema */
+  let lampAmt = 1, lampTar = 1;
+  const SK = [[0, '#cfe4ff'], [.3, '#e9f1ff'], [.55, '#ffd49a'], [.78, '#f0884a'], [1, '#18204a']].map(([t, c]) => [t, C(c)]);
+  const sk = new THREE.Color();
+  function skyAt(t){ for (let i = 0; i < SK.length - 1; i++) if (t <= SK[i + 1][0]) return sk.copy(SK[i][1]).lerp(SK[i + 1][1], (t - SK[i][0]) / (SK[i + 1][0] - SK[i][0])); return sk.copy(SK[SK.length - 1][1]); }
+  const warmA = C('#ffe2b0'), warmB = C('#ff8f3c');
+  function look(){
+    const t = S.time / 100, dark = isDark(), day = 1.35 - smooth(.35, .95, t) * 1.2 - (dark ? .35 : 0);
+    const k = Math.max(day, .08), a = lampAmt;
+    skyAt(t); skyMat.color.copy(sk).multiplyScalar(dark ? .45 : 1);
+    sun.color.copy(sk).lerp(C('#ffffff'), .35); sun.intensity = k * 1.4 * (.12 + .88 * a);
+    hemi.color.copy(sk).lerp(C('#ffffff'), .4); hemi.groundColor.set(dark ? 0x3a2c20 : 0x8a6a48); hemi.intensity = k * (.05 + .85 * a) + (dark ? .03 : .06);
+    wallMat.color.set(dark ? '#4a3f33' : '#eadfca'); ceilMat.color.set(dark ? '#2a2119' : '#d9c9ad'); floorMat.color.set(dark ? 0x9a8a78 : 0xffffff);
+    const wc = warmA.clone().lerp(warmB, t);
+    lampL.color.copy(wc); pendL.color.copy(wc).lerp(C('#fff0d6'), .3);
+    lampL.intensity = a * (40 + 35 * t); pendL.intensity = a * (24 + 18 * t);
+    shadeMat.emissive.copy(wc); shadeMat.emissiveIntensity = .15 + .85 * a; pendMat.emissive.copy(wc); pendMat.emissiveIntensity = .15 + .85 * a;
+    bulb.material.color.copy(wc).lerp(C('#222222'), 1 - a);
+    dimC.set(dark ? '#0a0806' : '#4a4036');
+    renderer.setClearColor(dark ? 0x120e0a : 0xe6d8bf);
+  }
+
+  /* kamera: lima titik, mengikuti seksi yang sedang di layar */
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const KEYS = [
+    { p: V(0, .3, 11.6), t: V(0, -.2, 0) },
+    { p: V(-3.8, .1, 4.4), t: V(-4.2, -.1, -2.8) },
+    { p: V(3.2, -.2, 5.6), t: V(3.2, -1.4, .8) },
+    { p: V(-.6, .5, 6.4), t: V(-3, .4, .6) },
+    { p: V(0, .6, 12), t: V(0, -.1, 0) }
+  ];
+  const SECS = ['#top', '#koleksi', '#anak', '#relawan', '#gabung'].map(s => $(s));
+  let anchors = [], prog = 0, shown = 0, aspect = 1, w0 = 1, h0 = 1;
+  function measure(){ anchors = SECS.map(s => s.offsetTop + s.offsetHeight / 2); }
+  function readProg(){
+    const y = scrollY + innerHeight * .5; let f = 0;
+    if (y >= anchors[anchors.length - 1]) f = SECS.length - 1;
+    else for (let i = 0; i < anchors.length - 1; i++) if (y < anchors[i + 1]) { f = i + clamp((y - anchors[i]) / (anchors[i + 1] - anchors[i]), 0, 1); break; }
+    prog = Math.max(0, f);
+  }
+
+  let raf = 0, last = 0;
+  const tVec = new THREE.Vector3(), pVec = new THREE.Vector3();
+  function frame(now){
+    const still = rmq.matches, time = now / 1000, dt = last ? Math.min((now - last) / 1000, .1) : .016; last = now;
+    shown += (prog - shown) * (still ? 1 : Math.min(1, dt * 4)); if (Math.abs(prog - shown) < 1e-3) shown = prog;
+    /* lampu dan sorotan rak bergerak halus ke targetnya */
+    let busy = false;
+    const lk = still ? 1 : Math.min(1, dt * 7);
+    if (Math.abs(lampTar - lampAmt) > .002) { lampAmt += (lampTar - lampAmt) * lk; busy = true; } else lampAmt = lampTar;
+    let moved = false;
+    for (let i = 0; i < NB; i++) { const d = vTar[i] - vCur[i]; if (d !== 0) { vCur[i] = Math.abs(d) < .01 || still ? vTar[i] : vCur[i] + d * lk; moved = true; } }
+    if (moved) { paintBooks(); busy = true; }
+    look();
+    const i = Math.min(KEYS.length - 2, Math.floor(shown)), k = smooth(0, 1, shown - i), A = KEYS[i], Bk = KEYS[i + 1];
+    tVec.copy(A.t).lerp(Bk.t, k); pVec.copy(A.p).lerp(Bk.p, k);
+    /* layar sempit: mundur sampai bagian utama ruangan muat */
+    const tanH = Math.tan(cam.fov * Math.PI / 360), dist = pVec.distanceTo(tVec), fit = clamp(8 / (2 * tanH * aspect * dist), 1, 2.6);
+    pVec.sub(tVec).multiplyScalar(fit).add(tVec);
+    if (!still) pVec.x += Math.sin(time * .22) * .25;
+    cam.position.copy(pVec); cam.lookAt(tVec);
+    /* geser adegan: ke kanan di laptop (teks di kiri), ke atas di HP (teks di bawah) */
+    const hero = 1 - smooth(0, .9, shown);
+    if (aspect > 1.15) cam.setViewOffset(w0, h0, -w0 * .2 * (.3 + .7 * hero), 0, w0, h0);
+    else cam.setViewOffset(w0, h0, 0, h0 * .2 * hero, w0, h0);
+    bk.position.y = .3 + (still ? 0 : Math.sin(time * .9) * .12); bk.rotation.z = still ? 0 : Math.sin(time * .6) * .04;
+    flipG.rotation.y = still ? 0 : -((time * .42) % 1) * Math.PI;
+    flip.visible = !still;
+    if (!still) { for (let n = 0; n < NM; n++) { mp[n * 3] = mb[n * 3] + Math.sin(time * .3 + n) * .25; mp[n * 3 + 1] = mb[n * 3 + 1] + Math.sin(time * .22 + n * 1.7) * .22; } mgeo.attributes.position.needsUpdate = true; }
+    renderer.render(scene, cam);
+    raf = ((!still && !document.hidden) || busy) ? requestAnimationFrame(frame) : 0; if (!raf) last = 0;
+  }
+  function request(){ if (!raf) raf = requestAnimationFrame(frame); }
+  function resize(){
+    const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
+    w0 = w; h0 = h; aspect = w / h; cam.aspect = aspect; cam.updateProjectionMatrix(); measure(); readProg(); request();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(() => { measure(); readProg(); request(); }).observe(body);
+  addEventListener('scroll', () => { readProg(); request(); }, { passive: true });
+  document.addEventListener('visibilitychange', request);
+  rmq.addEventListener('change', request);
+  bus.addEventListener('scene', () => { setTargets(); lampTar = S.on ? 1 : 0; request(); });
+  bus.addEventListener('theme', request);
+  setTargets(); vCur.set(vTar); lampTar = lampAmt = S.on ? 1 : 0;
+  look(); paintBooks(); resize(); shown = prog;
+  /* sapuan piksel di dalam halaman, tanpa membawa data ke luar */
+  const probe = document.createElement('canvas'); probe.width = 96; probe.height = 60; const pc = probe.getContext('2d', { willReadFrequently: true });
+  const grab = () => { shown = prog; vCur.set(vTar); lampAmt = lampTar; paintBooks(); frame(performance.now()); pc.drawImage(canvas, 0, 0, 96, 60); return pc.getImageData(0, 0, 96, 60).data; };
+  window.__perpus.render = grab;
+  window.__perpus.diff = async fn => { const a = grab().slice(); fn(); await new Promise(r => setTimeout(r, 150)); const b = grab(); let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return +(100 * n / (a.length / 4)).toFixed(1); };
+  window.__perpus.state = S;
+  canvas.classList.add('ready');
+} catch (e) { console.warn('Adegan 3D gagal', e); body.classList.add('no-webgl'); }
+</script>
+</body>
+</html>
