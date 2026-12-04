@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sawah · Kalender Tanam dan Pengairan Kelompok Tani (contoh)</title>
+<meta name="description" content="Sawah: contoh halaman layanan kalender tanam dan pengairan pintar untuk kelompok tani padi. Geser minggu tanam, pilih tinggi air, buka pintu air, petak sawah 3D ikut berubah. Semua nama, angka, dan jadwal fiktif.">
+<meta name="theme-color" content="#eef3e2">
+<!-- Libraries: Chakra UI v3 @chakra-ui/react 3.38.0 (MIT, membawa Ark UI/Zag.js dan Emotion) di atas React 19.2.9 (MIT) via esm.sh, tanpa build · htm 3.1.1 (Apache-2.0) · three.js 0.170.0 (MIT) · fon Bricolage Grotesque + Plus Jakarta Sans (SIL OFL 1.1) -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "react": "https://esm.sh/react@19.2.9",
+  "react/jsx-runtime": "https://esm.sh/react@19.2.9/jsx-runtime",
+  "react-dom": "https://esm.sh/react-dom@19.2.9?deps=react@19.2.9",
+  "react-dom/client": "https://esm.sh/react-dom@19.2.9/client?deps=react@19.2.9",
+  "https://esm.sh/react-dom?external=react&target=es2022": "https://esm.sh/react-dom@19.2.9?deps=react@19.2.9"
+} }
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Plus+Jakarta+Sans:wght@400..700&display=swap" rel="stylesheet">
+<script>
+  /* Tema terang bawaan; gelap hanya bila tersimpan. Tidak mengikuti prefers-color-scheme. Chakra v3 memakai kelas .dark / .light di html. */
+  (function(){var t;try{t=localStorage.getItem('sawah-theme')}catch(e){}
+  var c=document.documentElement.classList;c.remove('light','dark');c.add(t==='dark'?'dark':'light');})();
+</script>
+<style>
+  :root{--font:'Plus Jakarta Sans',system-ui,'Segoe UI',Roboto,Arial,sans-serif;--disp:'Bricolage Grotesque','Plus Jakarta Sans',system-ui,sans-serif;--acc:#2b7a3d;--line:rgba(40,90,50,.26)}
+  html.dark{--acc:#a6e07c;--line:rgba(170,220,150,.22);color-scheme:dark}
+  html.light{color-scheme:light}
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-width:thin;scrollbar-color:#7a9a6c transparent}
+  html::-webkit-scrollbar,body ::-webkit-scrollbar{width:4px;height:4px;background:transparent}
+  html::-webkit-scrollbar-thumb,body ::-webkit-scrollbar-thumb{background:#7a9a6c;border-radius:4px}
+  body{margin:0;font-family:var(--font);line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased;background:#eef3e2;color:#16281a}
+  html.dark body{background:#0b1410;color:#e3efdc}
+  code,kbd,pre,samp,button,input,select,textarea{font-family:inherit}
+  h1,h2,h3,h4{font-family:var(--disp);letter-spacing:-.012em;margin:0}
+  p{margin:0}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+  .skip{position:absolute;left:-999px;top:8px;z-index:400;background:#16281a;color:#fff;padding:8px 14px;border-radius:8px}
+  .skip:focus{left:12px}
+  section{scroll-margin-top:68px}
+  button{white-space:nowrap}
+
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity .8s}
+  #gl.ready{opacity:1}
+  .fallback{position:fixed;inset:0;z-index:0;display:none;place-items:center;padding:24px;text-align:center;background:linear-gradient(180deg,#dcebf5,#eef3e2);color:#3a5a3c}
+  html.dark .fallback{background:linear-gradient(180deg,#0b1410,#172a22);color:#b8d0b0}
+  body.no-webgl .fallback{display:grid}
+  body.no-webgl #gl{display:none}
+  #root{position:relative;z-index:1}
+  .boot{position:fixed;inset:0;display:grid;place-items:center;z-index:2;color:#3a5a3c;padding:24px;text-align:center}
+
+  .app-head{position:fixed;top:0;left:0;right:0;z-index:50;height:60px;background:color-mix(in srgb,var(--chakra-colors-bg) 78%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line)}
+  .app-head .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .head-r{display:flex;align-items:center;gap:4px}
+  .nav{display:none;gap:2px}
+  @media (min-width:768px){.nav{display:flex}}
+  .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-family:var(--disp);font-weight:800;font-size:1.5rem;white-space:nowrap}
+  .brand svg{width:32px;height:32px;color:var(--acc);flex:0 0 auto}
+  .brand small{font-family:var(--font);font-weight:500;font-size:.72rem;opacity:.7;margin-left:2px}
+  @media (max-width:520px){.brand small,.lbl-long{display:none}}
+  .tagline{display:inline-flex;width:fit-content;align-items:center;font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+  .hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:84px 0 40px}
+  .hero-col{width:min(520px,100%);display:grid;gap:14px}
+  .hero h1{font-size:clamp(2.3rem,4.4vw,3.7rem);line-height:1.04;font-weight:800}
+  .lead{font-size:1.04rem;opacity:.86}
+  @media (max-width:900px){.hero{align-items:flex-end;padding-top:76px}.hero-col{width:100%;margin-top:42svh}}
+  .grp{display:grid;gap:8px;margin-top:14px}
+  .lbl{font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.8}
+  .readout{margin-top:14px;font-size:.88rem;opacity:.9}
+  .readout b{font-weight:700}
+  .pane-in{padding:20px 22px}
+  .sec{padding:clamp(56px,9vw,110px) 0}
+  .sec-head{display:grid;gap:8px;max-width:680px;margin-bottom:22px;padding:22px 24px;width:fit-content}
+  .sec-head h2{font-size:clamp(1.9rem,3.8vw,3rem);line-height:1.08;font-weight:800}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .grid3>*{min-width:0}
+  @media (max-width:900px){.grid3{grid-template-columns:minmax(0,1fr)}}
+  .petak{display:flex;flex-direction:column;gap:8px;height:100%}
+  .petak h3{font-size:1.25rem;font-weight:800}
+  .petak .meta{font-size:.88rem;opacity:.8}
+  .petak .row-b{margin-top:auto;padding-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+  .stat b{display:block;font-family:var(--disp);font-size:clamp(2rem,3.4vw,2.8rem);line-height:1.05;color:var(--acc);font-variant-numeric:tabular-nums;font-weight:800}
+  .stat span{font-size:.92rem;opacity:.85}
+  .lg{display:inline}.sm{display:none}
+  @media (max-width:560px){.lg{display:none}.sm{display:inline}}
+  .tab-body{display:grid;gap:10px;padding-top:14px}
+  .tab-body ul{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:.95rem}
+  .tabscroll{overflow-x:auto;max-width:100%}
+  .cta{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;padding:28px}
+  .cta h2{font-size:clamp(1.8rem,3.4vw,2.7rem);line-height:1.1;font-weight:800}
+  .cta .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+  @media (max-width:820px){.cta{grid-template-columns:minmax(0,1fr)}.cta .acts{justify-content:flex-start}}
+  .site-footer{position:relative;z-index:1;padding:36px 0 28px;margin-top:20px;background:color-mix(in srgb,var(--chakra-colors-bg) 92%,transparent);border-top:1px solid var(--line);font-size:.9rem}
+  .foot{display:flex;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+  .foot a{color:inherit;text-decoration:none;margin-right:16px}
+  .foot a:hover{color:var(--acc)}
+  .stepbody{font-size:.95rem;opacity:.92;padding:10px 0 4px;display:grid;gap:8px;max-width:640px}
+  .need{display:grid;gap:4px;font-size:.86rem}
+
+  @keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .masuk{animation:naik .75s cubic-bezier(.2,.7,.2,1) both}
+  .masuk.d2{animation-delay:.12s}.masuk.d3{animation-delay:.24s}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .masuk,.masuk.d2,.masuk.d3{animation:none}
+    [class*="chakra-dialog"],[data-scope="dialog"]{animation:none !important}
+    *{transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<canvas id="gl" role="img" aria-label="Adegan 3D: petak sawah bertingkat berisi air yang memantulkan langit pagi, padi yang tumbuh dari hijau sampai keemasan, saluran air, dan pintu air kecil"></canvas>
+<div class="fallback">Adegan 3D butuh WebGL. Peramban ini tidak menyediakannya, tetapi seluruh isi halaman tetap bisa dibaca.</div>
+<div id="root"><p class="boot">Memuat komponen Chakra UI...</p></div>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+const root = document.documentElement;
+const isDark = () => root.classList.contains('dark');
+
+/* Jembatan keadaan: kontrol Chakra menulis ke sini, adegan 3D membaca. level 0 kering, 1 basah, 2 tergenang */
+const K = window.__sawah = { st: { week: 6, level: 1, open: true }, bus: new EventTarget() };
+K.set = patch => { Object.assign(K.st, patch); K.bus.dispatchEvent(new Event('sawah')); };
+const mounted = new Promise(r => { K.onMount = r; });
+
+/* ---------- React + Chakra UI v3 (ESM dari esm.sh, versi dipin, satu salinan React dan Emotion) ---------- */
+let R, RD, C, htmM;
+try {
+  [R, RD, C, htmM] = await Promise.all([
+    import('react'),
+    import('react-dom/client'),
+    import('https://esm.sh/@chakra-ui/react@3.38.0?bundle&external=react,react-dom'),
+    import('https://esm.sh/htm@3.1.1')
+  ]);
+} catch (e) {
+  console.warn('Chakra gagal dimuat', e);
+  $('#root').innerHTML = '<p class="boot">Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>';
+  throw e;
+}
+const h = R.createElement, html = (htmM.default || htmM).bind(h);
+const { useState, useEffect, useRef } = R;
+const { ChakraProvider, createSystem, defaultConfig, defineConfig, Portal, Button, IconButton, CloseButton, SegmentGroup, Slider, Tabs, Card, Badge, Steps, Input, NumberInput, Switch, Dialog, Progress, Field, HStack, Text } = C;
+
+const SANS = "'Plus Jakarta Sans', system-ui, 'Segoe UI', Roboto, Arial, sans-serif";
+const system = createSystem(defaultConfig, defineConfig({
+  theme: { tokens: { fonts: {
+    heading: { value: "'Bricolage Grotesque', " + SANS },
+    body: { value: SANS },
+    mono: { value: SANS }
+  } } }
+}));
+const pane = { bg: 'bg/82', backdropFilter: 'blur(12px) saturate(1.2)', borderWidth: '1px', borderColor: 'border', borderRadius: '2xl' };
+
+const useMq = q => {
+  const [m, setM] = useState(() => matchMedia(q).matches);
+  useEffect(() => { const mm = matchMedia(q), f = () => setM(mm.matches); mm.addEventListener('change', f); f(); return () => mm.removeEventListener('change', f); }, [q]);
+  return m;
+};
+
+const LEVELS = [{ value: '0', label: 'Kering' }, { value: '1', label: 'Basah' }, { value: '2', label: 'Tergenang' }];
+const CM = [0, 3, 10];
+const depthCm = (level, open) => Math.round(CM[level] * (open ? 1 : .3) * 10) / 10;
+const FASE = [
+  { t: 'Tanam pindah', w0: 0, w: 'Minggu 0 sampai 1', need: 3, d: 'Bibit umur 18 hari dipindah ke petak berlumpur.', isi: 'Air hanya setinggi 2 sampai 3 cm supaya bibit muda tidak hanyut dan tidak kering. Pintu air dibuka pendek tiap pagi.' },
+  { t: 'Anakan', w0: 2, w: 'Minggu 2 sampai 6', need: 4, d: 'Rumpun melebar, tunas baru bermunculan.', isi: 'Genangan 3 sampai 5 cm menekan gulma. Jadwal pupuk susulan pertama jatuh di minggu ketiga, pengairan digilir antar petak.' },
+  { t: 'Bunting', w0: 7, w: 'Minggu 7 sampai 10', need: 7, d: 'Malai terbentuk di dalam batang.', isi: 'Fase paling haus. Petak dijaga tergenang 5 sampai 7 cm, dan peringatan kekeringan dikirim bila genangan turun di bawah 3 cm.' },
+  { t: 'Pengisian', w0: 11, w: 'Minggu 11 sampai 14', need: 4, d: 'Bulir terisi dan mulai menguning.', isi: 'Air dikurangi bertahap. Tinggi genangan 3 sampai 4 cm cukup, lalu petak dikeringkan perlahan menjelang panen.' },
+  { t: 'Panen', w0: 15, w: 'Minggu 15 sampai 16', need: 0, d: 'Petak dikeringkan, bulir keemasan.', isi: 'Pintu air ditutup sepuluh hari sebelum arit turun. Tanah yang cukup kering memudahkan mesin potong masuk.' }
+];
+const faseOf = w => { let k = 0; FASE.forEach((f, i) => { if (w >= f.w0) k = i; }); return k; };
+const sisa = w => Math.max(0, (16 - w) * 7 + 4);
+
+const PETAK = [
+  { n: 'Petak Randu', luas: '0,8 ha', faktor: 1, ket: 'Dekat saluran utama, air datang paling cepat.' },
+  { n: 'Petak Wuni', luas: '1,2 ha', faktor: .8, ket: 'Di tengah, mendapat giliran kedua.' },
+  { n: 'Petak Jati', luas: '0,6 ha', faktor: .55, ket: 'Paling ujung, sering kekurangan saat musim kering.' }
+];
+
+const Ikon = { moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1m0-14.2-2.1 2.1m-10 10-2.1 2.1' };
+const Svg = ({ d }) => html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${d}/></svg>`;
+
+function Tema(){
+  const [gelap, setGelap] = useState(isDark());
+  const ganti = () => {
+    const n = !isDark(); root.classList.remove('light', 'dark'); root.classList.add(n ? 'dark' : 'light');
+    try { localStorage.setItem('sawah-theme', n ? 'dark' : 'light'); } catch (e) {}
+    setGelap(n);
+  };
+  return html`<${IconButton} variant="ghost" size="md" aria-label=${gelap ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'} onClick=${ganti}><${Svg} d=${gelap ? Ikon.sun : Ikon.moon}/><//>`;
+}
+
+function Konten(){
+  const [s, setS] = useState(K.st);
+  const [buka, setBuka] = useState(false);
+  const [form, setForm] = useState({ petak: '', nama: '', ha: 2, wa: true, selesai: false });
+  const trig = useRef(null);
+  const sempit = useMq('(max-width: 640px)');
+  const ubah = patch => setS(o => ({ ...o, ...patch }));
+  useEffect(() => { K.set(s); }, [s]);
+  useEffect(() => { K.onMount(); }, []);
+  const bukaForm = (petak, e) => { trig.current = e && e.currentTarget; setForm({ petak: petak || '', nama: '', ha: 2, wa: true, selesai: false }); setBuka(true); };
+  const fi = faseOf(s.week), fase = FASE[fi], cm = depthCm(s.level, s.open);
+  const cukup = f => fase.need ? clamp(Math.round(cm * f / fase.need * 100), 0, 100) : (cm === 0 ? 100 : clamp(100 - cm * 12, 10, 100));
+  const status = v => v >= 80 ? ['Cukup', 'green'] : v >= 45 ? ['Mulai kurang', 'orange'] : ['Kekurangan', 'red'];
+
+  return html`<div>
+    <header className="app-head"><div className="wrap">
+      <a className="brand" href="#top" aria-label="Sawah, ke atas">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/><path d="M16 6c-4 5-6 8.4-6 11.2a6 6 0 0 0 12 0C22 14.400 20 11 16 6z" fill="#fff"/><path d="M12.500 18c1.800 2.200 5.200 2.200 7 0" fill="none" stroke="#2b7a3d" stroke-width="1.600" stroke-linecap="round"/></svg>
+        <span>Sawah<small>Kalender tanam dan air</small></span>
+      </a>
+      <div className="head-r">
+        <nav className="nav" aria-label="Bagian halaman">
+          <${Button} asChild variant="ghost" size="sm"><a href="#fase">Kalender</a><//>
+          <${Button} asChild variant="ghost" size="sm"><a href="#air">Jadwal air</a><//>
+          <${Button} asChild variant="ghost" size="sm"><a href="#cuaca">Cuaca</a><//>
+        </nav>
+        <${Tema}/>
+        <${Button} colorPalette="green" size="sm" onClick=${e => bukaForm('', e)}><span>Daftar<span className="lbl-long">kan kelompok</span></span><//>
+      </div>
+    </div></header>
+
+    <main id="main">
+      <section className="hero" id="top">
+        <div className="wrap"><div className="hero-col">
+          <div className="pane-in masuk" style=${{ display: 'grid', gap: 12, background: 'color-mix(in srgb,var(--chakra-colors-bg) 82%,transparent)', backdropFilter: 'blur(12px) saturate(1.2)', border: '1px solid var(--line)', borderRadius: 24 }}>
+            <span className="tagline">Contoh: layanan dan kelompok tani fiktif</span>
+            <h1>Air datang tepat waktu, padi tumbuh tanpa tebakan.</h1>
+            <p className="lead">Sawah adalah layanan kalender tanam, jadwal air, dan peringatan cuaca untuk kelompok tani padi. Geser minggu tanam, pilih tinggi air, atau buka pintu air di bawah, petak di belakang ikut berubah.</p>
+            <${HStack} gap="2.5" wrap="wrap">
+              <${Button} asChild colorPalette="green" size="md"><a href="#fase">Lihat kalender</a><//>
+              <${Button} asChild variant="outline" size="md"><a href="#air">Jadwal air</a><//>
+            <//>
+          </div>
+          <${Card.Root} ...${pane} className="masuk d3" aria-label="Atur petak contoh">
+            <${Card.Body} gap="0" p="5">
+              <${Text} fontWeight="700" fontSize="sm">Atur petak contoh<//>
+              <div className="grp">
+                <span className="lbl">Minggu tanam <b className="num">${s.week}</b> · ${fase.t}</span>
+                <${Slider.Root} min=${0} max=${16} step=${1} value=${[s.week]} onValueChange=${e => ubah({ week: e.value[0] })} aria-label=${['Minggu tanam']} colorPalette="green" mb="6" mt="1">
+                  <${Slider.Control}><${Slider.Track}><${Slider.Range}/><//><${Slider.Thumb} index=${0}><${Slider.HiddenInput}/><//>
+                    <${Slider.MarkerGroup}><${Slider.Marker} value=${0}>0<//><${Slider.Marker} value=${8}>8<//><${Slider.Marker} value=${16}>16<//><//>
+                  <//>
+                <//>
+              </div>
+              <div className="grp">
+                <span className="lbl" id="lblAir">Tinggi air petak</span>
+                <${SegmentGroup.Root} value=${String(s.level)} onValueChange=${e => ubah({ level: Number(e.value) })} aria-labelledby="lblAir" width="full" size="sm">
+                  <${SegmentGroup.Indicator}/>
+                  <${SegmentGroup.Items} items=${LEVELS} flex="1" justifyContent="center"/>
+                <//>
+              </div>
+              <div className="grp">
+                <${Switch.Root} checked=${s.open} onCheckedChange=${e => ubah({ open: e.checked })} colorPalette="green">
+                  <${Switch.HiddenInput}/><${Switch.Control}><${Switch.Thumb}/><//><${Switch.Label}>Pintu air utama ${s.open ? 'terbuka' : 'tertutup'}<//>
+                <//>
+              </div>
+              <p className="readout" aria-live="polite">Fase <b>${fase.t.toLowerCase()}</b>, genangan sekitar <b className="num">${cm} cm</b>, ${s.week >= 16 ? 'siap panen' : html`perkiraan panen <b className="num">${sisa(s.week)} hari</b> lagi`} (angka contoh).</p>
+            <//>
+          <//>
+        </div></div>
+      </section>
+
+      <section className="sec" id="fase">
+        <div className="wrap">
+          <div className="sec-head" style=${{ background: 'color-mix(in srgb,var(--chakra-colors-bg) 82%,transparent)', backdropFilter: 'blur(12px)', border: '1px solid var(--line)', borderRadius: 24 }}><span className="tagline">Kalender tanam</span><h2>Lima fase dari bibit sampai panen.</h2><${Text} fontSize="sm" color="fg.muted">Klik fasenya, minggu tanam di adegan ikut pindah ke awal fase itu. Angka kebutuhan air hanya contoh dari satu kelompok fiktif.<//></div>
+          <${Card.Root} ...${pane}>
+            <${Card.Body} p="6">
+              <${Steps.Root} count=${FASE.length} step=${fi} onStepChange=${e => ubah({ week: FASE[e.step].w0 })} orientation=${sempit ? 'vertical' : 'horizontal'} linear=${false} colorPalette="green" size=${sempit ? 'sm' : 'md'}>
+                <${Steps.List}>
+                  ${FASE.map((f, i) => html`<${Steps.Item} key=${f.t} index=${i} title=${f.t}>
+                    <${Steps.Trigger}><${Steps.Indicator}/><div><${Steps.Title}>${f.t}<//><${Steps.Description}>${f.w}<//></div><//>
+                    <${Steps.Separator}/>
+                  <//>`)}
+                <//>
+                ${FASE.map((f, i) => html`<${Steps.Content} key=${f.t} index=${i}>
+                  <div className="stepbody"><${Text} fontWeight="600">${f.d}<//><${Text}>${f.isi}<//>
+                    <div className="need"><span>Kebutuhan air fase ini: <b className="num">${f.need ? f.need + ' cm' : 'kering'}</b></span>
+                    <${Progress.Root} value=${f.need ? f.need * 12 : 0} max=${100} colorPalette="blue" size="sm"><${Progress.Track}><${Progress.Range}/><//><//></div>
+                  </div>
+                <//>`)}
+              <//>
+            <//>
+          <//>
+        </div>
+      </section>
+
+      <section className="sec" id="air">
+        <div className="wrap">
+          <div className="sec-head" style=${{ background: 'color-mix(in srgb,var(--chakra-colors-bg) 82%,transparent)', backdropFilter: 'blur(12px)', border: '1px solid var(--line)', borderRadius: 24 }}><span className="tagline">Jadwal air</span><h2>Tiga petak, satu saluran, giliran adil.</h2><${Text} fontSize="sm" color="fg.muted">Bar kecukupan mengikuti tinggi air dan fase yang Anda pilih di atas. Petak ujung saluran paling dulu kekurangan.<//></div>
+          <div className="grid3">
+            ${PETAK.map(p => { const v = cukup(p.faktor), [lbl, col] = status(v); return html`<${Card.Root} key=${p.n} ...${pane}>
+              <${Card.Body} p="5"><div className="petak">
+                <${HStack} gap="2"><${Badge} colorPalette=${col} variant="subtle">${lbl}<//><${Badge} variant="outline" className="num">${p.luas}<//><//>
+                <h3>${p.n}</h3>
+                <p className="meta">${p.ket}</p>
+                <div className="need"><span>Kecukupan air <b className="num">${v}%</b></span>
+                  <${Progress.Root} value=${v} max=${100} colorPalette=${col} size="md"><${Progress.Track}><${Progress.Range}/><//><//></div>
+                <div className="row-b"><${Button} size="xs" variant="outline" onClick=${e => bukaForm(p.n, e)}>Atur jadwal<//></div>
+              </div><//>
+            <//>`; })}
+          </div>
+        </div>
+      </section>
+
+      <section className="sec" id="cuaca">
+        <div className="wrap">
+          <${Card.Root} ...${pane}>
+            <${Card.Body} p="6">
+              <div className="sec-head" style=${{ padding: 0, marginBottom: 10 }}><span className="tagline">Peringatan cuaca</span><h2>Kabar hujan sebelum pintu dibuka.</h2></div>
+              <${Tabs.Root} defaultValue="ini" variant="enclosed" colorPalette="green" fitted>
+                <div className="tabscroll"><${Tabs.List}>
+                  <${Tabs.Trigger} value="ini">Hari ini<//>
+                  <${Tabs.Trigger} value="besok">Besok<//>
+                  <${Tabs.Trigger} value="pekan"><span className="lg">Pekan ini</span><span className="sm">Pekan<//>
+                <//></div>
+                <${Tabs.Content} value="ini"><div className="tab-body"><${HStack} gap="2" wrap="wrap"><${Badge} colorPalette="green">Aman<//><${Badge} variant="outline">Cerah berawan<//><//><${Text}>Tidak ada hujan sampai sore. Pintu air dibuka pukul 06.00 selama 90 menit, lalu ditutup agar petak ujung tidak kebanjiran.<//><ul><li>Angin pelan, aman untuk menyemprot</li><li>Suhu 24 sampai 32 derajat, angka contoh</li><li>Petak Jati dapat giliran terakhir</li></ul><//><//>
+                <${Tabs.Content} value="besok"><div className="tab-body"><${HStack} gap="2" wrap="wrap"><${Badge} colorPalette="orange">Waspada<//><${Badge} variant="outline">Hujan deras sore<//><//><${Text}>Perkiraan hujan lebat pukul 15.00 sampai 18.00. Pintu air sebaiknya ditutup mulai siang, dan saluran pembuang dicek pagi harinya.<//><ul><li>Tunda pemupukan susulan satu hari</li><li>Curah hujan 40 sampai 60 mm, angka contoh</li><li>Peringatan dikirim pukul 11.00 ke ketua kelompok</li></ul><//><//>
+                <${Tabs.Content} value="pekan"><div className="tab-body"><${HStack} gap="2" wrap="wrap"><${Badge} colorPalette="blue">Pantau<//><${Badge} variant="outline">Peralihan musim<//><//><${Text}>Hujan mulai rutin di akhir pekan. Kelompok disarankan memajukan jadwal pengeringan petak yang sudah memasuki fase panen.<//><ul><li>Tiga hari hujan, dua hari cerah, dua hari berawan</li><li>Kelembapan tinggi, awasi serangan wereng</li><li>Jadwal air disusun ulang otomatis tiap Minggu malam</li></ul><//><//>
+              <//>
+              <div className="grid3" style=${{ marginTop: 22 }}>
+                <div className="stat"><b className="num">42</b><span>anggota kelompok, rata-rata 0,9 hektare</span></div>
+                <div className="stat"><b className="num">36 ha</b><span>luas sawah yang dipantau, angka contoh</span></div>
+                <div className="stat"><b className="num">18%</b><span>air irigasi terhemat per musim, angka contoh</span></div>
+              </div>
+            <//>
+          <//>
+        </div>
+      </section>
+
+      <section className="sec" id="gabung">
+        <div className="wrap">
+          <${Card.Root} ...${pane}><${Card.Body} p="0"><div className="cta">
+            <div><h2>Daftarkan kelompok, mulai dari satu petak.</h2><${Text} mt="2">Kalender dan jadwal air disusun dari data petak Anda. Formulir di sini contoh dan tidak mengirim data ke mana pun.<//></div>
+            <div className="acts"><${Button} colorPalette="green" size="md" onClick=${e => bukaForm('', e)}>Daftarkan kelompok contoh<//><${Button} asChild variant="outline" size="md"><a href="#air">Lihat jadwal air</a><//></div>
+          </div><//><//>
+        </div>
+      </section>
+    </main>
+    <footer className="site-footer">
+      <div className="wrap foot">
+        <div><b>Sawah</b> · template contoh, layanan dan kelompok tani fiktif.</div>
+        <div><a href="#fase">Kalender</a><a href="#air">Jadwal air</a><a href="#cuaca">Cuaca</a></div>
+        <${Text} fontSize="sm" color="fg.muted">UI: Chakra UI 3.38.0 (MIT) di atas React 19 · 3D: three.js 0.170.0 (MIT)<//>
+      </div>
+    </footer>
+
+    <${Dialog.Root} open=${buka} onOpenChange=${e => setBuka(e.open)} placement="center" scrollBehavior="inside" finalFocusEl=${() => trig.current}>
+      <${Portal}>
+        <${Dialog.Backdrop}/>
+        <${Dialog.Positioner}>
+          <${Dialog.Content} maxH="94dvh" mx="3">
+            <${Dialog.Header}><${Dialog.Title}>${form.selesai ? 'Pendaftaran dicatat' : 'Daftarkan kelompok (contoh)'}<//><//>
+            <${Dialog.Body}>
+              ${form.selesai
+                ? html`<${Text}>Pendaftaran contoh untuk <b>${form.nama || 'kelompok tani'}</b>${form.petak ? ', mulai dari ' + form.petak : ''}, seluas ${form.ha} hektare, sudah dicatat. Tidak ada data yang dikirim.<//>`
+                : html`<form id="fdaftar" onSubmit=${e => { e.preventDefault(); setForm(o => ({ ...o, selesai: true })); }} style=${{ display: 'grid', gap: 14 }}>
+                    <${Text} fontSize="sm" color="fg.muted">Data tidak dikirim. Formulir ini hanya memperlihatkan komponen Chakra UI.<//>
+                    <${Field.Root}><${Field.Label}>Nama kelompok tani<//><${Input} value=${form.nama} onChange=${e => { const v = e.currentTarget.value; setForm(o => ({ ...o, nama: v })); }} placeholder="Mis. Sumber Rejeki" data-autofocus/><//>
+                    <${Field.Root}><${Field.Label}>Petak awal<//><${Input} value=${form.petak} onChange=${e => { const v = e.currentTarget.value; setForm(o => ({ ...o, petak: v })); }} placeholder="Mis. Petak Randu"/><//>
+                    <${Field.Root}><${Field.Label}>Luas sawah (hektare)<//>
+                      <${NumberInput.Root} min=${1} max=${200} value=${String(form.ha)} onValueChange=${e => setForm(o => ({ ...o, ha: Number(e.value) || 1 }))} width="full"><${NumberInput.Control}/><${NumberInput.Input}/><//>
+                    <//>
+                    <${Switch.Root} checked=${form.wa} onCheckedChange=${e => setForm(o => ({ ...o, wa: e.checked }))} colorPalette="green"><${Switch.HiddenInput}/><${Switch.Control}><${Switch.Thumb}/><//><${Switch.Label}>Kirim peringatan cuaca lewat pesan singkat<//><//>
+                  </form>`}
+            <//>
+            <${Dialog.Footer}>
+              ${form.selesai
+                ? html`<${Dialog.ActionTrigger} asChild><${Button} colorPalette="green">Tutup<//><//>`
+                : html`<${Dialog.ActionTrigger} asChild><${Button} variant="outline">Batal<//><//><${Button} type="submit" form="fdaftar" colorPalette="green">Kirim contoh<//>`}
+            <//>
+            <${Dialog.CloseTrigger} asChild><${CloseButton} size="sm" aria-label="Tutup"/><//>
+          <//>
+        <//>
+      <//>
+    <//>
+  </div>`;
+}
+
+function App(){
+  return html`<${ChakraProvider} value=${system}><${Konten}/><//>`;
+}
+RD.createRoot($('#root')).render(h(App));
+await mounted;
+await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+/* ---------- three.js ---------- */
+let THREE = null;
+try {
+  const c = document.createElement('canvas');
+  if (c.getContext('webgl2') || c.getContext('webgl')) THREE = await import('three');
+} catch (e) { console.warn('three.js tidak dimuat', e); }
+if (!THREE) document.body.classList.add('no-webgl');
+
+if (THREE) try {
+  const canvas = $('#gl');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, 1, .1, 400);
+  const st = K.st, Col = hx => new THREE.Color(hx);
+  const rnd = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const flat = (hex, extra = {}) => new THREE.MeshStandardMaterial({ color: hex, roughness: 1, flatShading: true, ...extra });
+
+  /* langit equirect: latar sekaligus peta pantulan untuk air */
+  const skyC = document.createElement('canvas'); skyC.width = 1024; skyC.height = 512;
+  const skyX = skyC.getContext('2d');
+  const skyT = new THREE.CanvasTexture(skyC); skyT.colorSpace = THREE.SRGBColorSpace; skyT.mapping = THREE.EquirectangularReflectionMapping;
+  scene.background = skyT;
+  const pm = new THREE.PMREMGenerator(renderer); let envRT = null;
+  scene.environmentIntensity = .55;
+  scene.fog = new THREE.Fog(0xffffff, 40, 120);
+
+  /* ---- bentuk petak: kontur bergelombang mengikuti lereng ---- */
+  const NT = 5, BOT = -.8, STEPZ = 3.4, STEPY = .7, CH_X = -9.2;
+  const topY = i => .2 + i * STEPY, zOf = i => -i * STEPZ, cxOf = i => [0, -.5, .4, -.3, .2][i], halfW = i => 7.4 - i * .25, halfD = 1.5;
+  const contour = (i, inset) => {
+    const a = halfW(i) - inset, b = halfD - inset * .8, pts = [];
+    for (let k = 0; k < 72; k++) {
+      const th = k / 72 * Math.PI * 2, c = Math.cos(th), s = Math.sin(th);
+      const x = a * Math.sign(c) * Math.abs(c) ** .3;
+      pts.push([x, b * Math.sign(s) * Math.abs(s) ** .5 + .3 * Math.sin(x * .45 + i * 1.7)]);
+    }
+    return pts;
+  };
+  const V2 = pts => pts.map(([x, z]) => new THREE.Vector2(x, -z));
+  const inside = (pts, x, z) => { let c = false; for (let a = 0, b = pts.length - 1; a < pts.length; b = a++) { const [xa, za] = pts[a], [xb, zb] = pts[b]; if ((za > z) !== (zb > z) && x < (xb - xa) * (z - za) / (zb - za) + xa) c = !c; } return c; };
+
+  /* ---- bahan ---- */
+  const wallMat = flat(0x7d5d3c), bundMat = flat(0x6f8a3a);
+  const soilC = document.createElement('canvas'); soilC.width = soilC.height = 256;
+  const soilX = soilC.getContext('2d'), soilT = new THREE.CanvasTexture(soilC); soilT.colorSpace = THREE.SRGBColorSpace; soilT.wrapS = soilT.wrapT = THREE.RepeatWrapping; soilT.repeat.set(.16, .16); soilT.anisotropy = 4;
+  const soilMat = new THREE.MeshStandardMaterial({ map: soilT, roughness: 1 });
+  const waterMat = new THREE.MeshStandardMaterial({ color: 0xa6d2ee, metalness: 1, roughness: .03, transparent: true, envMapIntensity: 1.7 });
+  const flowC = document.createElement('canvas'); flowC.width = 32; flowC.height = 128;
+  { const f = flowC.getContext('2d'); f.fillStyle = '#6fb6dc'; f.fillRect(0, 0, 32, 128); f.fillStyle = '#d6f0fb'; for (let i = 0; i < 9; i++) { f.globalAlpha = .55; f.fillRect(0, (i * 14 + rnd() * 6) % 128, 32, 3 + rnd() * 3); } f.globalAlpha = 1; }
+  const flowT = new THREE.CanvasTexture(flowC); flowT.colorSpace = THREE.SRGBColorSpace; flowT.wrapS = flowT.wrapT = THREE.RepeatWrapping; flowT.repeat.set(1, 2);
+  const flowMat = new THREE.MeshStandardMaterial({ map: flowT, roughness: .25, metalness: .25, emissive: 0x0c3552, emissiveIntensity: .35 });
+  const bedMat = flat(0x4a3826);
+
+  /* ---- tanah dasar dan latar ---- */
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(400, 300), flat(0x6f8f3a)); ground.rotation.x = -Math.PI / 2; ground.position.set(0, BOT, -40); scene.add(ground);
+  const hillMat = flat(0x4f7d3a), farMat = flat(0x7c98ae), volMat = flat(0x6f88a2);
+  [[-38, 5, 16, -26], [40, 6, 16, -28], [0, 7, 44, -64], [-70, 9, 22, -60]].forEach(([x, hh, r, z]) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 3), hillMat); m.scale.set(r, hh, r * .7); m.position.set(x, BOT, z); scene.add(m); });
+  const vol = new THREE.Mesh(new THREE.ConeGeometry(22, 30, 8), volMat); vol.position.set(26, BOT + 15, -86); scene.add(vol);
+  const vol2 = new THREE.Mesh(new THREE.ConeGeometry(16, 20, 7), farMat); vol2.position.set(-34, BOT + 10, -96); scene.add(vol2);
+
+  /* ---- petak berundak ---- */
+  const pads = [];
+  for (let i = 0; i < NT; i++) {
+    const g = new THREE.Group(); g.position.set(cxOf(i), 0, zOf(i)); scene.add(g);
+    const outer = contour(i, 0), inner = contour(i, .38), rice = contour(i, .75);
+    const slabG = new THREE.ExtrudeGeometry(new THREE.Shape(V2(outer)), { depth: topY(i) - BOT, bevelEnabled: false, curveSegments: 1 }); slabG.rotateX(-Math.PI / 2);
+    const slab = new THREE.Mesh(slabG, [bundMat, wallMat]); slab.position.y = BOT; g.add(slab);
+    const rs = new THREE.Shape(V2(outer)); rs.holes.push(new THREE.Path(V2(inner)));
+    const ringG = new THREE.ExtrudeGeometry(rs, { depth: .22, bevelEnabled: false, curveSegments: 1 }); ringG.rotateX(-Math.PI / 2);
+    const ring = new THREE.Mesh(ringG, bundMat); ring.position.y = topY(i); g.add(ring);
+    const poolG = new THREE.ShapeGeometry(new THREE.Shape(V2(inner))); poolG.rotateX(-Math.PI / 2);
+    const pool = new THREE.Mesh(poolG, soilMat); pool.position.y = topY(i) + .03; g.add(pool);
+    const water = new THREE.Mesh(poolG, waterMat); water.position.y = topY(i) + .06; g.add(water);
+    pads.push({ g, water, rice });
+  }
+
+  /* ---- padi: rumpun berisi beberapa helai, tumbuh dan menguning sesuai minggu ---- */
+  const blades = [];
+  pads.forEach((p, i) => {
+    const sx = .46, sz = .42;
+    for (let x = -halfW(i); x <= halfW(i); x += sx) for (let z = -halfD; z <= halfD; z += sz) {
+      const jx = (rnd() - .5) * .14, jz = (rnd() - .5) * .14;
+      if (!inside(p.rice, x + jx, z + jz)) continue;
+      for (let b = 0; b < 4; b++) {
+        const ang = rnd() * 6.283;
+        blades.push({ x: cxOf(i) + x + jx + Math.cos(ang) * .1, y: topY(i) + .03, z: zOf(i) + z + jz + Math.sin(ang) * .1, ry: rnd() * 6.283, lx: rnd() - .5, lz: rnd() - .5, hs: .78 + rnd() * .44, cj: .88 + rnd() * .24, sw: rnd() });
+      }
+    }
+  });
+  const bladeG = new THREE.ConeGeometry(.055, 1, 4, 1); bladeG.translate(0, .5, 0);
+  const riceM = new THREE.InstancedMesh(bladeG, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .75, flatShading: true }), blades.length);
+  const headG = new THREE.SphereGeometry(.07, 5, 4); headG.scale(1, 2.6, 1);
+  const headM = new THREE.InstancedMesh(headG, new THREE.MeshStandardMaterial({ color: 0xe2b43a, roughness: .6, flatShading: true }), blades.length);
+  riceM.frustumCulled = headM.frustumCulled = false;
+  scene.add(riceM, headM);
+  const RSTOP = [[0, '#a9d85c'], [3, '#8ccc48'], [6, '#4aa83a'], [9, '#3f9a35'], [11, '#8dbb3a'], [13, '#d4b23a'], [15, '#e2b234'], [16, '#cf9a28']].map(([w, c]) => [w, Col(c)]);
+  const riceCol = (w, out) => { let k = 0; while (k < RSTOP.length - 2 && w > RSTOP[k + 1][0]) k++; const [w0, c0] = RSTOP[k], [w1, c1] = RSTOP[k + 1]; return out.copy(c0).lerp(c1, clamp((w - w0) / (w1 - w0), 0, 1)); };
+  const o3 = new THREE.Object3D(), tmp = new THREE.Color(), straw = Col('#b8a050'), tip = new THREE.Vector3();
+  function growRice(){
+    const w = st.week, ht = .14 + .8 * smooth(0, 11, w), m = smooth(10, 15, w), stress = st.level === 0 ? .55 : (!st.open && st.level === 1 ? .2 : 0);
+    const base = riceCol(w, new THREE.Color());
+    for (let i = 0; i < blades.length; i++) {
+      const b = blades[i], lean = .1 + .22 * Math.abs(b.lx) + m * .38;
+      o3.position.set(b.x, b.y, b.z); o3.rotation.set(b.lx * lean * 2, b.ry, b.lz * lean * 2); o3.scale.set(1, ht * b.hs * (1 - stress * .25), 1); o3.updateMatrix();
+      riceM.setMatrixAt(i, o3.matrix);
+      tmp.copy(base).multiplyScalar(b.cj).lerp(straw, stress); riceM.setColorAt(i, tmp);
+      tip.set(0, 1, 0).applyMatrix4(o3.matrix);
+      o3.position.copy(tip); o3.rotation.set(b.lx * lean * 2 + b.lz * m * .5, b.ry, b.lz * lean * 2 - b.lx * m * .5); const hs = m * (.6 + .6 * b.sw); o3.scale.set(hs, hs, hs); o3.updateMatrix();
+      headM.setMatrixAt(i, o3.matrix);
+    }
+    riceM.instanceMatrix.needsUpdate = true; riceM.instanceColor.needsUpdate = true; headM.instanceMatrix.needsUpdate = true;
+  }
+
+  /* ---- tanah petak dan tinggi air ---- */
+  function paintSoil(){
+    const L = st.level; soilX.fillStyle = ['#b89c64', '#5b4129', '#33261a'][L]; soilX.fillRect(0, 0, 256, 256);
+    if (L === 0) { soilX.strokeStyle = 'rgba(78,54,26,.8)'; soilX.lineWidth = 1.6; for (let i = 0; i < 46; i++) { let x = rnd() * 256, y = rnd() * 256; soilX.beginPath(); soilX.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (rnd() - .5) * 60; y += (rnd() - .5) * 60; soilX.lineTo(x, y); } soilX.stroke(); } }
+    else { soilX.fillStyle = L === 1 ? 'rgba(160,125,85,.22)' : 'rgba(90,70,50,.25)'; for (let i = 0; i < 260; i++) { soilX.beginPath(); soilX.ellipse(rnd() * 256, rnd() * 256, 2 + rnd() * 5, 1.5 + rnd() * 3, rnd() * 3, 0, 7); soilX.fill(); } }
+    soilT.needsUpdate = true;
+  }
+  function applyWater(){
+    const d = [0, .06, .17][st.level] * (st.open ? 1 : .3);
+    pads.forEach((p, i) => { p.water.visible = d > .012; p.water.position.y = topY(i) + .03 + d; });
+    waterMat.opacity = st.level === 1 ? .8 : .97;
+  }
+
+  /* ---- saluran, talang bambu, pintu air ---- */
+  const wood = flat(0x8a6a44), bamboo = flat(0xc0a850);
+  const flowMeshes = [];
+  const chMesh = (w, len, y, x, z, mat, rx = -Math.PI / 2) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, len), mat); m.rotation.x = rx; m.position.set(x, y, z); scene.add(m); return m; };
+  for (let i = 0; i < NT; i++) {
+    const L = 2.8, z = zOf(i), y = topY(i);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(1.3, y - BOT, L), [bundMat, bundMat, bundMat, bundMat, bundMat, bundMat]); box.position.set(CH_X, BOT + (y - BOT) / 2, z); scene.add(box);
+    chMesh(.74, L, y + .01, CH_X, z, bedMat);
+    flowMeshes.push(chMesh(.62, L, y + .05, CH_X, z, flowMat));
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, 2.4, 8), bamboo); pipe.rotation.z = Math.PI / 2; pipe.position.set(CH_X + 1.5, y + .2, z); scene.add(pipe);
+    if (i > 0) {
+      const gz = (z + 1.4 + zOf(i - 1) - 1.4) / 2, gd = STEPZ - L, dy = STEPY, ang = Math.atan2(dy, gd), len = Math.hypot(gd, dy);
+      const fill = new THREE.Mesh(new THREE.BoxGeometry(1.3, topY(i - 1) - BOT, gd), bundMat); fill.position.set(CH_X, BOT + (topY(i - 1) - BOT) / 2, gz); scene.add(fill);
+      const sp = chMesh(.62, len, (y + topY(i - 1)) / 2 + .06, CH_X, gz, flowMat, ang - Math.PI / 2); flowMeshes.push(sp);
+    }
+  }
+  const gz0 = zOf(NT - 1) - 1.65, gy0 = topY(NT - 1);
+  const pond = new THREE.Mesh(new THREE.BoxGeometry(4.6, gy0 - BOT, 3.4), bundMat); pond.position.set(CH_X, BOT + (gy0 - BOT) / 2, gz0 - 1.7 - .4); scene.add(pond);
+  const pondW = new THREE.Mesh(new THREE.PlaneGeometry(4, 2.8), waterMat); pondW.rotation.x = -Math.PI / 2; pondW.position.set(CH_X, gy0 + .06, gz0 - 2.1); scene.add(pondW);
+  const gate = new THREE.Group(); gate.position.set(CH_X, gy0, gz0); gate.scale.setScalar(1.5); scene.add(gate);
+  [-.78, .78].forEach(x => { const p = new THREE.Mesh(new THREE.BoxGeometry(.22, 1.7, .24), wood); p.position.set(x, .85, 0); gate.add(p); });
+  const beam = new THREE.Mesh(new THREE.BoxGeometry(1.9, .2, .28), wood); beam.position.y = 1.7; gate.add(beam);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.34, 1.1, .1), flat(0x6a4a2c)); gate.add(board);
+  const wheel = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .1, 10), flat(0xc2412f)); wheel.rotation.x = Math.PI / 2; wheel.position.set(0, 1.98, 0); gate.add(wheel);
+  const rod = new THREE.Mesh(new THREE.BoxGeometry(.07, 1.3, .07), flat(0x555555)); rod.position.set(0, 1.4, 0); gate.add(rod);
+  let gateY = 1.5; const gateTarget = () => st.open ? 1.55 : .55;
+
+  /* ---- gubuk, orang-orangan sawah, palem ---- */
+  const hut = new THREE.Group(); hut.position.set(11.5, BOT, 2.5);
+  [[-.9, -.7], [.9, -.7], [-.9, .7], [.9, .7]].forEach(([x, z]) => { const l = new THREE.Mesh(new THREE.BoxGeometry(.14, 1.4, .14), wood); l.position.set(x, .7, z); hut.add(l); });
+  const fl = new THREE.Mesh(new THREE.BoxGeometry(2.2, .12, 1.8), wood); fl.position.y = 1.4; hut.add(fl);
+  const hw = new THREE.Mesh(new THREE.BoxGeometry(2, .9, 1.6), flat(0xcdb98a)); hw.position.y = 1.96; hut.add(hw);
+  const hr = new THREE.Mesh(new THREE.ConeGeometry(1.8, 1.1, 4), flat(0x9a7a38)); hr.position.y = 2.95; hr.rotation.y = Math.PI / 4; hut.add(hr); scene.add(hut);
+  const sc = new THREE.Group(); sc.position.set(cxOf(1) + 3.2, topY(1), zOf(1));
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1.9, 5), wood); pole.position.y = .95; sc.add(pole);
+  const arms = new THREE.Mesh(new THREE.BoxGeometry(1.2, .06, .06), wood); arms.position.y = 1.35; sc.add(arms);
+  const shirt = new THREE.Mesh(new THREE.BoxGeometry(.5, .6, .2), flat(0xb0452e)); shirt.position.y = 1.2; sc.add(shirt);
+  const hat = new THREE.Mesh(new THREE.ConeGeometry(.42, .3, 8), flat(0xd8b860)); hat.position.y = 1.9; sc.add(hat); scene.add(sc);
+  const NP = 26, trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.09, .15, 1, 5).translate(0, .5, 0), flat(0x7a5a3a), NP);
+  const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), flat(0x3f7a38), NP);
+  for (let i = 0; i < NP; i++) {
+    const side = i % 2 ? 1 : -1, x = side * (13 + rnd() * 12), z = 6 - rnd() * 30, hgt = 4 + rnd() * 2.6;
+    o3.rotation.set(0, rnd() * 6, (rnd() - .5) * .12); o3.position.set(x, BOT, z); o3.scale.set(1, hgt, 1); o3.updateMatrix(); trunks.setMatrixAt(i, o3.matrix);
+    o3.position.set(x, BOT + hgt, z); o3.rotation.set(0, rnd() * 6, 0); o3.scale.set(1.5, .5, 1.5); o3.updateMatrix(); crowns.setMatrixAt(i, o3.matrix);
+  }
+  scene.add(trunks, crowns);
+
+  /* ---- kabut pagi tipis ---- */
+  const mc = document.createElement('canvas'); mc.width = 256; mc.height = 64;
+  const mx = mc.getContext('2d'), mg = mx.createRadialGradient(128, 32, 4, 128, 32, 128); mg.addColorStop(0, 'rgba(255,255,255,.9)'); mg.addColorStop(1, 'rgba(255,255,255,0)');
+  mx.save(); mx.scale(1, .25); mx.translate(0, 96); mx.fillStyle = mg; mx.fillRect(0, -128, 256, 256); mx.restore();
+  const mistTex = new THREE.CanvasTexture(mc), mists = [];
+  for (let i = 0; i < 3; i++) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(26, 3.4), new THREE.MeshBasicMaterial({ map: mistTex, transparent: true, depthWrite: false, fog: false, opacity: 0 }));
+    m.position.set((rnd() - .5) * 8, BOT + 1.4 + i * .9, -3 - i * 7); m.userData = { x0: m.position.x, ph: rnd() * 6, k: .7 + rnd() * .3 }; scene.add(m); mists.push(m);
+  }
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x6f8f3a, .8), sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(-14, 9, 10); scene.add(hemi, sun);
+
+  /* ---- tema: langit pagi (terang) atau malam berbulan (gelap) ---- */
+  function paintSky(){
+    const dark = isDark(), W = 1024, H = 512, gr = skyX.createLinearGradient(0, 0, 0, H);
+    if (dark) { gr.addColorStop(0, '#040916'); gr.addColorStop(.3, '#101f3c'); gr.addColorStop(.5, '#2c4a70'); gr.addColorStop(.52, '#1c3050'); gr.addColorStop(1, '#0e1a26'); }
+    else { gr.addColorStop(0, '#6aa6de'); gr.addColorStop(.28, '#a8d2ee'); gr.addColorStop(.46, '#ffe3c0'); gr.addColorStop(.5, '#ffe8cc'); gr.addColorStop(.52, '#d6cbab'); gr.addColorStop(1, '#8f9d6c'); }
+    skyX.fillStyle = gr; skyX.fillRect(0, 0, W, H);
+    const sx = W * .835, sy = H * .44;
+    const halo = skyX.createRadialGradient(sx, sy, 4, sx, sy, dark ? 120 : 190); halo.addColorStop(0, dark ? 'rgba(210,225,255,.55)' : 'rgba(255,244,214,1)'); halo.addColorStop(.25, dark ? 'rgba(150,180,230,.2)' : 'rgba(255,214,160,.55)'); halo.addColorStop(1, 'rgba(255,255,255,0)');
+    skyX.fillStyle = halo; skyX.fillRect(0, 0, W, H);
+    skyX.fillStyle = dark ? '#eef3ff' : '#fffbe8'; skyX.beginPath(); skyX.arc(sx, sy, dark ? 13 : 16, 0, 7); skyX.fill();
+    skyX.fillStyle = dark ? 'rgba(120,150,200,.22)' : 'rgba(255,255,255,.7)';
+    for (let i = 0; i < 16; i++) { skyX.beginPath(); skyX.ellipse(rnd() * W, 40 + rnd() * 120, 40 + rnd() * 80, 6 + rnd() * 10, 0, 0, 7); skyX.fill(); }
+    skyT.needsUpdate = true;
+    if (envRT) envRT.dispose(); envRT = pm.fromEquirectangular(skyT); scene.environment = envRT.texture; if (!waterMat.envMap) waterMat.needsUpdate = true; waterMat.envMap = envRT.texture;
+  }
+  let fogN = 40, fogF = 120;
+  function retheme(){
+    const dark = isDark(); paintSky();
+    scene.fog.color.set(dark ? 0x1f3350 : 0xf3e4cc); fogN = dark ? 34 : 44; fogF = dark ? 105 : 130;
+    hemi.color.set(dark ? 0x8fa8d8 : 0xffffff); hemi.groundColor.set(dark ? 0x1a2a1a : 0x6f8f3a); hemi.intensity = dark ? .9 : .8;
+    sun.color.set(dark ? 0xaebcf0 : 0xffdcb0); sun.intensity = dark ? 1.5 : 2.1; scene.environmentIntensity = dark ? .85 : .55;
+    ground.material.color.set(dark ? 0x2b4426 : 0x6f8f3a); hillMat.color.set(dark ? 0x233f26 : 0x4f7d3a); farMat.color.set(dark ? 0x2a3b55 : 0x7c98ae); volMat.color.set(dark ? 0x26364f : 0x6f88a2);
+    waterMat.color.set(dark ? 0x8fb4d8 : 0xa6d2ee);
+    mists.forEach(m => { m.userData.o = (dark ? .1 : .16) * m.userData.k; m.material.color.set(dark ? 0x9db0d0 : 0xffffff); });
+  }
+  function change(){ growRice(); paintSoil(); applyWater(); retheme(); request(); }
+
+  /* ---- kamera: lima titik mengikuti seksi di layar; W = lebar dunia yang harus muat di layar sempit ---- */
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  /* dx: geser isi layar ke kanan (pecahan lebar, laptop); dy: ke atas (laptop); my: ke atas (telepon) */
+  const KEYS = [
+    { p: V(3, 10, 23), t: V(-.5, 1, -5.5), W: 18.5, dx: .17, dy: 0, my: .17 },
+    { p: V(-6, 7.5, 9), t: V(-1, 1, -4.5), W: 14, dx: 0, dy: 0, my: 0 },
+    { p: V(2, 7.5, -3), t: V(-8.6, 3.4, -15), W: 10, dx: .26, dy: .14, my: .08 },
+    { p: V(7, 2.6, 8), t: V(0, 1.3, -3.5), W: 12, dx: 0, dy: 0, my: 0 },
+    { p: V(1, 14, 26), t: V(-.5, 1, -5.5), W: 22, dx: 0, dy: 0, my: 0 }
+  ];
+  const SECS = ['#top', '#fase', '#air', '#cuaca', '#gabung'].map(s => $(s));
+  let anchors = [], prog = 0, shown = 0, aspect = 1, w0 = 1, h0 = 1;
+  const measure = () => { anchors = SECS.map(s => s.offsetTop + s.offsetHeight / 2); };
+  function readProg(){
+    const y = scrollY + innerHeight * .5; let f = 0;
+    if (y >= anchors[anchors.length - 1]) f = SECS.length - 1;
+    else for (let i = 0; i < anchors.length - 1; i++) if (y < anchors[i + 1]) { f = i + clamp((y - anchors[i]) / (anchors[i + 1] - anchors[i]), 0, 1); break; }
+    prog = Math.max(0, f);
+  }
+
+  let raf = 0, last = 0, force = false;
+  const tVec = new THREE.Vector3(), pVec = new THREE.Vector3();
+  function frame(now){
+    const still = rmq.matches, time = now / 1000, dt = last ? Math.min((now - last) / 1000, .1) : .016; last = now;
+    shown += (prog - shown) * (still ? 1 : Math.min(1, dt * 4)); if (Math.abs(prog - shown) < 1e-3) shown = prog;
+    const i = Math.min(KEYS.length - 2, Math.floor(shown)), k = smooth(0, 1, shown - i), A = KEYS[i], B = KEYS[i + 1];
+    tVec.copy(A.t).lerp(B.t, k); pVec.copy(A.p).lerp(B.p, k);
+    const Wk = A.W + (B.W - A.W) * k, tanH = Math.tan(cam.fov * Math.PI / 360), dist = pVec.distanceTo(tVec), fit = clamp(Wk / (2 * tanH * aspect * dist), 1, 3.2);
+    pVec.sub(tVec).multiplyScalar(fit).add(tVec);
+    scene.fog.near = fogN * fit; scene.fog.far = fogF * fit;
+    mists.forEach(ms => { ms.material.opacity = ms.userData.o / (fit * fit); ms.position.x = ms.userData.x0 + (still ? 0 : Math.sin(time * .1 * ms.userData.k + ms.userData.ph) * 1.8); });
+    if (!still) pVec.x += Math.sin(time * .25) * .25;
+    cam.position.copy(pVec); cam.lookAt(tVec);
+    const L = (a, b) => a + (b - a) * k;
+    if (aspect > 1.15) cam.setViewOffset(w0, h0, -w0 * L(A.dx, B.dx), h0 * L(A.dy, B.dy), w0, h0);
+    else cam.setViewOffset(w0, h0, 0, h0 * L(A.my, B.my), w0, h0);
+    const gt = gateTarget(); gateY = (still || force) ? gt : gateY + (gt - gateY) * Math.min(1, dt * 5); board.position.y = gateY; rod.position.y = gateY + .85; wheel.rotation.y = gateY * 2;
+    flowMeshes.forEach(m => { m.visible = st.open; }); if (st.open && !still && !force) flowT.offset.y -= dt * .9;
+    renderer.render(scene, cam);
+    const busy = Math.abs(gt - gateY) > .003;
+    raf = ((!still || busy) && !document.hidden) ? requestAnimationFrame(frame) : 0; if (!raf) last = 0;
+  }
+  function request(){ if (!raf) raf = requestAnimationFrame(frame); }
+  function resize(){
+    const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
+    w0 = w; h0 = h; aspect = w / h; cam.aspect = aspect; cam.updateProjectionMatrix(); measure(); readProg(); request();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(() => { measure(); readProg(); request(); }).observe(document.body);
+  addEventListener('scroll', () => { readProg(); request(); }, { passive: true });
+  document.addEventListener('visibilitychange', request);
+  rmq.addEventListener('change', request);
+  K.bus.addEventListener('sawah', change);
+  new MutationObserver(() => { retheme(); const mt = $('meta[name=theme-color]'); if (mt) mt.content = isDark() ? '#0b1410' : '#eef3e2'; request(); }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  growRice(); paintSoil(); applyWater(); retheme(); resize(); shown = prog;
+  canvas.classList.add('ready');
+
+  /* alat ukur: render sinkron, salin ke kanvas kecil, bandingkan dua tangkapan */
+  K.render = () => { cancelAnimationFrame(raf); raf = 0; shown = prog; force = true; frame(performance.now()); force = false; };
+  const sc2 = document.createElement('canvas'); sc2.width = 192; sc2.height = 120; const sx2 = sc2.getContext('2d', { willReadFrequently: true });
+  K.snap = () => { K.render(); sx2.drawImage(canvas, 0, 0, 192, 120); return sx2.getImageData(0, 0, 192, 120).data.slice(); };
+  K.diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return +(n / (a.length / 4) * 100).toFixed(1); };
+  canvas.dispatchEvent(new Event('canvas.ready')); window.dispatchEvent(new CustomEvent('canvas.ready'));
+} catch (e) { console.warn('Adegan 3D gagal', e); document.body.classList.add('no-webgl'); }
+</script>
+</body>
+</html>
