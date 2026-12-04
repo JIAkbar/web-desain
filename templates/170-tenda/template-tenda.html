@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenda · Sewa Alat Kemah dan Kavling Camping (contoh)</title>
+<meta name="description" content="Tenda: contoh halaman layanan sewa alat kemah dan pemesanan kavling camping di kaki gunung. Ubah waktu, jumlah tenda, dan api unggun, perkemahan 3D ikut berubah. Semua nama, harga, dan jadwal fiktif.">
+<meta name="theme-color" content="#f4efe4">
+<!-- Libraries: Material UI @mui/material 9.6.0 (MIT) + @emotion/react 11.14.0 + @emotion/styled 11.14.1 (MIT) di atas React 19.2.9 (MIT) via esm.sh, tanpa build · htm 3.1.1 (Apache-2.0) · three.js 0.170.0 (MIT) · fon Fraunces + Manrope (SIL OFL 1.1) -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js",
+  "react": "https://esm.sh/react@19.2.9",
+  "react/jsx-runtime": "https://esm.sh/react@19.2.9/jsx-runtime",
+  "react-dom": "https://esm.sh/react-dom@19.2.9?deps=react@19.2.9",
+  "react-dom/client": "https://esm.sh/react-dom@19.2.9/client?deps=react@19.2.9",
+  "https://esm.sh/react-dom?external=react&target=es2022": "https://esm.sh/react-dom@19.2.9?deps=react@19.2.9"
+} }
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..800&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<script>
+  /* Tema terang bawaan; gelap hanya bila tersimpan. Tidak mengikuti prefers-color-scheme. */
+  (function(){var t;try{t=localStorage.getItem('170-tenda-theme')}catch(e){}
+  var c=document.documentElement.classList;c.remove('light','dark');c.add(t==='dark'?'dark':'light');})();
+</script>
+<style>
+  :root{--font:'Manrope',system-ui,'Segoe UI',Arial,sans-serif;--disp:'Fraunces',Georgia,serif;--acc:#b8481a;--line:rgba(110,70,40,.26)}
+  html.dark{--acc:#ffb066;--line:rgba(255,200,150,.2);color-scheme:dark}
+  html.light{color-scheme:light}
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-width:thin;scrollbar-color:#a8825a transparent}
+  html::-webkit-scrollbar,body ::-webkit-scrollbar{width:4px;height:4px;background:transparent}
+  html::-webkit-scrollbar-thumb,body ::-webkit-scrollbar-thumb{background:#a8825a;border-radius:4px}
+  body{margin:0;font-family:var(--font);overflow-x:clip;background:#f4efe4;color:#2a1e14}
+  html.dark body{background:#0c1118;color:#f0e6d8}
+  code,kbd,pre,samp,button,input,select,textarea{font-family:inherit}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+  .skip{position:absolute;left:-999px;top:8px;z-index:2000;background:#2a1e14;color:#fff;padding:8px 14px;border-radius:8px}
+  .skip:focus{left:12px}
+  section{scroll-margin-top:68px}
+  button{white-space:nowrap}
+
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity .8s}
+  #gl.ready{opacity:1}
+  .fallback{position:fixed;inset:0;z-index:0;display:none;place-items:center;padding:24px;text-align:center;background:linear-gradient(180deg,#cfe3ee,#f4efe4);color:#5a4630}
+  html.dark .fallback{background:linear-gradient(180deg,#0c1118,#1a2434);color:#d8c8b0}
+  body.no-webgl .fallback{display:grid}
+  body.no-webgl #gl{display:none}
+  #root{position:relative;z-index:1}
+  .boot{position:fixed;inset:0;display:grid;place-items:center;z-index:2;padding:24px;text-align:center}
+
+  .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-family:var(--disp);font-weight:700;font-size:1.5rem;white-space:nowrap}
+  .brand svg{width:32px;height:32px;color:var(--acc);flex:0 0 auto}
+  .brand small{font-family:var(--font);font-weight:500;font-size:.72rem;opacity:.75;margin-left:2px}
+  @media (max-width:560px){.brand small,.lbl-long{display:none}}
+  .nav{display:none}
+  @media (min-width:768px){.nav{display:flex}}
+  .tagline{display:inline-flex;width:fit-content;font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--acc)}
+  .hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:84px 0 40px}
+  .hero-col{width:min(520px,100%);display:grid;gap:14px}
+  @media (max-width:900px){.hero{align-items:flex-end;padding-top:76px}.hero-col{width:100%;margin-top:40svh}}
+  .grp{display:grid;gap:6px;margin-top:12px}
+  .lbl{font-size:.78rem;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.85}
+  .sec{padding:clamp(56px,9vw,110px) 0}
+  .sec-head{display:grid;gap:8px;max-width:680px;margin-bottom:22px;width:fit-content}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .grid3>*{min-width:0}
+  .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  .grid2>*{min-width:0}
+  @media (max-width:900px){.grid3,.grid2{grid-template-columns:minmax(0,1fr)}}
+  .gear{display:flex;flex-direction:column;gap:8px;height:100%}
+  .gear h3{margin:0;font-size:1.2rem}
+  .gear .meta{margin:0;font-size:.9rem;opacity:.85}
+  .gear .row-b{margin-top:auto;padding-top:8px;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+  .price{font-family:var(--disp);font-weight:700;font-size:1.15rem;color:var(--acc);font-variant-numeric:tabular-nums}
+  .tabscroll{overflow-x:auto;max-width:100%}
+  .tab-body{display:grid;gap:10px;padding-top:16px}
+  .tab-body{grid-template-columns:minmax(0,1fr)}
+  .tab-body>*{min-width:0}
+  .tab-body ul{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:.95rem}
+  .stat b{display:block;font-family:var(--disp);font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.05;color:var(--acc);font-variant-numeric:tabular-nums}
+  .stat span{font-size:.92rem;opacity:.88}
+  .cta{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center}
+  .cta h2{font-family:var(--disp);font-size:clamp(1.7rem,3.2vw,2.5rem);line-height:1.12;margin:0}
+  .cta .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+  @media (max-width:820px){.cta{grid-template-columns:minmax(0,1fr)}.cta .acts{justify-content:flex-start}}
+  .site-footer{position:relative;z-index:1;padding:36px 0 28px;margin-top:20px;border-top:1px solid var(--line);font-size:.9rem;background:rgba(244,239,228,.93)}
+  html.dark .site-footer{background:rgba(12,17,24,.93)}
+  .foot{display:flex;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+  .foot a{color:inherit;text-decoration:none;margin-right:16px}
+  .foot a:hover{color:var(--acc)}
+  .readout{font-size:.88rem;margin:12px 0 0}
+
+  @keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .masuk{animation:naik .75s cubic-bezier(.2,.7,.2,1) both}
+  .masuk.d2{animation-delay:.12s}.masuk.d3{animation-delay:.24s}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .masuk,.masuk.d2,.masuk.d3{animation:none}
+    #gl{transition:none}
+    *{transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<canvas id="gl" role="img" aria-label="Adegan 3D: perkemahan di kaki gunung berisi tenda, api unggun yang berkedip, pohon pinus, danau kecil, dan langit yang berganti dari siang ke senja dan malam"></canvas>
+<div class="fallback">Adegan 3D butuh WebGL. Peramban ini tidak menyediakannya, tetapi seluruh isi halaman tetap bisa dibaca.</div>
+<div id="root"><p class="boot">Memuat komponen Material UI...</p></div>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+const root = document.documentElement;
+const isDark = () => root.classList.contains('dark');
+
+/* Jembatan keadaan: kontrol MUI menulis ke sini, adegan 3D membaca. time: siang | senja | malam */
+const K = window.__tenda = { st: { time: isDark() ? 'malam' : 'siang', tents: 3, fire: 70, kav: 0 }, bus: new EventTarget() };
+K.set = patch => { Object.assign(K.st, patch); K.bus.dispatchEvent(new Event('tenda')); };
+const mounted = new Promise(r => { K.onMount = r; });
+
+/* ---------- React + MUI (ESM dari esm.sh, versi dipin, satu salinan React; Emotion ikut terbundel) ---------- */
+let R, RD, M, htmM;
+try {
+  [R, RD, M, htmM] = await Promise.all([
+    import('react'),
+    import('react-dom/client'),
+    import('https://esm.sh/@mui/material@9.6.0?bundle&external=react,react-dom&deps=@emotion/react@11.14.0,@emotion/styled@11.14.1'),
+    import('https://esm.sh/htm@3.1.1')
+  ]);
+} catch (e) {
+  console.warn('MUI gagal dimuat', e);
+  $('#root').innerHTML = '<p class="boot">Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>';
+  throw e;
+}
+const h = R.createElement, html = (htmM.default || htmM).bind(h);
+const { useState, useEffect, useRef, useMemo } = R;
+const { ThemeProvider, createTheme, CssBaseline, alpha, AppBar, Toolbar, Button, IconButton, Typography, Card, CardContent, Chip, Slider, ToggleButton, ToggleButtonGroup, Tabs, Tab, Dialog, DialogTitle, DialogContent, DialogActions, TextField, Autocomplete, Switch, FormControlLabel, Accordion, AccordionSummary, AccordionDetails, Stepper, Step, StepLabel, StepContent, LinearProgress, Stack, Box } = M;
+
+const SANS = "'Manrope', system-ui, 'Segoe UI', Arial, sans-serif";
+const DISP = "'Fraunces', Georgia, serif";
+function makeTheme(mode, still){
+  const dk = mode === 'dark';
+  return createTheme({
+    palette: {
+      mode,
+      primary: { main: dk ? '#ffb066' : '#b8481a' },
+      secondary: { main: dk ? '#8fd3a8' : '#2f6b4a' },
+      background: dk ? { default: '#0c1118', paper: '#161d27' } : { default: '#f4efe4', paper: '#fffaf0' },
+      text: dk ? { primary: '#f0e6d8', secondary: '#c9bba8' } : { primary: '#2a1e14', secondary: '#5a4630' }
+    },
+    shape: { borderRadius: 14 },
+    typography: {
+      fontFamily: SANS,
+      h1: { fontFamily: DISP, fontWeight: 700 }, h2: { fontFamily: DISP, fontWeight: 700 }, h3: { fontFamily: DISP, fontWeight: 700 },
+      h4: { fontFamily: DISP, fontWeight: 700 }, h5: { fontFamily: DISP, fontWeight: 700 }, h6: { fontFamily: DISP, fontWeight: 700 },
+      button: { textTransform: 'none', fontWeight: 700 }
+    },
+    transitions: still ? { create: () => 'none' } : {},
+    components: {
+      MuiDialog: still ? { defaultProps: { transitionDuration: 0 } } : {}
+    }
+  });
+}
+const glass = t => ({ bgcolor: alpha(t.palette.background.paper, .86), backdropFilter: 'blur(12px) saturate(1.2)', WebkitBackdropFilter: 'blur(12px) saturate(1.2)', border: '1px solid', borderColor: 'divider', borderRadius: '22px', backgroundImage: 'none' });
+const rp = n => 'Rp' + n.toLocaleString('id-ID');
+
+const useMq = q => {
+  const [m, setM] = useState(() => matchMedia(q).matches);
+  useEffect(() => { const mm = matchMedia(q), f = () => setM(mm.matches); mm.addEventListener('change', f); f(); return () => mm.removeEventListener('change', f); }, [q]);
+  return m;
+};
+
+const WAKTU = { siang: 'Siang', senja: 'Senja', malam: 'Malam' };
+const GEAR = [
+  { n: 'Tenda dome 4 orang', k: 'Tenda', p: 85000, d: 'Rangka fiber, lapis luar tahan hujan, dua pintu. Berat 3,4 kg.' },
+  { n: 'Sleeping bag 5 derajat', k: 'Tidur', p: 25000, d: 'Isian sintetis, cukup hangat untuk malam di ketinggian 1.800 mdpl.' },
+  { n: 'Kompor lipat dan nesting', k: 'Masak', p: 30000, d: 'Kompor gas mini, dua panci, dua gelas. Gas kaleng dijual terpisah.' },
+  { n: 'Lampu tenda isi ulang', k: 'Cahaya', p: 15000, d: 'Tiga tingkat terang, baterai tahan sekitar 12 jam. Bisa digantung.' },
+  { n: 'Matras busa lipat', k: 'Tidur', p: 12000, d: 'Tebal 2 cm, ringan, melapisi dingin dari tanah.' },
+  { n: 'Carrier 60 liter', k: 'Bawaan', p: 40000, d: 'Punggung berventilasi, penutup hujan ikut disewa.' }
+];
+const KAV = [
+  { k: 'A', n: 'Tepi Danau', cap: 8, p: 95000, fill: 62, ket: 'Datar dan dekat danau kecil. Angin sore cukup dingin.', poin: ['Air bersih 30 langkah dari kavling', 'Tempat api unggun bersama', 'Pagi berembun, bagus untuk foto'] },
+  { k: 'B', n: 'Hutan Pinus', cap: 12, p: 80000, fill: 38, ket: 'Teduh di bawah pinus, tanah empuk oleh daun jarum.', poin: ['Teduh sepanjang siang', 'Jauh dari jalan, suasana sepi', 'Kayu bakar dijual di pos'] },
+  { k: 'C', n: 'Punggung Bukit', cap: 6, p: 120000, fill: 85, ket: 'Paling tinggi, pemandangan puncak dan bintang paling terbuka.', poin: ['Terbuka ke semua arah', 'Berangin, pasak tambahan disediakan', 'Kavling paling cepat penuh'] }
+];
+const CARA = [
+  { t: 'Pilih kavling dan tanggal', d: 'Lihat tiga kavling di atas, lalu pilih tanggal menginap. Kuota tampil langsung, tanpa telepon.' },
+  { t: 'Tambah alat yang dibutuhkan', d: 'Sewa tenda, sleeping bag, kompor, atau lampu. Semua sudah dicuci dan diperiksa tiap pulang.' },
+  { t: 'Ambil di pos, langsung dirikan', d: 'Petugas pos membantu mendirikan tenda pertama. Pulang? Cukup lipat, kami yang membersihkan.' }
+];
+const TANYA = [
+  { q: 'Apakah boleh membawa tenda sendiri?', a: 'Boleh. Anda hanya membayar kavling. Sewa alat bersifat opsional.' },
+  { q: 'Bagaimana kalau hujan deras?', a: 'Pemesanan bisa dijadwal ulang gratis satu kali bila pos menutup kavling karena cuaca (aturan contoh).' },
+  { q: 'Apakah api unggun diizinkan?', a: 'Hanya di cincin api yang disediakan, dan dipadamkan pukul 23.00. Kayu dijual di pos.' },
+  { q: 'Berapa orang tiap kavling?', a: 'Satu kavling muat dua sampai tiga tenda kecil, maksimal delapan orang (angka contoh).' }
+];
+const KAVLING_OPSI = ['A1 Tepi Danau', 'A2 Tepi Danau', 'A3 Tepi Danau', 'B1 Hutan Pinus', 'B2 Hutan Pinus', 'B3 Hutan Pinus', 'C1 Punggung Bukit', 'C2 Punggung Bukit'];
+const TANGGAL_OPSI = ['Sabtu, 12 Des', 'Minggu, 13 Des', 'Jumat, 18 Des', 'Sabtu, 19 Des', 'Minggu, 20 Des', 'Jumat, 25 Des', 'Sabtu, 26 Des', 'Minggu, 27 Des'];
+
+const Ikon = { moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1m0-14.2-2.1 2.1m-10 10-2.1 2.1', chev: 'M6 9l6 6 6-6' };
+const Svg = ({ d }) => html`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${d}/></svg>`;
+
+function Konten({ gelap, ganti }){
+  const [s, setS] = useState(K.st);
+  const [buka, setBuka] = useState(false);
+  const [form, setForm] = useState({ kav: null, tgl: null, nama: '', kayu: true, alat: '', selesai: false });
+  const sempit = useMq('(max-width: 640px)');
+  const ubah = patch => setS(o => ({ ...o, ...patch }));
+  useEffect(() => { K.set(s); }, [s]);
+  useEffect(() => { K.onMount(); }, []);
+  /* tema situs menggeser waktu adegan: terang = siang, gelap = malam; pilihan waktu tetap bebas sesudahnya */
+  const pertama = useRef(true);
+  useEffect(() => { if (pertama.current) { pertama.current = false; return; } ubah({ time: gelap ? 'malam' : 'siang' }); }, [gelap]);
+  const bukaForm = (opsi = {}) => { setForm({ kav: opsi.kav || null, tgl: null, nama: '', kayu: true, alat: opsi.alat || '', selesai: false }); setBuka(true); };
+  const kv = KAV[s.kav];
+
+  return html`<div>
+    <${AppBar} position="fixed" color="transparent" elevation=${0} sx=${t => ({ bgcolor: alpha(t.palette.background.default, .8), backdropFilter: 'blur(14px) saturate(1.3)', borderBottom: '1px solid', borderColor: 'divider', backgroundImage: 'none', color: 'text.primary' })}>
+      <${Toolbar} sx=${{ width: 'min(1180px, 100% - 32px)', mx: 'auto', px: '0 !important', justifyContent: 'space-between', gap: 1 }}>
+        <a className="brand" href="#top" aria-label="Tenda, ke atas">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/><path d="M16 7 6.500 24h19z" fill="#fff"/><path d="M16 15l-3.600 9h7.200z" fill="#b8481a"/></svg>
+          <span>Tenda<small>Alat kemah dan kavling</small></span>
+        </a>
+        <${Stack} direction="row" alignItems="center" spacing=${0.5}>
+          <${Box} className="nav" component="nav" aria-label="Bagian halaman">
+            <${Button} color="inherit" size="small" href="#alat">Alat<//>
+            <${Button} color="inherit" size="small" href="#kavling">Kavling<//>
+            <${Button} color="inherit" size="small" href="#cara">Cara sewa<//>
+          <//>
+          <${IconButton} color="inherit" aria-label=${gelap ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'} onClick=${ganti}><${Svg} d=${gelap ? Ikon.sun : Ikon.moon}/><//>
+          <${Button} variant="contained" size="small" onClick=${() => bukaForm()}><span>Pesan<span className="lbl-long"> kavling</span></span><//>
+        <//>
+      <//>
+    <//>
+
+    <main id="main">
+      <section className="hero" id="top">
+        <div className="wrap"><div className="hero-col">
+          <${Box} className="masuk" sx=${t => ({ ...glass(t), p: '20px 22px', display: 'grid', gap: 1.5 })}>
+            <span className="tagline">Contoh: layanan dan lokasi fiktif</span>
+            <${Typography} variant="h1" component="h1" sx=${{ fontSize: 'clamp(2.2rem,4.4vw,3.6rem)', lineHeight: 1.06 }}>Bawa badan saja, tendanya sudah berdiri.<//>
+            <${Typography} sx=${{ opacity: .9 }}>Tenda menyewakan alat kemah dan kavling di kaki Gunung Cemara. Pilih waktu, jumlah tenda, dan besar api unggun di bawah, perkemahan di belakang ikut berubah.<//>
+            <${Stack} direction="row" spacing=${1.25} useFlexGap sx=${{ flexWrap: "wrap" }}>
+              <${Button} variant="contained" href="#kavling">Lihat kavling<//>
+              <${Button} variant="outlined" href="#alat">Sewa alat<//>
+            <//>
+          <//>
+          <${Card} className="masuk d3" component="section" aria-label="Atur perkemahan contoh" sx=${glass} elevation=${0}>
+            <${CardContent} sx=${{ p: 2.5, '&:last-child': { pb: 2.5 } }}>
+              <${Typography} sx=${{ fontWeight: 800, fontSize: ".95rem" }}>Atur perkemahan contoh<//>
+              <div className="grp">
+                <span className="lbl" id="lblWaktu">Waktu</span>
+                <${ToggleButtonGroup} exclusive fullWidth size="small" color="primary" value=${s.time} onChange=${(e, v) => { if (v) ubah({ time: v }); }} aria-labelledby="lblWaktu">
+                  ${Object.entries(WAKTU).map(([v, l]) => html`<${ToggleButton} key=${v} value=${v}>${l}<//>`)}
+                <//>
+              </div>
+              <div className="grp">
+                <span className="lbl">Jumlah tenda <b className="num">${s.tents}</b></span>
+                <${Slider} min=${1} max=${6} step=${1} value=${s.tents} onChange=${(e, v) => ubah({ tents: v })} aria-label="Jumlah tenda" marks valueLabelDisplay="auto" sx=${{ mx: 1, width: 'calc(100% - 16px)' }}/>
+              </div>
+              <div className="grp">
+                <span className="lbl">Api unggun <b className="num">${s.fire}%</b></span>
+                <${Slider} min=${0} max=${100} step=${10} value=${s.fire} onChange=${(e, v) => ubah({ fire: v })} aria-label="Besar api unggun" color="secondary" valueLabelDisplay="auto" sx=${{ mx: 1, width: 'calc(100% - 16px)' }}/>
+              </div>
+              <p className="readout" aria-live="polite">${WAKTU[s.time]}, <b className="num">${s.tents}</b> tenda, api unggun ${s.fire === 0 ? 'padam' : s.fire + '%'}. Estimasi sewa tenda <b className="num">${rp(GEAR[0].p * s.tents)}</b> per malam (angka contoh).</p>
+            <//>
+          <//>
+        </div></div>
+      </section>
+
+      <section className="sec" id="alat">
+        <div className="wrap">
+          <${Box} className="sec-head" sx=${t => ({ ...glass(t), p: '20px 24px' })}><span className="tagline">Sewa alat</span><${Typography} variant="h2" component="h2" sx=${{ fontSize: 'clamp(1.8rem,3.6vw,2.8rem)', lineHeight: 1.1 }}>Enam alat yang paling sering dipinjam.<//><${Typography} variant="body2" sx=${{ color: "text.secondary" }}>Harga per malam, semua angka contoh dari penyedia fiktif. Tekan Sewa untuk membuka formulir pemesanan.<//><//>
+          <div className="grid3">
+            ${GEAR.map(g => html`<${Card} key=${g.n} elevation=${0} sx=${glass}>
+              <${CardContent} sx=${{ p: 2.5, height: '100%', '&:last-child': { pb: 2.5 } }}><div className="gear">
+                <${Stack} direction="row" spacing=${1}><${Chip} size="small" color="secondary" variant="outlined" label=${g.k}/><//>
+                <h3>${g.n}</h3>
+                <p className="meta">${g.d}</p>
+                <div className="row-b"><span className="price">${rp(g.p)}<small style=${{ fontWeight: 500, fontSize: '.75rem' }}> /malam</small></span><${Button} size="small" variant="outlined" onClick=${() => bukaForm({ alat: g.n })}>Sewa<//></div>
+              </div><//>
+            <//>`)}
+          </div>
+        </div>
+      </section>
+
+      <section className="sec" id="kavling">
+        <div className="wrap">
+          <${Box} className="sec-head" sx=${t => ({ ...glass(t), p: '20px 24px' })}><span className="tagline">Kavling camping</span><${Typography} variant="h2" component="h2" sx=${{ fontSize: 'clamp(1.8rem,3.6vw,2.8rem)', lineHeight: 1.1 }}>Tiga kavling, tiga sudut pandang.<//><${Typography} variant="body2" sx=${{ color: "text.secondary" }}>Ganti tab dan kamera di belakang pindah ke kavling itu. Kuota dan harga hanya contoh.<//><//>
+          <${Card} elevation=${0} sx=${glass}>
+            <${CardContent} sx=${{ p: { xs: 2, sm: 3 }, '&:last-child': { pb: { xs: 2, sm: 3 } } }}>
+              <div className="tabscroll"><${Tabs} value=${s.kav} onChange=${(e, v) => ubah({ kav: v })} variant="fullWidth" aria-label="Pilih kavling">
+                ${KAV.map((k, i) => html`<${Tab} key=${k.k} value=${i} label=${sempit ? 'Kavling ' + k.k : 'Kavling ' + k.k + ' · ' + k.n} id=${'tab-kav-' + i} aria-controls="panel-kav"/>`)}
+              <//></div>
+              <div className="tab-body" role="tabpanel" id="panel-kav" aria-labelledby=${'tab-kav-' + s.kav}>
+                <${Stack} direction="row" spacing=${1} useFlexGap sx=${{ flexWrap: "wrap" }}>
+                  <${Chip} color="primary" label=${kv.n}/><${Chip} variant="outlined" label=${'Muat ' + kv.cap + ' tenda'}/><${Chip} variant="outlined" label=${rp(kv.p) + ' /malam'}/>
+                <//>
+                <${Typography}>${kv.ket}<//>
+                <ul>${kv.poin.map(p => html`<li key=${p}>${p}</li>`)}</ul>
+                <div>
+                  <${Typography} variant="body2" sx=${{ mb: .5 }}>Kuota terisi <b className="num">${kv.fill}%</b> untuk akhir pekan ini (contoh)<//>
+                  <${LinearProgress} variant="determinate" value=${kv.fill} color=${kv.fill > 80 ? 'error' : 'secondary'} aria-label=${'Kuota kavling ' + kv.k + ' terisi ' + kv.fill + ' persen'} sx=${{ height: 8, borderRadius: 4 }}/>
+                </div>
+                <div><${Button} variant="contained" onClick=${() => bukaForm({ kav: KAVLING_OPSI.find(o => o.startsWith(kv.k + '1')) })}>Pesan kavling ${kv.k}<//></div>
+              </div>
+              <div className="grid3" style=${{ marginTop: 24 }}>
+                <div className="stat"><b className="num">26</b><span>kavling di tiga area, angka contoh</span></div>
+                <div className="stat"><b className="num">1.800 mdpl</b><span>ketinggian lokasi fiktif Gunung Cemara</span></div>
+                <div className="stat"><b className="num">4,7 / 5</b><span>skor contoh dari tamu fiktif, bukan ulasan nyata</span></div>
+              </div>
+            <//>
+          <//>
+        </div>
+      </section>
+
+      <section className="sec" id="cara">
+        <div className="wrap">
+          <div className="grid2">
+            <${Card} elevation=${0} sx=${glass}><${CardContent} sx=${{ p: 3 }}>
+              <span className="tagline">Cara sewa</span>
+              <${Typography} variant="h2" component="h2" sx=${{ fontSize: 'clamp(1.6rem,3vw,2.3rem)', mb: 2 }}>Tiga langkah sampai api menyala.<//>
+              <${Stepper} orientation="vertical" activeStep=${-1}>
+                ${CARA.map(c => html`<${Step} key=${c.t} expanded><${StepLabel}>${c.t}<//><${StepContent}><${Typography} variant="body2" sx=${{ color: "text.secondary" }}>${c.d}<//><//><//>`)}
+              <//>
+            <//><//>
+            <${Card} elevation=${0} sx=${glass}><${CardContent} sx=${{ p: 3 }}>
+              <span className="tagline">Pertanyaan</span>
+              <${Typography} variant="h2" component="h2" sx=${{ fontSize: 'clamp(1.6rem,3vw,2.3rem)', mb: 2 }}>Yang sering ditanyakan.<//>
+              ${TANYA.map((t, i) => html`<${Accordion} key=${t.q} disableGutters elevation=${0} defaultExpanded=${i === 0} sx=${{ bgcolor: 'transparent', backgroundImage: 'none', '&:before': { display: 'none' }, borderBottom: '1px solid', borderColor: 'divider' }}>
+                <${AccordionSummary} expandIcon=${html`<${Svg} d=${Ikon.chev}/>`} aria-controls=${'faq-' + i} id=${'faq-h-' + i}><${Typography} sx=${{ fontWeight: 700 }}>${t.q}<//><//>
+                <${AccordionDetails}><${Typography} variant="body2" sx=${{ color: "text.secondary" }}>${t.a}<//><//>
+              <//>`)}
+            <//><//>
+          </div>
+        </div>
+      </section>
+
+      <section className="sec" id="gabung">
+        <div className="wrap">
+          <${Card} elevation=${0} sx=${glass}><${CardContent} sx=${{ p: { xs: 2.5, sm: 4 } }}><div className="cta">
+            <div><h2>Akhir pekan ini, malam Anda di bawah bintang.</h2><${Typography} sx=${{ mt: 1 }}>Formulir di sini contoh dan tidak mengirim data ke mana pun. Lokasi, harga, dan jadwal fiktif.<//></div>
+            <div className="acts"><${Button} variant="contained" onClick=${() => bukaForm()}>Pesan kavling contoh<//><${Button} variant="outlined" href="#kavling">Lihat kavling<//></div>
+          </div><//><//>
+        </div>
+      </section>
+    </main>
+    <footer className="site-footer">
+      <div className="wrap foot">
+        <div><b>Tenda</b> · template contoh, layanan dan lokasi fiktif.</div>
+        <div><a href="#alat">Alat</a><a href="#kavling">Kavling</a><a href="#cara">Cara sewa</a></div>
+        <${Typography} variant="body2" sx=${{ color: "text.secondary" }}>UI: Material UI 9.6.0 (MIT) di atas React 19 · 3D: three.js 0.170.0 (MIT)<//>
+      </div>
+    </footer>
+
+    <${Dialog} open=${buka} onClose=${() => setBuka(false)} fullWidth maxWidth="sm" scroll="paper" aria-labelledby="dlg-judul" slotProps=${{ paper: { sx: { maxHeight: '94dvh', m: 1.5, width: 'calc(100% - 24px)', backgroundImage: 'none' } } }}>
+      <${DialogTitle} id="dlg-judul">${form.selesai ? 'Pemesanan dicatat' : 'Pesan kavling (contoh)'}<//>
+      <${DialogContent} dividers>
+        ${form.selesai
+          ? html`<${Typography}>Pesanan contoh atas nama <b>${form.nama || 'tamu'}</b>${form.kav ? ' untuk kavling ' + form.kav : ''}${form.tgl ? ', ' + form.tgl : ''}${form.alat ? ', sewa ' + form.alat.toLowerCase() : ''} sudah dicatat. Tidak ada data yang dikirim.<//>`
+          : html`<form id="fpesan" noValidate onSubmit=${e => { e.preventDefault(); setForm(o => (o.nama.trim() && o.kav && o.tgl) ? ({ ...o, selesai: true }) : ({ ...o, coba: true })); }} style=${{ display: 'grid', gap: 16, paddingTop: 6 }}>
+              <${Typography} variant="body2" sx=${{ color: "text.secondary" }}>Data tidak dikirim. Formulir ini hanya memperlihatkan komponen Material UI.<//>
+              <${TextField} label="Nama pemesan" value=${form.nama} onChange=${e => { const v = e.target.value; setForm(o => ({ ...o, nama: v })); }} placeholder="Mis. Rina" required error=${!!form.coba && !form.nama.trim()} helperText=${form.coba && !form.nama.trim() ? "Isi nama dulu" : ""} size="small" autoFocus fullWidth/>
+              <${Autocomplete} options=${KAVLING_OPSI} value=${form.kav} onChange=${(e, v) => setForm(o => ({ ...o, kav: v }))} noOptionsText="Tidak ada yang cocok" size="small" renderInput=${p => html`<${TextField} ...${p} label="Titik kavling" required error=${!!form.coba && !form.kav} helperText=${form.coba && !form.kav ? "Pilih kavling" : ""}/>`}/>
+              <${Autocomplete} options=${TANGGAL_OPSI} value=${form.tgl} onChange=${(e, v) => setForm(o => ({ ...o, tgl: v }))} noOptionsText="Tidak ada yang cocok" size="small" renderInput=${p => html`<${TextField} ...${p} label="Tanggal menginap" required error=${!!form.coba && !form.tgl} helperText=${form.coba && !form.tgl ? "Pilih tanggal" : ""}/>`}/>
+              ${form.alat ? html`<${Chip} label=${'Sewa: ' + form.alat} onDelete=${() => setForm(o => ({ ...o, alat: '' }))} color="secondary" variant="outlined" sx=${{ justifySelf: 'start', maxWidth: '100%' }}/>` : null}
+              <${FormControlLabel} control=${html`<${Switch} checked=${form.kayu} onChange=${e => { const v = e.target.checked; setForm(o => ({ ...o, kayu: v })); }}/>`} label="Tambah satu ikat kayu bakar"/>
+            </form>`}
+      <//>
+      <${DialogActions}>
+        ${form.selesai
+          ? html`<${Button} variant="contained" onClick=${() => setBuka(false)}>Tutup<//>`
+          : html`<${Button} onClick=${() => setBuka(false)}>Batal<//><${Button} type="submit" form="fpesan" variant="contained">Kirim contoh<//>`}
+      <//>
+    <//>
+  </div>`;
+}
+
+function App(){
+  const [mode, setMode] = useState(isDark() ? 'dark' : 'light');
+  const still = useMq('(prefers-reduced-motion: reduce)');
+  const theme = useMemo(() => makeTheme(mode, still), [mode, still]);
+  const ganti = () => {
+    const n = mode === 'dark' ? 'light' : 'dark';
+    root.classList.remove('light', 'dark'); root.classList.add(n);
+    try { localStorage.setItem('170-tenda-theme', n); } catch (e) {}
+    setMode(n);
+  };
+  return html`<${ThemeProvider} theme=${theme}><${CssBaseline} enableColorScheme/><${Konten} gelap=${mode === 'dark'} ganti=${ganti}/><//>`;
+}
+RD.createRoot($('#root')).render(h(App));
+await mounted;
+await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+/* ---------- three.js ---------- */
+let THREE = null;
+try {
+  const c = document.createElement('canvas');
+  if (c.getContext('webgl2') || c.getContext('webgl')) THREE = await import('three');
+} catch (e) { console.warn('three.js tidak dimuat', e); }
+if (!THREE) document.body.classList.add('no-webgl');
+
+if (THREE) try {
+  const canvas = $('#gl');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, 1, .1, 500);
+  const st = K.st;
+  const rnd = (() => { let s = 23; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const flat = (hex, extra = {}) => new THREE.MeshStandardMaterial({ color: hex, roughness: 1, flatShading: true, ...extra });
+
+  /* langit equirect: latar sekaligus peta pantulan */
+  const SW = 2048, SH = 1024, skyC = document.createElement('canvas'); skyC.width = SW; skyC.height = SH;
+  const skyX = skyC.getContext('2d');
+  const skyT = new THREE.CanvasTexture(skyC); skyT.colorSpace = THREE.SRGBColorSpace; skyT.mapping = THREE.EquirectangularReflectionMapping;
+  scene.background = skyT;
+  const pm = new THREE.PMREMGenerator(renderer); let envRT = null;
+  scene.fog = new THREE.Fog(0xffffff, 40, 150);
+
+  /* tiga suasana waktu */
+  const LOOK = {
+    siang: { sky: [[0, '#5f9fe0'], [.3, '#a9d2f0'], [.48, '#e9f2f4'], [.5, '#f2f0e0'], [.52, '#9fb08a'], [1, '#6e8a58']], disc: '#fffbe0', halo: 'rgba(255,248,214,1)', haloM: 'rgba(255,230,170,.5)', cloud: 'rgba(255,255,255,.75)', stars: 0,
+      fog: 0xd2e4ee, fogN: 55, fogF: 170, hemiS: 0xffffff, hemiG: 0x6b8a40, hemiI: .95, sun: 0xfff1d6, sunI: 2.4, ground: 0x5f8a3a, clear: 0x9a8660, hill: 0x3f6f3a, far: 0x8aa3b8, snow: 0xffffff, tree: 0x2f6b3a, lake: 0x9ccbe8, glow: 0, fire: .3, env: .5, exp: 1.05 },
+    senja: { sky: [[0, '#33406e'], [.25, '#8a6a9a'], [.42, '#f08a52'], [.5, '#ffc27a'], [.52, '#8a6a52'], [1, '#3e3a30']], disc: '#fff0c8', halo: 'rgba(255,200,120,1)', haloM: 'rgba(255,120,60,.55)', cloud: 'rgba(255,170,120,.55)', stars: .15,
+      fog: 0xe0a07c, fogN: 40, fogF: 150, hemiS: 0xffc79c, hemiG: 0x4a5a30, hemiI: .8, sun: 0xff8f4a, sunI: 1.9, ground: 0x566a38, clear: 0x7d6a4c, hill: 0x34583a, far: 0x7a6a8c, snow: 0xffd9b8, tree: 0x27502f, lake: 0xf0a47a, glow: .25, fire: .8, env: .55, exp: 1.0 },
+    malam: { sky: [[0, '#02040c'], [.3, '#0a1630'], [.48, '#1c3254'], [.5, '#243c60'], [.52, '#101a26'], [1, '#0a1018']], disc: '#f4f6ff', halo: 'rgba(200,215,255,.6)', haloM: 'rgba(130,160,220,.25)', cloud: 'rgba(110,140,190,.2)', stars: 1,
+      fog: 0x101c34, fogN: 40, fogF: 130, hemiS: 0x7d96d0, hemiG: 0x142022, hemiI: .95, sun: 0x8fa8e8, sunI: .9, ground: 0x1e3524, clear: 0x3a3226, hill: 0x16301f, far: 0x22324e, snow: 0xb8c8e8, tree: 0x16382a, lake: 0x3a5a8a, glow: .65, fire: 1, env: .55, exp: 1.2 }
+  };
+  let look = LOOK.siang;
+
+  /* ---- bahan ---- */
+  const groundM = flat(0x5f8a3a), clearM = flat(0x9a8660), hillM = flat(0x3f6f3a), farM = flat(0x8aa3b8), snowM = flat(0xffffff), treeM = flat(0x2f6b3a), trunkM = flat(0x5a3d26);
+  const lakeM = new THREE.MeshStandardMaterial({ color: 0x9ccbe8, metalness: .9, roughness: .06, envMapIntensity: 1.4 });
+
+  /* ---- tanah, tanah lapang, danau ---- */
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(500, 400), groundM); ground.rotation.x = -Math.PI / 2; ground.position.set(0, -.02, -60); scene.add(ground);
+  const clearing = new THREE.Mesh(new THREE.CircleGeometry(12, 40), clearM); clearing.rotation.x = -Math.PI / 2; clearing.position.set(0, .01, 0); scene.add(clearing);
+  const lake = new THREE.Mesh(new THREE.CircleGeometry(8, 40), lakeM); lake.rotation.x = -Math.PI / 2; lake.scale.set(1.5, 1, 1); lake.position.set(-24, .03, -5); scene.add(lake);
+
+  /* ---- gunung: kerucut dengan puncak salju ---- */
+  [[-46, -92, 30, 44], [8, -110, 42, 62], [58, -96, 32, 46], [-100, -105, 36, 38], [102, -108, 38, 40]].forEach(([x, z, r, hh]) => {
+    const m = new THREE.Mesh(new THREE.ConeGeometry(r, hh, 7), farM); m.position.set(x, hh / 2 - .5, z); m.rotation.y = x; scene.add(m);
+    const sn = new THREE.Mesh(new THREE.ConeGeometry(r * .36, hh * .3, 7), snowM); sn.position.set(x, hh * .85 - .5, z); sn.rotation.y = x; scene.add(sn);
+  });
+  [[-40, -44, 18, 9], [34, -50, 22, 11], [0, -62, 30, 10], [-70, -40, 20, 8]].forEach(([x, z, r, hh]) => { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), hillM); m.scale.set(r, hh, r * .8); m.position.set(x, -hh * .25, z); scene.add(m); });
+
+  /* ---- pohon pinus: batang + tiga lapis kerucut, semuanya instanced ---- */
+  const trees = [];
+  for (let n = 0; trees.length < 110 && n < 2000; n++) {
+    const a = rnd() * Math.PI * 2, r = 15 + rnd() * 48, x = Math.cos(a) * r * 1.3, z = Math.sin(a) * r - 6;
+    if (z > 2) continue;
+    if (Math.hypot(x, z) < 14 || Math.hypot((x + 24) / 1.7, z + 5) < 9) continue;
+    trees.push({ x, z, s: .8 + rnd() * .9, r: rnd() * 6, c: .85 + rnd() * .3 });
+  }
+  const NT = trees.length;
+  const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(.12, .2, 1, 5).translate(0, .5, 0), trunkM, NT);
+  const LAY = [[1.7, 2.4, 1.2], [1.35, 2.2, 2.4], [.95, 2, 3.6]];
+  const crowns = LAY.map(([r, hh]) => new THREE.InstancedMesh(new THREE.ConeGeometry(r, hh, 7).translate(0, hh / 2, 0), treeM, NT));
+  const o3 = new THREE.Object3D(), tmp = new THREE.Color();
+  trees.forEach((t, i) => {
+    o3.position.set(t.x, 0, t.z); o3.rotation.set(0, t.r, 0); o3.scale.set(t.s, t.s * 1.4, t.s); o3.updateMatrix(); trunks.setMatrixAt(i, o3.matrix);
+    crowns.forEach((c, j) => { o3.position.set(t.x, LAY[j][2] * t.s * 1.1, t.z); o3.scale.set(t.s, t.s, t.s); o3.updateMatrix(); c.setMatrixAt(i, o3.matrix); tmp.setScalar(t.c); c.setColorAt(i, tmp); });
+  });
+  scene.add(trunks, ...crowns);
+
+  /* ---- batu cincin api ---- */
+  const rockM = flat(0x6e6a64);
+  for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, m = new THREE.Mesh(new THREE.IcosahedronGeometry(.32 + rnd() * .1, 0), rockM); m.position.set(Math.cos(a) * 1.25, .16, Math.sin(a) * 1.25); m.rotation.set(rnd() * 3, rnd() * 3, 0); scene.add(m); }
+
+  /* ---- api unggun ---- */
+  const fireG = new THREE.Group(); scene.add(fireG);
+  const logM = flat(0x3b2616);
+  for (let i = 0; i < 4; i++) { const l = new THREE.Mesh(new THREE.CylinderGeometry(.11, .11, 1.5, 6), logM); l.rotation.order = 'YXZ'; l.rotation.set(Math.PI / 2 - .5, i * Math.PI / 2, 0); l.position.y = .3; fireG.add(l); }
+  const flames = [[.6, 1.7, 0xff5a14, 0], [.45, 1.3, 0xffa030, .8], [.3, .95, 0xffe28a, 1.6]].map(([r, hh, c, ph]) => {
+    const m = new THREE.Mesh(new THREE.ConeGeometry(r, hh, 7, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+    m.geometry.translate(0, hh / 2, 0); m.position.y = .25; m.userData = { ph }; fireG.add(m); return m;
+  });
+  const fireLight = new THREE.PointLight(0xff8a3c, 0, 38, 1.7); fireLight.position.set(0, 1.2, 0); scene.add(fireLight);
+  const glowC = document.createElement('canvas'); glowC.width = glowC.height = 128;
+  { const g = glowC.getContext('2d'), gr = g.createRadialGradient(64, 64, 2, 64, 64, 64); gr.addColorStop(0, 'rgba(255,170,70,.85)'); gr.addColorStop(.4, 'rgba(255,110,30,.3)'); gr.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = gr; g.fillRect(0, 0, 128, 128); }
+  const glowM = new THREE.Mesh(new THREE.PlaneGeometry(9, 9), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(glowC), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }));
+  glowM.rotation.x = -Math.PI / 2; glowM.position.y = .05; scene.add(glowM);
+  const NS = 40, sparkG = new THREE.BufferGeometry(), sparkP = new Float32Array(NS * 3), sparkD = [];
+  for (let i = 0; i < NS; i++) sparkD.push({ t: rnd() * 3, vx: (rnd() - .5) * .5, vz: (rnd() - .5) * .5, vy: .8 + rnd() * 1.1 });
+  sparkG.setAttribute('position', new THREE.BufferAttribute(sparkP, 3));
+  const sparks = new THREE.Points(sparkG, new THREE.PointsMaterial({ color: 0xffb060, size: .14, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })); sparks.frustumCulled = false; scene.add(sparks);
+
+  /* ---- tenda: prisma segitiga, pintu gelap, menyala di malam hari ---- */
+  const V2 = (x, y) => new THREE.Vector2(x, y);
+  const tentGeo = new THREE.ExtrudeGeometry(new THREE.Shape([V2(-1.3, 0), V2(1.3, 0), V2(0, 1.7)]), { depth: 2.6, bevelEnabled: false }); tentGeo.translate(0, 0, -1.3);
+  const doorGeo = new THREE.ShapeGeometry(new THREE.Shape([V2(-.5, 0), V2(.5, 0), V2(0, 1.1)]));
+  const doorM = new THREE.MeshBasicMaterial({ color: 0x1a1008, side: THREE.DoubleSide });
+  const SPOTS = [[3.4, -3.6], [6.8, -.6], [0, -6.6], [-4.8, -2.8], [-7.8, 1.2], [-3.4, -6.4]];
+  const TCOL = [0xd9622b, 0x2f6b4a, 0xe6b422, 0x3b6ea5, 0xb04a6a, 0x8a8f98];
+  const tents = SPOTS.map(([x, z], i) => {
+    const g = new THREE.Group(); g.position.set(x, 0, z); g.rotation.y = Math.atan2(-x, -z); g.userData.s = 0; g.scale.setScalar(.001);
+    const mat = new THREE.MeshStandardMaterial({ color: TCOL[i], roughness: .85, flatShading: true, emissive: 0xffa850, emissiveIntensity: 0 });
+    g.add(new THREE.Mesh(tentGeo, mat)); const d = new THREE.Mesh(doorGeo, doorM); d.position.z = 1.31; g.add(d);
+    g.userData.mat = mat; scene.add(g); return g;
+  });
+  /* bangku kayu di dekat api */
+  const bench = new THREE.Mesh(new THREE.BoxGeometry(2.4, .35, .5), flat(0x6a4a2c)); bench.position.set(0, .2, 3.2); scene.add(bench);
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x6f8f3a, .9), sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(-14, 16, 10); scene.add(hemi, sun);
+
+  /* ---- suasana waktu: langit digambar ulang, cahaya dan warna diganti ---- */
+  function paintSky(){
+    const W = SW, H = SH, gr = skyX.createLinearGradient(0, 0, 0, H);
+    look.sky.forEach(([o, c]) => gr.addColorStop(o, c)); skyX.fillStyle = gr; skyX.fillRect(0, 0, W, H);
+    const sx = W * .835, sy = H * .4;
+    if (look.stars) { let s = 5; const r2 = () => (s = (s * 16807) % 2147483647) / 2147483647; skyX.fillStyle = '#fff'; for (let i = 0; i < 700; i++) { const y = r2() * H * .5; skyX.globalAlpha = look.stars * (.3 + r2() * .7); skyX.beginPath(); skyX.arc(r2() * W, y, .8 + r2() * 1.5, 0, 7); skyX.fill(); } skyX.globalAlpha = 1; }
+    const halo = skyX.createRadialGradient(sx, sy, 6, sx, sy, 300); halo.addColorStop(0, look.halo); halo.addColorStop(.25, look.haloM); halo.addColorStop(1, 'rgba(255,255,255,0)'); skyX.fillStyle = halo; skyX.fillRect(0, 0, W, H);
+    skyX.fillStyle = look.disc; skyX.beginPath(); skyX.arc(sx, sy, 24, 0, 7); skyX.fill();
+    skyX.fillStyle = look.cloud; let q = 9; const r3 = () => (q = (q * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 18; i++) { skyX.beginPath(); skyX.ellipse(r3() * W, 80 + r3() * 240, 60 + r3() * 130, 10 + r3() * 18, 0, 0, 7); skyX.fill(); }
+    skyT.needsUpdate = true;
+    if (envRT) envRT.dispose(); envRT = pm.fromEquirectangular(skyT); scene.environment = envRT.texture; lakeM.envMap = envRT.texture; lakeM.needsUpdate = true;
+  }
+  let fogN = 55, fogF = 170;
+  function retheme(){
+    look = LOOK[st.time] || LOOK.siang; paintSky();
+    scene.fog.color.set(look.fog); fogN = look.fogN; fogF = look.fogF;
+    hemi.color.set(look.hemiS); hemi.groundColor.set(look.hemiG); hemi.intensity = look.hemiI; sun.color.set(look.sun); sun.intensity = look.sunI; scene.environmentIntensity = look.env; renderer.toneMappingExposure = look.exp;
+    groundM.color.set(look.ground); clearM.color.set(look.clear); hillM.color.set(look.hill); farM.color.set(look.far); snowM.color.set(look.snow); treeM.color.set(look.tree); lakeM.color.set(look.lake);
+    tents.forEach(t => { t.userData.mat.emissiveIntensity = look.glow; });
+  }
+  function change(){ retheme(); request(); }
+
+  /* ---- kamera: lima titik mengikuti seksi di layar; tab kavling mengganti titik ke-3 ---- */
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  /* dx: geser isi layar ke kanan (pecahan lebar, laptop); dy: ke atas; my: ke atas (telepon) */
+  const KAVC = [{ p: V(-11, 3.2, 8), t: V(-2.5, 1.1, -1) }, { p: V(3, 2.4, 9), t: V(0, 1.2, -1) }, { p: V(1, 18, 9), t: V(0, 0, -1) }];
+  const kP = KAVC[0].p.clone(), kT = KAVC[0].t.clone();
+  const KEYS = [
+    { p: V(7, 8, 22), t: V(0, 2, -3), W: 20, dx: .17, dy: 0, my: .25 },
+    { p: V(-12, 4.5, 9), t: V(1, 1.2, -1), W: 16, dx: 0, dy: 0, my: 0 },
+    { p: kP, t: kT, W: 15, dx: .22, dy: .06, my: .08 },
+    { p: V(9, 3.4, 8), t: V(-.5, 1.2, -1.5), W: 15, dx: 0, dy: 0, my: 0 },
+    { p: V(0, 7, 24), t: V(0, 1, -1), W: 22, dx: 0, dy: 0, my: 0 }
+  ];
+  const SECS = ['#top', '#alat', '#kavling', '#cara', '#gabung'].map(s => $(s));
+  let anchors = [], prog = 0, shown = 0, aspect = 1, w0 = 1, h0 = 1;
+  const measure = () => { anchors = SECS.map(s => s.offsetTop + s.offsetHeight / 2); };
+  function readProg(){
+    const y = scrollY + innerHeight * .5; let f = 0;
+    if (y >= anchors[anchors.length - 1]) f = SECS.length - 1;
+    else for (let i = 0; i < anchors.length - 1; i++) if (y < anchors[i + 1]) { f = i + clamp((y - anchors[i]) / (anchors[i + 1] - anchors[i]), 0, 1); break; }
+    prog = Math.max(0, f);
+  }
+
+  let raf = 0, last = 0, force = false;
+  const tVec = new THREE.Vector3(), pVec = new THREE.Vector3();
+  function frame(now){
+    const still = rmq.matches || force, time = now / 1000, dt = last ? Math.min((now - last) / 1000, .1) : .016; last = now;
+    shown += (prog - shown) * (still ? 1 : Math.min(1, dt * 4)); if (Math.abs(prog - shown) < 1e-3) shown = prog;
+    const kk = KAVC[st.kav], kf = still ? 1 : Math.min(1, dt * 3.5); kP.lerp(kk.p, kf); kT.lerp(kk.t, kf);
+    const kBusy = kP.distanceTo(kk.p) > .02 || kT.distanceTo(kk.t) > .02;
+    const i = Math.min(KEYS.length - 2, Math.floor(shown)), k = smooth(0, 1, shown - i), A = KEYS[i], B = KEYS[i + 1];
+    tVec.copy(A.t).lerp(B.t, k); pVec.copy(A.p).lerp(B.p, k);
+    const Wk = A.W + (B.W - A.W) * k, tanH = Math.tan(cam.fov * Math.PI / 360), dist = pVec.distanceTo(tVec), fit = clamp(Wk / (2 * tanH * aspect * dist), 1, 2.4);
+    pVec.sub(tVec).multiplyScalar(fit).add(tVec);
+    scene.fog.near = fogN * fit; scene.fog.far = fogF * fit;
+    if (!still) pVec.x += Math.sin(time * .25) * .2;
+    cam.position.copy(pVec); cam.lookAt(tVec);
+    const L = (a, b) => a + (b - a) * k;
+    if (aspect > 1.15) cam.setViewOffset(w0, h0, -w0 * L(A.dx, B.dx), h0 * L(A.dy, B.dy), w0, h0);
+    else cam.setViewOffset(w0, h0, 0, h0 * L(A.my, B.my), w0, h0);
+
+    /* tenda muncul/hilang dengan membesar; api berkedip */
+    let tBusy = false;
+    tents.forEach((g, n) => { const want = n < st.tents ? 1 : 0, cur = g.userData.s, nx = still ? want : cur + (want - cur) * Math.min(1, dt * 7); g.userData.s = Math.abs(want - nx) < .004 ? want : nx; if (g.userData.s !== want) tBusy = true; g.scale.setScalar(Math.max(.001, g.userData.s * 1.2)); g.visible = g.userData.s > .01; });
+    const f = st.fire / 100, fl = still ? 1 : .86 + .14 * Math.sin(time * 13) * Math.sin(time * 7.3) + .08 * Math.sin(time * 31);
+    flames.forEach(m => { const w = still ? 1 : .88 + .2 * Math.sin(time * 9 + m.userData.ph); m.visible = f > .02; m.scale.set(.4 + f * .7, Math.max(.05, f * 1.15 * w * fl), .4 + f * .7); m.rotation.y = still ? m.userData.ph : time * 1.5 + m.userData.ph; });
+    fireLight.intensity = f * 170 * look.fire * fl; glowM.visible = f > .02; glowM.material.opacity = Math.min(1, f * look.fire * 1.3 * fl);
+    sparks.visible = f > .05;
+    for (let n = 0; n < NS; n++) { const d = sparkD[n]; if (!still) d.t += dt * 1.2; const u = d.t % 3; sparkP[n * 3] = d.vx * u * 1.4; sparkP[n * 3 + 1] = .5 + d.vy * u * f * 1.1; sparkP[n * 3 + 2] = d.vz * u * 1.4; }
+    sparkG.attributes.position.needsUpdate = true;
+    renderer.render(scene, cam);
+    const busy = tBusy || kBusy || Math.abs(prog - shown) > 1e-3, flicker = f > .02 && !rmq.matches;
+    raf = ((busy || flicker) && !document.hidden) ? requestAnimationFrame(frame) : 0; if (!raf) last = 0;
+  }
+  function request(){ if (!raf) raf = requestAnimationFrame(frame); }
+  function resize(){
+    const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
+    w0 = w; h0 = h; aspect = w / h; cam.aspect = aspect; cam.updateProjectionMatrix(); measure(); readProg(); request();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(() => { measure(); readProg(); request(); }).observe(document.body);
+  addEventListener('scroll', () => { readProg(); request(); }, { passive: true });
+  document.addEventListener('visibilitychange', request);
+  rmq.addEventListener('change', request);
+  K.bus.addEventListener('tenda', change);
+  new MutationObserver(() => { const mt = $('meta[name=theme-color]'); if (mt) mt.content = isDark() ? '#0c1118' : '#f4efe4'; }).observe(root, { attributes: true, attributeFilter: ['class'] });
+  retheme(); resize(); shown = prog;
+  canvas.classList.add('ready');
+
+  /* alat ukur: render sinkron, salin ke kanvas kecil, bandingkan dua tangkapan */
+  K.render = () => { cancelAnimationFrame(raf); raf = 0; shown = prog; force = true; frame(performance.now()); force = false; };
+  const sc2 = document.createElement('canvas'); sc2.width = 192; sc2.height = 120; const sx2 = sc2.getContext('2d', { willReadFrequently: true });
+  K.snap = () => { K.render(); sx2.drawImage(canvas, 0, 0, 192, 120); return sx2.getImageData(0, 0, 192, 120).data.slice(); };
+  K.diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return +(n / (a.length / 4) * 100).toFixed(1); };
+  canvas.dispatchEvent(new Event('canvas.ready')); window.dispatchEvent(new CustomEvent('canvas.ready'));
+} catch (e) { console.warn('Adegan 3D gagal', e); document.body.classList.add('no-webgl'); }
+</script>
+</body>
+</html>

@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kencana Teh · Kereta Wisata Uap Lintas Kebun (contoh)</title>
+<meta name="description" content="Kencana Teh: contoh halaman kereta wisata uap yang melintasi perkebunan teh. Lihat jadwal, pilih kelas gerbong, pesan tiket. Semua nama, harga, dan jadwal di halaman ini fiktif.">
+<meta name="theme-color" content="#f4efe3">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
+} }
+</script>
+<script>
+  /* Tema terang bawaan; pilihan gelap disimpan. Tidak mengikuti prefers-color-scheme. */
+  (function(){var t;try{t=localStorage.getItem('171-kereta-theme')}catch(e){}
+  document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Outfit dan Lora (SIL OFL 1.1): nol polos. Fon bawaan Vant diganti lewat --van-base-font dan --van-price-font. -->
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400..800&family=Lora:wght@500..700&display=swap" rel="stylesheet">
+<!-- Vant 4.10.2 (MIT, Vue 3 mobile-first) di atas Vue 3.5.47 (MIT), build global; three.js 0.170.0 (MIT) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/vant@4.10.2/lib/index.css">
+<style>
+  :root{
+    --bg:#f4efe3;--bg2:#ebe4d2;--surface:#fffdf7;--surface2:#f6f0e0;
+    --ink:#1d2a21;--text:#34443a;--muted:#5c6b60;--line:#dcd2bb;--line2:#c3b79a;
+    --accent:#2c6a3a;--accent-ink:#ffffff;--rust:#a8481a;--gold:#b88a1e;
+    --glass:rgba(252,248,238,.94);--shadow:0 30px 70px -40px rgba(29,42,33,.6);
+    --font:'Outfit',system-ui,-apple-system,'Segoe UI',sans-serif;--serif:'Lora',Georgia,serif;--r:16px;color-scheme:light;
+  }
+  [data-theme=dark]{
+    --bg:#0e1813;--bg2:#13211a;--surface:#182a21;--surface2:#1d3227;
+    --ink:#f1ead8;--text:#cdd6c9;--muted:#9bab9f;--line:#27402f;--line2:#36553f;
+    --accent:#8fd49b;--accent-ink:#0c1a11;--rust:#f0a070;--gold:#e5bf5a;
+    --glass:rgba(17,31,24,.93);--shadow:0 30px 70px -30px rgba(0,0,0,.85);color-scheme:dark;
+  }
+  /* Vant: ganti fon dan warna dengan token halaman (id menang atas .van-theme-dark) */
+  :root,#cp{
+    --van-base-font:var(--font);--van-price-font:var(--font);--van-card-price-font:var(--font);--van-submit-bar-price-font:var(--font);--van-badge-font:var(--font);--van-barrage-font:var(--font);
+    --van-primary-color:var(--accent);--van-text-color:var(--text);--van-text-color-2:var(--muted);--van-text-color-3:var(--muted);
+    --van-background:transparent;--van-background-2:var(--surface);--van-border-color:var(--line);--van-active-color:var(--surface2);
+    --van-cell-background:transparent;--van-cell-text-color:var(--ink);--van-cell-value-color:var(--muted);--van-cell-label-color:var(--muted);--van-cell-border-color:var(--line);
+    --van-tabs-nav-background:transparent;--van-tab-text-color:var(--muted);--van-tab-active-text-color:var(--ink);--van-tabs-bottom-bar-color:var(--accent);
+    --van-search-background:transparent;--van-search-content-background:var(--surface2);--van-field-input-text-color:var(--ink);--van-field-placeholder-text-color:var(--muted);--van-field-label-color:var(--muted);
+    --van-popup-background:var(--surface);--van-collapse-item-content-background:transparent;--van-collapse-item-content-text-color:var(--text);
+    --van-stepper-background:var(--surface2);--van-stepper-input-text-color:var(--ink);--van-stepper-button-icon-color:var(--ink);--van-stepper-button-disabled-icon-color:var(--muted);
+    --van-slider-inactive-background:var(--line2);--van-slider-active-background:var(--accent);--van-switch-background:var(--line2);--van-switch-on-background:var(--accent);
+    --van-radio-label-color:var(--ink);--van-radio-checked-icon-color:var(--accent);--van-checkbox-label-color:var(--ink);
+    --van-button-primary-background:var(--accent);--van-button-primary-border-color:var(--accent);--van-button-primary-color:var(--accent-ink);
+    --van-button-default-background:var(--surface);--van-button-default-color:var(--ink);--van-button-default-border-color:var(--line2);
+    --van-overlay-background:rgba(8,16,11,.55);--van-toast-background:rgba(20,32,25,.92);
+  }
+  #cp{background:transparent;color:var(--text)}
+  .no-tr,.no-tr *{transition:none !important}
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg);overflow-x:clip;scrollbar-width:thin;scrollbar-color:var(--line2) var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s}
+  code,kbd,pre,button,input,textarea{font-family:inherit}
+  h1,h2,h3{font-family:var(--serif);color:var(--ink);margin:0;line-height:1.1;letter-spacing:-.01em;font-weight:700}
+  p{margin:0 0 1em}
+  a{color:var(--accent)}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .skip{position:absolute;left:-999px;top:8px;z-index:3000;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px}
+  .skip:focus{left:12px}
+  .muted{color:var(--muted)}
+  [v-cloak]{display:none}
+  section{scroll-margin-top:60px}
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+
+  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity .9s}
+  body.ready #stage{opacity:1}
+  body.no-webgl{background:linear-gradient(180deg,#bcdcea,var(--bg) 60%)}
+  body.no-webgl #stage{display:none}
+  #app{position:relative;z-index:1}
+
+  /* ---------- Navigasi ---------- */
+  .nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line)}
+  .nav .wrap{display:flex;align-items:center;gap:8px;height:60px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--serif);font-weight:700;font-size:1.3rem;white-space:nowrap}
+  .brand svg{width:32px;height:32px;flex:0 0 auto;color:var(--accent)}
+  .nav-links{display:flex;gap:4px;margin-left:20px}
+  .nav-links a{color:var(--text);text-decoration:none;padding:8px 12px;border-radius:10px;font-weight:600;font-size:.93rem;white-space:nowrap}
+  .nav-links a:hover{background:var(--surface2)}
+  .sp{flex:1}
+  .nav .van-button{white-space:nowrap}
+  @media (max-width:899px){.nav-links{display:none}}
+  @media (max-width:420px){.nav .brand span{font-size:1.1rem}}
+
+  /* ---------- Bagian adegan ---------- */
+  .scn{min-height:calc(100vh - 60px);min-height:calc(100svh - 60px);display:flex;align-items:center;padding:28px 0 36px}
+  .scn .wrap{display:flex}
+  .scn.kanan .wrap{justify-content:flex-end}
+  .card{width:min(500px,100%);background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:var(--shadow);padding:clamp(18px,2.4vw,28px);min-width:0}
+  .card h2{font-size:clamp(1.6rem,3vw,2.3rem);margin:8px 0 10px}
+  .card .lead{color:var(--muted);margin:0 0 14px}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .eyebrow::before{content:"";width:22px;height:2px;background:currentColor}
+  @media (max-width:899px){.scn{align-items:flex-end;padding:20px 0 18px}.scn .wrap,.scn.kanan .wrap{justify-content:center}.card{width:100%}}
+
+  /* ---------- Hero ---------- */
+  .hero{align-items:stretch;padding-bottom:20px}
+  .hero .wrap{flex-direction:column;justify-content:space-between;gap:16px}
+  .hero h1{font-size:clamp(2.3rem,4.4vw,4rem);margin:12px 0 12px}
+  .hero h1 span{color:var(--accent)}
+  .hero .intro{max-width:520px;background:var(--glass);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);padding:16px 20px 18px;box-shadow:var(--shadow);align-self:flex-start}
+  @media (max-width:899px){.hero .intro{max-width:none;align-self:stretch;padding:12px 16px 14px}}
+  .hero .lead{font-size:clamp(1rem,1.3vw,1.12rem);color:var(--text);max-width:30em;margin-bottom:16px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:10px}
+  .ctrl{width:min(520px,100%);padding:14px 18px 14px;border-radius:calc(var(--r) + 4px)}
+  .ctrl .row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 0}
+  .ctrl .row > span{font-size:.9rem;font-weight:600;color:var(--ink);white-space:nowrap}
+  .ctrl .sw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+  .ctrl .row .van-switch{flex-shrink:0}
+  @media (max-width:380px){.ctrl .sw{grid-template-columns:minmax(0,1fr)}}
+  .read{display:flex;gap:4px 18px;flex-wrap:wrap;align-items:baseline;margin:8px 0 2px;color:var(--muted);font-size:.84rem}
+  .read b{color:var(--ink);font-size:1.15rem}
+  .tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--line2);border-radius:6px;padding:1px 7px;vertical-align:middle}
+  .slidewrap{padding:10px 8px 8px}
+  @media (max-width:899px){
+    .hero .lead{display:none}
+    .hero h1{font-size:2.1rem;margin:8px 0 8px}
+    .hero-cta .van-button{height:38px}
+    .ctrl{padding:8px 14px 8px}
+    .ctrl .row{padding:3px 0}
+  }
+  @media (max-height:760px) and (max-width:899px){.hero-cta{display:none}}
+
+  /* ---------- Jadwal ---------- */
+  .dep{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .dep:last-child{border-bottom:0}
+  .dep b.t{font-family:var(--serif);font-size:1.35rem;color:var(--ink)}
+  .dep small{display:block;color:var(--muted);font-size:.8rem;line-height:1.3}
+  .dep .van-button{white-space:nowrap;min-width:64px}
+  .rinfo{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 4px;font-size:.88rem;color:var(--muted)}
+  .rinfo b{color:var(--ink)}
+  .note{font-size:.78rem;color:var(--muted);margin:10px 0 0}
+
+  /* ---------- Gerbong ---------- */
+  .cls{margin:8px 0 6px}
+  .cls ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px;font-size:.93rem}
+  .cls li{display:flex;gap:8px;align-items:flex-start}
+  .cls li::before{content:"";flex:0 0 8px;height:8px;border-radius:50%;background:var(--accent);margin-top:.55em}
+  .cars{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);margin-top:12px;padding-top:12px}
+  .cars span{font-weight:600;color:var(--ink);min-width:0}
+  .cars .van-stepper,.fld .van-stepper{flex:0 0 auto;display:flex;align-items:center;white-space:nowrap}
+  .cars small{display:block;color:var(--muted);font-weight:400;font-size:.8rem}
+
+  /* ---------- Pesan ---------- */
+  .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+  .sum div{background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .sum b{display:block;font-size:1.1rem;color:var(--ink);white-space:nowrap}
+  .sum small{color:var(--muted);font-size:.74rem;line-height:1.25;display:block}
+  @media (max-width:520px){.sum b{font-size:.98rem}}
+
+  /* ---------- Bagian solid ---------- */
+  .solid{background:var(--bg);position:relative}
+  .solid.alt{background:var(--bg2)}
+  .sec{padding:clamp(64px,9vw,110px) 0}
+  .sec-head{max-width:640px;margin-bottom:clamp(26px,4vw,44px)}
+  .sec-head h2{font-size:clamp(1.9rem,4vw,3rem);margin:12px 0 10px}
+  .faq{max-width:820px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface)}
+  .faq .van-cell{font-weight:600}
+  .faq .van-collapse-item__content{padding:4px 16px 16px;font-size:.95rem}
+  .site-footer{padding:40px 0 26px;border-top:1px solid var(--line);background:var(--bg2);font-size:.9rem;color:var(--text);position:relative}
+  .foot{display:flex;justify-content:space-between;gap:14px 24px;flex-wrap:wrap}
+  .foot a{color:var(--text);text-decoration:none;margin-right:16px}
+
+  /* ---------- Dialog pesan (native) ---------- */
+  dialog.dlg{width:min(460px,94vw);max-height:94vh;max-height:94dvh;overflow:auto;border:1px solid var(--line2);border-radius:20px;background:var(--surface);color:var(--text);padding:18px 20px 16px;box-shadow:var(--shadow)}
+  dialog.dlg::backdrop{background:rgba(8,16,11,.55)}
+  dialog.dlg h3{font-size:1.4rem;margin-bottom:2px}
+  .fld{margin-top:10px}
+  .fld > label,.fld > .lb{display:block;font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:4px}
+  .fld .van-field{background:var(--surface2);border-radius:10px;padding:8px 12px}
+  .stlist{max-height:132px;overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:4px}
+  .stlist .van-cell{padding:7px 12px;min-height:40px}
+  .stlist .van-cell[aria-selected=true]{background:var(--surface2);font-weight:700}
+  .dlg .van-search{padding:0}
+  .dlg .van-search__content{border-radius:10px}
+  .dlg .acts{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+  .dlg .van-radio-group{gap:8px 14px}
+  .tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+  .tot b{font-family:var(--serif);font-size:1.5rem;color:var(--ink)}
+  @media (max-height:680px){
+    dialog.dlg{padding:12px 14px 10px}
+    dialog.dlg h3{font-size:1.15rem}
+    dialog.dlg > p.muted{font-size:.78rem!important}
+    .dlg .fld{margin-top:6px}
+    .dlg .fld .van-field{padding:5px 10px}
+    .dlg .stlist{max-height:84px}
+    .dlg .stlist .van-cell{min-height:34px;padding:5px 12px}
+    .dlg .tot{margin-top:6px;padding-top:6px}
+    .dlg .tot b{font-size:1.2rem}
+    .dlg .acts{margin-top:8px}
+  }
+  .tix{width:min(340px,90vw);padding:22px 22px 18px;text-align:center}
+  .tix h3{font-size:1.3rem}
+  .tix .kode{font-family:var(--serif);font-size:1.8rem;color:var(--accent);letter-spacing:.06em;margin:8px 0}
+
+  @keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .masuk{animation:naik .75s cubic-bezier(.2,.7,.2,1) both}
+  .masuk.d2{animation-delay:.14s}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.01ms !important;transition-delay:0s !important}
+    .masuk,.masuk.d2{animation:none}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<canvas id="stage" role="img" aria-label="Adegan 3D: lokomotif uap kecil menarik gerbong di rel yang berkelok melewati bukit kebun teh, asap putih keluar dari cerobong, stasiun kecil di sisi rel"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32">
+      <rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor"/>
+      <path d="M7 21h18M9 21v-6h9v6M18 17h5v4M11 12c0-2 2-2 2-4M15 12c0-2 2-2 2-4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="11" cy="23.5" r="1.7" fill="#fff"/><circle cx="21" cy="23.5" r="1.7" fill="#fff"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="app" v-cloak>
+<van-config-provider id="cp" :theme="dark ? 'dark' : 'light'">
+  <header class="nav">
+    <div class="wrap">
+      <a class="brand" href="#top" aria-label="Kencana Teh, ke atas">
+        <svg aria-hidden="true"><use href="#logo"></use></svg>
+        <span>Kencana Teh</span>
+      </a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#jadwal">Jadwal</a><a href="#gerbong">Gerbong</a><a href="#pesan">Pesan</a><a href="#faq">FAQ</a>
+      </nav>
+      <div class="sp"></div>
+      <van-button size="small" plain round :aria-label="dark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'" @click="toggleDark">{{ dark ? 'Terang' : 'Gelap' }}</van-button>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- HERO -->
+    <section class="scn hero" id="top" data-wp="0">
+      <div class="wrap">
+        <div class="intro masuk">
+          <span class="tag">Contoh: kereta wisata fiktif</span>
+          <h1>Naik kereta uap, <span>melintas kebun teh</span>.</h1>
+          <p class="lead">Kencana Teh menjalankan lokomotif uap tua di rel berkelok antara bukit-bukit teh. Ubah rute, kecepatan, dan asapnya di bawah, lalu lihat kereta di belakang halaman ikut berubah.</p>
+          <div class="hero-cta">
+            <van-button type="primary" round @click="openBook(null, $event)">Pesan tiket</van-button>
+            <van-button round plain tag="a" href="#jadwal">Lihat jadwal</van-button>
+          </div>
+        </div>
+        <div class="ctrl card masuk d2" role="group" aria-label="Kendali adegan 3D">
+          <van-tabs v-model:active="ui.route" shrink="false" line-width="28" aria-label="Pilih rute">
+            <van-tab v-for="r in routes" :key="r.id" :name="r.id" :title="r.short"></van-tab>
+          </van-tabs>
+          <div class="read num" aria-live="polite"><span><b>{{ route.name }}</b></span><span>{{ route.km }} km · {{ route.min }} menit</span></div>
+          <div class="row" style="padding-bottom:0"><span>Kecepatan</span><b class="num" style="color:var(--ink)">{{ ui.speed }}%</b></div>
+          <div class="slidewrap"><van-slider id="sl-speed" v-model="ui.speed" :min="0" :max="100" bar-height="6"></van-slider></div>
+          <div class="sw">
+            <div class="row"><span>Asap uap</span><van-switch v-model="ui.steam" size="22" aria-label="Asap uap"></van-switch></div>
+            <div class="row"><span>Lampu malam</span><van-switch v-model="ui.night" size="22" aria-label="Lampu malam"></van-switch></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- JADWAL -->
+    <section class="scn kanan" id="jadwal" data-wp="1">
+      <div class="wrap">
+        <div class="card">
+          <span class="eyebrow">Jadwal</span>
+          <h2>{{ route.name }}</h2>
+          <div class="rinfo num"><span>Dari <b>Pasirkabut</b> ke <b>{{ route.to }}</b></span><span><b>{{ route.min }}</b> menit</span><span>mulai <b>Rp {{ fmt(route.price) }}</b></span></div>
+          <div role="list" aria-label="Keberangkatan hari ini">
+            <div class="dep num" role="listitem" v-for="d in route.deps" :key="d.t">
+              <b class="t">{{ d.t }}</b>
+              <div><span style="color:var(--ink);font-weight:600">{{ d.label }}</span><small>{{ d.left }} kursi tersisa (contoh)</small></div>
+              <van-button size="small" type="primary" round :disabled="d.left === 0" @click="openBook(d, $event)">Pesan</van-button>
+            </div>
+          </div>
+          <p class="note">Jadwal dan kursi fiktif. Ganti rute dengan tab di bagian atas halaman.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- GERBONG -->
+    <section class="scn" id="gerbong" data-wp="2">
+      <div class="wrap">
+        <div class="card">
+          <span class="eyebrow">Gerbong</span>
+          <h2>Tiga kelas, satu rel.</h2>
+          <van-tabs v-model:active="ui.cls" type="card" aria-label="Kelas gerbong">
+            <van-tab v-for="c in classes" :key="c.id" :name="c.id" :title="c.name"></van-tab>
+          </van-tabs>
+          <div class="cls">
+            <div class="num" style="color:var(--ink)"><b>Rp {{ fmt(Math.round(route.price * cls.mul / 1000) * 1000) }}</b> <span class="muted">per orang, rute {{ route.short }}</span></div>
+            <ul><li v-for="f in cls.feat" :key="f">{{ f }}</li></ul>
+          </div>
+          <div class="cars">
+            <span>Jumlah gerbong<small>Kereta contoh bisa 2 sampai 8 gerbong</small></span>
+            <van-stepper id="st-cars" v-model="ui.cars" :min="2" :max="8" integer theme="round" button-size="34" input-width="42"></van-stepper>
+          </div>
+          <p class="note num">Kapasitas contoh: {{ ui.cars * 36 }} kursi. Gerbong di adegan 3D mengikuti angka ini.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESAN -->
+    <section class="scn kanan" id="pesan" data-wp="3">
+      <div class="wrap">
+        <div class="card">
+          <span class="eyebrow">Pesan tiket</span>
+          <h2>Pilih jam, duduklah di jendela.</h2>
+          <p class="lead">Formulir pemesanan memakai komponen Vant di dalam dialog. Tidak ada tiket asli yang dibuat.</p>
+          <div class="sum num">
+            <div><b>{{ route.short }}</b><small>rute terpilih</small></div>
+            <div><b>{{ cls.name }}</b><small>kelas</small></div>
+            <div><b>{{ ui.cars }} gerbong</b><small>susunan kereta</small></div>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <van-button type="primary" round @click="openBook(null, $event)">Pesan sekarang</van-button>
+            <van-button round plain @click="openBook(route.deps[1], $event)">Pesan jam {{ route.deps[1].t }}</van-button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="solid alt sec" id="faq">
+      <div class="wrap">
+        <div class="sec-head"><span class="eyebrow">FAQ</span><h2>Yang sering ditanyakan.</h2></div>
+        <van-collapse v-model="faqOpen" class="faq" accordion>
+          <van-collapse-item title="Apakah kereta ini sungguhan?" name="1">Tidak. Kencana Teh, rute, harga, dan jadwal hanya contoh untuk template halaman.</van-collapse-item>
+          <van-collapse-item title="Kenapa ada asap dan lampu malam?" name="2">Dua saklar di bagian atas mengatur asap dari cerobong dan lampu stasiun serta lokomotif. Keduanya cuma mengubah adegan 3D.</van-collapse-item>
+          <van-collapse-item title="Berapa gerbong paling banyak?" name="3">Adegan menampilkan dua sampai delapan gerbong. Ubah angkanya di bagian Gerbong.</van-collapse-item>
+          <van-collapse-item title="Apakah tiketnya dikirim?" name="4">Tidak. Pemesanan hanya menampilkan tiket contoh di layar, tanpa data keluar dari peramban.</van-collapse-item>
+        </van-collapse>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap foot">
+      <div><b style="color:var(--ink)">Kencana Teh</b> · template contoh, perusahaan, rute, dan harga fiktif.</div>
+      <div><a href="#jadwal">Jadwal</a><a href="#gerbong">Gerbong</a><a href="#faq">FAQ</a></div>
+      <div class="muted">UI: Vant 4.10.2 + Vue 3.5.47 (MIT) · 3D: three.js 0.170.0 (MIT)</div>
+    </div>
+  </footer>
+
+  <dialog class="dlg" ref="dlgEl" aria-labelledby="dlgTitle" @close="onDlgClose">
+    <h3 id="dlgTitle">Pesan tiket</h3>
+    <p class="muted" style="margin:0;font-size:.88rem">Formulir contoh. Tidak ada data yang dikirim.</p>
+    <div class="fld"><label for="fNama">Nama penumpang</label>
+      <van-field id="fNama" v-model="form.nama" placeholder="Nama lengkap" :error="formErr && !form.nama" :error-message="formErr && !form.nama ? 'Isi nama dulu' : ''"></van-field></div>
+    <div class="fld"><span class="lb" id="lbTgl">Tanggal berangkat</span>
+      <van-radio-group v-model="form.tgl" direction="horizontal" aria-labelledby="lbTgl">
+        <van-radio v-for="t in tanggal" :key="t" :name="t">{{ t }}</van-radio>
+      </van-radio-group></div>
+    <div class="fld"><span class="lb" id="lbSt">Naik di stasiun</span>
+      <van-search v-model="form.q" shape="round" placeholder="Cari stasiun" aria-label="Cari stasiun"></van-search>
+      <div class="stlist" role="listbox" aria-labelledby="lbSt">
+        <van-cell v-for="s in stasiunFilter" :key="s" :title="s" clickable role="option" :aria-selected="form.stasiun === s" tabindex="0" @click="form.stasiun = s" @keydown.enter.prevent="form.stasiun = s" @keydown.space.prevent="form.stasiun = s">
+          <template #right-icon><span v-if="form.stasiun === s" aria-hidden="true" style="color:var(--accent);font-weight:700">Dipilih</span></template>
+        </van-cell>
+        <van-cell v-if="!stasiunFilter.length" title="Stasiun tidak ditemukan"></van-cell>
+      </div></div>
+    <div class="fld" style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="lb" style="margin:0">Jumlah penumpang</span>
+      <van-stepper v-model="form.pax" :min="1" :max="6" integer theme="round" button-size="30" input-width="38"></van-stepper></div>
+    <div class="tot num"><span class="muted">{{ form.dep ? 'Jam ' + form.dep.t + ' · ' : '' }}{{ cls.name }}</span><b>Rp {{ fmt(total) }}</b></div>
+    <div class="acts">
+      <van-button round plain @click="closeDlg">Batal</van-button>
+      <van-button round type="primary" @click="kirim">Pesan tiket</van-button>
+    </div>
+  </dialog>
+
+  <van-popup v-model:show="tix" round class="tix" role="dialog" aria-modal="true" aria-label="Tiket contoh" :close-on-click-overlay="true" @closed="restoreFocus">
+    <h3>Tiket contoh</h3>
+    <div class="kode num">KT-{{ kode }}</div>
+    <p class="muted num" style="margin:0 0 12px">{{ cls.name }} · {{ form.pax }} orang · {{ form.tgl }}<br>Naik di {{ form.stasiun }}, rute {{ route.short }}</p>
+    <p class="note" style="margin:0 0 14px">Tiket fiktif, tidak ada yang dikirim.</p>
+    <van-button type="primary" round block ref="tixClose" @click="tix = false">Tutup</van-button>
+  </van-popup>
+</van-config-provider>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.47/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/vant@4.10.2/lib/vant.min.js"></script>
+<script type="module">
+if (!window.Vue || !window.vant) { // CDN gagal: beri pesan, jangan halaman kosong
+  const app = document.getElementById('app'); if (app) app.remove();
+  document.body.insertAdjacentHTML('beforeend', '<p role="status" style="max-width:36rem;margin:20vh auto;padding:0 20px;font:500 1.05rem/1.6 Outfit,system-ui,sans-serif;position:relative;z-index:2">Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>');
+  throw new Error('Vue atau Vant tidak termuat');
+}
+const root = document.documentElement;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+const fmt = n => n.toLocaleString('id-ID');
+const bus = new EventTarget();
+let storedDark = false; try { storedDark = localStorage.getItem('171-kereta-theme') === 'dark'; } catch (e) {}
+
+/* Keadaan yang dibaca adegan 3D (objek biasa di luar reaktivitas Vue) */
+const S = { route: 'kabut', cls: 'eko', cars: 4, speed: 40, steam: true, night: false, dark: storedDark, freeze: false };
+
+const ROUTES = [
+  { id: 'kabut', short: 'Lembah', name: 'Lembah Kabut', to: 'Cibening', km: 14, min: 45, price: 85000, az: 0,
+    deps: [{ t: '08.00', label: 'Pagi berkabut', left: 12 }, { t: '10.30', label: 'Pagi cerah', left: 6 }, { t: '13.00', label: 'Siang', left: 0 }, { t: '15.30', label: 'Sore', left: 18 }] },
+  { id: 'puncak', short: 'Puncak', name: 'Puncak Teh', to: 'Bukit Pucuk', km: 22, min: 70, price: 120000, az: .75,
+    deps: [{ t: '07.30', label: 'Fajar di kebun', left: 9 }, { t: '09.45', label: 'Pagi', left: 4 }, { t: '12.30', label: 'Siang', left: 15 }, { t: '14.45', label: 'Sore', left: 2 }] },
+  { id: 'kota', short: 'Kota Tua', name: 'Kota Tua', to: 'Kampung Lawas', km: 31, min: 95, price: 150000, az: -.75,
+    deps: [{ t: '08.15', label: 'Pagi', left: 20 }, { t: '11.00', label: 'Menjelang siang', left: 11 }, { t: '13.30', label: 'Siang', left: 7 }, { t: '16.00', label: 'Senja', left: 14 }] }
+];
+const CLASSES = [
+  { id: 'eko', name: 'Ekonomi', mul: 1, feat: ['Bangku kayu jati, jendela bisa dibuka', 'Teh hangat satu gelas', 'Cocok untuk keluarga dan rombongan'] },
+  { id: 'bis', name: 'Bisnis', mul: 1.5, feat: ['Kursi berbantalan, jendela besar', 'Teh dan kudapan pasar', 'Colokan listrik di tiap baris'] },
+  { id: 'eks', name: 'Eksekutif', mul: 2.2, feat: ['Meja kecil dan kursi putar', 'Teh sore dengan kue tradisional', 'Balkon belakang untuk berfoto'] }
+];
+const STASIUN = ['Pasirkabut', 'Cibening', 'Bukit Pucuk', 'Kampung Lawas', 'Sukamanis', 'Rawa Embun', 'Karang Pucung', 'Lereng Halimun'];
+
+const { createApp, reactive, ref, computed, watch, nextTick, onMounted } = Vue;
+const app = createApp({
+  setup() {
+    const ui = reactive({ route: S.route, cls: S.cls, cars: S.cars, speed: S.speed, steam: S.steam, night: S.night });
+    const dark = ref(storedDark), faqOpen = ref('1');
+    const dlgEl = ref(null), tix = ref(false), formErr = ref(false), kode = ref('0000');
+    const form = reactive({ nama: '', tgl: 'Sab 12 Des', stasiun: 'Pasirkabut', q: '', pax: 2, dep: null });
+    const tanggal = ['Sab 12 Des', 'Min 13 Des', 'Sab 19 Des', 'Min 20 Des'];
+    const route = computed(() => ROUTES.find(r => r.id === ui.route));
+    const cls = computed(() => CLASSES.find(c => c.id === ui.cls));
+    const total = computed(() => Math.round(route.value.price * cls.value.mul / 1000) * 1000 * form.pax);
+    const stasiunFilter = computed(() => { const q = form.q.trim().toLowerCase(); return STASIUN.filter(s => s.toLowerCase().includes(q)); });
+    watch(ui, () => { Object.assign(S, { route: ui.route, cls: ui.cls, cars: ui.cars, speed: ui.speed, steam: ui.steam, night: ui.night }); bus.dispatchEvent(new Event('change')); }, { deep: true });
+    const toggleDark = () => {
+      root.classList.add('no-tr'); dark.value = !dark.value; S.dark = dark.value;
+      root.setAttribute('data-theme', dark.value ? 'dark' : 'light');
+      try { localStorage.setItem('171-kereta-theme', dark.value ? 'dark' : 'light'); } catch (e) {}
+      bus.dispatchEvent(new Event('change'));
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('no-tr')));
+    };
+    /* fokus kembali ke tombol yang membuka dialog (native dialog dan popup Vant) */
+    let trigger = null;
+    const restoreFocus = () => { if (trigger && document.contains(trigger)) trigger.focus(); };
+    const openBook = (dep, ev) => {
+      trigger = (ev && ev.currentTarget) || document.activeElement;
+      form.dep = dep; formErr.value = false; form.q = '';
+      if (dep && route.value.deps.includes(dep)) form.stasiun = 'Pasirkabut';
+      dlgEl.value.showModal();
+    };
+    const closeDlg = () => dlgEl.value.close();
+    const onDlgClose = () => { if (!tix.value) restoreFocus(); };
+    const kirim = () => {
+      if (!form.nama.trim()) { formErr.value = true; return; }
+      kode.value = String(1000 + Math.floor(Math.random() * 9000));
+      dlgEl.value.close(); tix.value = true;
+      nextTick(() => { const b = document.querySelector('.tix .van-button'); if (b) b.focus(); });
+    };
+    const onKey = e => {
+      if (!tix.value) return;
+      if (e.key === 'Escape') { tix.value = false; return; }
+      if (e.key === 'Tab') { // jebak fokus di popup tiket (van-popup tidak melakukannya)
+        const box = document.querySelector('.tix'); if (!box) return;
+        const f = [...box.querySelectorAll('button,a[href],input,[tabindex]:not([tabindex="-1"])')].filter(x => x.offsetParent);
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (!box.contains(document.activeElement)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    onMounted(() => {
+      /* nama aksesibel untuk bagian Vant yang tidak membawanya */
+      const lab = (sel, name) => document.querySelectorAll(sel).forEach(el => { if (!el.getAttribute('aria-label')) el.setAttribute('aria-label', name); });
+      lab('#sl-speed [role=slider]', 'Kecepatan kereta');
+      lab('#st-cars .van-stepper__minus', 'Kurangi gerbong'); lab('#st-cars .van-stepper__plus', 'Tambah gerbong');
+      lab('#st-cars .van-stepper__input', 'Jumlah gerbong');
+      lab('.dlg .van-stepper__minus', 'Kurangi penumpang'); lab('.dlg .van-stepper__plus', 'Tambah penumpang'); lab('.dlg .van-stepper__input', 'Jumlah penumpang');
+    });
+    return { ui, dark, faqOpen, dlgEl, tix, form, formErr, kode, tanggal, routes: ROUTES, classes: CLASSES, route, cls, total, stasiunFilter, fmt, toggleDark, openBook, closeDlg, onDlgClose, kirim, restoreFocus };
+  }
+});
+app.use(vant);
+app.mount('#app');
+window.__kereta = { S, ROUTES };
+
+/* ---------- three.js ---------- */
+let THREE = null;
+const stage = document.getElementById('stage');
+try {
+  const c = document.createElement('canvas');
+  if (c.getContext('webgl2') || c.getContext('webgl')) THREE = await import('three');
+} catch (e) { console.warn('three.js tidak dimuat', e); }
+if (!THREE) { document.body.classList.add('no-webgl'); }
+else {
+  const C = h => new THREE.Color(h), V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const rnd = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647, (s - 1) / 2147483646); })();
+  const renderer = new THREE.WebGLRenderer({ canvas: stage, antialias: true, powerPreference: 'high-performance' });
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xa8d4e6, 140, 330);
+  const camera = new THREE.PerspectiveCamera(38, 1, .1, 400);
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .85, metalness: 0, ...o });
+
+  const hemi = new THREE.HemisphereLight(0xd8ecff, 0x6f7f4a, .85); scene.add(hemi);
+  const sunL = new THREE.DirectionalLight(0xfff0d6, 3); sunL.position.set(-22, 32, 20); sunL.castShadow = true;
+  sunL.shadow.mapSize.set(2048, 2048);
+  Object.assign(sunL.shadow.camera, { left: -34, right: 34, top: 34, bottom: -34, near: 1, far: 120 }); sunL.shadow.bias = -.0005;
+  scene.add(sunL, sunL.target);
+
+  /* ----- rel: lengkung tertutup berkelok ----- */
+  const cp = [];
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, rx = 19 + 3.5 * Math.sin(3 * a + .4), rz = 11.5 + 2.2 * Math.cos(2 * a); cp.push(V(rx * Math.cos(a), 0, rz * Math.sin(a))); }
+  const curve = new THREE.CatmullRomCurve3(cp, true, 'centripetal');
+  const L = curve.getLength(), samp = curve.getSpacedPoints(260);
+  const dmin = (x, z) => { let m = 1e9; for (const p of samp) { const d = (p.x - x) ** 2 + (p.z - z) ** 2; if (d < m) m = d; } return Math.sqrt(m); };
+  const inside = (x, z) => { let c = false; for (let i = 0, j = samp.length - 1; i < samp.length; j = i++) { const a = samp[i], b = samp[j]; if ((a.z > z) !== (b.z > z) && x < (b.x - a.x) * (z - a.z) / (b.z - a.z) + a.x) c = !c; } return c; };
+  const baseH = (x, z) => { const r = Math.hypot(x, z); let h = 2.4 + 3.2 * Math.sin(x * .085 + 1.2) * Math.cos(z * .07 + .3) + 2 * Math.sin(x * .16 + z * .12 + 2) + 1.2 * Math.cos(z * .2 - x * .05); h = Math.max(0, h) * (.55 + Math.min(r, 50) / 50 * .9); return h * (1 - smooth(50, 78, r)); };
+  const hgt = (x, z) => baseH(x, z) * smooth(4, 11, dmin(x, z)) * (inside(x, z) ? 0 : 1);
+
+  /* ----- bukit ----- */
+  const N = 150, SZ = 180, tg = new THREE.PlaneGeometry(SZ, SZ, N, N); tg.rotateX(-Math.PI / 2);
+  const tp = tg.attributes.position, tc = new Float32Array(tp.count * 3), cLow = C(0x8db75e), cHi = C(0x3f7d3d), cm = C(0);
+  for (let i = 0; i < tp.count; i++) {
+    const x = tp.getX(i), z = tp.getZ(i), h = hgt(x, z); tp.setY(i, h);
+    cm.copy(cLow).lerp(cHi, smooth(.2, 5, h)); const j = (rnd() - .5) * .06; tc.set([cm.r + j, cm.g + j, cm.b + j], i * 3);
+  }
+  tg.setAttribute('color', new THREE.BufferAttribute(tc, 3)); tg.computeVertexNormals();
+  const terrain = new THREE.Mesh(tg, std(0xffffff, { vertexColors: true })); terrain.receiveShadow = true; scene.add(terrain);
+  const flat = new THREE.Mesh(new THREE.CircleGeometry(400, 48), std(0x86b25b)); flat.rotation.x = -Math.PI / 2; flat.position.y = -.05; scene.add(flat);
+
+  /* kebun teh: baris semak dan pohon peneduh */
+  const bushG = new THREE.IcosahedronGeometry(.5, 0), bushM = std(0xffffff, { flatShading: true });
+  const bpos = [];
+  for (let z = -62; z <= 62; z += 1.5) for (let x = -62; x <= 62; x += .95) {
+    const jx = x + (rnd() - .5) * .25, h = hgt(jx, z); if (h < 1.2 || dmin(jx, z) < 6.5 || inside(jx, z)) continue; bpos.push([jx, h, z]);
+  }
+  const bushes = new THREE.InstancedMesh(bushG, bushM, bpos.length), mm = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = V(1, 1, 1), cc = C(0);
+  bpos.forEach((p, i) => { sc.set(.9 + rnd() * .3, .6 + rnd() * .2, .8 + rnd() * .2); mm.compose(V(p[0], p[1] + .12, p[2]), q, sc); bushes.setMatrixAt(i, mm); cc.setHSL(.3 + rnd() * .04, .5, .2 + rnd() * .1); bushes.setColorAt(i, cc); });
+  bushes.receiveShadow = true; scene.add(bushes);
+  const trees = new THREE.InstancedMesh(new THREE.ConeGeometry(1, 3, 6), std(0x2b5a33, { flatShading: true }), 110); let tn = 0;
+  for (let k = 0; k < 600 && tn < 110; k++) {
+    const x = (rnd() - .5) * 120, z = (rnd() - .5) * 120, d = dmin(x, z); if (d < 4.5 || Math.hypot(x, z) > 70) continue;
+    const h = hgt(x, z), s = .8 + rnd() * .7; sc.set(s, s, s); mm.compose(V(x, h + 1.4 * s, z), q, sc); trees.setMatrixAt(tn++, mm);
+  }
+  trees.count = tn; trees.castShadow = true; scene.add(trees);
+  const pond = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.6, .12, 28), std(0x6aaec6, { roughness: .15, metalness: .3 })); pond.position.set(1, .1, 0); scene.add(pond);
+
+  /* ----- jalur rel ----- */
+  const NS = 240, bed = new THREE.BufferGeometry(), bv = [], bi = [];
+  for (let i = 0; i <= NS; i++) { const u = i / NS, p = curve.getPointAt(u % 1), t = curve.getTangentAt(u % 1), nx = -t.z, nz = t.x; bv.push(p.x + nx * 1.25, .06, p.z + nz * 1.25, p.x - nx * 1.25, .06, p.z - nz * 1.25); if (i < NS) { const a = i * 2; bi.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } }
+  bed.setAttribute('position', new THREE.Float32BufferAttribute(bv, 3)); bed.setIndex(bi); bed.computeVertexNormals();
+  const bedM = new THREE.Mesh(bed, std(0x8b8070, { side: THREE.DoubleSide })); bedM.receiveShadow = true; scene.add(bedM);
+  const rail = off => { const pts = []; for (let i = 0; i < 300; i++) { const u = i / 300, p = curve.getPointAt(u), t = curve.getTangentAt(u); pts.push(V(p.x - t.z * off, .17, p.z + t.x * off)); } return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, true), 600, .06, 5, true), std(0x9aa0a6, { metalness: .6, roughness: .4 })); };
+  scene.add(rail(.62), rail(-.62));
+  const nSl = Math.floor(L / .6), sleep = new THREE.InstancedMesh(new THREE.BoxGeometry(.28, .12, 1.9), std(0x5b4331), nSl), eu = new THREE.Euler();
+  for (let i = 0; i < nSl; i++) { const u = i / nSl, p = curve.getPointAt(u), t = curve.getTangentAt(u); eu.set(0, -Math.atan2(t.z, t.x), 0); q.setFromEuler(eu); sc.set(1, 1, 1); mm.compose(V(p.x, .12, p.z), q, sc); sleep.setMatrixAt(i, mm); }
+  sleep.receiveShadow = true; scene.add(sleep);
+
+  /* ----- kereta ----- */
+  const train = new THREE.Group(); scene.add(train);
+  const tmat = { body: std(0x3d7a52, { roughness: .6 }), roof: std(0xe8dcc0), win: new THREE.MeshStandardMaterial({ color: 0x1c2b3a, roughness: .2, emissive: 0xffc46b, emissiveIntensity: 0 }),
+    green: std(0x1f5a41, { roughness: .55 }), brass: std(0xc8a24a, { metalness: .6, roughness: .35 }), black: std(0x1c1f24), red: std(0x8a2a22), cream: std(0xe8dcc0) };
+  const box = (w, h, d, m, x, y, z, par) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = o.receiveShadow = true; par.add(o); return o; };
+  const cyl = (r, h, m, x, y, z, par, rz = true, seg = 20) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, seg), m); if (rz) o.rotation.z = Math.PI / 2; o.position.set(x, y, z); o.castShadow = true; par.add(o); return o; };
+  const loco = new THREE.Group(); train.add(loco);
+  box(5.8, .3, 1.25, tmat.black, -.6, .6, 0, loco);
+  cyl(.55, 2.7, tmat.green, .55, 1.3, 0, loco); cyl(.58, .1, tmat.brass, .0, 1.3, 0, loco); cyl(.58, .1, tmat.brass, 1.1, 1.3, 0, loco);
+  cyl(.57, .55, tmat.black, 2.0, 1.3, 0, loco);
+  const chim = cyl(.16, .75, tmat.black, 1.75, 2.05, 0, loco, false, 12); cyl(.26, .14, tmat.brass, 1.75, 2.45, 0, loco, false, 12);
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(.26, 14, 10), tmat.brass); dome.position.set(.5, 1.9, 0); loco.add(dome);
+  box(1.4, 1.6, 1.3, tmat.red, -1.2, 1.55, 0, loco); box(1.65, .12, 1.55, tmat.cream, -1.2, 2.4, 0, loco);
+  box(.5, .5, .04, tmat.win, -1.2, 1.8, .66, loco); box(.5, .5, .04, tmat.win, -1.2, 1.8, -.66, loco);
+  box(1.7, 1, 1.15, tmat.black, -3, 1.05, 0, loco);
+  const cow = new THREE.Mesh(new THREE.ConeGeometry(.5, .7, 4), tmat.red); cow.rotation.z = -Math.PI / 2; cow.rotation.x = Math.PI / 4; cow.position.set(2.65, .5, 0); loco.add(cow);
+  const lamp = new THREE.Mesh(new THREE.SphereGeometry(.15, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfff1c0, emissive: 0xffe08a, emissiveIntensity: 0 })); lamp.position.set(2.3, 1.75, 0); loco.add(lamp);
+  const headL = new THREE.PointLight(0xffe2a0, 0, 22, 1.6); headL.position.set(2.8, 1.8, 0); loco.add(headL);
+  for (const x of [-2.9, -1.4, .2, 1.5]) for (const z of [-.66, .66]) { const w = cyl(x === .2 ? .52 : .4, .12, tmat.red, x, x === .2 ? .52 : .4, z, loco, false, 16); w.rotation.x = Math.PI / 2; w.rotation.z = 0; }
+  const carGeo = { win: new THREE.PlaneGeometry(.75, .5) }, cars = [];
+  for (let i = 0; i < 8; i++) {
+    const g = new THREE.Group();
+    box(3.4, 1.5, 1.3, tmat.body, 0, 1.2, 0, g); box(3.55, .14, 1.45, tmat.roof, 0, 2.02, 0, g); box(3, .1, 1.2, tmat.cream, 0, .4, 0, g);
+    for (const wx of [-1.1, 0, 1.1]) for (const s of [1, -1]) { const w = new THREE.Mesh(carGeo.win, tmat.win); w.position.set(wx, 1.4, .652 * s); if (s < 0) w.rotation.y = Math.PI; g.add(w); }
+    for (const bx of [-1.1, 1.1]) for (const z of [-.66, .66]) { const w = cyl(.3, .1, tmat.black, bx, .3, z, g, false, 12); w.rotation.x = Math.PI / 2; w.rotation.z = 0; }
+    g.userData.s = i < S.cars ? 1 : 0; g.visible = i < S.cars; train.add(g); cars.push(g);
+  }
+  const CAR_C = { eko: [0x3d7a52, 0xe8dcc0], bis: [0x9b3b2e, 0xe8dcc0], eks: [0xd2a944, 0x4a3426] };
+  let u = 3 / L; const mod = x => ((x % 1) + 1) % 1;
+  const tang = V(1, 0, 0);
+  function placeAt(o, dist) { const uu = mod(u - dist / L), p = curve.getPointAt(uu), t = curve.getTangentAt(uu); o.position.set(p.x, .18, p.z); o.rotation.y = -Math.atan2(t.z, t.x); return uu; }
+  const CAR0 = 5.9, GAP = 3.75;
+
+  /* ----- stasiun di u = 0 ----- */
+  const st = new THREE.Group(); scene.add(st);
+  { const p = curve.getPointAt(0), t = curve.getTangentAt(0), phi = -Math.atan2(t.z, t.x);
+    st.position.set(p.x, 0, p.z); st.rotation.y = phi;
+    const out = V(p.x, 0, p.z).normalize(), sg = ((-Math.sin(-phi) * 0 + Math.sin(phi)) * out.x + Math.cos(phi) * out.z) > 0 ? 1 : -1; // sumbu z lokal dunia = (sin phi, 0, cos phi)
+    st.userData.out = out;
+    box(18, .5, 4.4, std(0xc9bfa5), 0, .25, sg * 3.9, st);
+    box(8.6, 3, 2.6, std(0xeadfc6), 0, 2, sg * 5.1, st);
+    const sl = new THREE.Mesh(new THREE.BoxGeometry(9.6, .16, 2.4), std(0x8f3d2a)); sl.position.set(0, 4.05, sg * 4.55); sl.rotation.x = sg * .5; sl.castShadow = true; st.add(sl);
+    const sl2 = sl.clone(); sl2.position.z = sg * 5.65; sl2.rotation.x = -sg * .5; st.add(sl2);
+    box(13, .1, 1.8, std(0x8f3d2a), 0, 3.3, sg * 2.7, st);
+    for (const x of [-6, -2, 2, 6]) box(.16, 2.8, .16, std(0x5b4331), x, 1.9, sg * 2.0, st);
+    const sc2 = document.createElement('canvas'); sc2.width = 512; sc2.height = 128; const sx = sc2.getContext('2d');
+    sx.fillStyle = '#1f3d2a'; sx.fillRect(0, 0, 512, 128); sx.fillStyle = '#f1e7cc'; sx.font = '700 64px Georgia,serif'; sx.textAlign = 'center'; sx.textBaseline = 'middle'; sx.fillText('PASIRKABUT', 256, 68);
+    const sgn = new THREE.Mesh(new THREE.PlaneGeometry(5, 1.25), new THREE.MeshBasicMaterial({ map: Object.assign(new THREE.CanvasTexture(sc2), { colorSpace: THREE.SRGBColorSpace }) }));
+    sgn.position.set(0, 3.7, sg * 3.72 - sg * 0); sgn.rotation.y = sg > 0 ? 0 : Math.PI; st.add(sgn);
+    st.userData.lamps = [];
+    for (const x of [-7, 0, 7]) { box(.1, 2.2, .1, tmat.black, x, 1.6, sg * 2.0, st); const b = new THREE.Mesh(new THREE.SphereGeometry(.2, 10, 8), new THREE.MeshStandardMaterial({ color: 0xfff1c0, emissive: 0xffc46b, emissiveIntensity: 0 })); b.position.set(x, 2.8, sg * 2.0); st.add(b); st.userData.lamps.push(b); }
+    const sL = new THREE.PointLight(0xffc46b, 0, 30, 1.4); sL.position.set(0, 3, sg * 2.2); st.add(sL); st.userData.light = sL;
+  }
+
+  /* ----- asap ----- */
+  const puffs = [], pg = new THREE.SphereGeometry(.5, 10, 8); let pi = 0, acc = 0;
+  for (let i = 0; i < 46; i++) { const m = new THREE.Mesh(pg, new THREE.MeshLambertMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })); m.visible = false; m.userData = { age: 9, life: 1, v: V(0, 0, 0), o: 0 }; scene.add(m); puffs.push(m); }
+  const wp0 = V(0, 0, 0);
+  function spawn(spd) {
+    const m = puffs[pi++ % puffs.length], d = m.userData; chim.getWorldPosition(m.position); m.position.y += .3;
+    d.age = 0; d.life = 2.4 + rnd() * 1.2; d.o = .6 + rnd() * .25; d.v.set((rnd() - .5) * .5 + .35, 1.5 + rnd() * .6, (rnd() - .5) * .5).addScaledVector(tang, -spd * .12);
+  }
+  function stepPuffs(dt) { for (const m of puffs) { const d = m.userData; if (d.age >= d.life) continue; d.age += dt; m.position.addScaledVector(d.v, dt); d.v.y *= 1 - .1 * dt; } }
+  const speedU = () => S.speed / 100 * 9;
+
+  /* ----- awan ----- */
+  const clouds = [];
+  for (let i = 0; i < 7; i++) { const g = new THREE.Group(), n = 4 + Math.floor(rnd() * 3); for (let j = 0; j < n; j++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(1.8 + rnd() * 1.4, 1), std(0xffffff, { flatShading: true, roughness: 1 })); s.position.set(j * 2.1 - n, rnd() * .8, (rnd() - .5) * 2); s.scale.y = .6; g.add(s); } g.position.set((i / 7 - .5) * 120, 24 + rnd() * 6, -40 + rnd() * 30); g.userData.v = .5 + rnd() * .6; scene.add(g); clouds.push(g); }
+  const moon = new THREE.Mesh(new THREE.SphereGeometry(2.2, 20, 14), new THREE.MeshBasicMaterial({ color: 0xeef2ff, transparent: true, opacity: 0, fog: false })); moon.position.set(30, 32, -70); scene.add(moon);
+
+  /* ----- ukuran dan kamera ----- */
+  let W = 1, H = 1;
+  function resize() { W = innerWidth; H = innerHeight; renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(W, H, false); camera.fov = W < 900 ? 42 : 38; camera.aspect = W / H; camera.updateProjectionMatrix(); poke(); }
+  addEventListener('resize', resize);
+  const secs = [...document.querySelectorAll('[data-wp]')];
+  const camP = V(0, 12, 31), camT = V(0, 0, 0); let camSx = 0, camSy = 0, camAz = 0, camChase = 0, first = true;
+  const tP = V(0, 0, 0), tT = V(0, 0, 0), oP = V(0, 0, 0), oT = V(0, 0, 0);
+  const SECS = [0, 1, 2, 3];
+  /* tiap bagian memberi: posisi, sasaran, geser layar, bobot putar rute, bobot ikuti kereta */
+  function wp(i, mob) {
+    const k = mob ? 1.35 : 1, o = {}; o.sy = .2;
+    if (i === 0) { o.p = V(0, 24, 62); o.t = V(0, .5, 0); o.sx = .05; o.sy = .02; o.az = 1; o.ch = 0; }
+    else if (i === 1) { const s = curve.getPointAt(0), n = st.userData.out; o.t = V(s.x + n.x * 2, 1, s.z + n.z * 2); o.p = V(s.x - n.x * 12, 8, s.z - n.z * 12 + 6); o.sx = -.2; o.az = 1; o.ch = 0; }
+    else if (i === 2) { const a = curve.getPointAt(mod(u)), b = curve.getPointAt(mod(u - (2.5 + 1.9 * S.cars) / L)); o.t = V((a.x + b.x) / 2, 1.2, (a.z + b.z) / 2); const out = V(o.t.x, 0, o.t.z).normalize(); const dd = 12 + S.cars * 1.5; o.p = V(o.t.x + out.x * dd, 7 + S.cars * 1.3, o.t.z + out.z * dd); o.sx = .2; o.az = 0; o.ch = 1; }
+    else { o.p = V(0, 38, 34); o.t = V(0, 0, 0); o.sx = -.17; o.az = 1; o.ch = 0; }
+    const d = o.p.clone().sub(o.t); o.p = o.t.clone().add(d.multiplyScalar(o.ch ? (mob ? 1.2 : 1) : k)); return o;
+  }
+  function target() {
+    const mob = W < 900, vh = innerHeight, mid = vh * .5; let i = 0;
+    secs.forEach((s, k) => { if (s.getBoundingClientRect().top <= mid) i = k; });
+    const n = Math.min(i + 1, secs.length - 1), r0 = secs[i].getBoundingClientRect(), t = i === n ? 0 : smooth(0, 1, clamp(1 - (r0.bottom - mid) / (vh * .5), 0, 1));
+    const a = wp(i, mob), b = wp(n, mob);
+    tP.copy(a.p).lerp(b.p, t); tT.copy(a.t).lerp(b.t, t);
+    const sy = a.sy + (b.sy - a.sy) * t, az = a.az + (b.az - a.az) * t, ch = a.ch + (b.ch - a.ch) * t, sx = a.sx + (b.sx - a.sx) * t;
+    return { az, ch, sx, sy, mob };
+  }
+
+  const NIGHT = C(0x0a1228), DAY = C(0xa8d4e6), tmp = C(0), sky = C(0), A = { night: 0, steam: 1 };
+  const bodyC = C(0), roofC = C(0);
+  function frame(dt, snap) {
+    const k = snap ? 1 : 1 - Math.exp(-dt * 3.2);
+    // kereta
+    const lp = curve.getPointAt(mod(u)), lt = curve.getTangentAt(mod(u)); tang.copy(lt);
+    loco.position.set(lp.x, .18, lp.z); loco.rotation.y = -Math.atan2(lt.z, lt.x);
+    const ek = snap ? 1 : 1 - Math.exp(-dt * 6);
+    cars.forEach((c, i) => {
+      const goal = i < S.cars ? 1 : 0; c.userData.s += (goal - c.userData.s) * ek; if (Math.abs(goal - c.userData.s) < .004) c.userData.s = goal;
+      c.visible = c.userData.s > .01; placeAt(c, CAR0 + GAP * i); c.scale.setScalar(Math.max(.001, c.userData.s)); c.position.y = .18 + (1 - c.userData.s) * .8;
+    });
+    const cc2 = CAR_C[S.cls]; bodyC.set(cc2[0]); roofC.set(cc2[1]); tmat.body.color.lerp(bodyC, snap ? 1 : ek); tmat.roof.color.lerp(roofC, snap ? 1 : ek);
+    train.updateMatrixWorld(true);
+    // kamera
+    const tr = target();
+    if (first || snap) { camChase = tr.ch; }
+    const az = (ROUTES.find(r => r.id === S.route).az + (tr.mob ? Math.PI / 2 : 0)) * tr.az;
+    camAz += (az - camAz) * (snap ? 1 : 1 - Math.exp(-dt * 2.4));
+    const kc = tr.ch > .01 ? 1 - Math.exp(-dt * 6) : k;
+    oP.copy(tP).sub(tT).applyAxisAngle(V(0, 1, 0), camAz).add(tT); oT.copy(tT);
+    if (first || snap) { camP.copy(oP); camT.copy(oT); first = false; } else { camP.lerp(oP, kc); camT.lerp(oT, kc); }
+    camera.position.copy(camP); camera.lookAt(camT);
+    const wide = W / H >= .9999 && W >= 900, tgtSx = wide ? tr.sx : 0, tgtSy = wide ? 0 : tr.sy;
+    camSx += (tgtSx - camSx) * (snap ? 1 : k); camSy += (tgtSy - camSy) * (snap ? 1 : k);
+    camera.setViewOffset(W, H, wide ? -camSx * W : 0, wide ? 0 : camSy * H, W, H);
+    // langit dan cahaya
+    A.night += ((S.night ? 1 : 0) - A.night) * (snap ? 1 : 1 - Math.exp(-dt * 2.4));
+    A.steam += ((S.steam ? 1 : 0) - A.steam) * (snap ? 1 : 1 - Math.exp(-dt * 3));
+    const n = A.night, dm = S.dark ? .62 : 1;
+    sky.copy(DAY).lerp(NIGHT, n).multiplyScalar(dm); scene.background = sky; scene.fog.color.copy(sky);
+    hemi.intensity = (.85 - .62 * n) * (S.dark ? .8 : 1); sunL.intensity = (3 - 2.6 * n) * (S.dark ? .8 : 1);
+    sunL.color.set(0xfff0d6).lerp(C(0x9fb4ff), n); renderer.toneMappingExposure = S.dark ? .9 : 1.05;
+    moon.material.opacity = n; moon.visible = n > .02;
+    clouds.forEach(c => { c.children.forEach(m => m.material.color.setScalar(1 - .75 * n)); });
+    const glow = n * 1.6; tmat.win.emissiveIntensity = glow; lamp.material.emissiveIntensity = glow * 1.6; headL.intensity = n * 55;
+    st.userData.lamps.forEach(b => b.material.emissiveIntensity = glow * 1.4); st.userData.light.intensity = n * 90;
+    // asap
+    for (const m of puffs) { const d = m.userData, f = d.age / d.life; m.visible = d.age < d.life && A.steam > .02; if (m.visible) { m.scale.setScalar(.5 + f * 2.4); m.material.opacity = (1 - f * f) * d.o * A.steam; m.material.color.setScalar(1 - .7 * n); } }
+    renderer.render(scene, camera);
+  }
+  function update(dt) {
+    if (!S.freeze) u = mod(u + speedU() * dt / L);
+    acc += dt * (S.steam ? 3.5 + speedU() * .9 : 0);
+    while (acc >= 1) { acc -= 1; loco.updateMatrixWorld(true); spawn(speedU()); }
+    stepPuffs(dt);
+    for (const c of clouds) { c.position.x += c.userData.v * dt; if (c.position.x > 70) c.position.x = -70; }
+  }
+
+  /* gelung gambar: terus berjalan, kecuali gerak dikurangi (hanya saat ada perubahan) */
+  let raf = 0, last = 0, pending = true, settle = 0;
+  function tick(now) {
+    raf = 0; const dt = last ? Math.min((now - last) / 1000, .1) : .016; last = now;
+    if (rmq.matches) { frame(1, true); pending = false; if (settle-- > 0) raf = requestAnimationFrame(tick); else last = 0; return; }
+    update(dt); frame(dt, false); pending = false; raf = requestAnimationFrame(tick);
+  }
+  function poke() { pending = true; settle = rmq.matches ? 2 : 0; if (!raf && !document.hidden) raf = requestAnimationFrame(tick); }
+  bus.addEventListener('change', poke);
+  addEventListener('scroll', () => { if (rmq.matches || !raf) poke(); }, { passive: true });
+  document.addEventListener('visibilitychange', () => { last = 0; poke(); }); rmq.addEventListener('change', poke);
+  /* asap awal: panaskan beberapa detik supaya adegan pertama tidak kosong */
+  loco.position.set(curve.getPointAt(mod(u)).x, .18, curve.getPointAt(mod(u)).z); frame(0, true);
+  for (let i = 0; i < 70; i++) { if (i % 4 === 0) { loco.updateMatrixWorld(true); spawn(0); } stepPuffs(.05); }
+  resize(); frame(0, true);
+  requestAnimationFrame(() => requestAnimationFrame(() => { document.body.classList.add('ready'); stage.dataset.ready = '1'; }));
+
+  /* alat uji: rekam gambar kecil dari kanvas, bandingkan di dalam halaman */
+  const probe = document.createElement('canvas'); probe.width = 192; probe.height = 120; const pcx = probe.getContext('2d', { willReadFrequently: true });
+  window.__kereta.grab = () => { S.freeze = true; frame(0, true); pcx.drawImage(stage, 0, 0, 192, 120); return pcx.getImageData(0, 0, 192, 120).data.slice(); };
+  window.__kereta.diff = (a, b) => { let c = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 36) c++; return +(c / (a.length / 4) * 100).toFixed(1); };
+  window.__kereta.freeze = f => { S.freeze = f; };
+}
+</script>
+</body>
+</html>
