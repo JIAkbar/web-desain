@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="id" data-ix-theme="community" data-ix-color-schema="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bayu · Pemantauan Pembangkit Listrik Tenaga Angin Pesisir (contoh)</title>
+<meta name="description" content="Bayu: contoh halaman produk untuk memantau turbin angin di bukit pesisir. Angin dan alarm perawatan terbaca di satu layar. Semua angka di halaman ini fiktif.">
+<meta name="theme-color" content="#eef0ea">
+<!-- Ikon iX (@siemens/ix-icons 4.0.1, MIT) diambil per berkas SVG dari jsDelivr -->
+<meta name="ix-icons:path" content="https://cdn.jsdelivr.net/npm/@siemens/ix-icons@4.0.1/svg">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
+} }
+</script>
+<script>
+  /* Tema terang bawaan; pilihan gelap disimpan. Tidak mengikuti prefers-color-scheme. */
+  (function(){var t;try{t=localStorage.getItem('bayu-theme')}catch(e){}
+  document.documentElement.setAttribute('data-ix-color-schema',t==='dark'?'dark':'light');})();
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Archivo (SIL OFL 1.1): nol polos, sumbu lebar dipakai untuk judul -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap" rel="stylesheet">
+<!-- Siemens iX 6.0.0 (MIT): CSS inti + tema community (terang/gelap). Tema brand & fon Siemens Sans tidak dipakai. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@siemens/ix@6.0.0/dist/siemens-ix/siemens-ix.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@siemens/ix@6.0.0/dist/siemens-ix/theme/community-light.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@siemens/ix@6.0.0/dist/siemens-ix/theme/community-dark.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/@siemens/ix@6.0.0/dist/siemens-ix/siemens-ix.esm.js"></script>
+<!-- ix-icon tidak ikut bundel iX 6; pemuat resminya dari @siemens/ix-icons 4.0.1 (MIT) -->
+<script type="module" src="https://cdn.jsdelivr.net/npm/@siemens/ix-icons@4.0.1/dist/ix-icons/ix-icons.esm.js"></script>
+<style>
+  /* Fon iX diganti lewat variabelnya sendiri: tanpa Siemens Sans, tanpa Courier New */
+  html[data-ix-theme][data-ix-color-schema]{
+    --theme-font-family:'Archivo',system-ui,sans-serif;
+    --si-ref-typography-font-family-sans:'Archivo',system-ui,sans-serif;
+    --si-ref-typography-font-family-mono:'Archivo',system-ui,sans-serif;
+  }
+  :root{
+    --bg:#eef0ea;--bg2:#e3e7df;--surface:#ffffff;--surface2:#f6f7f3;
+    --ink:#0e1d24;--text:#2a3a40;--muted:#5a6a70;--line:#d6dcd4;--line2:#bfc8c0;
+    --sea:#0b7a8f;--sea-soft:#d5ecef;--sun:#e8833a;--sun-soft:#fbe6d4;--grass:#4f7d3a;
+    --glass:rgba(255,255,255,.82);--shadow:0 30px 70px -42px rgba(10,30,40,.6);
+    --display:'Archivo',system-ui,sans-serif;--r:14px;color-scheme:light;
+  }
+  [data-ix-color-schema=dark]{
+    --bg:#0c141a;--bg2:#101b22;--surface:#15222a;--surface2:#1a2a33;
+    --ink:#eaf2f3;--text:#c6d3d6;--muted:#8fa2a7;--line:#22343d;--line2:#2f4550;
+    --sea:#45c4d8;--sea-soft:#123039;--sun:#ff9d52;--sun-soft:#3a2617;--grass:#86b76a;
+    --glass:rgba(16,27,34,.84);--shadow:0 30px 70px -30px rgba(0,0,0,.85);color-scheme:dark;
+  }
+  .no-tr,.no-tr *{transition:none !important}
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--display);font-stretch:100%;line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s}
+  code,kbd,pre,samp,button,input,select,textarea{font-family:inherit}
+  h1,h2,h3{font-family:var(--display);color:var(--ink);margin:0;line-height:1.02;letter-spacing:-.02em}
+  h1,h2{font-stretch:78%;font-weight:800;text-transform:uppercase}
+  h3{font-weight:700}
+  p{margin:0 0 1em}
+  a{color:var(--sea)}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{width:min(1240px,100% - 32px);margin-inline:auto}
+  :focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+  .skip{position:absolute;left:-999px;top:8px;z-index:200;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px}
+  .skip:focus{left:12px}
+  section{scroll-margin-top:70px}
+  .muted{color:var(--muted)}
+  .sec{padding:clamp(72px,10vw,120px) 0}
+  .alt{background:var(--bg2)}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.74rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--sea)}
+  .eyebrow::before{content:"";width:22px;height:2px;background:currentColor}
+  .sec-head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 56px;align-items:end;margin-bottom:clamp(30px,5vw,52px)}
+  .sec-head h2{font-size:clamp(2.1rem,4.6vw,3.8rem);margin-top:14px}
+  .sec-head p{margin:0}
+  @media (max-width:820px){.sec-head{grid-template-columns:minmax(0,1fr)}}
+  .tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--line2);border-radius:6px;padding:1px 7px;vertical-align:middle}
+  ix-icon{flex:0 0 auto}
+  ix-button,ix-pill{white-space:nowrap}
+  ix-progress-indicator,ix-blind,ix-tabs,ix-key-value-list,ix-event-list,ix-slider{display:block;width:100%;min-width:0;max-width:100%}
+  ix-tabs{overflow:hidden}
+  ix-card{width:100%;max-width:100%;min-width:0}
+  .plans ix-card-content,.feat-grid ix-card-content{height:100%}
+  /* sebelum iX siap: cegah kedip komponen kosong */
+  :is(ix-button,ix-icon-button,ix-kpi,ix-slider,ix-toggle,ix-tabs,ix-blind,ix-card,ix-pill):not(:defined){opacity:0}
+
+  /* ---------- Navigasi ---------- */
+  .site-nav{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;font-stretch:80%;font-size:1.45rem;letter-spacing:.02em;text-transform:uppercase;white-space:nowrap}
+  .brand svg{width:34px;height:34px;flex:0 0 auto;color:var(--sea)}
+  .brand small{display:block;font-weight:600;font-stretch:100%;font-size:.6rem;letter-spacing:.16em;color:var(--muted);line-height:1}
+  .links{display:flex;gap:4px;list-style:none;margin:0;padding:0}
+  .links a{display:block;padding:8px 12px;border-radius:8px;color:var(--text);text-decoration:none;font-weight:600;font-size:.94rem}
+  .links a:hover{background:var(--surface2);color:var(--ink)}
+  .nav-r{display:flex;align-items:center;gap:6px}
+  .menu-btn{display:none}
+  .mnav{display:none;border-top:1px solid var(--line);padding:8px 0 14px}
+  .mnav.open{display:block}
+  .mnav .links{flex-direction:column}
+  .mnav .links a{font-size:1.05rem}
+  @media (max-width:960px){.site-nav .main-links{display:none}.menu-btn{display:inline-flex}}
+  @media (max-width:460px){.brand small,.nav-cta{display:none}}
+
+  /* ---------- Hero ---------- */
+  .hero{padding:clamp(22px,4vw,48px) 0 40px}
+  .hero-grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(22px,3vw,44px);align-items:center}
+  .hero h1{font-size:clamp(2.7rem,6vw,5.3rem);margin:18px 0 18px}
+  .hero h1 span{color:var(--sea)}
+  .lead{font-size:clamp(1rem,1.3vw,1.14rem);max-width:33em;color:var(--muted)}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:28px}
+  .kpis ix-kpi{min-width:0}
+  .kpi-note{margin:8px 0 0;font-size:.78rem;color:var(--muted)}
+  .stage{position:relative;border-radius:calc(var(--r) + 8px);overflow:hidden;isolation:isolate;background:linear-gradient(180deg,#bfe0ee,#e7efe9);border:1px solid var(--line);box-shadow:var(--shadow)}
+  [data-ix-color-schema=dark] .stage{background:linear-gradient(180deg,#0e1b2c,#13212a)}
+  .stage canvas{display:block;width:100%;height:100%;opacity:0;transition:opacity .8s}
+  .stage.ready canvas{opacity:1}
+  .hero .stage{height:clamp(460px,70vh,640px)}
+  .stage .fallback{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:24px;color:var(--muted)}
+  .stage.no-webgl .fallback{display:grid}
+  .stage.no-webgl canvas{display:none}
+  .glass{background:var(--glass);backdrop-filter:blur(12px) saturate(1.3);-webkit-backdrop-filter:blur(12px) saturate(1.3);border:1px solid color-mix(in srgb,var(--surface) 50%,transparent)}
+  .stage-top{position:absolute;top:12px;left:12px;right:12px;z-index:2;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}
+  .ctrl{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;border-radius:var(--r);padding:12px 16px 10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 18px;align-items:center;color:var(--ink)}
+  .ctrl ix-slider{width:100%;min-width:0}
+  .ctrl .read{display:flex;gap:16px;font-size:.84rem;color:var(--muted);flex-wrap:wrap}
+  .ctrl .read b{color:var(--ink);font-size:1rem}
+  @media (max-width:1023px){.hero-grid{grid-template-columns:minmax(0,1fr)}.hero .stage{height:min(560px,74vh);min-height:470px}}
+  @media (max-width:560px){.ctrl{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.kpis ix-kpi:last-child{grid-column:1/-1}}
+
+  /* ---------- Fitur ---------- */
+  .feat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+  .feat-grid ix-card{height:100%}
+  .feat .ico{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;background:var(--sea-soft);color:var(--sea);margin-bottom:14px}
+  .feat h3{font-size:1.2rem;margin:0 0 6px}
+  .feat p{font-size:.93rem;color:var(--muted);margin:0 0 12px}
+  @media (max-width:1023px){.feat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:600px){.feat-grid{grid-template-columns:minmax(0,1fr)}}
+
+  /* ---------- Cerita gulir ---------- */
+  .story{position:relative;height:520vh;background:var(--bg2)}
+  .story-stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+  .story-stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .story.no-webgl .story-stage{background:linear-gradient(180deg,var(--sea-soft),var(--bg2))}
+  .story-ui{position:absolute;inset:0;pointer-events:none;padding:86px 0 26px}
+  .story-ui .wrap{height:100%;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+  .story-head{max-width:460px;width:fit-content;border-radius:var(--r);padding:16px 20px 18px;pointer-events:auto}
+  .story-head h2{font-size:clamp(1.8rem,3.4vw,2.8rem);margin:10px 0 0}
+  .story-head p{margin:8px 0 0;font-size:.95rem;color:var(--muted)}
+  .story-card{max-width:440px;border-radius:var(--r);padding:16px 20px 18px;pointer-events:auto;box-shadow:var(--shadow)}
+  .bars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:0 0 12px;padding:0;list-style:none}
+  .bars li{height:4px;border-radius:2px;background:var(--line2);transition:background-color .3s}
+  .bars li.on{background:var(--sea)}
+  .steps{position:relative;min-height:150px;list-style:none;margin:0;padding:0}
+  .step{position:absolute;inset:0 0 auto 0;opacity:0;transform:translateY(12px);transition:opacity .45s,transform .45s;pointer-events:none}
+  .step.on{opacity:1;transform:none;pointer-events:auto}
+  .step .n{font-size:.72rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--sea)}
+  .step h3{font-size:1.32rem;margin:4px 0 6px}
+  .step p{font-size:.92rem;color:var(--muted);margin:0 0 10px}
+  .step .pills{display:flex;gap:6px;flex-wrap:wrap}
+  @media (max-width:760px){
+    .story-ui{padding:74px 0 14px}
+    .story-head{padding:11px 14px 12px}
+    .story-head h2{font-size:1.5rem}
+    .story-head p{display:none}
+    .story-card{max-width:none;padding:12px 14px 14px}
+    .steps{min-height:118px}
+    .step h3{font-size:1.1rem}
+    .step p{font-size:.86rem;margin:0}
+    .step .pills{display:none}
+  }
+
+  /* ---------- Pemantauan ---------- */
+  .mon{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:18px;align-items:start}
+  .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:8px 18px 18px;min-width:0}
+  .panel ix-tabs{margin-bottom:14px}
+  .pane[hidden]{display:none}
+  .gauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;margin-top:16px}
+  .evt{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 2px;flex-wrap:wrap}
+  .evt b{color:var(--ink);font-weight:700}
+  .evt small{display:block;color:var(--muted)}
+  .side{display:grid;gap:14px}
+  .side ix-card{width:100%}
+  .side h3{font-size:1.1rem;margin:0 0 6px}
+  .side p{font-size:.92rem;color:var(--muted);margin:0 0 10px}
+  .toggles{display:grid;gap:10px;margin-top:6px}
+  @media (max-width:960px){.mon{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:520px){.gauges{grid-template-columns:minmax(0,1fr)}}
+
+  /* ---------- Paket ---------- */
+  .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .plans ix-card{height:100%}
+  .plan{display:flex;flex-direction:column;height:100%;gap:4px}
+  .plan h3{font-size:1.35rem}
+  .plan .for{color:var(--muted);font-size:.9rem;margin:0}
+  .price{margin:14px 0 8px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .price b{font-size:clamp(1.7rem,2.6vw,2.2rem);font-stretch:85%;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1}
+  .price span{color:var(--muted);font-size:.85rem}
+  .plan ul{list-style:none;margin:6px 0 20px;padding:0;display:grid;gap:8px;font-size:.93rem}
+  .plan li{display:flex;gap:8px;align-items:flex-start}
+  .plan li ix-icon{margin-top:2px;color:var(--sea)}
+  .plan ix-button{margin-top:auto}
+  @media (max-width:960px){.plans{grid-template-columns:minmax(0,1fr)}}
+
+  /* ---------- FAQ & CTA ---------- */
+  .faq{display:grid;gap:10px;max-width:860px}
+  .faq p{margin:0;color:var(--text)}
+  .cta{border-radius:calc(var(--r) + 10px);padding:clamp(26px,6vw,64px);background:linear-gradient(135deg,#0b3e4b 0%,#0b6475 55%,#118a8f 100%);color:#e6f4f5;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center;position:relative;overflow:hidden}
+  .cta h2{color:#fff;font-size:clamp(2rem,4.4vw,3.4rem);margin:12px 0}
+  .cta .eyebrow{color:#9fe3ea}
+  .cta p{color:rgba(230,244,245,.86);margin:0}
+  .cta .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+  .cta svg.art{position:absolute;right:-30px;top:-30px;width:260px;opacity:.12;pointer-events:none}
+  @media (max-width:820px){.cta{grid-template-columns:minmax(0,1fr)}.cta .acts{justify-content:flex-start}}
+  .site-footer{padding:48px 0 28px;border-top:1px solid var(--line);margin-top:clamp(72px,10vw,110px);background:var(--bg2);font-size:.9rem}
+  .foot{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  .foot a{color:var(--text);text-decoration:none;margin-right:16px}
+  .foot a:hover{color:var(--sea)}
+
+  /* masuk halaman: naik pelan */
+  @keyframes naik{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .masuk{animation:naik .7s cubic-bezier(.2,.7,.2,1) both}
+  .masuk.d2{animation-delay:.12s}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .masuk,.masuk.d2{animation:none}
+    *{transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 34 34">
+      <rect x="1" y="1" width="32" height="32" rx="8" fill="currentColor"/>
+      <path d="M17 15.5V30" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+      <path d="M17 14 16 4.5c0-.8 2-.8 2 0z M17 14l8.6 4.2c.7.4-.3 2.1-1 1.7z M17 14l-7.6 5.9c-.7.4-1.7-1.3-1-1.7z" fill="#fff"/>
+      <circle cx="17" cy="14" r="2" fill="#f2a15b"/>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="site-nav">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Bayu, ke atas">
+      <svg aria-hidden="true"><use href="#logo"/></svg>
+      <span>Bayu<small>Pantau angin pesisir</small></span>
+    </a>
+    <nav class="main-links" aria-label="Navigasi utama">
+      <ul class="links">
+        <li><a href="#fitur">Fitur</a></li>
+        <li><a href="#alur">Cara kerja</a></li>
+        <li><a href="#pantau">Pemantauan</a></li>
+        <li><a href="#paket">Paket</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </nav>
+    <div class="nav-r">
+      <ix-icon-button id="themeBtn" icon="moon" variant="subtle-tertiary" aria-label="Ganti ke tema gelap"></ix-icon-button>
+      <ix-button class="nav-cta" href="#hubungi">Minta demo</ix-button>
+      <ix-icon-button class="menu-btn" id="menuBtn" icon="app-menu" variant="subtle-tertiary" aria-label="Buka menu" aria-expanded="false" aria-controls="mnav"></ix-icon-button>
+    </div>
+  </div>
+  <nav class="wrap mnav" id="mnav" aria-label="Menu seluler">
+    <ul class="links">
+      <li><a href="#fitur">Fitur</a></li>
+      <li><a href="#alur">Cara kerja</a></li>
+      <li><a href="#pantau">Pemantauan</a></li>
+      <li><a href="#paket">Paket</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#hubungi">Minta demo</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="wrap hero-grid">
+      <div class="masuk">
+        <ix-pill variant="information" icon="location">Contoh: PLTB Bukit Tanjung Rawa (fiktif)</ix-pill>
+        <h1>Angin laut, <span>terbaca</span> sampai ke tiap bilah.</h1>
+        <p class="lead">Bayu membaca anemometer, getaran gearbox, dan keluaran daya setiap turbin di bukit pesisir, lalu menaruh semuanya di satu layar ruang kendali. Teknisi tahu turbin mana yang perlu didaki sebelum alarm berbunyi.</p>
+        <div class="hero-cta">
+          <ix-button href="#hubungi" icon="arrow-right">Jadwalkan demo</ix-button>
+          <ix-button variant="secondary" href="#alur">Lihat cara kerjanya</ix-button>
+        </div>
+        <div class="kpis" aria-live="polite">
+          <ix-kpi id="kpiPower" label="Daya taman angin" value="13,6" unit="MW" orientation="vertical"></ix-kpi>
+          <ix-kpi id="kpiRpm" label="Putaran rotor" value="13,8" unit="rpm" orientation="vertical"></ix-kpi>
+          <ix-kpi id="kpiUnit" label="Turbin berputar" value="8/8" orientation="vertical"></ix-kpi>
+        </div>
+        <p class="kpi-note">Angka contoh dari kurva daya sederhana, bukan data lapangan. Geser slider di adegan untuk mengubahnya.</p>
+      </div>
+      <div class="masuk d2">
+        <div class="stage" id="heroStage">
+          <canvas id="heroCanvas" role="img" aria-label="Adegan 3D: delapan turbin angin di punggung bukit pesisir, laut di depan, garis angin bergerak dari laut ke darat, desa kecil dan gardu listrik di kaki bukit"></canvas>
+          <div class="fallback">Adegan 3D butuh WebGL. Peramban ini tidak menyediakannya.</div>
+          <div class="stage-top">
+            <ix-pill id="windPill" variant="success" icon="check">Beroperasi normal</ix-pill>
+            <ix-pill variant="neutral" outline>Angka contoh</ix-pill>
+          </div>
+          <div class="ctrl glass">
+            <ix-slider id="windSlider" label="Kecepatan angin di ketinggian hub" min="0" max="25" step="0.5" value="10" helper-text="Penanda: mulai berputar 3, daya penuh 12, berhenti demi aman 22 m/s"></ix-slider>
+            <div>
+              <div class="read num"><span>Angin <b id="windRead">10,0</b> m/s</span><span>Arah <b>timur laut</b></span></div>
+              <ix-toggle id="streakToggle" checked text-on="Garis angin tampil" text-off="Garis angin disembunyikan"></ix-toggle>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FITUR -->
+  <section class="sec" id="fitur">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Fitur</span><h2>Dibuat untuk tim yang tinggal dekat turbin.</h2></div>
+        <p class="muted">Taman angin pesisir jauh dari kota dan sinyalnya sering putus. Bayu menyimpan data di gateway lokal selama jaringan mati, lalu mengirim sisanya begitu sinyal kembali.</p>
+      </div>
+      <div class="feat-grid">
+        <ix-card><ix-card-content class="feat">
+          <div class="ico"><ix-icon name="chart-curve-spline" size="24"></ix-icon></div>
+          <h3>Kurva daya per turbin</h3>
+          <p>Keluaran tiap turbin dibandingkan dengan kurva pabrik. Turbin yang menghasilkan 8% di bawah kurvanya selama dua hari ditandai.</p>
+          <ix-pill variant="neutral" outline>tiap 10 menit</ix-pill>
+        </ix-card-content></ix-card>
+        <ix-card><ix-card-content class="feat">
+          <div class="ico"><ix-icon name="maintenance" size="24"></ix-icon></div>
+          <h3>Getaran gearbox</h3>
+          <p>Sensor getaran di gearbox dan bantalan utama memberi tanda keausan berminggu-minggu sebelum komponen rusak.</p>
+          <ix-pill variant="neutral" outline>3 sensor per nasel</ix-pill>
+        </ix-card-content></ix-card>
+        <ix-card><ix-card-content class="feat">
+          <div class="ico"><ix-icon name="cloud-thunder" size="24"></ix-icon></div>
+          <h3>Peringatan badai</h3>
+          <p>Prakiraan angin enam jam ke depan dari stasiun cuaca di menara ukur. Operator bisa memutar turbin ke posisi aman lebih awal.</p>
+          <ix-pill variant="neutral" outline>6 jam ke depan</ix-pill>
+        </ix-card-content></ix-card>
+        <ix-card><ix-card-content class="feat">
+          <div class="ico"><ix-icon name="calendar" size="24"></ix-icon></div>
+          <h3>Jadwal naik menara</h3>
+          <p>Perawatan disusun saat angin pelan, supaya teknisi tidak memanjat ketika turbin sedang memberi daya terbesar.</p>
+          <ix-pill variant="neutral" outline>sinkron ke ponsel</ix-pill>
+        </ix-card-content></ix-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- CERITA GULIR -->
+  <section class="story" id="alur" aria-label="Perjalanan angin dari laut sampai ke rumah warga">
+    <div class="story-stage">
+      <canvas id="storyCanvas" role="img" aria-label="Kamera mengikuti angin dari laut, mendekat ke bilah dan nasel turbin, menyusuri kabel ke gardu, lalu melihat desa dari atas saat halaman digulir"></canvas>
+      <div class="story-ui">
+        <div class="wrap">
+          <div class="story-head glass">
+            <span class="eyebrow">Cara kerja</span>
+            <h2>Dari embusan laut ke lampu dapur.</h2>
+            <p>Gulir pelan. Kamera mengikuti satu embusan angin sampai menjadi listrik di desa.</p>
+          </div>
+          <div class="story-card glass" id="storyCard">
+            <ol class="bars" id="bars" aria-hidden="true"><li></li><li></li><li></li><li></li><li></li></ol>
+            <ol class="steps">
+              <li class="step on"><span class="n">Langkah 1 dari 5</span><h3>Angin datang dari laut</h3><p>Siang hari daratan lebih cepat panas, jadi udara laut bergerak ke bukit. Anemometer di menara ukur mencatat kecepatannya setiap detik.</p><div class="pills"><ix-pill variant="information" outline>anemometer</ix-pill><ix-pill variant="neutral" outline>tiap 1 detik</ix-pill></div></li>
+              <li class="step"><span class="n">Langkah 2 dari 5</span><h3>Bilah menangkap angin</h3><p>Tiga bilah sepanjang 48 meter berputar sekitar 14 kali per menit. Sudut bilah diatur otomatis agar putaran tetap stabil.</p><div class="pills"><ix-pill variant="information" outline>sudut bilah</ix-pill><ix-pill variant="neutral" outline>contoh: 14 rpm</ix-pill></div></li>
+              <li class="step"><span class="n">Langkah 3 dari 5</span><h3>Nasel mengubahnya jadi listrik</h3><p>Di dalam nasel, gearbox menaikkan putaran untuk generator. Sensor getaran dan suhu di sini yang paling sering memberi tanda awal kerusakan.</p><div class="pills"><ix-pill variant="warning" outline>getaran</ix-pill><ix-pill variant="neutral" outline>suhu oli</ix-pill></div></li>
+              <li class="step"><span class="n">Langkah 4 dari 5</span><h3>Kabel turun ke gardu</h3><p>Listrik dari delapan turbin dikumpulkan di gardu induk kecil di kaki bukit, dinaikkan tegangannya, lalu masuk jaringan.</p><div class="pills"><ix-pill variant="information" outline>gardu 20 kV</ix-pill><ix-pill variant="neutral" outline>contoh</ix-pill></div></li>
+              <li class="step"><span class="n">Langkah 5 dari 5</span><h3>Desa menyala, ruang kendali mencatat</h3><p>Setiap kilowatt jam tercatat di Bayu. Operator melihat produksi hari ini dan turbin yang perlu dicek, lalu membandingkannya dengan prakiraan angin besok.</p><div class="pills"><ix-pill variant="success" outline>laporan harian</ix-pill></div></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PEMANTAUAN -->
+  <section class="sec" id="pantau">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Pemantauan</span><h2>Satu layar untuk delapan menara.</h2></div>
+        <p class="muted">Cuplikan layar operator di bawah ini memakai data contoh untuk turbin T-05. Tab dan penanda statusnya memakai komponen Siemens iX.</p>
+      </div>
+      <div class="mon">
+        <div class="panel">
+          <ix-tabs id="monTabs" active-tab-key="turbin" layout="stretched">
+            <ix-tab-item tab-key="turbin">T-05</ix-tab-item>
+            <ix-tab-item tab-key="alarm" counter="2">Alarm</ix-tab-item>
+            <ix-tab-item tab-key="rawat">Perawatan</ix-tab-item>
+          </ix-tabs>
+          <div class="pane" data-pane="turbin">
+            <ix-key-value-list striped>
+              <ix-key-value label="Status" label-position="left"><ix-pill slot="custom-value" variant="success" icon="check">Berputar</ix-pill></ix-key-value>
+              <ix-key-value label="Daya saat ini" value="2,71 MW (contoh)" label-position="left"></ix-key-value>
+              <ix-key-value label="Angin di hub" value="10,4 m/s, timur laut" label-position="left"></ix-key-value>
+              <ix-key-value label="Produksi hari ini" value="41,8 MWh (contoh)" label-position="left"></ix-key-value>
+            </ix-key-value-list>
+            <div class="gauges">
+              <ix-progress-indicator label="Suhu oli gearbox" value="64" max="100" helper-text="64 °C dari batas 85 °C" status="base"></ix-progress-indicator>
+              <ix-progress-indicator label="Getaran bantalan utama" value="71" max="100" helper-text="Naik 12% dalam 30 hari" status="warning"></ix-progress-indicator>
+            </div>
+          </div>
+          <div class="pane" data-pane="alarm" hidden>
+            <ix-event-list item-height="L">
+              <ix-event-list-item><div class="evt"><div><b>T-03 · Getaran bantalan naik</b><small>Hari ini, 09.42 · nilai contoh</small></div><ix-pill variant="warning">Waspada</ix-pill></div></ix-event-list-item>
+              <ix-event-list-item><div class="evt"><div><b>Menara ukur · Sinyal hilang 14 menit</b><small>Kemarin, 22.10 · data disimpan lokal</small></div><ix-pill variant="information">Info</ix-pill></div></ix-event-list-item>
+              <ix-event-list-item><div class="evt"><div><b>T-07 · Berhenti otomatis, angin 23 m/s</b><small>Senin, 15.05 · kembali jalan 15.48</small></div><ix-pill variant="neutral">Selesai</ix-pill></div></ix-event-list-item>
+            </ix-event-list>
+          </div>
+          <div class="pane" data-pane="rawat" hidden>
+            <ix-event-list item-height="L">
+              <ix-event-list-item><div class="evt"><div><b>Ganti oli gearbox T-03</b><small>Kamis pagi, prakiraan angin 4 m/s</small></div><ix-pill variant="information" outline>2 teknisi</ix-pill></div></ix-event-list-item>
+              <ix-event-list-item><div class="evt"><div><b>Inspeksi bilah T-06 dengan drone</b><small>Sabtu, sebelum angin sore naik</small></div><ix-pill variant="information" outline>1 operator</ix-pill></div></ix-event-list-item>
+            </ix-event-list>
+          </div>
+        </div>
+        <div class="side">
+          <ix-card><ix-card-content>
+            <h3>Notifikasi ke ponsel</h3>
+            <p>Pilih kabar mana yang boleh membangunkan teknisi jaga malam.</p>
+            <div class="toggles">
+              <ix-toggle checked text-on="Turbin berhenti mendadak" text-off="Turbin berhenti mendadak"></ix-toggle>
+              <ix-toggle checked text-on="Getaran di atas ambang" text-off="Getaran di atas ambang"></ix-toggle>
+              <ix-toggle text-on="Ringkasan produksi pukul 06.00" text-off="Ringkasan produksi pukul 06.00"></ix-toggle>
+            </div>
+          </ix-card-content></ix-card>
+          <ix-card variant="information"><ix-card-content>
+            <h3>Data tetap milik pengelola</h3>
+            <p>Gateway di gardu menyimpan data 90 hari. Ekspor CSV kapan saja, tanpa biaya tambahan.</p>
+            <ix-button variant="secondary" icon="download" href="#hubungi">Minta contoh ekspor</ix-button>
+          </ix-card-content></ix-card>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PAKET -->
+  <section class="sec alt" id="paket">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">Paket</span><h2>Bayar per turbin, bukan per layar.</h2></div>
+        <p class="muted">Harga di bawah ini contoh untuk template, belum termasuk pajak dan pemasangan sensor tambahan.</p>
+      </div>
+      <div class="plans">
+        <ix-card><ix-card-content class="plan">
+          <h3>Pantau</h3><p class="for">Untuk taman angin 1 sampai 4 turbin.</p>
+          <div class="price"><b>Rp 1,9 jt</b><span>per turbin per bulan (contoh)</span></div>
+          <ul>
+            <li><ix-icon name="check" size="16"></ix-icon>Kurva daya dan produksi harian</li>
+            <li><ix-icon name="check" size="16"></ix-icon>Alarm berhenti mendadak</li>
+            <li><ix-icon name="check" size="16"></ix-icon>Penyimpanan data 30 hari</li>
+          </ul>
+          <ix-button variant="secondary" href="#hubungi">Pilih Pantau</ix-button>
+        </ix-card-content></ix-card>
+        <ix-card selected><ix-card-content class="plan">
+          <h3>Rawat</h3><p class="for">Untuk tim yang menjadwalkan perawatan sendiri.</p>
+          <div class="price"><b>Rp 3,4 jt</b><span>per turbin per bulan (contoh)</span></div>
+          <ul>
+            <li><ix-icon name="check" size="16"></ix-icon>Semua isi paket Pantau</li>
+            <li><ix-icon name="check" size="16"></ix-icon>Analisis getaran gearbox</li>
+            <li><ix-icon name="check" size="16"></ix-icon>Jadwal naik menara mengikuti prakiraan</li>
+          </ul>
+          <ix-button href="#hubungi">Pilih Rawat</ix-button>
+        </ix-card-content></ix-card>
+        <ix-card><ix-card-content class="plan">
+          <h3>Armada</h3><p class="for">Untuk pengelola beberapa lokasi pesisir.</p>
+          <div class="price"><b>Hubungi kami</b></div>
+          <ul>
+            <li><ix-icon name="check" size="16"></ix-icon>Satu dasbor untuk banyak lokasi</li>
+            <li><ix-icon name="check" size="16"></ix-icon>Gateway cadangan di tiap gardu</li>
+            <li><ix-icon name="check" size="16"></ix-icon>Pelatihan operator di lokasi</li>
+          </ul>
+          <ix-button variant="secondary" href="#hubungi">Bicara dengan tim</ix-button>
+        </ix-card-content></ix-card>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="sec" id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <div><span class="eyebrow">FAQ</span><h2>Yang sering ditanyakan.</h2></div>
+        <p class="muted">Belum terjawab? Kirim pertanyaanmu lewat tombol demo di bawah.</p>
+      </div>
+      <div class="faq">
+        <ix-blind label="Apakah Bayu bisa dipasang di turbin merek apa saja?"><p>Bisa untuk turbin yang punya keluaran SCADA standar. Untuk turbin lama tanpa SCADA, kami memasang sensor getaran dan meter daya terpisah di nasel dan gardu.</p></ix-blind>
+        <ix-blind label="Bagaimana kalau sinyal di lokasi putus?" collapsed><p>Gateway di gardu menyimpan data sampai 90 hari. Begitu sinyal kembali, data dikirim berurutan tanpa celah.</p></ix-blind>
+        <ix-blind label="Apakah angka di halaman ini data nyata?" collapsed><p>Tidak. Nama PLTB Bukit Tanjung Rawa beserta semua harga dan angka di halaman ini hanya contoh untuk template.</p></ix-blind>
+        <ix-blind label="Berapa lama pemasangan?" collapsed><p>Untuk delapan turbin biasanya dua minggu, tergantung cuaca. Teknisi tidak naik menara saat angin di atas 12 m/s.</p></ix-blind>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section id="hubungi">
+    <div class="wrap">
+      <div class="cta">
+        <svg class="art" viewBox="0 0 34 34" aria-hidden="true"><use href="#logo"/></svg>
+        <div>
+          <span class="eyebrow">Demo 30 menit</span>
+          <h2>Lihat taman anginmu di Bayu.</h2>
+          <p>Kirim lokasi dan jumlah turbin. Kami siapkan demo dengan data contoh yang mirip kondisi angin di tempatmu.</p>
+        </div>
+        <div class="acts">
+          <ix-button href="#top" icon="calendar">Jadwalkan demo</ix-button>
+          <ix-button variant="secondary" href="#paket">Bandingkan paket</ix-button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <div><b style="color:var(--ink)">Bayu</b> · template contoh, perusahaan dan lokasi fiktif.</div>
+    <div><a href="#fitur">Fitur</a><a href="#pantau">Pemantauan</a><a href="#faq">FAQ</a></div>
+    <div class="muted">UI: Siemens iX 6.0.0 (MIT) · 3D: three.js 0.170.0 (MIT)</div>
+  </div>
+</footer>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+const bus = new EventTarget();
+const fmt = (n, d = 1) => n.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+window.__bayu = {};
+
+/* ---------- Tema ---------- */
+const isDark = () => root.getAttribute('data-ix-color-schema') === 'dark';
+const themeBtn = $('#themeBtn');
+function syncThemeBtn(){ themeBtn.icon = isDark() ? 'sun' : 'moon'; themeBtn.setAttribute('aria-label', isDark() ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'); }
+themeBtn.addEventListener('click', () => {
+  root.classList.add('no-tr');
+  root.setAttribute('data-ix-color-schema', isDark() ? 'light' : 'dark');
+  try { localStorage.setItem('bayu-theme', isDark() ? 'dark' : 'light'); } catch (e) {}
+  syncThemeBtn(); bus.dispatchEvent(new Event('theme'));
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('no-tr')));
+});
+syncThemeBtn();
+
+/* ---------- Menu HP ---------- */
+const menuBtn = $('#menuBtn'), mnav = $('#mnav');
+menuBtn.addEventListener('click', () => { const o = mnav.classList.toggle('open'); menuBtn.setAttribute('aria-expanded', o); menuBtn.icon = o ? 'close' : 'app-menu'; });
+$$('a', mnav).forEach(a => a.addEventListener('click', () => { mnav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); menuBtn.icon = 'app-menu'; }));
+
+/* ---------- Tab pemantauan ---------- */
+$('#monTabs').addEventListener('tabChange', e => $$('.pane').forEach(p => p.hidden = p.dataset.pane !== e.detail));
+
+/* ---------- Model angin: kurva daya sederhana (contoh, 8 turbin x 3,6 MW) ---------- */
+const N_TURB = 8, RATED = 3.6, CUT_IN = 3, RATED_V = 12, CUT_OUT = 22;
+function turbineAt(v){
+  if (v < CUT_IN) return { rpm: 0, mw: 0, state: 'pelan' };
+  if (v >= CUT_OUT) return { rpm: 0, mw: 0, state: 'henti' };
+  const k = clamp((v - CUT_IN) / (RATED_V - CUT_IN), 0, 1);
+  return { rpm: 6 + 10 * k, mw: RATED * k * k * k, state: 'jalan' };
+}
+const wind = { v: 10, streaks: true };
+const slider = $('#windSlider');
+customElements.whenDefined('ix-slider').then(() => { slider.marker = [CUT_IN, RATED_V, CUT_OUT]; });
+function applyWind(v){
+  wind.v = v; const t = turbineAt(v), pill = $('#windPill');
+  $('#windRead').textContent = fmt(v);
+  $('#kpiPower').value = fmt(t.mw * N_TURB); $('#kpiRpm').value = fmt(t.rpm);
+  $('#kpiUnit').value = (t.state === 'jalan' ? N_TURB : 0) + '/' + N_TURB;
+  $('#kpiUnit').state = t.state === 'henti' ? 'caution' : 'neutral';
+  if (t.state === 'henti') { pill.variant = 'warning'; pill.icon = 'warning'; pill.textContent = 'Berhenti demi aman, angin terlalu kencang'; }
+  else if (t.state === 'pelan') { pill.variant = 'neutral'; pill.icon = 'pause'; pill.textContent = 'Menunggu angin, di bawah 3 m/s'; }
+  else { pill.variant = 'success'; pill.icon = 'check'; pill.textContent = v >= RATED_V ? 'Daya penuh' : 'Beroperasi normal'; }
+  bus.dispatchEvent(new Event('wind'));
+}
+slider.addEventListener('valueChange', e => applyWind(+e.detail));
+$('#streakToggle').addEventListener('checkedChange', e => { wind.streaks = !!e.detail; bus.dispatchEvent(new Event('wind')); });
+applyWind(10);
+
+/* ---------- Cerita: progres gulir ---------- */
+const storySec = $('#alur'), steps = $$('.step', storySec), bars = $$('#bars li');
+const storyProgress = () => { const r = storySec.getBoundingClientRect(); return clamp(-r.top / Math.max(1, r.height - innerHeight), 0, 1); };
+function setStepUI(n){ steps.forEach((s, k) => s.classList.toggle('on', k === n)); bars.forEach((b, k) => b.classList.toggle('on', k <= n)); }
+
+/* ---------- three.js ---------- */
+let THREE = null;
+try {
+  const c = document.createElement('canvas');
+  if (c.getContext('webgl2') || c.getContext('webgl')) THREE = await import('three');
+} catch (e) { console.warn('three.js tidak dimuat', e); }
+if (!THREE) { $('#heroStage').classList.add('no-webgl'); storySec.classList.add('no-webgl'); }
+
+if (THREE) {
+  const DPR = () => Math.min(devicePixelRatio || 1, 2);
+  const C = h => new THREE.Color(h);
+  function createLoop(el, frame, continuous){
+    let visible = false, raf = 0, last = 0, pending = true;
+    const run = () => visible && !document.hidden;
+    function tick(now){
+      if (!run()) { raf = 0; last = 0; return; }
+      const dt = last ? Math.min((now - last) / 1000, .1) : .016; last = now; pending = false;
+      frame(dt, now / 1000);
+      if ((continuous() && !rmq.matches) || pending) raf = requestAnimationFrame(tick); else { raf = 0; last = 0; }
+    }
+    const kick = () => { if (!raf && run()) raf = requestAnimationFrame(tick); };
+    new IntersectionObserver(es => { visible = es[es.length - 1].isIntersecting; if (visible) { pending = true; kick(); } }, { rootMargin: '80px' }).observe(el);
+    document.addEventListener('visibilitychange', () => { pending = true; kick(); });
+    rmq.addEventListener('change', () => { pending = true; kick(); });
+    return { request(){ pending = true; kick(); } };
+  }
+  function makeRenderer(canvas){
+    const r = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    r.setPixelRatio(DPR()); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+    r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace; return r;
+  }
+  function watchSize(el, renderer, onSize){ const apply = () => { const w = Math.max(1, el.clientWidth), h = Math.max(1, el.clientHeight); renderer.setPixelRatio(DPR()); renderer.setSize(w, h, false); onSize(w, h); }; new ResizeObserver(apply).observe(el); apply(); }
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .8, metalness: 0, ...o });
+  function rng(seed){ return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+
+  /* Medan: bukit memanjang di z≈-12, pantai melengkung di z≈6, laut di depan (z positif) */
+  const coastZ = x => 7 + 3.5 * Math.sin(x * .045 + .6);
+  function landH(x, z){
+    const d = coastZ(x) - z, land = smooth(-3, 7, d);
+    const ridge = 10.5 * Math.exp(-((z + 13) ** 2) / 150) * (.78 + .22 * Math.sin(x * .07 + 1.3));
+    const back = 4 * smooth(-20, -45, z);
+    const bumps = .55 * Math.sin(x * .31 + z * .17) * Math.cos(z * .23 - x * .11);
+    return -2.2 * (1 - land) + land * (.35 + ridge + back + bumps * smooth(1, 8, d));
+  }
+  const TURB_X = Array.from({ length: N_TURB }, (_, i) => -45.5 + i * 13);
+  const turbZ = x => -12.5 + 1.6 * Math.sin(x * .09);
+
+  function buildWorld(scene, seed){
+    const R = rng(seed), W = {};
+    W.hemi = new THREE.HemisphereLight(0xdff1ff, 0x5a6b4a, 1.1); scene.add(W.hemi);
+    const sun = W.sun = new THREE.DirectionalLight(0xfff2dd, 2.4);
+    sun.position.set(-40, 60, 50); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    Object.assign(sun.shadow.camera, { left: -75, right: 75, top: 60, bottom: -60, near: 10, far: 200 }); sun.shadow.bias = -.0006; scene.add(sun);
+    scene.fog = new THREE.Fog(0xcfe6f0, 110, 300);
+
+    /* tanah low-poly berwarna per tinggi */
+    const g = new THREE.PlaneGeometry(240, 200, 96, 80); g.rotateX(-Math.PI / 2);
+    const p = g.attributes.position, col = [];
+    const sand = C('#e3cf9f'), grass = C('#6f9a4a'), dark = C('#45703a'), rock = C('#8d8a72'), wet = C('#b9a77c');
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i) - 20, h = landH(x, z); p.setXYZ(i, x, h, z);
+      const d = coastZ(x) - z; let c;
+      if (d < 0) c = wet.clone(); else if (d < 3.2) c = sand.clone(); else c = grass.clone().lerp(dark, smooth(3, 11, h)).lerp(rock, .15 * (R() > .7));
+      col.push(c.r, c.g, c.b);
+    }
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals();
+    const ground = new THREE.Mesh(g, std(0xffffff, { vertexColors: true, flatShading: true })); ground.receiveShadow = true; scene.add(ground);
+
+    /* laut */
+    const sg = new THREE.PlaneGeometry(420, 260, 70, 44); sg.rotateX(-Math.PI / 2); sg.translate(0, 0, 100);
+    W.seaMat = std(0x1f8fa6, { roughness: .32, metalness: .08, flatShading: true, transparent: true, opacity: .93 });
+    W.sea = new THREE.Mesh(sg, W.seaMat); W.sea.receiveShadow = true; scene.add(W.sea);
+    W.seaBase = Float32Array.from(sg.attributes.position.array);
+
+    /* turbin */
+    const white = std(0xf1f3f2, { roughness: .45 }), grey = std(0xc9cfcf, { roughness: .5 });
+    W.beacon = new THREE.MeshBasicMaterial({ color: 0xff3b2f });
+    const bladeG = new THREE.BoxGeometry(.9, 8.4, .18); bladeG.translate(0, 4.6, 0);
+    { const bp = bladeG.attributes.position; for (let i = 0; i < bp.count; i++) { const y = bp.getY(i), k = 1 - .72 * clamp((y - .4) / 8.4, 0, 1); bp.setX(i, bp.getX(i) * k + (y > 1 ? .18 * k : 0)); bp.setZ(i, bp.getZ(i) * k); } bladeG.computeVertexNormals(); }
+    W.turbines = TURB_X.map((x, i) => {
+      const z = turbZ(x), y = landH(x, z) - .2, t = new THREE.Group(); t.position.set(x, y, z);
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(.38, .78, 15, 18), white); tower.position.y = 7.5; tower.castShadow = true; t.add(tower);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.6, .5, 14), grey); base.position.y = .1; base.receiveShadow = true; t.add(base);
+      const head = new THREE.Group(); head.position.y = 15.2; head.rotation.y = -.12 + .05 * Math.sin(i * 1.7); t.add(head);
+      const nac = new THREE.Mesh(new THREE.BoxGeometry(1.25, 1.3, 3.4), white); nac.position.z = -.5; nac.castShadow = true; head.add(nac);
+      const bcn = new THREE.Mesh(new THREE.SphereGeometry(.16, 8, 6), W.beacon); bcn.position.set(0, .8, -1.6); head.add(bcn);
+      const rotor = new THREE.Group(); rotor.position.z = 1.45; head.add(rotor);
+      const hub = new THREE.Mesh(new THREE.SphereGeometry(.62, 16, 12), white); hub.scale.z = 1.5; hub.castShadow = true; rotor.add(hub);
+      const blades = [0, 1, 2].map(k => { const piv = new THREE.Group(); piv.rotation.z = k * Math.PI * 2 / 3; const b = new THREE.Mesh(bladeG, white); b.castShadow = true; piv.add(b); rotor.add(piv); return b; });
+      rotor.rotation.z = i * .9; scene.add(t);
+      return { t, head, rotor, blades, bcn, phase: R() * 6 };
+    });
+
+    /* garis angin: batang tipis yang mengalir dari laut, naik mengikuti bukit */
+    const NS = 110; W.NS = NS;
+    W.streakMat = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .55, depthWrite: false });
+    W.streaks = new THREE.InstancedMesh(new THREE.BoxGeometry(.07, .07, 7), W.streakMat, NS);
+    W.sd = Array.from({ length: NS }, () => ({ x: -80 + 160 * R(), y: 2 + 22 * R(), z: -70 + 115 * R(), s: .7 + .6 * R() }));
+    W.streaks.frustumCulled = false; scene.add(W.streaks);
+
+    /* awan */
+    W.clouds = [];
+    const cm = std(0xffffff, { flatShading: true, roughness: 1 }); W.cloudMat = cm;
+    for (let i = 0; i < 9; i++) {
+      const c = new THREE.Group();
+      for (let k = 0; k < 4; k++) { const m = new THREE.Mesh(new THREE.IcosahedronGeometry(2.4 + 2.2 * R(), 0), cm); m.position.set(k * 3 - 4.5, R() * 1.4, R() * 2); m.scale.y = .6; c.add(m); }
+      c.position.set(-110 + 220 * R(), 34 + 10 * R(), -90 + 160 * R()); scene.add(c); W.clouds.push(c);
+    }
+
+    /* desa di dataran antara pantai dan bukit */
+    const wallC = ['#f2e6d0', '#e9d3b4', '#dfe6e1', '#f3dcc8', '#e5e0cf'], roofC = ['#b4523a', '#9a4632', '#c46a3e', '#7d5b46'];
+    W.windowMat = new THREE.MeshBasicMaterial({ color: 0x3a3a34 });
+    for (let i = 0; i < 13; i++) {
+      const x = -36 + i * 3.1 + R() * 1.4, z = coastZ(x) - 6 - R() * 3, y = landH(x, z), h = new THREE.Group();
+      const w = 1.6 + R() * .8, d = 1.6 + R() * .6;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(w, 1.3, d), std(wallC[i % 5])); body.position.y = .65; body.castShadow = body.receiveShadow = true; h.add(body);
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.max(w, d) * .78, 1, 4), std(roofC[i % 4], { flatShading: true })); roof.position.y = 1.8; roof.rotation.y = Math.PI / 4; roof.castShadow = true; h.add(roof);
+      const win = new THREE.Mesh(new THREE.PlaneGeometry(.42, .42), W.windowMat); win.position.set(0, .7, d / 2 + .01); h.add(win);
+      h.position.set(x, y - .05, z); h.rotation.y = (R() - .5) * .5; scene.add(h);
+    }
+    /* pohon kelapa di pantai */
+    const trunkM = std('#8a6a48'), leafM = std('#3f7a3a', { flatShading: true, side: THREE.DoubleSide });
+    for (let i = 0; i < 16; i++) {
+      const x = -60 + i * 8 + R() * 4; if (Math.abs(x - 32) < 6) continue;
+      const z = coastZ(x) - 1.6 - R() * 2, y = landH(x, z), tr = new THREE.Group();
+      const hgt = 3.2 + R() * 1.4, trunk = new THREE.Mesh(new THREE.CylinderGeometry(.13, .2, hgt, 6), trunkM); trunk.position.y = hgt / 2; trunk.rotation.z = (R() - .5) * .3; trunk.castShadow = true; tr.add(trunk);
+      for (let k = 0; k < 6; k++) { const lf = new THREE.Mesh(new THREE.ConeGeometry(.35, 2.4, 3), leafM); lf.position.y = hgt; lf.rotation.set(1.15, k * Math.PI / 3, 0, 'YXZ'); lf.translateY(1.1); lf.castShadow = true; tr.add(lf); }
+      tr.position.set(x, y, z); scene.add(tr);
+    }
+    /* gardu induk + tiang listrik ke desa */
+    const gx = 32, gz = coastZ(32) - 7, gy = landH(gx, gz), gardu = new THREE.Group(); gardu.position.set(gx, gy, gz); scene.add(gardu);
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(9, .3, 6), std('#a9aca4')); pad.receiveShadow = true; gardu.add(pad);
+    [[-2.6, 0], [0, 0], [2.6, 0]].forEach(([x]) => { const tf = new THREE.Mesh(new THREE.BoxGeometry(1.6, 1.8, 1.4), std('#7b8a8f', { roughness: .5 })); tf.position.set(x, 1.05, -1); tf.castShadow = true; gardu.add(tf); });
+    const hut = new THREE.Mesh(new THREE.BoxGeometry(3.2, 2.2, 2), std('#e9eee9')); hut.position.set(0, 1.2, 1.8); hut.castShadow = true; gardu.add(hut);
+    W.garduLamp = new THREE.Mesh(new THREE.PlaneGeometry(1.6, .5), W.windowMat); W.garduLamp.position.set(0, 1.5, 2.81); gardu.add(W.garduLamp);
+    const poleM = std('#6f6a60'), cableM = new THREE.LineBasicMaterial({ color: 0x3b4144 }); W.cableMat = cableM;
+    const polePts = []; for (let i = 0; i <= 7; i++) { const x = gx - 4 - i * 9.5, z = coastZ(x) - 5.2; polePts.push(new THREE.Vector3(x, landH(x, z) + 4.2, z)); const pole = new THREE.Mesh(new THREE.CylinderGeometry(.09, .12, 4.4, 6), poleM); pole.position.set(x, landH(x, z) + 2.1, z); pole.castShadow = true; scene.add(pole); }
+    for (let i = 0; i < polePts.length - 1; i++) { const a = polePts[i], b = polePts[i + 1], pts = []; for (let k = 0; k <= 12; k++) { const t = k / 12, v = a.clone().lerp(b, t); v.y -= Math.sin(t * Math.PI) * .7; pts.push(v); } scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), cableM)); }
+    /* kabel bawah tanah turbin → gardu: garis putus di tanah */
+    W.trench = [];
+    TURB_X.forEach(x => { const z0 = turbZ(x), pts = []; for (let k = 0; k <= 30; k++) { const t = k / 30, xx = x + (gx - x) * t, zz = z0 + (gz - z0) * t; pts.push(new THREE.Vector3(xx, landH(xx, zz) + .12, zz)); } const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineDashedMaterial({ color: 0xe8833a, dashSize: .8, gapSize: .6, transparent: true, opacity: 0 })); l.computeLineDistances(); scene.add(l); W.trench.push(l); });
+    /* perahu nelayan */
+    W.boats = [0, 1, 2].map(i => { const b = new THREE.Group(); const hull = new THREE.Mesh(new THREE.BoxGeometry(3, .6, 1), std(['#d8573c', '#2f6f9a', '#e3b341'][i])); hull.position.y = .2; b.add(hull); const mast = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, 2.4, 5), std('#5b4a3a')); mast.position.y = 1.4; b.add(mast); const sail = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 1.6), std('#f4efe2', { side: THREE.DoubleSide })); sail.position.set(.6, 1.6, 0); sail.rotation.y = Math.PI / 2; b.add(sail); b.position.set(-30 + i * 34, 0, 34 + i * 12); b.rotation.y = .4 * i; scene.add(b); return b; });
+    W.cloudMatRef = cm;
+    return W;
+  }
+
+  /* warna langit & cahaya mengikuti angin dan tema */
+  const SKY = { calm: C('#a9d8ef'), windy: C('#9fbac9'), storm: C('#6b7a86'), night: C('#0e1d33'), nightStorm: C('#151b22') };
+  function skyFor(v){
+    const s = smooth(8, 22, v), dark = isDark();
+    const c = dark ? SKY.night.clone().lerp(SKY.nightStorm, s) : SKY.calm.clone().lerp(SKY.windy, smooth(6, 14, v)).lerp(SKY.storm, smooth(16, 23, v));
+    return { c, s, dark };
+  }
+  function themeWorld(W, scene, v){
+    const { c, s, dark } = skyFor(v);
+    scene.background = c; scene.fog.color.copy(c);
+    W.sun.intensity = dark ? .7 : 2.4 * (1 - .55 * s); W.sun.color.set(dark ? 0x9fb6ff : 0xfff2dd);
+    W.hemi.intensity = dark ? .8 : 1.1 - .35 * s; W.hemi.color.set(dark ? 0x5a74a8 : 0xdff1ff);
+    W.seaMat.color.set(dark ? 0x0f3a4a : 0x1f8fa6).lerp(C(dark ? '#1b2a30' : '#4f6f78'), s * .7);
+    W.cloudMat.color.set(dark ? 0x6b7a8f : 0xffffff).lerp(C(dark ? '#3a4452' : '#8d969c'), s);
+    W.windowMat.color.set(dark ? 0xffcf6b : 0x3a3a34);
+    W.streakMat.color.set(dark ? 0x9fe3ff : 0xffffff);
+  }
+  function animateWorld(W, dt, time, v, streaksOn, still){
+    const t = turbineAt(v), omega = t.rpm / 60 * Math.PI * 2 * 2.2;
+    W.turbines.forEach((tb, i) => {
+      if (!still) tb.rotor.rotation.z -= omega * dt;
+      const pitch = t.state === 'henti' ? Math.PI / 2 : 0;
+      tb.blades.forEach(b => { b.rotation.y += (pitch - b.rotation.y) * (still ? 1 : Math.min(1, dt * 2)); });
+      tb.bcn.visible = isDark() ? (still || Math.sin(time * 3 + tb.phase * .2) > 0) : false;
+    });
+    /* laut berombak, tinggi gelombang ikut angin */
+    const sp = W.sea.geometry.attributes.position, amp = .12 + .05 * v, base = W.seaBase;
+    if (!still || !W._seaInit) { for (let i = 0; i < sp.count; i++) { const x = base[i * 3], z = base[i * 3 + 2]; sp.setY(i, amp * (Math.sin(x * .18 + time * 1.3) + Math.cos(z * .21 - time * 1.1 + x * .05))); } sp.needsUpdate = true; W.sea.geometry.computeVertexNormals(); W._seaInit = true; }
+    /* garis angin: jumlah & laju mengikuti angin */
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), sc = new THREE.Vector3(1, 1, 1), pos = new THREE.Vector3();
+    const n = streaksOn ? Math.round(W.NS * clamp(v / 16, 0, 1)) : 0, speed = 2 + v * 2.2;
+    W.streaks.count = n; W.streakMat.opacity = .25 + .45 * clamp(v / 18, 0, 1);
+    sc.z = .5 + v / 10;
+    for (let i = 0; i < n; i++) {
+      const s = W.sd[i]; if (!still) { s.z -= speed * s.s * dt; if (s.z < -70) { s.z = 45; s.x = -80 + 160 * Math.random(); } }
+      const lift = Math.max(0, landH(s.x, s.z)) * .95;
+      pos.set(s.x, s.y + lift, s.z); m.compose(pos, q, sc); W.streaks.setMatrixAt(i, m);
+    }
+    W.streaks.instanceMatrix.needsUpdate = true;
+    if (!still) W.clouds.forEach(c => { c.position.z -= (1 + v * .5) * dt; if (c.position.z < -110) c.position.z = 90; });
+    W.boats.forEach((b, i) => { b.position.y = still ? 0 : Math.sin(time * 1.4 + i) * (.1 + .02 * v); b.rotation.z = still ? 0 : Math.sin(time * 1.1 + i * 2) * .04 * (1 + v / 10); });
+  }
+
+  /* ---------- Hero ---------- */
+  function createHero(){
+    const stage = $('#heroStage'), canvas = $('#heroCanvas');
+    const renderer = makeRenderer(canvas), scene = new THREE.Scene(), W = buildWorld(scene, 7);
+    const cam = new THREE.PerspectiveCamera(38, 1, .5, 600), target = new THREE.Vector3(2, 9, -8);
+    const camBase = new THREE.Vector3(46, 22, 66); let dist = 1, aspect = 1;
+    const ptr = { x: 0, y: 0 };
+    stage.addEventListener('pointermove', e => { const r = stage.getBoundingClientRect(); ptr.x = (e.clientX - r.left) / r.width - .5; ptr.y = (e.clientY - r.top) / r.height - .5; loop.request(); });
+    let sway = 0;
+    const loop = createLoop(stage, (dt, time) => {
+      const still = rmq.matches; if (!still) sway += dt * .06;
+      const ang = still ? 0 : Math.sin(sway) * .12 + ptr.x * .18;
+      const off = camBase.clone().sub(target).applyAxisAngle(new THREE.Vector3(0, 1, 0), ang).multiplyScalar(dist);
+      cam.position.copy(target).add(off); cam.position.y += -ptr.y * 4 * (still ? 0 : 1); cam.lookAt(target);
+      animateWorld(W, dt, time, wind.v, wind.streaks, still);
+      renderer.render(scene, cam);
+    }, () => true);
+    watchSize(stage, renderer, (w, h) => { aspect = w / h; cam.aspect = aspect; dist = aspect < 1 ? 1 + (1 - Math.max(aspect, .5)) * .9 : 1; cam.updateProjectionMatrix(); loop.request(); });
+    const retheme = () => { themeWorld(W, scene, wind.v); loop.request(); };
+    bus.addEventListener('theme', retheme); bus.addEventListener('wind', retheme); retheme();
+    stage.classList.add('ready');
+    return { renderer, scene, cam, W, loop, render(){ animateWorld(W, 0, 0, wind.v, wind.streaks, true); renderer.render(scene, cam); } };
+  }
+
+  /* ---------- Cerita gulir: kamera bergerak antar 5 titik ---------- */
+  function createStory(){
+    const stage = $('.story-stage', storySec), canvas = $('#storyCanvas');
+    const renderer = makeRenderer(canvas), scene = new THREE.Scene(), W = buildWorld(scene, 21);
+    const cam = new THREE.PerspectiveCamera(40, 1, .3, 600);
+    const tx = TURB_X[4], tz = turbZ(tx), ty = landH(tx, tz) - .2 + 15.2, gz = coastZ(32) - 7;
+    const V = (x, y, z) => new THREE.Vector3(x, y, z);
+    const KEYS = [
+      { p: V(-6, 7, 88), t: V(4, 9, -4) },
+      { p: V(tx + 11, ty + 2.5, tz + 21), t: V(tx, ty, tz + 1) },
+      { p: V(tx + 5, ty + 7, tz - 16), t: V(tx, ty + .3, tz + 1) },
+      { p: V(50, 15, gz + 28), t: V(26, 2, gz - 4) },
+      { p: V(-34, 40, 62), t: V(-6, 3, -2) }
+    ];
+    let prog = 0, shown = 0, aspect = 1, frameY = .5, frameX = .5, w0 = 1, h0 = 1;
+    const loop = createLoop(stage, (dt, time) => {
+      const still = rmq.matches;
+      shown += (prog - shown) * (still ? 1 : Math.min(1, dt * 5)); if (Math.abs(prog - shown) < 1e-4) shown = prog;
+      const f = shown * 4, i = Math.min(3, Math.floor(f)), k = smooth(0, 1, f - i);
+      const A = KEYS[i], B = KEYS[i + 1], tgt = A.t.clone().lerp(B.t, k), pos = A.p.clone().lerp(B.p, k);
+      const far = aspect < .9 ? 1.55 : 1; pos.sub(tgt).multiplyScalar(far).add(tgt);
+      cam.position.copy(pos); cam.lookAt(tgt);
+      const n = Math.round(f); setStepUI(n);
+      W.trench.forEach(l => { l.material.opacity = smooth(2.4, 3.1, f); });
+      animateWorld(W, dt, time, 11, true, still);
+      renderer.render(scene, cam);
+    }, () => true);
+    /* HP: titik fokus digeser ke ruang kosong ANTARA kartu judul dan kartu langkah (diukur dari DOM); laptop: geser ke kanan kartu */
+    const head = $('.story-head', stage), card = $('#storyCard');
+    function applyFrame(){
+      const r = stage.getBoundingClientRect(); frameY = .5; frameX = .5;
+      if (aspect < .9) { const a = head.getBoundingClientRect().bottom - r.top, b = card.getBoundingClientRect().top - r.top; if (r.height > 0 && b > a) frameY = clamp((a + b) / 2 / r.height, .2, .8); }
+      else frameX = clamp((card.getBoundingClientRect().right - r.left + r.width) / 2 / r.width, .5, .72);
+      cam.setViewOffset(w0, h0, (.5 - frameX) * w0, (.5 - frameY) * h0, w0, h0); cam.updateProjectionMatrix();
+    }
+    watchSize(stage, renderer, (w, h) => { w0 = w; h0 = h; aspect = w / h; cam.aspect = aspect; cam.fov = aspect < .9 ? 50 : 40; applyFrame(); loop.request(); });
+    new ResizeObserver(() => { applyFrame(); loop.request(); }).observe(head);
+    new ResizeObserver(() => { applyFrame(); loop.request(); }).observe(card);
+    if (document.fonts) document.fonts.ready.then(() => { applyFrame(); loop.request(); });
+    const retheme = () => { themeWorld(W, scene, 11); loop.request(); };
+    bus.addEventListener('theme', retheme); retheme();
+    return { setProgress(p){ prog = p; loop.request(); }, loop, renderer, cam, frame: () => ({ frameX, frameY }) };
+  }
+
+  let hero = null, story = null;
+  try { hero = createHero(); } catch (e) { console.warn('Hero 3D gagal', e); $('#heroStage').classList.add('no-webgl'); }
+  try { story = createStory(); } catch (e) { console.warn('Cerita 3D gagal', e); storySec.classList.add('no-webgl'); }
+  Object.assign(window.__bayu, { hero, story, applyWind });
+  /* alat ukur: piksel kanvas hero sesudah render paksa (dipakai uji beda piksel) */
+  window.__bayu.snap = () => { hero.render(); const gl = hero.renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4); gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return px; };
+  if (story) { const upd = () => story.setProgress(storyProgress()); addEventListener('scroll', upd, { passive: true }); addEventListener('resize', upd); upd(); }
+}
+if (!window.__bayu.story) { const upd = () => setStepUI(Math.round(storyProgress() * 4)); addEventListener('scroll', upd, { passive: true }); upd(); }
+</script>
+</body>
+</html>
