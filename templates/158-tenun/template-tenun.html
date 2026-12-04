@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tenun · Galeri Kain Ikat dan Songket Buatan Tangan (contoh)</title>
+<meta name="description" content="Tenun: contoh halaman galeri daring untuk kain ikat dan songket buatan kelompok penenun rumahan. Pilih motif dan warna, kain di alat tenun 3D ikut berubah. Semua nama, harga, dan angka di halaman ini fiktif.">
+<meta name="theme-color" content="#f6f0e6">
+<!-- Libraries: Beer CSS 5.0.3 (MIT, Material Design 3) · three.js 0.170.0 (MIT) · fon Fraunces + Inter (SIL OFL 1.1) -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
+} }
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..800&family=Inter:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/beer.min.css">
+<script type="module" src="https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/beer.min.js"></script>
+<style>
+  /* Palet M3 diganti dari ungu bawaan Beer ke nila + soga; dipasang sesudah beer.min.css */
+  :root,body.light{
+    --primary:#2d3f8f;--on-primary:#fff;--primary-container:#dde2ff;--on-primary-container:#08164f;
+    --secondary:#6b5a3e;--on-secondary:#fff;--secondary-container:#f4e4c2;--on-secondary-container:#241a05;
+    --tertiary:#8a3d22;--on-tertiary:#fff;--tertiary-container:#ffdbce;--on-tertiary-container:#380d00;
+    --background:#fbf6ee;--on-background:#1e1b16;--surface:#f6f0e6;--on-surface:#1e1b16;
+    --surface-variant:#ebe1d0;--on-surface-variant:#4d4639;--outline:#7f7667;--outline-variant:#d0c5b2;
+    --surface-container-lowest:#fff;--surface-container-low:#faf4ea;--surface-container:#f1eadc;--surface-container-high:#ebe3d3;--surface-container-highest:#e5ddcc;
+  }
+  body.dark{
+    --primary:#b9c3ff;--on-primary:#0b1d6a;--primary-container:#2a3a8a;--on-primary-container:#dde2ff;
+    --secondary:#dcc7a0;--on-secondary:#3b2f15;--secondary-container:#54462a;--on-secondary-container:#f4e4c2;
+    --tertiary:#ffb59e;--on-tertiary:#5a1b06;--tertiary-container:#7a2f16;--on-tertiary-container:#ffdbce;
+    --background:#15120e;--on-background:#ebe1d4;--surface:#16130f;--on-surface:#ebe1d4;
+    --surface-variant:#4d4639;--on-surface-variant:#d0c5b2;--outline:#998f80;--outline-variant:#4d4639;
+    --surface-container-lowest:#100d0a;--surface-container-low:#1d1913;--surface-container:#221d17;--surface-container-high:#2d2720;--surface-container-highest:#38322a;
+  }
+  :root{--font:'Inter',system-ui,'Segoe UI',Roboto,Arial,sans-serif;--disp:'Fraunces',Georgia,'Times New Roman',serif}
+  .no-tr,.no-tr *{transition:none !important}
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-width:thin;scrollbar-color:var(--outline) transparent}
+  html::-webkit-scrollbar,body ::-webkit-scrollbar{width:4px;height:4px;inline-size:4px;block-size:4px;background:transparent}
+  html::-webkit-scrollbar-thumb,body ::-webkit-scrollbar-thumb{background:var(--outline);border-radius:4px}
+  body{margin:0;background:var(--surface);color:var(--on-surface);font-size:1rem;line-height:1.6;letter-spacing:0;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s}
+  code,kbd,pre,samp,button,input,select,textarea{font-family:inherit}
+  h1,h2,h3,h4,h5,h6{margin:0;color:var(--on-surface)}
+  h1,h2{font-family:var(--disp);font-weight:700;line-height:1.08;letter-spacing:-.015em}
+  h3,h4,h5{font-weight:650;line-height:1.25}
+  p{margin:0 0 1em}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+  :focus-visible{outline:2px solid var(--tertiary);outline-offset:3px}
+  .skip{position:absolute;left:-999px;top:8px;z-index:200;background:var(--on-surface);color:var(--surface);padding:8px 14px;border-radius:8px}
+  .skip:focus{left:12px}
+  section{scroll-margin-top:70px}
+  .muted{color:var(--on-surface-variant)}
+  button,.button,.chip{white-space:nowrap}
+
+  /* kanvas 3D tetap di belakang isi */
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity .8s}
+  #gl.ready{opacity:1}
+  .fallback{position:fixed;inset:0;z-index:0;display:none;place-items:center;padding:24px;text-align:center;color:var(--on-surface-variant);background:linear-gradient(180deg,var(--surface),var(--surface-container))}
+  body.no-webgl .fallback{display:grid}
+  body.no-webgl #gl{display:none}
+  main,.site-footer{position:relative;z-index:1}
+
+  /* panel setengah tembus di atas adegan */
+  .pane{background:color-mix(in srgb,var(--surface) 84%,transparent);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);border:1px solid color-mix(in srgb,var(--outline-variant) 80%,transparent);border-radius:28px;padding:22px 24px;margin:0;box-shadow:none}
+  .pane.tight{padding:16px 18px}
+
+  /* navigasi */
+  header.fixed{background:color-mix(in srgb,var(--surface) 82%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--outline-variant);padding:0}
+  header nav{width:min(1180px,100% - 24px);margin-inline:auto;gap:4px;min-height:64px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--on-surface);text-decoration:none;font-family:var(--disp);font-weight:700;font-size:1.5rem;white-space:nowrap}
+  .brand svg{width:32px;height:32px;color:var(--primary);flex:0 0 auto}
+  .brand small{font-family:var(--font);font-weight:500;font-size:.72rem;color:var(--on-surface-variant);margin-left:2px}
+  .nav-links{display:flex;gap:2px}
+  @media (max-width:860px){.nav-links{display:none}}
+  @media (max-width:480px){.brand small{display:none}.nav-cta .lbl-long{display:none}}
+
+  /* hero */
+  .hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:88px 0 40px}
+  .hero-col{width:min(500px,100%);display:grid;gap:14px}
+  .hero h1{font-size:clamp(2.3rem,4.4vw,3.7rem)}
+  .hero .lead{font-size:1.05rem;color:var(--on-surface-variant);margin:0}
+  .hero .acts{display:flex;flex-wrap:wrap;gap:10px}
+  .tagline{display:inline-flex;width:fit-content;align-items:center;gap:6px;font-size:.78rem;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tertiary)}
+  @media (max-width:900px){
+    .hero{align-items:flex-end;padding-top:76px}
+    .hero-col{width:100%;margin-top:40svh}
+  }
+
+  /* kontrol */
+  .grp{display:grid;gap:6px;margin-top:12px}
+  .grp>.lbl,.grp>label{font-size:.78rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--on-surface-variant)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips .chip{margin:0;gap:6px}
+  .chip[aria-pressed=true]{background:var(--secondary-container);color:var(--on-secondary-container);border-color:var(--tertiary)}
+  .sw{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid var(--outline);flex:0 0 auto}
+  .readout{margin:10px 0 0;font-size:.88rem;color:var(--on-surface-variant)}
+  .readout b{color:var(--on-surface)}
+  .ctrl .slider{margin:0;inline-size:100%}
+
+  /* seksi */
+  .sec{padding:clamp(56px,9vw,110px) 0}
+  .sec-head{display:grid;gap:8px;max-width:640px;margin-bottom:22px}
+  .sec-head h2{font-size:clamp(1.9rem,3.8vw,3rem)}
+  .sec-head p{margin:0}
+  .pane-head{display:inline-block;max-width:680px}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media (max-width:1023px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:600px){.grid4{grid-template-columns:minmax(0,1fr)}}
+  .step .no{font-family:var(--disp);font-size:2.2rem;line-height:1;color:var(--tertiary);font-weight:700}
+  .step h3{font-size:1.15rem;margin:8px 0 6px}
+  .step p{font-size:.93rem;color:var(--on-surface-variant);margin:0}
+  .prod{display:flex;flex-direction:column;gap:6px;height:100%}
+  .prod .thumb{height:92px;border-radius:16px;margin-bottom:8px;border:1px solid var(--outline-variant)}
+  .prod h3{font-size:1.1rem}
+  .prod .meta{font-size:.86rem;color:var(--on-surface-variant);margin:0}
+  .prod .price{font-family:var(--disp);font-size:1.45rem;font-weight:700;color:var(--on-surface);font-variant-numeric:tabular-nums;margin:6px 0 10px}
+  .prod .row-b{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .stat b{display:block;font-family:var(--disp);font-size:clamp(2rem,3.4vw,2.8rem);line-height:1.05;color:var(--primary);font-variant-numeric:tabular-nums}
+  .stat span{font-size:.92rem;color:var(--on-surface-variant)}
+  .split{margin-top:16px;display:grid;gap:12px}
+  .split .row-s{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) auto;gap:12px;align-items:center;font-size:.9rem}
+  .split progress{margin:0;inline-size:100%}
+  @media (max-width:520px){.split .row-s{grid-template-columns:minmax(0,1fr) auto}.split .row-s progress{grid-column:1/-1}}
+  .cta{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;background:color-mix(in srgb,var(--primary-container) 88%,transparent);border-color:transparent}
+  .cta h2{font-size:clamp(1.8rem,3.4vw,2.7rem);color:var(--on-primary-container)}
+  .cta p{margin:8px 0 0;color:var(--on-primary-container)}
+  .cta .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+  @media (max-width:820px){.cta{grid-template-columns:minmax(0,1fr)}.cta .acts{justify-content:flex-start}}
+  .site-footer{padding:36px 0 28px;margin-top:20px;background:color-mix(in srgb,var(--surface-container) 92%,transparent);border-top:1px solid var(--outline-variant);font-size:.9rem}
+  .foot{display:flex;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+  .foot a{color:var(--on-surface);text-decoration:none;margin-right:16px}
+  .foot a:hover{color:var(--primary)}
+
+  /* dialog Beer */
+  dialog{max-inline-size:min(520px,calc(100vw - 24px))}
+  dialog form{display:grid;gap:6px}
+  dialog .field{margin:6px 0}
+  dialog nav.right-align{gap:8px;flex-wrap:nowrap}
+
+  /* masuk halaman: naik pelan */
+  @keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .masuk{animation:naik .75s cubic-bezier(.2,.7,.2,1) both}
+  .masuk.d2{animation-delay:.12s}
+  .masuk.d3{animation-delay:.24s}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .masuk,.masuk.d2,.masuk.d3{animation:none}
+    *{transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body class="light">
+<script>
+  /* Tema terang bawaan; pilihan gelap disimpan. Tidak mengikuti prefers-color-scheme. */
+  (function(){var t;try{t=localStorage.getItem('tenun-theme')}catch(e){}
+  document.body.className=t==='dark'?'dark':'light';})();
+</script>
+<a class="skip" href="#main">Lewati ke konten</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32">
+      <rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor"/>
+      <path d="M8 7v18M13 7v18M18 7v18M23 7v18" stroke="#fff" stroke-width="1.4" opacity=".55"/>
+      <path d="M5 11h22M5 17h22M5 23h22" stroke="#f2c460" stroke-width="2.2" stroke-dasharray="4 3"/>
+    </symbol>
+  </defs>
+</svg>
+<canvas id="gl" role="img" aria-label="Adegan 3D: alat tenun berkerangka kayu dengan kain bermotif yang bergelombang pelan, benang lungsin, gulungan benang, dan teropong yang bergeser"></canvas>
+<div class="fallback">Adegan 3D butuh WebGL. Peramban ini tidak menyediakannya, tetapi seluruh isi halaman tetap bisa dibaca.</div>
+
+<header class="fixed">
+  <nav>
+    <a class="brand" href="#top" aria-label="Tenun, ke atas">
+      <svg aria-hidden="true"><use href="#logo"/></svg>
+      <span>Tenun<small>Galeri kriya penenun</small></span>
+    </a>
+    <div class="max"></div>
+    <div class="nav-links">
+      <a class="button transparent" href="#proses">Proses</a>
+      <a class="button transparent" href="#koleksi">Koleksi</a>
+      <a class="button transparent" href="#penenun">Penenun</a>
+    </div>
+    <button class="circle transparent" id="themeBtn" aria-label="Ganti ke tema gelap"><i>dark_mode</i></button>
+    <button class="nav-cta" id="navOrder"><i>shopping_bag</i><span><span class="lbl-long">Pesan </span>kain</span></button>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-col">
+        <span class="tagline masuk"><i class="tiny">info</i>Contoh: galeri dan penenun fiktif</span>
+        <h1 class="masuk">Setiap helai ditenun satu per satu.</h1>
+        <p class="lead masuk d2">Tenun menampilkan kain ikat dan songket buatan kelompok penenun rumahan. Pilih motif dan warna di bawah, kain di alat tenun ikut berubah, lalu gulir untuk melihat cara kain itu dibuat.</p>
+        <div class="acts masuk d2">
+          <a class="button" href="#koleksi"><i>texture</i><span>Lihat koleksi</span></a>
+          <a class="button border" href="#proses"><span>Cara menenun</span></a>
+        </div>
+        <article class="pane tight ctrl masuk d3" aria-label="Atur kain di alat tenun">
+          <h6>Atur kain di alat tenun</h6>
+          <div class="grp"><span class="lbl" id="lblMotif">Motif</span>
+            <div class="chips" role="group" aria-labelledby="lblMotif">
+              <button class="chip" data-motif="tumpal" aria-pressed="true">Pucuk rebung</button>
+              <button class="chip" data-motif="kawung" aria-pressed="false">Kawung</button>
+              <button class="chip" data-motif="ikat" aria-pressed="false">Ikat jelujur</button>
+              <button class="chip" data-motif="songket" aria-pressed="false">Songket bunga</button>
+            </div>
+          </div>
+          <div class="grp"><span class="lbl" id="lblWarna">Warna dasar</span>
+            <div class="chips" role="group" aria-labelledby="lblWarna">
+              <button class="chip" data-pal="nila" aria-pressed="true"><span class="sw" style="background:#1f3170"></span>Nila</button>
+              <button class="chip" data-pal="soga" aria-pressed="false"><span class="sw" style="background:#7a3a1c"></span>Soga</button>
+              <button class="chip" data-pal="lumut" aria-pressed="false"><span class="sw" style="background:#2d5a46"></span>Lumut</button>
+              <button class="chip" data-pal="bata" aria-pressed="false"><span class="sw" style="background:#9a2f2b"></span>Bata</button>
+            </div>
+          </div>
+          <div class="grp"><label for="dens">Kerapatan motif <b class="num" id="densOut">9 kolom</b></label>
+            <label class="slider small"><input type="range" id="dens" min="1" max="6" step="1" value="3"><span></span></label>
+          </div>
+          <p class="readout" aria-live="polite">Perkiraan tenun satu kain: <b class="num" id="estOut">24</b> hari (angka contoh).</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROSES -->
+  <section class="sec" id="proses">
+    <div class="wrap">
+      <article class="pane pane-head sec-head">
+        <span class="tagline">Proses</span>
+        <h2>Empat tahap sebelum kain bisa dipakai.</h2>
+        <p class="muted">Kamera di belakang mengikuti kain saat Anda menggulir. Waktu di tiap tahap hanya contoh dari satu kelompok fiktif.</p>
+      </article>
+      <div class="grid4">
+        <article class="pane step"><div class="no num">01</div><h3>Mengikat benang</h3><p>Benang lungsin diikat dengan tali per bagian. Bagian yang terikat tidak kena warna, dan dari situlah motif ikat terbentuk. Sekitar 6 hari.</p></article>
+        <article class="pane step"><div class="no num">02</div><h3>Mencelup warna</h3><p>Nila dicelup 3 sampai 7 kali, soga dari kulit kayu direbus dulu. Tiap celup dijemur sebelum celup berikutnya. Sekitar 9 hari.</p></article>
+        <article class="pane step"><div class="no num">03</div><h3>Menyusun di alat tenun</h3><p>Ratusan benang dipasang satu per satu dari gulungan atas ke gulungan bawah, dan urutannya harus sama dengan gambar motif. Sekitar 3 hari.</p></article>
+        <article class="pane step"><div class="no num">04</div><h3>Menyisip pakan</h3><p>Teropong bolak-balik membawa benang pakan, lalu sisir kayu merapatkannya. Satu hari rata-rata menghasilkan sejengkal kain. Sekitar 14 hari.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- KOLEKSI -->
+  <section class="sec" id="koleksi">
+    <div class="wrap">
+      <article class="pane pane-head sec-head">
+        <span class="tagline">Koleksi</span>
+        <h2>Kain yang sedang dipajang.</h2>
+        <p class="muted">Tombol Coba di kain memasang motif dan warna itu di alat tenun, supaya Anda melihat kainnya sebelum memesan. Harga contoh, belum termasuk ongkos kirim.</p>
+      </article>
+      <div class="grid4">
+        <article class="pane prod">
+          <div class="thumb" style="background:repeating-linear-gradient(135deg,#efe3c8 0 8px,#1f3170 8px 16px)"></div>
+          <h3>Songket Pucuk Rebung</h3>
+          <p class="meta">Benang katun dan emas imitasi, 2,2 x 1,1 m</p>
+          <div class="price">Rp 1.850.000</div>
+          <div class="row-b">
+            <button class="small border" data-try="tumpal|bata|4">Coba di kain</button>
+            <button class="small" data-order="Songket Pucuk Rebung">Pesan</button>
+          </div>
+        </article>
+        <article class="pane prod">
+          <div class="thumb" style="background:repeating-linear-gradient(45deg,#d4a84a 0 6px,#1f3170 6px 18px)"></div>
+          <h3>Ikat Jelujur Nila</h3>
+          <p class="meta">Katun, celup nila 5 kali, 2 x 1 m</p>
+          <div class="price">Rp 1.250.000</div>
+          <div class="row-b">
+            <button class="small border" data-try="ikat|nila|3">Coba di kain</button>
+            <button class="small" data-order="Ikat Jelujur Nila">Pesan</button>
+          </div>
+        </article>
+        <article class="pane prod">
+          <div class="thumb" style="background:radial-gradient(circle at 50% 50%,#f0dfc0 0 22%,#7a3a1c 24% 100%) 0 0/34px 34px"></div>
+          <h3>Kawung Soga</h3>
+          <p class="meta">Katun, pewarna kulit kayu, 2 x 1 m</p>
+          <div class="price">Rp 980.000</div>
+          <div class="row-b">
+            <button class="small border" data-try="kawung|soga|2">Coba di kain</button>
+            <button class="small" data-order="Kawung Soga">Pesan</button>
+          </div>
+        </article>
+        <article class="pane prod">
+          <div class="thumb" style="background:radial-gradient(circle at 50% 50%,#d9a63f 0 18%,#2d5a46 20% 100%) 0 0/28px 28px"></div>
+          <h3>Songket Bunga Lumut</h3>
+          <p class="meta">Katun dan benang emas imitasi, 2,2 x 1,1 m</p>
+          <div class="price">Rp 2.400.000</div>
+          <div class="row-b">
+            <button class="small border" data-try="songket|lumut|5">Coba di kain</button>
+            <button class="small" data-order="Songket Bunga Lumut">Pesan</button>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- PENENUN -->
+  <section class="sec" id="penenun">
+    <div class="wrap">
+      <article class="pane">
+        <div class="sec-head">
+          <span class="tagline">Penenun</span>
+          <h2>Kelompok Sinar Benang, fiktif tetapi dibuat masuk akal.</h2>
+          <p class="muted">Contoh kelompok perempuan penenun di tiga desa. Angka berikut hanya mengisi template ini.</p>
+        </div>
+        <div class="grid3">
+          <div class="stat"><b class="num">14</b><span>penenun aktif, rata-rata 11 tahun menenun</span></div>
+          <div class="stat"><b class="num">26 hari</b><span>rata-rata mengerjakan satu kain songket</span></div>
+          <div class="stat"><b class="num">3 desa</b><span>tempat benang dicelup dan ditenun</span></div>
+        </div>
+        <div class="split" role="group" aria-label="Contoh pembagian harga satu kain">
+          <div class="row-s"><span>Upah penenun</span><progress value="58" max="100"></progress><b class="num">58%</b></div>
+          <div class="row-s"><span>Benang dan pewarna</span><progress value="24" max="100"></progress><b class="num">24%</b></div>
+          <div class="row-s"><span>Kas kelompok</span><progress value="10" max="100"></progress><b class="num">10%</b></div>
+          <div class="row-s"><span>Pengemasan dan kirim</span><progress value="8" max="100"></progress><b class="num">8%</b></div>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PESAN -->
+  <section class="sec" id="pesan">
+    <div class="wrap">
+      <article class="pane cta">
+        <div>
+          <h2>Pesan kain, lalu ikuti tenunannya.</h2>
+          <p>Kain dibuat sesudah pesanan masuk. Penenun mengirim foto kemajuan tiap minggu sampai kain selesai. Formulir di sini contoh dan tidak mengirim data ke mana pun.</p>
+        </div>
+        <div class="acts">
+          <button id="ctaOrder"><i>shopping_bag</i><span>Pesan kain contoh</span></button>
+          <a class="button border" href="#koleksi"><span>Lihat koleksi</span></a>
+        </div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <div><b>Tenun</b> · template contoh, galeri dan penenun fiktif.</div>
+    <div><a href="#proses">Proses</a><a href="#koleksi">Koleksi</a><a href="#penenun">Penenun</a></div>
+    <div class="muted">UI: Beer CSS 5.0.3 (MIT) · 3D: three.js 0.170.0 (MIT)</div>
+  </div>
+</footer>
+
+<dialog id="dlgOrder" aria-labelledby="dlgTitle">
+  <form id="orderForm">
+    <h5 id="dlgTitle">Pesan kain (contoh)</h5>
+    <p class="muted" style="margin:0">Data tidak dikirim. Formulir ini hanya memperlihatkan komponen Beer CSS.</p>
+    <div class="field label border"><input type="text" id="fKain" autocomplete="off"><label for="fKain">Kain</label></div>
+    <div class="field label border"><input type="text" id="fNama" autocomplete="off"><label for="fNama">Nama pemesan</label></div>
+    <div class="field label border"><input type="number" id="fJml" min="1" max="9" value="1"><label for="fJml">Jumlah helai</label></div>
+    <div class="field label border textarea"><textarea id="fCat"></textarea><label for="fCat">Catatan warna atau ukuran</label></div>
+    <nav class="right-align">
+      <button type="button" class="transparent" id="dlgCancel">Batal</button>
+      <button type="submit">Kirim contoh</button>
+    </nav>
+  </form>
+</dialog>
+<div class="snackbar" id="snk" role="status"><span>Pesanan contoh dicatat. Tidak ada data yang dikirim.</span></div>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const body = document.body;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+const bus = new EventTarget();
+window.__tenun = {};
+
+/* ---------- Tema ---------- */
+const isDark = () => body.classList.contains('dark');
+const themeBtn = $('#themeBtn');
+function syncThemeBtn(){ $('i', themeBtn).textContent = isDark() ? 'light_mode' : 'dark_mode'; themeBtn.setAttribute('aria-label', isDark() ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'); }
+themeBtn.addEventListener('click', () => {
+  body.classList.add('no-tr');
+  body.classList.replace(isDark() ? 'dark' : 'light', isDark() ? 'light' : 'dark');
+  try { localStorage.setItem('tenun-theme', isDark() ? 'dark' : 'light'); } catch (e) {}
+  $('meta[name=theme-color]').content = isDark() ? '#16130f' : '#f6f0e6';
+  syncThemeBtn(); bus.dispatchEvent(new Event('theme'));
+  requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('no-tr')));
+});
+syncThemeBtn();
+
+/* ---------- Keadaan kain + kontrol Beer CSS ---------- */
+const PAL = {
+  nila:  { g: '#1f3170', m: '#efe3c8', a: '#d4a84a' },
+  soga:  { g: '#7a3a1c', m: '#f0dfc0', a: '#2b170d' },
+  lumut: { g: '#2d5a46', m: '#efe6c9', a: '#d9a63f' },
+  bata:  { g: '#9a2f2b', m: '#f2dfba', a: '#e0b455' }
+};
+const st = { motif: 'tumpal', pal: 'nila', dens: 3 };
+const cols = () => 3 + st.dens * 2;
+function syncControls(){
+  $$('[data-motif]').forEach(b => b.setAttribute('aria-pressed', b.dataset.motif === st.motif));
+  $$('[data-pal]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pal === st.pal));
+  const d = $('#dens'); d.value = st.dens; try { window.ui && ui(); } catch (e) {}
+  $('#densOut').textContent = cols() + ' kolom';
+  $('#estOut').textContent = Math.round(10 + cols() * 1.6);
+}
+function applyState(patch){ Object.assign(st, patch); syncControls(); bus.dispatchEvent(new Event('kain')); }
+$$('[data-motif]').forEach(b => b.addEventListener('click', () => applyState({ motif: b.dataset.motif })));
+$$('[data-pal]').forEach(b => b.addEventListener('click', () => applyState({ pal: b.dataset.pal })));
+$('#dens').addEventListener('input', e => applyState({ dens: +e.target.value }));
+$$('[data-try]').forEach(b => b.addEventListener('click', () => { const [m, p, d] = b.dataset.try.split('|'); applyState({ motif: m, pal: p, dens: +d }); }));
+syncControls();
+
+/* ---------- Dialog pesan ---------- */
+const dlg = $('#dlgOrder');
+function openOrder(name){ $('#fKain').value = name || ''; $('#fKain').dispatchEvent(new Event('input')); dlg.showModal(); }
+$$('[data-order]').forEach(b => b.addEventListener('click', () => openOrder(b.dataset.order)));
+$('#navOrder').addEventListener('click', () => openOrder(''));
+$('#ctaOrder').addEventListener('click', () => openOrder(''));
+$('#dlgCancel').addEventListener('click', () => dlg.close());
+$('#orderForm').addEventListener('submit', e => { e.preventDefault(); dlg.close(); try { ui('#snk', 4000); } catch (er) {} });
+
+/* ---------- three.js ---------- */
+let THREE = null;
+try {
+  const c = document.createElement('canvas');
+  if (c.getContext('webgl2') || c.getContext('webgl')) THREE = await import('three');
+} catch (e) { console.warn('three.js tidak dimuat', e); }
+if (!THREE) body.classList.add('no-webgl');
+
+if (THREE) try {
+  const canvas = $('#gl');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, 1, .1, 200);
+  const C = h => new THREE.Color(h);
+
+  /* tekstur kain: ikat/songket digambar prosedural di kanvas 2D */
+  const TW = 1024, TH = 640, tc = document.createElement('canvas'); tc.width = TW; tc.height = TH;
+  const c2 = tc.getContext('2d'), tex = new THREE.CanvasTexture(tc);
+  tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  const tri = (a, b, c, d, e, f, fill) => { c2.beginPath(); c2.moveTo(a, b); c2.lineTo(c, d); c2.lineTo(e, f); c2.closePath(); c2.fillStyle = fill; c2.fill(); };
+  const dia = (x, y, r, fill) => { c2.beginPath(); c2.moveTo(x, y - r); c2.lineTo(x + r, y); c2.lineTo(x, y + r); c2.lineTo(x - r, y); c2.closePath(); c2.fillStyle = fill; c2.fill(); };
+  const dot = (x, y, r, fill) => { c2.beginPath(); c2.arc(x, y, r, 0, 7); c2.fillStyle = fill; c2.fill(); };
+  const MOTIF = {
+    tumpal(P, cw, n, rows){
+      for (let r = 0; r < rows; r++) { const y = r * cw, t = r % 3;
+        for (let i = 0; i < n; i++) { const x = i * cw;
+          if (t === 0) { tri(x, y + cw, x + cw / 2, y, x + cw, y + cw, P.m); tri(x + cw * .3, y + cw * .86, x + cw / 2, y + cw * .36, x + cw * .7, y + cw * .86, P.a); }
+          else if (t === 1) tri(x + cw * .12, y + cw * .08, x + cw * .88, y + cw * .08, x + cw / 2, y + cw * .86, P.a);
+          else { dot(x + cw / 2, y + cw / 2, cw * .11, P.m); c2.fillStyle = P.m; c2.fillRect(x, y + cw * .5 - 1.5, cw * .28, 3); }
+        } }
+    },
+    kawung(P, cw, n, rows){
+      c2.lineWidth = 2; c2.strokeStyle = P.g;
+      for (let r = -1; r < rows * 2; r++) for (let i = -1; i <= n; i++) {
+        const cx = (i + (r % 2 ? .5 : 0)) * cw + cw / 2, cy = r * cw * .5 + cw / 2;
+        for (let k = 0; k < 2; k++) { c2.beginPath(); c2.ellipse(cx, cy, cw * .4, cw * .17, k * Math.PI / 2, 0, 7); c2.fillStyle = k ? P.a : P.m; c2.fill(); c2.stroke(); }
+        dot(cx, cy, cw * .06, P.g);
+      }
+    },
+    ikat(P, cw, n, rows){
+      for (let r = 0; r < rows; r++) for (let i = 0; i < n; i++) {
+        const cx = i * cw + cw / 2, cy = r * cw + cw / 2;
+        for (const o of [-3, -2, -1, 1, 2, 3, 0]) { const al = o ? .22 : 1, dx = o * cw / 90; c2.globalAlpha = al; dia(cx + dx, cy, cw * .46, P.m); }
+        for (const o of [-2, -1, 1, 2, 0]) { c2.globalAlpha = o ? .3 : 1; dia(cx + o * cw / 90, cy, cw * .24, P.a); }
+        c2.globalAlpha = 1; dot(cx, cy, cw * .06, P.g);
+      }
+    },
+    songket(P, cw, n, rows){
+      for (let r = 0; r < rows; r += 3) { c2.fillStyle = P.a; c2.fillRect(0, r * cw + cw * .08, TW, cw * .1); c2.fillRect(0, r * cw + cw * .26, TW, cw * .04); }
+      for (let r = 1; r < rows; r++) { if (r % 3 === 0) continue;
+        for (let i = 0; i < n; i++) { const cx = i * cw + cw / 2 + (r % 2 ? cw / 2 : 0), cy = r * cw + cw / 2, R = cw * .34;
+          for (let k = 0; k < 4; k++) { const an = k * Math.PI / 2 + Math.PI / 4; dot(cx + Math.cos(an) * R * .5, cy + Math.sin(an) * R * .5, R * .34, P.a); }
+          dot(cx, cy, R * .22, P.m);
+        } }
+    }
+  };
+  function paint(){
+    const P = PAL[st.pal], n = cols(), cw = TW / n, rows = Math.ceil(TH / cw) + 1;
+    c2.globalAlpha = 1; c2.fillStyle = P.g; c2.fillRect(0, 0, TW, TH);
+    MOTIF[st.motif](P, cw, n, rows);
+    c2.globalAlpha = 1; c2.lineWidth = 1;
+    c2.strokeStyle = 'rgba(0,0,0,.09)'; c2.beginPath(); for (let y = 0; y < TH; y += 2) { c2.moveTo(0, y + .5); c2.lineTo(TW, y + .5); } c2.stroke();
+    c2.strokeStyle = 'rgba(255,255,255,.05)'; c2.beginPath(); for (let x = 0; x < TW; x += 3) { c2.moveTo(x + .5, 0); c2.lineTo(x + .5, TH); } c2.stroke();
+    tex.needsUpdate = true;
+  }
+
+  /* kain: bidang bergelombang, kedua tepi tertahan */
+  const CW = 5.6, CH = 3.5, CY = -.45;
+  const geo = new THREE.PlaneGeometry(CW, CH, 80, 50);
+  const base = geo.attributes.position.array.slice();
+  const clothMat = new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: .6, roughness: .85, metalness: 0, side: THREE.DoubleSide });
+  const cloth = new THREE.Mesh(geo, clothMat); cloth.position.y = CY; scene.add(cloth);
+  function wave(t, amp){
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const x = base[i * 3], y = base[i * 3 + 1], edge = Math.sin(Math.PI * (y / CH + .5));
+      p.setZ(i, amp * edge * (Math.sin(x * 1.4 + t * 1.3) + .6 * Math.sin(y * 2.2 - t + x * .5)));
+    }
+    p.needsUpdate = true; geo.computeVertexNormals();
+  }
+
+  /* kerangka alat tenun */
+  const wood = new THREE.MeshStandardMaterial({ color: 0x7b5a3a, roughness: .8 });
+  const box = (w, h, d, x, y, z, m = wood) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); scene.add(o); return o; };
+  const cyl = (r, l, x, y, z, m, rotZ = true) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(r, r, l, 20), m); if (rotZ) o.rotation.z = Math.PI / 2; o.position.set(x, y, z); scene.add(o); return o; };
+  box(.22, 6, .3, -3.15, 0, 0); box(.22, 6, .3, 3.15, 0, 0);
+  box(.3, .2, 2.2, -3.15, -3.05, 0); box(.3, .2, 2.2, 3.15, -3.05, 0);
+  cyl(.13, 6.5, 0, 2.85, 0, wood);
+  const roll = cyl(.24, 6.2, 0, -2.35, 0, new THREE.MeshStandardMaterial({ color: 0x1f3170, roughness: .9 }));
+  const beater = box(6.1, .12, .2, 0, 1.3, .16);
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd4a84a, roughness: .35, metalness: .5 });
+  const shuttle = new THREE.Mesh(new THREE.CapsuleGeometry(.07, .5, 4, 8), gold); shuttle.rotation.z = Math.PI / 2; shuttle.position.set(0, 1.45, .22); scene.add(shuttle);
+
+  /* benang lungsin dari gulungan atas sampai garis tenun */
+  const NW = 140, wp = [];
+  for (let i = 0; i < NW; i++) { const x = -CW / 2 + CW * i / (NW - 1); wp.push(x, 1.3, 0, x, 2.85, 0); }
+  const warpGeo = new THREE.BufferGeometry(); warpGeo.setAttribute('position', new THREE.Float32BufferAttribute(wp, 3));
+  const warpMat = new THREE.LineBasicMaterial({ color: 0x8a7a5c, transparent: true, opacity: .85 });
+  scene.add(new THREE.LineSegments(warpGeo, warpMat));
+
+  /* rak gulungan benang di kiri, benang ditarik ke alat tenun */
+  cyl(.05, 2.8, -3.95, 0, 0, wood, false);
+  const bobMats = [0, 1, 2].map(() => new THREE.MeshStandardMaterial({ roughness: .75 }));
+  const bobbins = bobMats.map((m, k) => { const o = new THREE.Mesh(new THREE.CylinderGeometry(.24, .24, .55, 24), m); o.position.set(-3.95, .85 - k * .85, 0); scene.add(o); return o; });
+  const tp = []; bobbins.forEach((b, k) => tp.push(-3.95, b.position.y, 0, -3.1, 1.3 - k * .25, 0));
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3));
+  const tMat = new THREE.LineBasicMaterial({ color: 0xd4a84a }); scene.add(new THREE.LineSegments(tg, tMat));
+
+  /* dinding latar mengikuti warna dasar kain */
+  const wallMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const wall = new THREE.Mesh(new THREE.PlaneGeometry(90, 60), wallMat); wall.position.z = -3.2; scene.add(wall);
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x8a6a48, 1.1), sun = new THREE.DirectionalLight(0xfff0dc, 2.1);
+  sun.position.set(3, 5, 7); scene.add(hemi, sun);
+
+  function retheme(){
+    const P = PAL[st.pal], dark = isDark();
+    wallMat.color.set(dark ? '#120f0c' : '#f4ecde').lerp(C(P.g), dark ? .22 : .16);
+    clothMat.color.set(dark ? 0xd8d8d8 : 0xffffff);
+    hemi.intensity = dark ? .55 : 1.1; hemi.color.set(dark ? 0x9fb0e8 : 0xffffff); sun.intensity = dark ? 1.15 : 2.1; sun.color.set(dark ? 0xbcc8ff : 0xfff0dc);
+    wood.color.set(dark ? 0x9a7650 : 0x7b5a3a);
+    warpMat.color.set(dark ? 0xd8c9a8 : 0x8a7a5c);
+    roll.material.color.set(P.g);
+    bobMats[0].color.set(P.g); bobMats[1].color.set(P.m); bobMats[2].color.set(P.a);
+  }
+  function retexture(){ paint(); retheme(); request(); }
+
+  /* kamera: lima titik, mengikuti seksi yang sedang di layar */
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const KEYS = [
+    { p: V(.4, .3, 11.8), t: V(0, 0, 0) },
+    { p: V(.9, -.7, 4.6), t: V(.3, -.8, 0) },
+    { p: V(-4.6, 1.4, 6.4), t: V(0, .2, 0) },
+    { p: V(2.6, 3.4, 5.2), t: V(-1.6, 1.6, 0) },
+    { p: V(0, .5, 12), t: V(0, 0, 0) }
+  ];
+  const SECS = ['#top', '#proses', '#koleksi', '#penenun', '#pesan'].map(s => $(s));
+  let anchors = [], prog = 0, shown = 0, aspect = 1, w0 = 1, h0 = 1;
+  function measure(){ anchors = SECS.map(s => s.offsetTop + s.offsetHeight / 2); }
+  function readProg(){
+    const y = scrollY + innerHeight * .5; let f = 0;
+    if (y >= anchors[anchors.length - 1]) f = SECS.length - 1;
+    else for (let i = 0; i < anchors.length - 1; i++) if (y < anchors[i + 1]) { f = i + clamp((y - anchors[i]) / (anchors[i + 1] - anchors[i]), 0, 1); break; }
+    prog = Math.max(0, f);
+  }
+
+  let raf = 0, last = 0;
+  const tVec = new THREE.Vector3(), pVec = new THREE.Vector3();
+  function frame(now){
+    const still = rmq.matches, time = now / 1000, dt = last ? Math.min((now - last) / 1000, .1) : .016; last = now;
+    shown += (prog - shown) * (still ? 1 : Math.min(1, dt * 4)); if (Math.abs(prog - shown) < 1e-3) shown = prog;
+    const i = Math.min(KEYS.length - 2, Math.floor(shown)), k = smooth(0, 1, shown - i), A = KEYS[i], B = KEYS[i + 1];
+    tVec.copy(A.t).lerp(B.t, k); pVec.copy(A.p).lerp(B.p, k);
+    /* layar sempit: mundur sampai lebar kain muat */
+    const tanH = Math.tan(cam.fov * Math.PI / 360), dist = pVec.distanceTo(tVec), fit = clamp(5.9 / (2 * tanH * aspect * dist), 1, 3);
+    pVec.sub(tVec).multiplyScalar(fit).add(tVec);
+    if (!still) pVec.x += Math.sin(time * .25) * .25;
+    cam.position.copy(pVec); cam.lookAt(tVec);
+    /* geser adegan: ke kanan di laptop (teks di kiri), ke atas di HP (teks di bawah) */
+    const hero = 1 - smooth(0, .9, shown);
+    if (aspect > 1.15) cam.setViewOffset(w0, h0, -w0 * .24 * (.3 + .7 * hero), 0, w0, h0);
+    else cam.setViewOffset(w0, h0, 0, h0 * .17 * hero, w0, h0);
+    wave(time, still ? 0 : .09);
+    shuttle.position.x = still ? 0 : Math.sin(time * .9) * 2.6;
+    beater.rotation.x = still ? 0 : Math.sin(time * 1.8) * .05;
+    if (!still) bobbins.forEach((b, n) => b.rotation.y += dt * (.5 + n * .2));
+    renderer.render(scene, cam);
+    raf = (!still && !document.hidden) ? requestAnimationFrame(frame) : 0; if (!raf) last = 0;
+  }
+  function request(){ if (!raf) raf = requestAnimationFrame(frame); }
+  function resize(){
+    const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
+    w0 = w; h0 = h; aspect = w / h; cam.aspect = aspect; cam.updateProjectionMatrix(); measure(); readProg(); request();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(() => { measure(); readProg(); request(); }).observe(document.body);
+  addEventListener('scroll', () => { readProg(); request(); }, { passive: true });
+  document.addEventListener('visibilitychange', request);
+  rmq.addEventListener('change', request);
+  bus.addEventListener('kain', retexture);
+  bus.addEventListener('theme', () => { retheme(); request(); });
+  paint(); retheme(); resize(); shown = prog;
+  canvas.classList.add('ready');
+  window.__tenun.render = () => { shown = prog; frame(performance.now()); };
+  window.__tenun.state = st;
+} catch (e) { console.warn('Adegan 3D gagal', e); body.classList.add('no-webgl'); }
+</script>
+</body>
+</html>

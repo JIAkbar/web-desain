@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="id" class="uk-theme-zinc">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cakrawala · Planetarium Sekolah dan Komunitas (contoh)</title>
+<meta name="description" content="Cakrawala: contoh halaman planetarium sekolah dan komunitas dengan pertunjukan kubah, malam pengamatan bintang, dan lokakarya guru. Nama, jadwal, dan harga di halaman ini fiktif.">
+<meta name="theme-color" content="#f3ecea">
+<!--
+  Pustaka: Franken UI 2.1.2 (MIT, gaya shadcn/ui di atas UIkit; CSS inti + core.iife.js dari jsDelivr),
+  three.js 0.170.0 (MIT). Fon: Sora dan Figtree (SIL OFL 1.1), nol polos tanpa titik atau garis.
+-->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
+} }
+</script>
+<script>
+  /* Tema terang bawaan; pilihan gelap disimpan. Tidak mengikuti prefers-color-scheme. */
+  (function(){var t;try{t=localStorage.getItem('cakrawala-theme')}catch(e){}
+  if(t==='dark'){document.documentElement.classList.add('dark');}})();
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/franken-ui@2.1.2/dist/css/core.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/franken-ui@2.1.2/dist/js/core.iife.js"></script>
+<style>
+  /* Franken UI memakai Geist (nol bergaris) secara bawaan; diganti lewat variabelnya sendiri */
+  html{
+    --uk-global-font-family-sans:'Figtree',system-ui,sans-serif;
+    --uk-global-font-family-mono:'Figtree',system-ui,sans-serif;
+    --uk-btn-height:2.5rem;
+  }
+  /* Warna utama Franken (zinc) diganti: indigo senja di terang, emas bintang di gelap */
+  html.uk-theme-zinc{--primary:232 46% 30%;--primary-foreground:0 0% 100%;--ring:232 46% 40%}
+  html.uk-theme-zinc.dark{--primary:42 92% 68%;--primary-foreground:232 50% 12%;--ring:42 92% 68%;--background:232 40% 7%;--card:232 36% 10%;--border:232 24% 20%;--input:232 24% 22%;--muted:232 26% 15%;--secondary:232 26% 16%;--accent:232 26% 18%}
+  :root{
+    --ink:#1b2150;--text:#2e3358;--muted:#5d6188;--line:#d9d2d8;
+    --gold:#b9770f;--rose:#c4506a;
+    --glass:rgba(255,251,247,.86);--glass-solid:#fffbf7;--shadow:0 30px 70px -40px rgba(20,24,70,.7);
+    --sky:#6c63a8;--head:'Sora','Figtree',system-ui,sans-serif;--r:14px;color-scheme:light;
+  }
+  html.dark{
+    --ink:#f2efe6;--text:#d3d6ea;--muted:#9aa0c6;--line:#262c55;
+    --gold:#ffd27a;--rose:#ff8aa4;
+    --glass:rgba(11,14,34,.78);--glass-solid:#0b0e22;--shadow:0 30px 70px -30px rgba(0,0,0,.9);
+    --sky:#0a1030;color-scheme:dark;
+  }
+  .no-tr,.no-tr *{transition:none !important}
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--sky);overflow-y:scroll;scrollbar-width:thin;scrollbar-color:var(--muted) transparent}
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:var(--muted);border-radius:4px}
+  body{margin:0;background:transparent;color:var(--text);font-family:'Figtree',system-ui,sans-serif;line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased}
+  code,kbd,pre,samp,button,input,select,textarea{font-family:inherit}
+  h1,h2,h3{font-family:var(--head);color:var(--ink);margin:0;line-height:1.1;letter-spacing:-.02em;font-weight:600}
+  p{margin:0 0 1em}
+  a{color:inherit}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+  .skip{position:absolute;left:-999px;top:8px;z-index:200;background:var(--ink);color:var(--glass-solid);padding:8px 14px;border-radius:8px}
+  .skip:focus{left:12px}
+  section{scroll-margin-top:70px}
+  .muted{color:var(--muted)}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--rose);white-space:nowrap}
+  .eyebrow::before{content:"";width:22px;height:2px;background:currentColor}
+  .glass{background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);border-radius:var(--r);box-shadow:var(--shadow);--uk-card-bg:transparent;color:var(--text)}
+  .panel{padding:clamp(18px,3vw,30px)}
+  .sec{padding:clamp(56px,9vw,110px) 0}
+  .sec h2{font-size:clamp(1.8rem,3.6vw,2.9rem);margin:10px 0 12px}
+  .sec .lead{max-width:44em;margin:0}
+
+  /* ---------- Kanvas 3D tetap di belakang ---------- */
+  #sky{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity .9s}
+  #sky.ready{opacity:1}
+  body.no-webgl #sky{display:none}
+  body.no-webgl{background:linear-gradient(180deg,#2c3a78,#f2a98c)}
+  html.dark body.no-webgl{background:linear-gradient(180deg,#03050d,#1c2650)}
+  main,.site-footer{position:relative;z-index:1}
+
+  /* ---------- Navigasi ---------- */
+  .site-nav{position:sticky;top:0;z-index:60;background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+  .nav{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:62px}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-family:var(--head);font-weight:600;font-size:1.25rem;letter-spacing:-.01em;white-space:nowrap}
+  .brand svg{width:30px;height:30px;flex:0 0 auto;color:var(--gold)}
+  .links{display:flex;gap:2px;list-style:none;margin:0;padding:0}
+  .links a{display:block;padding:8px 12px;border-radius:8px;color:var(--text);text-decoration:none;font-weight:500;font-size:.94rem;white-space:nowrap}
+  .links a:hover{background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink)}
+  .nav-r{display:flex;align-items:center;gap:8px}
+  .uk-btn svg{width:18px;height:18px;flex:0 0 auto}
+  .icon-btn{width:2.5rem;padding:0}
+  .menu-btn{display:none}
+  .mnav{display:none;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent);padding:8px 0 14px}
+  .mnav.open{display:block}
+  .mnav .links{flex-direction:column}
+  .mnav .links a{font-size:1.05rem}
+  @media (max-width:900px){.site-nav .main-links{display:none}.menu-btn{display:inline-flex}}
+  @media (max-width:480px){.nav-cta{display:none}}
+
+  /* ---------- Hero ---------- */
+  .hero{min-height:calc(100svh - 62px);display:flex;align-items:center;padding:28px 0 40px}
+  .hero-card{max-width:560px}
+  .hero h1{font-size:clamp(2.3rem,5.2vw,4rem);margin:14px 0 16px}
+  .hero h1 em{font-style:normal;color:var(--gold)}
+  .hero .lead{color:var(--muted);font-size:clamp(1rem,1.3vw,1.12rem)}
+  .btn-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:26px 0 0;padding:0;list-style:none}
+  .facts li{border-top:2px solid var(--gold);padding-top:8px}
+  .facts b{display:block;white-space:nowrap;font-family:var(--head);font-size:1.5rem;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.1}
+  .facts span{font-size:.8rem;color:var(--muted)}
+  @media (max-width:520px){.facts b{font-size:1.2rem}.facts span{font-size:.74rem}}
+  @media (max-width:900px){.hero{align-items:flex-end;min-height:calc(100svh - 62px)}.hero-card{max-width:none}.hero .lead{font-size:.95rem}.hero h1{font-size:2.1rem;margin:10px 0 10px}.facts{margin-top:16px}}
+
+  /* ---------- Simulator langit ---------- */
+  .langit{min-height:calc(100svh - 62px);display:flex;align-items:flex-end;padding:90px 0 24px;scroll-margin-top:62px}
+  .ctrl{width:min(520px,100%)}
+  .ctrl h2{font-size:clamp(1.5rem,2.4vw,2rem);margin:8px 0 8px}
+  .ctrl .field{margin-top:16px}
+  .ctrl .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:6px}
+  .ctrl .uk-form-label{font-weight:600;color:var(--ink);font-size:.9rem}
+  .readout{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600;font-size:.95rem}
+  .uk-tab-alt{white-space:nowrap}
+  .uk-tab-alt>*>a{white-space:nowrap}
+  .ctrl .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  #konNote{margin:14px 0 0;font-size:.9rem;color:var(--muted);min-height:3.2em}
+  @media (max-width:520px){
+    .uk-tab-alt>*>a{padding:0 .4rem;font-size:.8rem}
+    .ctrl .lead-m{display:none}
+    .ctrl h2{font-size:1.35rem}
+    #konNote{min-height:4.4em}
+  }
+
+  /* ---------- Kartu pertunjukan ---------- */
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+  .show{display:flex;flex-direction:column;height:100%}
+  .show .uk-card-body{display:flex;flex-direction:column;flex:1;gap:6px;padding:20px}
+  .show h3{font-size:1.2rem;margin:8px 0 4px}
+  .show p{font-size:.93rem;color:var(--muted);margin:0 0 10px}
+  .price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:auto 0 12px}
+  .price b{font-family:var(--head);font-size:1.5rem;color:var(--ink);font-variant-numeric:tabular-nums}
+  .price span{font-size:.82rem;color:var(--muted)}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .chips .uk-label{white-space:nowrap}
+  @media (max-width:960px){.grid3{grid-template-columns:minmax(0,1fr)}}
+
+  /* ---------- Tabel malam pengamatan ---------- */
+  .split{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:16px;align-items:start}
+  .tbl-wrap{overflow-x:auto;scrollbar-width:thin}
+  .uk-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.93rem}
+  .uk-table th{text-align:left;color:var(--muted);font-weight:600;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+  .uk-table td{padding:11px 10px;border-bottom:1px solid var(--line);color:var(--text);white-space:nowrap}
+  .uk-table td:first-child{color:var(--ink);font-weight:600}
+  .ticks{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:10px;font-size:.94rem}
+  .ticks li{display:flex;gap:10px;align-items:flex-start}
+  .ticks svg{width:18px;height:18px;margin-top:3px;color:var(--gold);flex:0 0 auto}
+  @media (max-width:960px){.split{grid-template-columns:minmax(0,1fr)}}
+
+  /* ---------- FAQ dan CTA ---------- */
+  .faq{max-width:820px}
+  .uk-accordion>li{border-bottom:1px solid var(--line)}
+  .uk-accordion-title{display:flex;justify-content:space-between;gap:12px;padding:14px 0;font-weight:600;color:var(--ink);text-decoration:none}
+  .uk-accordion-content{padding:0 0 14px;margin:0;color:var(--text)}
+  .uk-accordion-content p{margin:0}
+  .cta{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+  .cta h2{margin:8px 0}
+  .cta p{margin:0;color:var(--muted)}
+  .site-footer{padding:36px 0 28px;font-size:.9rem;margin-top:clamp(40px,6vw,70px)}
+  .foot{display:flex;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;padding:18px 22px}
+  .foot a{text-decoration:none;margin-right:16px}
+  .foot a:hover{color:var(--gold)}
+
+  /* ---------- Dialog pesan ---------- */
+  dialog.pesan{border:0;padding:0;background:transparent;max-width:none;max-height:none;width:min(480px,calc(100% - 24px));color:var(--text);margin:auto;overflow:visible}
+  dialog.pesan::backdrop{background:rgba(6,8,24,.6);backdrop-filter:blur(3px)}
+  dialog.pesan[open]{animation:muncul .22s ease-out both}
+  dialog.pesan[open]::backdrop{animation:pudar .22s ease-out both}
+  @keyframes muncul{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+  @keyframes pudar{from{opacity:0}to{opacity:1}}
+  dialog .box{background:var(--glass-solid);border:1px solid color-mix(in srgb,var(--ink) 14%,transparent);border-radius:var(--r);padding:22px;max-height:94dvh;overflow:auto;scrollbar-width:thin;box-shadow:var(--shadow)}
+  dialog h2{font-size:1.4rem;margin:0 0 4px}
+  dialog .f{margin-top:12px}
+  dialog .uk-form-label{display:block;font-weight:600;color:var(--ink);font-size:.88rem;margin-bottom:4px}
+  dialog .opts{display:grid;gap:6px}
+  dialog .opt{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:.92rem;cursor:pointer;white-space:nowrap}
+  dialog .opt input{flex:0 0 auto}
+  dialog .opt span.n{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums}
+  dialog .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap}
+  #ok{margin:0}
+  @media (max-width:520px){dialog .box{padding:16px}dialog .f{margin-top:8px}}
+
+  /* masuk halaman: naik pelan */
+  @keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .masuk{animation:naik .8s cubic-bezier(.2,.7,.2,1) both}
+  .masuk.d2{animation-delay:.14s}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .masuk,.masuk.d2,dialog.pesan[open],dialog.pesan[open]::backdrop{animation:none}
+    *{transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32"><path d="M2 24a14 14 0 0 1 28 0z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M16 4.5l1.6 3.9 4.1.4-3.1 2.7.9 4-3.5-2.1-3.5 2.1.9-4-3.1-2.7 4.1-.4z" fill="currentColor"/><path d="M5 28h22" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </defs>
+</svg>
+
+<canvas id="sky" role="img" aria-label="Adegan 3D kubah planetarium: bintang, tiga rasi bintang, dan model tata surya yang berputar. Kamera bergerak saat halaman digulir."></canvas>
+
+<header class="site-nav">
+  <div class="wrap nav">
+    <a class="brand" href="#top" aria-label="Cakrawala, ke atas"><svg aria-hidden="true"><use href="#logo"/></svg><span>Cakrawala</span></a>
+    <nav class="main-links" aria-label="Navigasi utama">
+      <ul class="links">
+        <li><a href="#langit">Peta langit</a></li>
+        <li><a href="#pertunjukan">Pertunjukan</a></li>
+        <li><a href="#malam">Malam pengamatan</a></li>
+        <li><a href="#lokakarya">Lokakarya guru</a></li>
+        <li><a href="#tanya">Tanya jawab</a></li>
+      </ul>
+    </nav>
+    <div class="nav-r">
+      <button class="uk-btn uk-btn-default icon-btn" id="themeBtn" type="button" aria-label="Ganti ke tema gelap"><svg aria-hidden="true"><use id="themeUse" href="#i-moon"/></svg></button>
+      <button class="uk-btn uk-btn-primary nav-cta" type="button" data-pesan>Pesan kursi</button>
+      <button class="uk-btn uk-btn-default icon-btn menu-btn" id="menuBtn" type="button" aria-label="Buka menu" aria-expanded="false" aria-controls="mnav"><svg aria-hidden="true"><use id="menuUse" href="#i-menu"/></svg></button>
+    </div>
+  </div>
+  <nav class="wrap mnav" id="mnav" aria-label="Menu seluler">
+    <ul class="links">
+      <li><a href="#langit">Peta langit</a></li>
+      <li><a href="#pertunjukan">Pertunjukan</a></li>
+      <li><a href="#malam">Malam pengamatan</a></li>
+      <li><a href="#lokakarya">Lokakarya guru</a></li>
+      <li><a href="#tanya">Tanya jawab</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-card glass panel masuk">
+        <span class="uk-label">Contoh · tempat dan harga fiktif</span>
+        <h1>Langit malam, <em>dibawa ke dalam kubah.</em></h1>
+        <p class="lead">Cakrawala adalah planetarium kecil untuk sekolah dan warga. Kubah berdiameter 8 meter menampilkan langit yang tidak terlihat dari kota: bintang, planet, dan rasi yang dulu dipakai pelaut untuk menentukan arah.</p>
+        <div class="btn-row">
+          <button class="uk-btn uk-btn-primary" type="button" data-pesan>Pesan kursi</button>
+          <a class="uk-btn uk-btn-default" href="#langit">Lihat langitnya</a>
+        </div>
+        <ul class="facts" aria-label="Ringkasan">
+          <li><b>48</b><span>kursi sandar</span></li>
+          <li><b>3</b><span>pertunjukan tetap</span></li>
+          <li><b>Rab–Min</b><span>jam buka contoh</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIMULATOR LANGIT -->
+  <section class="langit" id="langit" aria-label="Peta langit interaktif">
+    <div class="wrap">
+      <div class="ctrl glass panel masuk d2">
+        <span class="eyebrow">Peta langit</span>
+        <h2>Pilih rasi, putar malamnya.</h2>
+        <p class="muted lead-m" style="margin:0">Tiga kontrol di bawah mengubah kubah di belakang halaman ini. Bintangnya digambar dari posisi contoh, bukan data pengamatan.</p>
+
+        <div class="field">
+          <div class="row"><span class="uk-form-label" id="lblRasi">Rasi bintang</span></div>
+          <ul class="uk-tab-alt" uk-tab role="tablist" aria-labelledby="lblRasi" id="rasiTabs">
+            <li class="uk-active" data-k="0"><a href="#" role="tab" aria-selected="true">Gubug Penceng</a></li>
+            <li data-k="1"><a href="#" role="tab" aria-selected="false">Waluku</a></li>
+            <li data-k="2"><a href="#" role="tab" aria-selected="false">Kalajengking</a></li>
+          </ul>
+        </div>
+
+        <div class="field">
+          <div class="row"><label class="uk-form-label" for="jam">Jam malam</label><span class="readout" id="jamRead">00.00</span></div>
+          <input class="uk-range" id="jam" type="range" min="0" max="100" step="1" value="50" aria-valuetext="pukul 00.00">
+        </div>
+
+        <div class="field switch-row">
+          <label class="uk-form-label" for="garis" style="margin:0">Garis penghubung rasi</label>
+          <input class="uk-toggle-switch uk-toggle-switch-primary" id="garis" type="checkbox" checked>
+        </div>
+        <p id="konNote" aria-live="polite"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PERTUNJUKAN -->
+  <section class="sec" id="pertunjukan">
+    <div class="wrap">
+      <div class="glass panel masuk">
+        <span class="eyebrow">Pertunjukan kubah</span>
+        <h2>Tiga cerita, satu langit.</h2>
+        <p class="muted lead">Tiap pertunjukan dibawakan pemandu, bukan rekaman, jadi pertanyaan penonton boleh memotong cerita. Jadwal dan harga di bawah hanya contoh.</p>
+        <div class="grid3">
+          <article class="uk-card show glass">
+            <div class="uk-card-body">
+              <div class="chips"><span class="uk-label">35 menit</span><span class="uk-label">SD kelas 4 ke atas</span></div>
+              <h3>Perjalanan Tata Surya</h3>
+              <p>Dari Matahari sampai Saturnus, dengan skala yang ditunjukkan apa adanya: kecil dan sangat jauh.</p>
+              <div class="price"><b>Rp25.000</b><span>per orang · rombongan sekolah Rp15.000</span></div>
+              <button class="uk-btn uk-btn-primary" type="button" data-pesan="0">Pesan</button>
+            </div>
+          </article>
+          <article class="uk-card show glass">
+            <div class="uk-card-body">
+              <div class="chips"><span class="uk-label">40 menit</span><span class="uk-label">semua umur</span></div>
+              <h3>Gubug Penceng dan Pelaut</h3>
+              <p>Cara pelaut Nusantara membaca bintang untuk menentukan arah, dari Gubug Penceng sampai Waluku.</p>
+              <div class="price"><b>Rp25.000</b><span>per orang · rombongan sekolah Rp15.000</span></div>
+              <button class="uk-btn uk-btn-primary" type="button" data-pesan="1">Pesan</button>
+            </div>
+          </article>
+          <article class="uk-card show glass">
+            <div class="uk-card-body">
+              <div class="chips"><span class="uk-label">30 menit</span><span class="uk-label">SD kelas 1 ke atas</span></div>
+              <h3>Gerhana, Tanpa Takut</h3>
+              <p>Mengapa bulan bisa gelap sebentar, apa yang aman dilihat, dan mitos gerhana yang masih sering terdengar.</p>
+              <div class="price"><b>Rp20.000</b><span>per orang · rombongan sekolah Rp12.000</span></div>
+              <button class="uk-btn uk-btn-primary" type="button" data-pesan="2">Pesan</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MALAM PENGAMATAN -->
+  <section class="sec" id="malam">
+    <div class="wrap split">
+      <div class="glass panel">
+        <span class="eyebrow">Malam pengamatan</span>
+        <h2>Teleskop di halaman, langit sungguhan.</h2>
+        <p class="muted">Setiap bulan ada satu malam terbuka di halaman belakang. Tiga teleskop disiapkan, pemandu menunjuk apa yang sedang terlihat, dan semua orang bergiliran mengintip.</p>
+        <ul class="ticks">
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Gratis untuk pemegang tiket pertunjukan bulan itu.</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Batal kalau mendung tebal; kabar dikirim sore harinya.</li>
+          <li><svg aria-hidden="true"><use href="#i-check"/></svg>Bawa jaket dan senter berfilter merah, atau pinjam di loket.</li>
+        </ul>
+      </div>
+      <div class="glass panel">
+        <div class="tbl-wrap">
+          <table class="uk-table" aria-label="Jadwal malam pengamatan contoh">
+            <thead><tr><th>Tanggal</th><th>Mulai</th><th>Sasaran</th><th>Sisa kursi</th></tr></thead>
+            <tbody>
+              <tr><td>Sab 12 Des</td><td>19.00</td><td>Jupiter, Pleiades</td><td>14 / 30</td></tr>
+              <tr><td>Sab 9 Jan</td><td>19.30</td><td>Orion, Saturnus</td><td>26 / 30</td></tr>
+              <tr><td>Sab 6 Feb</td><td>19.30</td><td>Bulan sabit</td><td>30 / 30</td></tr>
+              <tr><td>Sab 6 Mar</td><td>19.00</td><td>Gubug Penceng</td><td>30 / 30</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="btn-row"><button class="uk-btn uk-btn-default" type="button" data-pesan="1">Daftar malam pengamatan</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOKAKARYA -->
+  <section class="sec" id="lokakarya">
+    <div class="wrap">
+      <div class="glass panel">
+        <span class="eyebrow">Lokakarya guru</span>
+        <h2>Membawa astronomi ke kelas tanpa teleskop mahal.</h2>
+        <p class="muted lead">Satu hari penuh untuk guru IPA SD dan SMP. Peserta pulang membawa lembar kegiatan, model tata surya dari kertas, dan peta langit yang bisa dicetak ulang.</p>
+        <div class="grid3">
+          <article class="uk-card show glass"><div class="uk-card-body">
+            <span class="uk-label">Sesi 1 · 09.00</span>
+            <h3>Membaca langit</h3>
+            <p>Menemukan arah dan rasi dengan peta putar buatan sendiri.</p>
+          </div></article>
+          <article class="uk-card show glass"><div class="uk-card-body">
+            <span class="uk-label">Sesi 2 · 11.00</span>
+            <h3>Skala yang jujur</h3>
+            <p>Membuat model Matahari dan planet dengan ukuran dan jarak yang sebanding.</p>
+          </div></article>
+          <article class="uk-card show glass"><div class="uk-card-body">
+            <span class="uk-label">Sesi 3 · 13.30</span>
+            <h3>Dari kubah ke kelas</h3>
+            <p>Menyusun satu pelajaran dari pertunjukan yang baru ditonton, lengkap dengan soal.</p>
+            <div class="price"><b>Rp150.000</b><span>per guru · makan siang termasuk</span></div>
+          </div></article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TANYA + CTA -->
+  <section class="sec" id="tanya">
+    <div class="wrap">
+      <div class="glass panel faq">
+        <span class="eyebrow">Tanya jawab</span>
+        <h2>Yang sering ditanyakan.</h2>
+        <ul uk-accordion>
+          <li class="uk-open"><a class="uk-accordion-title" href="#">Apakah anak kecil boleh ikut?</a><div class="uk-accordion-content"><p>Boleh. Pertunjukan Gerhana, Tanpa Takut cocok untuk kelas 1 SD. Anak di bawah 5 tahun sebaiknya ditemani dan duduk di barisan belakang.</p></div></li>
+          <li><a class="uk-accordion-title" href="#">Apakah kubahnya gelap sekali?</a><div class="uk-accordion-content"><p>Lampu diredupkan, tidak dimatikan. Lampu lorong tetap menyala lembut dan pemandu duduk dekat pintu.</p></div></li>
+          <li><a class="uk-accordion-title" href="#">Bagaimana pesanan rombongan sekolah?</a><div class="uk-accordion-content"><p>Rombongan mulai 20 siswa mendapat harga khusus. Tiap 10 siswa boleh membawa satu guru pendamping tanpa biaya.</p></div></li>
+          <li><a class="uk-accordion-title" href="#">Apakah halaman ini tempat sungguhan?</a><div class="uk-accordion-content"><p>Bukan. Ini contoh tampilan. Nama, jadwal, dan harga dikarang untuk keperluan desain, dan formulir pesan tidak mengirim apa pun.</p></div></li>
+        </ul>
+      </div>
+      <div class="glass panel cta" style="margin-top:16px">
+        <div><span class="eyebrow">Kunjungan berikutnya</span><h2>Siapkan kursi untuk malam Sabtu.</h2><p>Pesan beberapa menit, tanpa bayar di muka (contoh).</p></div>
+        <button class="uk-btn uk-btn-primary" type="button" data-pesan>Pesan kursi</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="glass foot">
+      <div><b style="color:var(--ink)">Cakrawala</b> · halaman contoh, tempat dan harga fiktif.</div>
+      <div class="muted">UI: Franken UI 2.1.2 (MIT) · 3D: three.js 0.170.0 (MIT) · Fon: Sora, Figtree (OFL)</div>
+    </div>
+  </div>
+</footer>
+
+<dialog class="pesan" id="dlg" aria-labelledby="dlgT">
+  <div class="box">
+    <form id="frm" method="dialog" novalidate>
+      <h2 id="dlgT">Pesan kursi</h2>
+      <p class="muted" style="margin:0;font-size:.9rem">Contoh saja: tidak ada data yang dikirim.</p>
+      <div class="f">
+        <span class="uk-form-label">Pertunjukan</span>
+        <div class="opts" role="radiogroup" aria-label="Pertunjukan">
+          <label class="opt"><input class="uk-radio" type="radio" name="pt" value="0" checked>Perjalanan Tata Surya<span class="n">Rp25.000</span></label>
+          <label class="opt"><input class="uk-radio" type="radio" name="pt" value="1">Gubug Penceng dan Pelaut<span class="n">Rp25.000</span></label>
+          <label class="opt"><input class="uk-radio" type="radio" name="pt" value="2">Gerhana, Tanpa Takut<span class="n">Rp20.000</span></label>
+        </div>
+      </div>
+      <div class="f">
+        <span class="uk-form-label">Hari kunjungan</span>
+        <div class="opts" role="radiogroup" aria-label="Hari kunjungan">
+          <label class="opt"><input class="uk-radio" type="radio" name="hr" value="Sabtu 12 Des" checked>Sabtu 12 Des<span class="n">10.00 dan 15.00</span></label>
+          <label class="opt"><input class="uk-radio" type="radio" name="hr" value="Minggu 13 Des">Minggu 13 Des<span class="n">10.00 dan 15.00</span></label>
+        </div>
+      </div>
+      <div class="f"><label class="uk-form-label" for="nm">Nama pemesan</label><input class="uk-input" id="nm" type="text" autocomplete="off" placeholder="Nama contoh"></div>
+      <div class="f"><label class="uk-form-label" for="jml">Jumlah kursi</label><input class="uk-input" id="jml" type="text" inputmode="numeric" value="2" autocomplete="off"></div>
+      <p id="ok" role="status" class="muted" style="margin-top:12px;font-size:.9rem" hidden></p>
+      <div class="acts">
+        <button class="uk-btn uk-btn-default" type="button" id="tutup">Tutup</button>
+        <button class="uk-btn uk-btn-primary" type="submit" id="kirim">Catat pesanan</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const root = document.documentElement;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+const bus = new EventTarget();
+window.__cakrawala = {};
+
+/* ---------- Tema ---------- */
+const isDark = () => root.classList.contains('dark');
+const themeBtn = $('#themeBtn');
+function syncTheme(){
+  $('#themeUse').setAttribute('href', isDark() ? '#i-sun' : '#i-moon');
+  themeBtn.setAttribute('aria-label', isDark() ? 'Ganti ke tema terang' : 'Ganti ke tema gelap');
+  document.querySelector('meta[name=theme-color]').content = isDark() ? '#0a1030' : '#f3ecea';
+}
+themeBtn.addEventListener('click', () => {
+  root.classList.add('no-tr');
+  root.classList.toggle('dark');
+  try { localStorage.setItem('cakrawala-theme', isDark() ? 'dark' : 'light'); } catch (e) {}
+  syncTheme(); bus.dispatchEvent(new Event('theme'));
+  requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('no-tr')));
+});
+syncTheme();
+
+/* ---------- Menu HP ---------- */
+const menuBtn = $('#menuBtn'), mnav = $('#mnav');
+function setMenu(o){ mnav.classList.toggle('open', o); menuBtn.setAttribute('aria-expanded', o); $('#menuUse').setAttribute('href', o ? '#i-close' : '#i-menu'); menuBtn.setAttribute('aria-label', o ? 'Tutup menu' : 'Buka menu'); }
+menuBtn.addEventListener('click', () => setMenu(!mnav.classList.contains('open')));
+$$('a', mnav).forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+/* ---------- Dialog pesan ---------- */
+const dlg = $('#dlg'), frm = $('#frm'), ok = $('#ok');
+function bukaDialog(i){
+  ok.hidden = true; $('#kirim').hidden = false;
+  if (i !== undefined && i !== '') $$('input[name=pt]', dlg)[+i].checked = true;
+  if (!dlg.open) dlg.showModal();
+}
+$$('[data-pesan]').forEach(b => b.addEventListener('click', () => bukaDialog(b.dataset.pesan)));
+$('#tutup').addEventListener('click', () => dlg.close());
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+frm.addEventListener('submit', e => {
+  e.preventDefault();
+  const n = Math.max(1, Math.min(48, parseInt($('#jml').value, 10) || 1)), pt = $('input[name=pt]:checked', dlg).closest('label').childNodes[1].textContent;
+  ok.textContent = 'Tercatat (contoh): ' + n + ' kursi, ' + pt + ', ' + $('input[name=hr]:checked', dlg).value + '. Tidak ada yang dikirim.';
+  ok.hidden = false; $('#kirim').hidden = true;
+});
+
+/* ---------- Kontrol langit (Franken UI: tab, range, toggle switch) ---------- */
+const KON = [
+  { nama: 'Gubug Penceng', az: 0, note: 'Gubug Penceng (Crux) tampak dari belahan selatan. Dua bintang bawahnya menunjuk ke arah selatan, dipakai pelaut untuk menentukan arah.',
+    pts: [[0, 13, 1], [0, -13, 1], [-8, 1, .8], [8, -2, .8], [4, -4, .35], [-22, -10, .6], [-27, -4, .6]], ed: [[0, 1], [2, 3]] },
+  { nama: 'Waluku', az: 120, note: 'Waluku (Orion) mudah dikenali dari tiga bintang sabuk yang berjajar. Di Jawa, sabuk itu dibayangkan sebagai mata bajak.',
+    pts: [[0, 17, .7], [-9, 11, 1], [9, 11, 1], [-3, 0, .8], [0, .3, .8], [3, .6, .8], [-8, -13, 1], [8, -14, .9], [0, -5, .4]], ed: [[0, 1], [0, 2], [1, 3], [2, 5], [3, 4], [4, 5], [3, 6], [5, 7], [4, 8]] },
+  { nama: 'Kalajengking', az: 240, note: 'Kalajengking (Scorpius) berbentuk huruf J terbalik dengan bintang merah di jantungnya. Ia tampak rendah di langit malam musim kemarau.',
+    pts: [[-14, 12, .6], [-10, 8, .9], [-7, 4, .8], [-5, 0, 1], [-4, -5, .7], [-1, -9, .7], [3, -12, .8], [7, -12, .8], [10, -9, .7], [11, -5, .9], [-17, 14, .5], [-12, 16, .5]], ed: [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [6, 7], [7, 8], [8, 9], [0, 10], [0, 11]] }
+];
+const ST = { sel: 0, t: .5, lines: true };
+const jam = $('#jam'), garis = $('#garis');
+function jamTeks(t){ const h = (19 + 10 * t) % 24, m = Math.round((h % 1) * 60); const hh = Math.floor(h) + (m === 60 ? 1 : 0); return String(hh % 24).padStart(2, '0') + '.' + String(m % 60).padStart(2, '0'); }
+function ui(){
+  $('#konNote').textContent = KON[ST.sel].note;
+  $('#jamRead').textContent = jamTeks(ST.t); jam.setAttribute('aria-valuetext', 'pukul ' + jamTeks(ST.t));
+  $$('#rasiTabs li').forEach(li => li.querySelector('a').setAttribute('aria-selected', String(+li.dataset.k === ST.sel)));
+}
+$$('#rasiTabs li').forEach(li => li.addEventListener('click', e => { e.preventDefault(); ST.sel = +li.dataset.k; ui(); bus.dispatchEvent(new Event('sky')); }));
+jam.addEventListener('input', () => { ST.t = +jam.value / 100; ui(); bus.dispatchEvent(new Event('sky')); });
+garis.addEventListener('change', () => { ST.lines = garis.checked; bus.dispatchEvent(new Event('sky')); });
+ui();
+
+/* ---------- Progres gulir: titik tengah layar di antara pusat 5 bagian ---------- */
+const SECS = ['#top', '#langit', '#pertunjukan', '#malam', '#lokakarya'].map(s => $(s));
+function scrollF(){
+  const yc = innerHeight / 2, c = SECS.map(s => { const r = s.getBoundingClientRect(); return r.top + r.height / 2; });
+  if (yc <= c[0]) return 0;
+  for (let i = 0; i < 4; i++) if (yc < c[i + 1]) return i + (yc - c[i]) / Math.max(1, c[i + 1] - c[i]);
+  return 4;
+}
+
+/* ---------- three.js ---------- */
+let THREE = null;
+try {
+  const c = document.createElement('canvas');
+  if (c.getContext('webgl2') || c.getContext('webgl')) THREE = await import('three');
+} catch (e) { console.warn('three.js tidak dimuat', e); }
+if (!THREE) document.body.classList.add('no-webgl');
+
+if (THREE) try {
+  const canvas = $('#sky');
+  const DPR = () => Math.min(devicePixelRatio || 1, 2);
+  const C = h => new THREE.Color(h);
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(DPR()); renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(48, 1, .3, 600);
+  function rng(seed){ return () => { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+  const R = rng(11);
+  const dir = (azDeg, altDeg, r) => { const a = azDeg * Math.PI / 180, h = altDeg * Math.PI / 180; return new THREE.Vector3(Math.sin(a) * Math.cos(h) * r, Math.sin(h) * r, -Math.cos(a) * Math.cos(h) * r); };
+
+  /* kubah langit: gradien senja (terang) atau malam (gelap) lewat warna simpul */
+  const domeG = new THREE.SphereGeometry(185, 40, 24);
+  domeG.setAttribute('color', new THREE.BufferAttribute(new Float32Array(domeG.attributes.position.count * 3), 3));
+  const dome = new THREE.Mesh(domeG, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false, fog: false }));
+  dome.renderOrder = -2; scene.add(dome);
+  const SKYC = {
+    light: { z: C('#27346f'), m: C('#6d62a6'), h: C('#f4ab8e'), g: C('#2a2748'), floor: C('#2b2a4c'), star: 1, glow: .9 },
+    dark: { z: C('#02040b'), m: C('#080d28'), h: C('#1d2853'), g: C('#05070f'), floor: C('#070913'), star: 1, glow: 1 }
+  };
+  /* tengah malam langit lebih dalam; tiap rasi memberi rona sendiri pada kubah */
+  const NIGHT = C('#02030a'), DEEP = C('#141a44');
+  const TINT = [C('#2a74d6'), C('#1fa391'), C('#c23a7a')];
+  const dz = new THREE.Color(), dm = new THREE.Color(), dh = new THREE.Color();
+  function paintDome(P, d, tint){
+    const p = domeG.attributes.position, col = domeG.attributes.color, c = new THREE.Color();
+    const w = isDark() ? .5 : 1; /* rona lebih tipis di tema gelap agar tetap terasa malam */
+    dz.copy(P.z).lerp(NIGHT, d * .55).lerp(tint, .24 * w); dm.copy(P.m).lerp(NIGHT, d * .4).lerp(tint, .16 * w); dh.copy(P.h).lerp(DEEP, d * .4).lerp(tint, .08 * w);
+    for (let i = 0; i < p.count; i++) {
+      const k = clamp(p.getY(i) / 185, -.2, 1);
+      if (k < .35) c.copy(dh).lerp(dm, smooth(-.05, .35, k)); else c.copy(dm).lerp(dz, smooth(.35, 1, k));
+      col.setXYZ(i, c.r, c.g, c.b);
+    }
+    col.needsUpdate = true;
+  }
+
+  /* lantai, cincin kursi, proyektor, teleskop */
+  const floorM = new THREE.MeshStandardMaterial({ color: 0x2b2a4c, roughness: .95 });
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(178, 72), floorM); floor.rotation.x = -Math.PI / 2; scene.add(floor);
+  const ringM = new THREE.MeshBasicMaterial({ color: 0xffd27a, transparent: true, opacity: .22, side: THREE.DoubleSide });
+  [9, 17, 25, 33].forEach(r => { const m = new THREE.Mesh(new THREE.RingGeometry(r - .09, r + .09, 96), ringM); m.rotation.x = -Math.PI / 2; m.position.y = .03; scene.add(m); });
+  const metal = new THREE.MeshStandardMaterial({ color: 0x3a3f66, roughness: .4, metalness: .6 });
+  const proj = new THREE.Group(); scene.add(proj);
+  const pb = new THREE.Mesh(new THREE.CylinderGeometry(1.2, 1.7, 1.4, 20), metal); pb.position.y = .7; proj.add(pb);
+  [[0, 2.4], [0, 3.9]].forEach(([, y]) => { const s = new THREE.Mesh(new THREE.SphereGeometry(1.05, 20, 14), metal); s.position.y = y; proj.add(s); });
+  const tele = new THREE.Group(); tele.position.set(-20, 0, 12); scene.add(tele);
+  for (let i = 0; i < 3; i++) { const a = i * Math.PI * 2 / 3, leg = new THREE.Mesh(new THREE.CylinderGeometry(.06, .09, 2.6, 6), metal); leg.position.set(Math.cos(a) * .55, 1.2, Math.sin(a) * .55); leg.rotation.set(Math.sin(a) * .22, 0, -Math.cos(a) * .22); tele.add(leg); }
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(.22, .3, 2.4, 14), new THREE.MeshStandardMaterial({ color: 0xe9e4d6, roughness: .5 }));
+  tube.position.set(0, 2.9, 0); tube.rotation.set(-.9, 0, .25); tele.add(tube);
+
+  /* bintang latar + pita Bima Sakti: shader titik kecil dengan kerlip */
+  const starMat = (uni = {}) => new THREE.ShaderMaterial({
+    uniforms: { uPx: { value: DPR() }, uTime: { value: 0 }, uAlpha: { value: 1 }, uScale: { value: 1 }, ...uni },
+    vertexShader: `attribute float size; attribute vec3 aColor; uniform float uPx,uTime,uAlpha,uScale; varying vec3 vC; varying float vA;
+      void main(){ vC=aColor; float tw=.78+.22*sin(uTime*1.6+position.x*.37+position.y*.21); vA=tw*uAlpha;
+      gl_PointSize=size*uPx*uScale; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+    fragmentShader: `varying vec3 vC; varying float vA; void main(){ float d=length(gl_PointCoord-.5); float a=smoothstep(.5,.0,d); gl_FragColor=vec4(vC,a*vA); }`,
+    transparent: true, depthWrite: false
+  });
+  function points(pos, sizes, cols, mat){
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('size', new THREE.Float32BufferAttribute(sizes, 1)); g.setAttribute('aColor', new THREE.Float32BufferAttribute(cols, 3));
+    const p = new THREE.Points(g, mat); p.frustumCulled = false; return p;
+  }
+  const sky = new THREE.Group(); scene.add(sky);
+  const bgMat = starMat();
+  { const pos = [], sz = [], cl = [], tint = [C('#ffffff'), C('#cfe0ff'), C('#ffe9c4')];
+    for (let i = 0; i < 2600; i++) { const u = R() * 2 - 1, a = R() * Math.PI * 2, s = Math.sqrt(1 - u * u); pos.push(Math.cos(a) * s * 150, Math.abs(u) * 150 * (R() > .12 ? 1 : -1), Math.sin(a) * s * 150); sz.push(1.2 + 2.2 * R() ** 3); const t = tint[(R() * 3) | 0]; cl.push(t.r, t.g, t.b); }
+    sky.add(points(pos, sz, cl, bgMat)); }
+  const bandN = new THREE.Vector3(.3, .75, .55).normalize();
+  const milkyMat = starMat();
+  { const pos = [], sz = [], cl = [], t1 = C('#9db4ff'), t2 = C('#ffcfa0');
+    for (let i = 0; i < 70; i++) { let v = new THREE.Vector3(R() * 2 - 1, R() * 2 - 1, R() * 2 - 1).normalize(); v.addScaledVector(bandN, -v.dot(bandN) * .93).normalize().multiplyScalar(148); pos.push(v.x, v.y, v.z); sz.push(46 + 38 * R()); const c = t1.clone().lerp(t2, R() * .6); cl.push(c.r, c.g, c.b); }
+    sky.add(points(pos, sz, cl, milkyMat)); }
+  const bandMat = starMat();
+  { const pos = [], sz = [], cl = [], t = C('#dfe8ff');
+    for (let i = 0; i < 1500; i++) { let v = new THREE.Vector3(R() * 2 - 1, R() * 2 - 1, R() * 2 - 1).normalize(); v.addScaledVector(bandN, -v.dot(bandN) * .9).normalize().multiplyScalar(149); pos.push(v.x, v.y, v.z); sz.push(1 + 1.6 * R()); cl.push(t.r, t.g, t.b); }
+    sky.add(points(pos, sz, cl, bandMat)); }
+
+  /* rasi: bintang terang + garis penghubung (silinder tipis agar terlihat di layar HP) */
+  const goldC = C('#ffd98a');
+  const rasi = KON.map(k => {
+    const pos = [], sz = [], cl = [], P = [];
+    k.pts.forEach(([u, v, m]) => { const alt = 30 + v, p = dir(k.az + u / Math.cos(alt * Math.PI / 180), alt, 100); P.push(p); pos.push(p.x, p.y, p.z); sz.push(7 + 9 * m); cl.push(1, .95, .8); });
+    const mat = starMat(), pts = points(pos, sz, cl, mat); sky.add(pts);
+    const lm = new THREE.MeshBasicMaterial({ color: goldC, transparent: true, opacity: .3, depthWrite: false }), edges = new THREE.Group();
+    k.ed.forEach(([a, b]) => { const A = P[a], B = P[b], len = A.distanceTo(B), m = new THREE.Mesh(new THREE.CylinderGeometry(.13, .13, len, 5), lm); m.position.copy(A).add(B).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); edges.add(m); });
+    sky.add(edges);
+    return { mat, lm, edges, scale: 1, alpha: 1, line: 1 };
+  });
+
+  /* orrery: model tata surya di atas proyektor */
+  const orrery = new THREE.Group(); orrery.position.set(0, 20, 0); orrery.rotation.x = .38; scene.add(orrery);
+  const sunM = new THREE.MeshBasicMaterial({ color: 0xffd36b });
+  orrery.add(new THREE.Mesh(new THREE.SphereGeometry(2.6, 28, 20), sunM));
+  const sunLight = new THREE.PointLight(0xfff0d0, 1500, 0, 2); orrery.add(sunLight);
+  const PL = [
+    { r: .75, o: 6, c: '#b8a89a', s: 1.9 }, { r: 1.15, o: 9.5, c: '#e8c48a', s: 1.4 }, { r: 1.25, o: 13, c: '#4d8fd6', s: 1.0 },
+    { r: .95, o: 17, c: '#d4683f', s: .8 }, { r: 2.3, o: 22, c: '#d9b08c', s: .45 }, { r: 1.9, o: 28, c: '#e6d6a6', s: .3, ring: true }
+  ];
+  const orbitM = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: .32, side: THREE.DoubleSide });
+  const planets = PL.map((p, i) => {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(p.o - .06, p.o + .06, 120), orbitM); ring.rotation.x = -Math.PI / 2; orrery.add(ring);
+    const m = new THREE.Mesh(new THREE.SphereGeometry(p.r, 24, 16), new THREE.MeshStandardMaterial({ color: p.c, roughness: .7 })); orrery.add(m);
+    if (p.ring) { const t = new THREE.Mesh(new THREE.TorusGeometry(p.r * 1.7, .12, 6, 48), new THREE.MeshStandardMaterial({ color: '#cdbb8a', roughness: .8 })); t.rotation.x = Math.PI / 2 - .4; m.add(t); }
+    return { m, o: p.o, s: p.s, a: i * 1.3 + .4 };
+  });
+  const hemi = new THREE.HemisphereLight(0xaab4ff, 0x2a2748, .9); scene.add(hemi);
+
+  const S = { f: 0, fT: 0, rot: 0, rotT: 0, w: 1, h: 1, aspect: 1, d: .5, tint: TINT[0].clone(), dDrawn: -1 };
+  /* warna menurut tema */
+  function theme(){
+    const P = isDark() ? SKYC.dark : SKYC.light;
+    paintDome(P, S.d, S.tint); floorM.color.copy(P.floor); scene.background = P.h.clone();
+    bgMat.uniforms.uAlpha.value = P.star; milkyMat.uniforms.uAlpha.value = isDark() ? .16 : .14; bandMat.uniforms.uAlpha.value = isDark() ? .85 : .75;
+    hemi.intensity = isDark() ? .55 : 1.1; ringM.opacity = isDark() ? .2 : .28; orbitM.opacity = isDark() ? .3 : .4;
+  }
+
+  /* kamera: lima titik, satu per bagian halaman */
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const KEYS = [
+    { p: V(0, 7, 46), t: V(0, 21, -10) },
+    { p: V(0, 3, 14), t: V(0, 37, -72) },
+    { p: V(28, 24, 30), t: V(0, 19, 0) },
+    { p: V(-26, 3, 36), t: V(6, 15, -40) },
+    { p: V(2, 50, 26), t: V(0, 19, 0) }
+  ];
+    const targetRot = () => (KON[ST.sel].az * Math.PI / 180) + (ST.t - .5) * 1.1;
+  const wrap = a => ((a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+  function settle(){ S.fT = scrollF(); S.f = S.fT; S.rotT = targetRot(); S.rot = S.rotT; S.d = Math.sin(Math.PI * ST.t); S.tint.copy(TINT[ST.sel]); theme(); rasi.forEach((r, i) => { const on = i === ST.sel; r.scale = on ? 1 : .5; r.alpha = on ? 1 : .55; r.line = ST.lines ? (on ? .95 : .28) : 0; }); }
+  function frame(dt, time, still){
+    const k = still ? 1 : Math.min(1, dt * 4);
+    S.fT = scrollF(); S.rotT = targetRot();
+    S.f += (S.fT - S.f) * (still ? 1 : Math.min(1, dt * 4));
+    S.rot += wrap(S.rotT - S.rot) * k;
+    sky.rotation.y = S.rot;
+    { const dT = Math.sin(Math.PI * ST.t), tc = TINT[ST.sel], dl = Math.abs(S.d - dT) + Math.abs(S.tint.r - tc.r) + Math.abs(S.tint.g - tc.g) + Math.abs(S.tint.b - tc.b);
+      if (dl > 1e-3) { S.d += (dT - S.d) * k; S.tint.lerp(tc, k); theme(); } }
+    rasi.forEach((r, i) => {
+      const on = i === ST.sel, ts = on ? 1 : .5, ta = on ? 1 : .55, tl = ST.lines ? (on ? .95 : .28) : 0;
+      /* rasi baru muncul saat kamera menengadah; di hero hanya taburan bintang */
+      const vis = smooth(.35, 1, S.f) * (1 - .6 * smooth(1.6, 2.6, S.f));
+      r.scale += (ts - r.scale) * k; r.alpha += (ta - r.alpha) * k; r.line += (tl - r.line) * k;
+      r.mat.uniforms.uScale.value = r.scale; r.mat.uniforms.uAlpha.value = r.alpha * vis;
+      r.lm.opacity = r.line * vis; r.edges.visible = r.lm.opacity > .01;
+    });
+    [bgMat, milkyMat, bandMat, ...rasi.map(r => r.mat)].forEach(m => { m.uniforms.uTime.value = still ? 0 : time; m.uniforms.uPx.value = DPR(); });
+    if (!still) planets.forEach(p => { p.a += p.s * dt * .35; });
+    planets.forEach(p => p.m.position.set(Math.cos(p.a) * p.o, 0, Math.sin(p.a) * p.o));
+    if (!still) orrery.rotation.y += dt * .03;
+    const f = clamp(S.f, 0, 4), i = Math.min(3, Math.floor(f)), e = smooth(0, 1, f - i), A = KEYS[i], B = KEYS[i + 1];
+    const tgt = A.t.clone().lerp(B.t, e), pos = A.p.clone().lerp(B.p, e);
+    const far = S.aspect < .9 ? 1.4 : 1; pos.sub(tgt).multiplyScalar(far).add(tgt);
+    cam.position.copy(pos); cam.lookAt(tgt);
+    renderer.render(scene, cam);
+  }
+  function resize(){
+    const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
+    renderer.setPixelRatio(DPR()); renderer.setSize(w, h, false);
+    S.w = w; S.h = h; S.aspect = w / h; cam.aspect = S.aspect; cam.fov = S.aspect < .9 ? 58 : 48;
+    /* geser adegan ke ruang kosong di samping kartu (laptop) atau di atas kartu (HP) */
+    if (S.aspect > 1.1) cam.setViewOffset(w, h, -w * .13, 0, w, h); else cam.setViewOffset(w, h, 0, h * .16, w, h);
+    cam.updateProjectionMatrix();
+  }
+  /* putaran gambar: terus-menerus kecuali gerak dikurangi; saat itu hanya menggambar bila ada perubahan */
+  let raf = 0, last = 0, pending = true;
+  function tick(now){
+    raf = 0; const dt = last ? Math.min((now - last) / 1000, .1) : .016; last = now;
+    const still = rmq.matches; pending = false;
+    frame(dt, now / 1000, still);
+    if (!still && !document.hidden) raf = requestAnimationFrame(tick); else last = 0;
+  }
+  const kick = () => { pending = true; if (!raf && !document.hidden) raf = requestAnimationFrame(tick); };
+  new ResizeObserver(() => { resize(); kick(); }).observe(canvas);
+  addEventListener('scroll', kick, { passive: true });
+  document.addEventListener('visibilitychange', kick);
+  rmq.addEventListener('change', () => { last = 0; kick(); });
+  bus.addEventListener('theme', () => { theme(); kick(); });
+  bus.addEventListener('sky', kick);
+  theme(); resize(); settle(); kick();
+  canvas.classList.add('ready');
+
+  /* alat ukur: piksel kanvas sesudah keadaan dipaksa tuntas (uji beda piksel) */
+  window.__cakrawala.snap = () => {
+    settle(); frame(0, 0, true);
+    const gl = renderer.getContext(), w = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = new Uint8Array(w * h * 4);
+    gl.readPixels(0, 0, w, h, gl.RGBA, gl.UNSIGNED_BYTE, px); return px;
+  };
+  window.__cakrawala.diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return n / (a.length / 4); };
+} catch (e) { console.warn('Adegan 3D gagal', e); document.body.classList.add('no-webgl'); }
+</script>
+</body>
+</html>

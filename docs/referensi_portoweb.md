@@ -91,6 +91,8 @@ Semua dimuat live dari CDN dengan versi dikunci; tidak ada kode pustaka yang dis
 | Pure.css | 3.0.0 | BSD-3-Clause | `https://cdn.jsdelivr.net/npm/purecss@3.0.0/build/` | 155-hijau |
 | Red Hat Design System `@rhds/elements` (+ `@rhds/tokens` 3.2.0, `@rhds/icons` 2.3.1, `@patternfly/pfe-core` 6.0.0, lit 3.3.3) | 5.0.0 (rilis 8 Okt 2026) | MIT (logo/merek Red Hat tidak dipakai; fon Red Hat Display/Text OFL) | `https://cdn.jsdelivr.net/npm/@rhds/elements@5.0.0/` (importmap) | 156-pusatdata |
 | Siemens iX `@siemens/ix` (+ `@siemens/ix-icons` 4.0.1 MIT) | 6.0.0 (rilis 24 Nov 2026) | MIT; tema `community` terbuka, tanpa tema/fon/logo merek Siemens (fon diganti Archivo) | `https://cdn.jsdelivr.net/npm/@siemens/ix@6.0.0/` | 157-bayu |
+| Beer CSS `beercss` | 5.0.3 | MIT; Material Design 3, palet diganti nila/soga lewat variabel CSS; `material-dynamic-colors` tidak dipakai | `https://cdn.jsdelivr.net/npm/beercss@5.0.3/dist/cdn/` (`beer.min.css`, `beer.min.js` modul) | 158-tenun |
+| Franken UI `franken-ui` | 2.1.2 | MIT; `core.min.css` + `core.iife.js`, tema `uk-theme-zinc` + `.dark`; fon Geist bawaan (nol bergaris) diganti Figtree/Sora | `https://cdn.jsdelivr.net/npm/franken-ui@2.1.2/dist/` | 159-cakrawala |
 | GSAP + ScrollTrigger | 3.12.5 | lisensi standar GreenSock (gratis untuk situs) | `https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/` | 130-ruang, 131-rapatin |
 | Google Fonts tambahan | — | OFL | Space Grotesk (pengganti fon mono di 48 template), Roboto, Manrope, IBM Plex Sans, Geist, dan fon isi landing 3D | template |
 
