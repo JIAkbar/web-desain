@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surya · Panel Surya Atap Rumah dan Toko Kecil (contoh)</title>
+<meta name="description" content="Surya: contoh halaman pemasang panel surya atap untuk rumah dan toko kecil. Hitung hemat tagihan, lihat langkah pemasangan, intip aplikasi pantau. Semua nama, harga, dan angka di halaman ini fiktif.">
+<meta name="theme-color" content="#fbf6ec">
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"
+} }
+</script>
+<script>
+  /* Tema terang bawaan; pilihan gelap disimpan. Tidak mengikuti prefers-color-scheme. */
+  (function(){var t;try{t=localStorage.getItem('surya-theme')}catch(e){}
+  document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Figtree (SIL OFL 1.1): nol polos. Roboto bawaan Quasar tidak dipakai. -->
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap" rel="stylesheet">
+<!-- Quasar 2.36.0 (MIT) di atas Vue 3.5.47 (MIT), build UMD resmi; ikon Material Icons lewat @quasar/extras 1.17.0 (MIT, fon Apache 2.0) -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@quasar/extras@1.17.0/material-icons/material-icons.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/quasar@2.36.0/dist/quasar.prod.css">
+<style>
+  :root{
+    --bg:#fbf6ec;--bg2:#f3ead8;--surface:#ffffff;--surface2:#faf3e4;
+    --ink:#14233a;--text:#2f3d52;--muted:#5d6a7c;--line:#e0d5bf;--line2:#cbbd9f;
+    --sun:#b84f08;--sun2:#f2a03d;--sky:#2a6fa8;--leaf:#2f7d4f;
+    --glass:rgba(255,252,244,.93);--shadow:0 30px 70px -40px rgba(20,35,58,.55);
+    --font:'Figtree',system-ui,-apple-system,'Segoe UI',sans-serif;--r:16px;color-scheme:light;
+  }
+  [data-theme=dark]{
+    --bg:#0d1524;--bg2:#111c30;--surface:#172338;--surface2:#1c2a44;
+    --ink:#f4efe4;--text:#cfd6e2;--muted:#9aa8bd;--line:#263450;--line2:#34466a;
+    --sun:#ffa63f;--sun2:#ffbf5e;--sky:#6db4ea;--leaf:#6fd09a;
+    --glass:rgba(17,28,48,.92);--shadow:0 30px 70px -30px rgba(0,0,0,.85);color-scheme:dark;
+  }
+  /* variabel warna Quasar mengikuti tema halaman */
+  body{--q-primary:var(--sun);--q-secondary:var(--sky);--q-accent:var(--leaf);--q-positive:var(--leaf);--q-dark-page:var(--bg)}
+  html:not([data-theme=dark]) body{--q-primary:#b84f08}
+  .no-tr,.no-tr *{transition:none !important}
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg);overflow-x:clip}
+  body{margin:0;background:var(--bg);color:var(--text);font-family:var(--font);line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased;transition:background-color .3s,color .3s}
+  body :where(button,input,select,textarea,code,kbd,pre,.q-btn,.q-field,.q-tab,.q-item,.q-chip,.q-stepper,.q-banner,.q-expansion-item,.q-tooltip){font-family:var(--font)}
+  h1,h2,h3{font-family:var(--font);color:var(--ink);margin:0;line-height:1.05;letter-spacing:-.025em;font-weight:800}
+  p{margin:0 0 1em}
+  a{color:var(--sun)}
+  .num{font-variant-numeric:tabular-nums}
+  .wrap{width:min(1200px,100% - 32px);margin-inline:auto}
+  :focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+  .skip{position:absolute;left:-999px;top:8px;z-index:3000;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px}
+  .skip:focus{left:12px}
+  .muted{color:var(--muted)}
+  [v-cloak]{display:none}
+  section{scroll-margin-top:60px}
+  /* batang gulir tipis, ikut tema */
+  html{scrollbar-width:thin;scrollbar-color:var(--line2) var(--bg)}
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+
+  /* kanvas 3D tetap di belakang seluruh halaman */
+  #stage{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity .9s}
+  body.ready #stage{opacity:1}
+  body.no-webgl{background:linear-gradient(180deg,#bfe0f0,var(--bg) 60%)}
+  body.no-webgl #stage{display:none}
+  #app{position:relative;z-index:1}
+  .q-layout,.q-page-container,.q-page{background:transparent}
+  .q-layout{min-height:100vh}
+
+  /* ---------- Navigasi ---------- */
+  .nav{background:color-mix(in srgb,var(--bg) 82%,transparent) !important;backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line);color:var(--ink) !important}
+  .nav .q-toolbar{min-height:60px;padding:0}
+  .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;font-size:1.4rem;letter-spacing:-.01em;white-space:nowrap}
+  .brand svg{width:32px;height:32px;flex:0 0 auto}
+  .nav-links{display:flex;gap:2px;margin-left:24px}
+  .nav .q-btn{white-space:nowrap}
+  @media (max-width:959px){.nav-links{display:none}}
+  @media (min-width:960px){.nav-menu{display:none !important}}
+  @media (max-width:559px){.nav-cta{display:none !important}}
+
+  /* ---------- Bagian adegan ---------- */
+  .scn{min-height:calc(100vh - 60px);min-height:calc(100svh - 60px);display:flex;align-items:center;padding:28px 0 36px}
+  .scn .wrap{display:flex}
+  .scn.kanan .wrap{justify-content:flex-end}
+  .card{width:min(520px,100%);background:var(--glass);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border:1px solid var(--line);border-radius:calc(var(--r) + 6px);box-shadow:var(--shadow);padding:clamp(18px,2.4vw,28px)}
+  .card h2{font-size:clamp(1.7rem,3.2vw,2.5rem);margin:8px 0 10px}
+  .card .lead{color:var(--muted);margin:0 0 16px}
+  .eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:.74rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--sun)}
+  .eyebrow::before{content:"";width:22px;height:2px;background:currentColor}
+  @media (max-width:899px){.scn{align-items:flex-end;padding:20px 0 18px}.scn .wrap,.scn.kanan .wrap{justify-content:center}.card{width:100%}}
+
+  /* ---------- Hero ---------- */
+  .hero{align-items:stretch;padding-bottom:20px}
+  .hero .wrap{flex-direction:column;justify-content:space-between;gap:16px}
+  .hero h1{font-size:clamp(2.4rem,4.4vw,4.2rem);margin:14px 0 14px;text-shadow:0 1px 0 color-mix(in srgb,var(--bg) 60%,transparent)}
+  .hero h1 span{color:var(--sun)}
+  .hero .intro{max-width:520px}
+  .hero .lead{font-size:clamp(1rem,1.3vw,1.14rem);color:var(--text);max-width:30em;margin-bottom:18px}
+  .hero-cta{display:flex;flex-wrap:wrap;gap:10px}
+  .ctrl{width:min(640px,100%);padding:14px 18px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 22px;border-radius:calc(var(--r) + 4px)}
+  .ctrl .full{grid-column:1/-1}
+  .ctrl .cap{display:flex;justify-content:space-between;gap:8px;font-size:.8rem;font-weight:600;color:var(--muted);margin-top:4px;white-space:nowrap}
+  .ctrl .cap b{color:var(--ink);font-size:.92rem}
+  .read{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:baseline;margin-bottom:4px;color:var(--muted);font-size:.84rem}
+  .read b{color:var(--ink);font-size:1.5rem;letter-spacing:-.02em}
+  .read small{font-size:.78rem}
+  .ctrl .q-btn-group{width:100%}
+  .ctrl .q-btn{white-space:nowrap}
+  .tag{display:inline-block;font-size:.7rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px dashed var(--line2);border-radius:6px;padding:1px 7px;vertical-align:middle}
+  @media (max-width:899px){
+    .hero .lead{display:none}
+    .hero h1{font-size:2.3rem;margin:8px 0 10px}
+    .ctrl{padding:10px 14px 8px;gap:0 14px}
+    .read b{font-size:1.25rem}
+    .ctrl .q-slider{margin:0}
+  }
+  @media (max-width:520px){.ctrl{grid-template-columns:minmax(0,1fr)}.ctrl .half-m{display:none}}
+
+  /* ---------- Hitung ---------- */
+  .fields{display:grid;gap:10px;margin-bottom:12px}
+  .res{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 8px}
+  .res div{background:color-mix(in srgb,var(--surface) 80%,transparent);border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+  .res b{display:block;font-size:1.25rem;color:var(--ink);line-height:1.15;white-space:nowrap}
+  .res small{color:var(--muted);font-size:.74rem;line-height:1.25;display:block}
+  .note{font-size:.78rem;color:var(--muted);margin:8px 0 0}
+  .cover{margin:6px 0 2px}
+  @media (max-width:520px){.res b{font-size:1.05rem}}
+
+  /* ---------- Langkah ---------- */
+  .card .q-stepper{background:transparent;box-shadow:none}
+  .card .q-stepper__header{border-bottom:0}
+  .card .q-stepper__step-inner{padding:0 0 16px 40px}
+  .card .q-stepper__step-inner p{margin:0 0 10px;color:var(--text)}
+
+  /* ---------- Aplikasi ---------- */
+  .phone{width:min(330px,100%);margin-inline:auto;border:2px solid var(--line2);border-radius:30px;background:var(--surface);padding:14px 12px 12px;box-shadow:var(--shadow)}
+  .phone .q-tab{min-height:38px;padding:0 10px;font-weight:700;white-space:nowrap}
+  .phone .q-tab-panel{padding:12px 4px 4px}
+  .phone .big{font-size:2.2rem;font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1}
+  .phone .big small{font-size:.9rem;font-weight:600;color:var(--muted);letter-spacing:0}
+  .bars{display:flex;align-items:flex-end;gap:4px;height:84px;margin:12px 0 6px}
+  .bars i{flex:1;background:var(--sun2);border-radius:4px 4px 2px 2px;min-height:3px;transition:height .35s}
+  .bars i.alt{background:var(--sky)}
+  .axis{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted)}
+  .rw{display:flex;justify-content:space-between;gap:8px;font-size:.84rem;margin-top:10px;color:var(--muted)}
+  .rw b{color:var(--ink)}
+
+  /* ---------- Bagian solid ---------- */
+  .solid{background:var(--bg);position:relative}
+  .solid.alt{background:var(--bg2)}
+  .sec{padding:clamp(64px,9vw,110px) 0}
+  .sec-head{max-width:640px;margin-bottom:clamp(26px,4vw,44px)}
+  .sec-head h2{font-size:clamp(2rem,4.2vw,3.2rem);margin:12px 0 10px}
+  .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .plan{display:flex;flex-direction:column;height:100%;gap:4px;padding:22px;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+  .plan.pop{border:2px solid var(--sun)}
+  .plan h3{font-size:1.35rem}
+  .plan .for{color:var(--muted);font-size:.9rem;margin:0}
+  .price{margin:14px 0 8px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+  .price b{font-size:clamp(1.7rem,2.6vw,2.2rem);color:var(--ink);font-variant-numeric:tabular-nums;line-height:1;white-space:nowrap}
+  .price span{color:var(--muted);font-size:.85rem}
+  .plan ul{list-style:none;margin:6px 0 20px;padding:0;display:grid;gap:8px;font-size:.93rem}
+  .plan li{display:flex;gap:8px;align-items:flex-start}
+  .plan li .q-icon{margin-top:3px;color:var(--leaf)}
+  .plan .q-btn{margin-top:auto;white-space:nowrap}
+  @media (max-width:960px){.plans{grid-template-columns:minmax(0,1fr)}}
+  .faq{max-width:820px}
+  .faq .q-item__label{font-weight:700;color:var(--ink)}
+  .cta{border-radius:calc(var(--r) + 10px);padding:clamp(26px,6vw,60px);background:linear-gradient(135deg,#7a3205 0%,#b84f08 55%,#e08a1f 100%);color:#fff4e6;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+  .cta h2{color:#fff;font-size:clamp(1.9rem,4vw,3rem);margin:10px 0}
+  .cta .eyebrow{color:#ffe2b8}
+  .cta p{margin:0;color:rgba(255,244,230,.9)}
+  .cta .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+  @media (max-width:820px){.cta{grid-template-columns:minmax(0,1fr)}.cta .acts{justify-content:flex-start}}
+  .site-footer{padding:40px 0 26px;border-top:1px solid var(--line);margin-top:clamp(60px,9vw,100px);background:var(--bg2);font-size:.9rem}
+  .foot{display:flex;justify-content:space-between;gap:14px 24px;flex-wrap:wrap}
+  .foot a{color:var(--text);text-decoration:none;margin-right:16px}
+
+  /* dialog dan tombol utama ikut tema */
+  .dlg{width:min(440px,92vw);border-radius:20px;background:var(--surface);color:var(--text)}
+  .dlg h3{font-size:1.4rem;margin-bottom:4px}
+  .dlg .fields{margin:14px 0 4px}
+  body.body--dark .q-btn.bg-primary{color:#1b1204 !important}
+  .q-btn.bg-primary,.q-btn.text-primary{font-weight:700}
+  .hero-cta .q-btn--outline{background:var(--glass)}
+
+  /* masuk halaman: naik pelan */
+  @keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .masuk{animation:naik .75s cubic-bezier(.2,.7,.2,1) both}
+  .masuk.d2{animation-delay:.14s}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .masuk,.masuk.d2{animation:none}
+    *{transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<canvas id="stage" role="img" aria-label="Adegan 3D: rumah dengan panel surya di atap, matahari bergerak di langit, aliran energi ke rumah dan baterai di dinding samping, awan dan hujan mengikuti cuaca yang dipilih"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32">
+      <rect x="1" y="1" width="30" height="30" rx="8" fill="currentColor"/>
+      <circle cx="16" cy="16" r="5" fill="#fff"/>
+      <path d="M16 4.5v4M16 23.5v4M4.5 16h4M23.5 16h4M7.9 7.9l2.8 2.8M21.3 21.3l2.8 2.8M7.9 24.1l2.8-2.8M21.3 10.7l2.8-2.8" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="app" v-cloak>
+<q-layout view="hHh lpR fFf">
+  <q-header class="nav">
+    <div class="wrap">
+      <q-toolbar>
+        <a class="brand" href="#top" aria-label="Surya, ke atas">
+          <svg aria-hidden="true" style="color:var(--sun)"><use href="#logo"></use></svg>
+          <span>Surya</span>
+        </a>
+        <nav class="nav-links" aria-label="Navigasi utama">
+          <q-btn flat no-caps href="#hitung" label="Hitung hemat"></q-btn>
+          <q-btn flat no-caps href="#pasang" label="Pemasangan"></q-btn>
+          <q-btn flat no-caps href="#aplikasi" label="Aplikasi"></q-btn>
+          <q-btn flat no-caps href="#paket" label="Paket"></q-btn>
+          <q-btn flat no-caps href="#faq" label="FAQ"></q-btn>
+        </nav>
+        <q-space></q-space>
+        <q-btn round flat :icon="dark ? 'light_mode' : 'dark_mode'" :aria-label="dark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'" @click="toggleDark"></q-btn>
+        <q-btn class="nav-cta" color="primary" unelevated no-caps label="Minta survei" @click="openDlg()"></q-btn>
+        <q-btn class="nav-menu" round flat icon="menu" aria-label="Buka menu">
+          <q-menu auto-close>
+            <q-list style="min-width:190px">
+              <q-item clickable tag="a" href="#hitung"><q-item-section>Hitung hemat</q-item-section></q-item>
+              <q-item clickable tag="a" href="#pasang"><q-item-section>Pemasangan</q-item-section></q-item>
+              <q-item clickable tag="a" href="#aplikasi"><q-item-section>Aplikasi</q-item-section></q-item>
+              <q-item clickable tag="a" href="#paket"><q-item-section>Paket</q-item-section></q-item>
+              <q-item clickable tag="a" href="#faq"><q-item-section>FAQ</q-item-section></q-item>
+              <q-item clickable @click="openDlg()"><q-item-section>Minta survei</q-item-section></q-item>
+            </q-list>
+          </q-menu>
+        </q-btn>
+      </q-toolbar>
+    </div>
+  </q-header>
+
+  <q-page-container>
+    <q-page id="main">
+
+      <!-- HERO -->
+      <section class="scn hero" id="top" data-wp="0">
+        <div class="wrap">
+          <div class="intro masuk">
+            <q-chip dense square color="transparent" text-color="primary" icon="solar_power" style="margin:0;padding-left:0">Contoh: pemasang fiktif, Semarang</q-chip>
+            <h1>Atap rumahmu, <span>pembangkit kecil</span> sendiri.</h1>
+            <p class="lead">Surya memasang panel di atap rumah dan toko kecil, dengan inverter dan baterai opsional. Geser kendali di bawah untuk melihat atap, matahari, dan aliran listrik berubah.</p>
+            <div class="hero-cta">
+              <q-btn color="primary" unelevated no-caps icon-right="arrow_forward" label="Hitung hemat" href="#hitung"></q-btn>
+              <q-btn outline color="primary" no-caps label="Minta survei" @click="openDlg()"></q-btn>
+            </div>
+          </div>
+          <div class="ctrl card masuk d2" aria-label="Kendali adegan 3D">
+            <div class="full read num" aria-live="polite">
+              <span>Daya sekarang <b>{{ fmt(power, 2) }}</b> kW</span>
+              <span class="half-m">Hari ini <b>{{ fmt(todayKwh, 1) }}</b> kWh</span>
+              <span class="tag">angka contoh</span>
+            </div>
+            <div class="full" style="margin-bottom:4px"><q-linear-progress :value="power / Math.max(.1, ui.panels * 0.45)" rounded size="8px" color="primary" track-color="grey-4" aria-label="Daya terhadap kapasitas panel"></q-linear-progress></div>
+            <div>
+              <div class="cap"><span>Jumlah panel</span><b class="num">{{ ui.panels }} panel · {{ fmt(ui.panels * 0.45, 1) }} kWp</b></div>
+              <q-slider v-model="ui.panels" :min="4" :max="12" :step="1" snap markers color="primary" aria-label="Jumlah panel"></q-slider>
+            </div>
+            <div>
+              <div class="cap"><span>Jam</span><b class="num">{{ hourLabel }}</b></div>
+              <q-slider v-model="ui.hour" :min="5" :max="19" :step="0.5" color="primary" aria-label="Jam dalam sehari"></q-slider>
+            </div>
+            <div>
+              <q-btn-toggle v-model="ui.weather" spread no-caps unelevated dense toggle-color="primary" color="grey-3" text-color="grey-9" :options="weatherOpts" aria-label="Cuaca"></q-btn-toggle>
+            </div>
+            <div style="display:flex;align-items:center">
+              <q-toggle v-model="ui.battery" color="primary" label="Baterai aktif" left-label></q-toggle>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HITUNG -->
+      <section class="scn kanan" id="hitung" data-wp="1">
+        <div class="wrap">
+          <div class="card">
+            <span class="eyebrow">Hitung hemat</span>
+            <h2>Berapa panel yang cocok untuk tagihanmu?</h2>
+            <p class="lead">Isi tagihan listrik bulanan dan kota. Hasilnya taksiran dari tarif contoh, bukan penawaran.</p>
+            <div class="fields">
+              <q-btn-toggle v-model="est.kind" spread no-caps unelevated dense toggle-color="primary" color="grey-3" text-color="grey-9" :options="kindOpts" aria-label="Jenis bangunan"></q-btn-toggle>
+              <q-input v-model.number="est.bill" type="number" min="100000" max="3000000" step="50000" outlined dense label="Tagihan listrik per bulan" prefix="Rp" :rules="[v => v >= 100000 || 'Minimal Rp 100.000']" hide-bottom-space></q-input>
+              <q-select v-model="est.city" :options="cityOpts" use-input input-debounce="0" outlined dense label="Kota" option-label="label" option-value="label" @filter="filterCity" behavior="menu" hide-bottom-space>
+                <template v-slot:no-option><q-item><q-item-section class="text-grey">Kota tidak ditemukan</q-item-section></q-item></template>
+              </q-select>
+            </div>
+            <div class="res num" aria-live="polite">
+              <div><b>{{ calc.panels }} panel</b><small>disarankan</small></div>
+              <div><b>Rp {{ fmt(calc.saving / 1000, 0) }} rb</b><small>hemat per bulan</small></div>
+              <div><b>{{ fmt(calc.payback, 1) }} tahun</b><small>balik modal</small></div>
+            </div>
+            <div class="cover">
+              <div class="cap" style="display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted)"><span>Tagihan tertutup</span><b class="num" style="color:var(--ink)">{{ Math.round(calc.cover * 100) }}%</b></div>
+              <q-linear-progress :value="calc.cover" rounded size="12px" color="primary" track-color="grey-4" stripe aria-label="Bagian tagihan yang tertutup panel"></q-linear-progress>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">
+              <q-btn color="primary" unelevated no-caps icon="roofing" label="Pasang di atap 3D" @click="applyPanels"></q-btn>
+              <q-btn flat color="primary" no-caps label="Minta survei" @click="openDlg()"></q-btn>
+            </div>
+            <p class="note">Contoh: tarif Rp {{ fmt(calc.tariff, 0) }} per kWh, harga Rp 4,8 juta per panel 450 Wp, efisiensi sistem 80%. Semua fiktif.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PASANG -->
+      <section class="scn" id="pasang" data-wp="2">
+        <div class="wrap">
+          <div class="card">
+            <span class="eyebrow">Pemasangan</span>
+            <h2>Dari survei sampai menyala, kurang dari dua minggu.</h2>
+            <q-stepper v-model="step" vertical flat animated header-nav color="primary" done-color="positive" active-color="primary">
+              <q-step :name="1" title="Survei atap" icon="home_work" :done="step > 1">
+                <p>Teknisi mengukur atap, arah hadap, dan bayangan pohon. Satu jam, tanpa biaya.</p>
+                <q-stepper-navigation><q-btn @click="step = 2" color="primary" unelevated no-caps dense label="Lanjut"></q-btn></q-stepper-navigation>
+              </q-step>
+              <q-step :name="2" title="Desain dan izin" icon="draw" :done="step > 2">
+                <p>Kami menggambar tata letak panel dan mengurus pengajuan ke penyedia listrik. Estimasi tiga sampai lima hari kerja.</p>
+                <q-stepper-navigation><q-btn @click="step = 3" color="primary" unelevated no-caps dense label="Lanjut"></q-btn><q-btn flat @click="step = 1" color="primary" no-caps dense label="Kembali" class="q-ml-sm"></q-btn></q-stepper-navigation>
+              </q-step>
+              <q-step :name="3" title="Pasang di atap" icon="construction" :done="step > 3">
+                <p>Rangka dipasang, lalu panel, inverter, dan kabel. Rumah tetap bisa dihuni, listrik hanya mati sekitar 30 menit.</p>
+                <q-stepper-navigation><q-btn @click="step = 4" color="primary" unelevated no-caps dense label="Lanjut"></q-btn><q-btn flat @click="step = 2" color="primary" no-caps dense label="Kembali" class="q-ml-sm"></q-btn></q-stepper-navigation>
+              </q-step>
+              <q-step :name="4" title="Nyala dan pantau" icon="bolt">
+                <p>Inverter disambungkan ke aplikasi. Kamu bisa melihat produksi hari pertama sebelum teknisi pulang.</p>
+                <q-stepper-navigation><q-btn @click="step = 1" flat color="primary" no-caps dense label="Ulangi dari awal"></q-btn></q-stepper-navigation>
+              </q-step>
+            </q-stepper>
+          </div>
+        </div>
+      </section>
+
+      <!-- APLIKASI -->
+      <section class="scn kanan" id="aplikasi" data-wp="3">
+        <div class="wrap">
+          <div class="card" style="display:grid;gap:16px">
+            <div>
+              <span class="eyebrow">Aplikasi pantau</span>
+              <h2>Produksi, pemakaian, dan baterai di satu layar ponsel.</h2>
+              <p class="lead" style="margin:0">Cuplikan di bawah memakai angka dari adegan di atas, jadi ikut berubah saat panel atau cuaca kamu ganti. Tampilan contoh, aplikasinya belum ada.</p>
+            </div>
+            <div class="phone">
+              <q-tabs v-model="appTab" dense no-caps active-color="primary" indicator-color="primary" align="justify" class="text-grey-8">
+                <q-tab name="hari" label="Hari ini"></q-tab>
+                <q-tab name="minggu" label="7 hari"></q-tab>
+                <q-tab name="baterai" label="Baterai"></q-tab>
+              </q-tabs>
+              <q-tab-panels v-model="appTab" animated style="background:transparent">
+                <q-tab-panel name="hari">
+                  <div class="big num">{{ fmt(todayKwh, 1) }} <small>kWh hari ini</small></div>
+                  <div class="bars" aria-hidden="true"><i v-for="(h, k) in dayBars" :key="k" :style="{height: h + '%'}"></i></div>
+                  <div class="axis"><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span></div>
+                  <div class="rw num"><span>Daya sekarang</span><b>{{ fmt(power, 2) }} kW</b></div>
+                  <div class="rw num"><span>Tertutup dari pemakaian rumah</span><b>{{ Math.round(Math.min(1, power / 1.2) * 100) }}%</b></div>
+                </q-tab-panel>
+                <q-tab-panel name="minggu">
+                  <div class="big num">{{ fmt(weekKwh, 0) }} <small>kWh minggu ini</small></div>
+                  <div class="bars" aria-hidden="true"><i v-for="(h, k) in weekBars" :key="k" class="alt" :style="{height: h + '%'}"></i></div>
+                  <div class="axis"><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span><span>Min</span></div>
+                  <div class="rw num"><span>Hemat taksiran</span><b>Rp {{ fmt(weekKwh * 1500 / 1000, 0) }} rb</b></div>
+                </q-tab-panel>
+                <q-tab-panel name="baterai">
+                  <div class="big num">{{ ui.battery ? Math.round(soc * 100) : 0 }}% <small>terisi</small></div>
+                  <q-linear-progress :value="ui.battery ? soc : 0" rounded size="16px" color="positive" track-color="grey-4" style="margin:14px 0 6px" aria-label="Isi baterai"></q-linear-progress>
+                  <div class="rw num"><span>Status</span><b>{{ ui.battery ? 'Mengisi dari panel' : 'Tidak terpasang' }}</b></div>
+                  <div class="rw num"><span>Kapasitas contoh</span><b>5,1 kWh</b></div>
+                  <q-toggle v-model="ui.battery" color="primary" label="Baterai aktif" style="margin-top:6px"></q-toggle>
+                </q-tab-panel>
+              </q-tab-panels>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAKET -->
+      <section class="solid sec" id="paket">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="eyebrow">Paket</span>
+            <h2>Tiga ukuran, harga sudah termasuk pasang.</h2>
+            <p class="muted">Harga di bawah contoh untuk template, belum termasuk pajak dan penguatan atap bila perlu.</p>
+          </div>
+          <div class="plans">
+            <div class="plan">
+              <h3>Warung</h3><p class="for">Atap kecil, pemakaian ringan.</p>
+              <div class="price"><b>Rp 19 jt</b><span>4 panel · 1,8 kWp (contoh)</span></div>
+              <ul>
+                <li><q-icon name="check" size="18px"></q-icon>Inverter dan pemasangan</li>
+                <li><q-icon name="check" size="18px"></q-icon>Aplikasi pantau dasar</li>
+                <li><q-icon name="check" size="18px"></q-icon>Garansi pemasangan 5 tahun</li>
+              </ul>
+              <q-btn outline color="primary" no-caps label="Pilih Warung" @click="openDlg('Warung')"></q-btn>
+            </div>
+            <div class="plan pop">
+              <q-chip dense color="primary" text-color="white" icon="star" style="align-self:flex-start;margin:0 0 6px">Paling dipilih</q-chip>
+              <h3>Keluarga</h3><p class="for">Rumah dengan AC dan kulkas besar.</p>
+              <div class="price"><b>Rp 37 jt</b><span>8 panel · 3,6 kWp (contoh)</span></div>
+              <ul>
+                <li><q-icon name="check" size="18px"></q-icon>Semua isi paket Warung</li>
+                <li><q-icon name="check" size="18px"></q-icon>Pemantauan per jam di aplikasi</li>
+                <li><q-icon name="check" size="18px"></q-icon>Siap dipasangi baterai</li>
+              </ul>
+              <q-btn color="primary" unelevated no-caps label="Pilih Keluarga" @click="openDlg('Keluarga')"></q-btn>
+            </div>
+            <div class="plan">
+              <h3>Toko</h3><p class="for">Toko dengan pendingin dan lampu seharian.</p>
+              <div class="price"><b>Rp 54 jt</b><span>12 panel · 5,4 kWp + baterai (contoh)</span></div>
+              <ul>
+                <li><q-icon name="check" size="18px"></q-icon>Baterai 5,1 kWh</li>
+                <li><q-icon name="check" size="18px"></q-icon>Pembagian beban saat listrik padam</li>
+                <li><q-icon name="check" size="18px"></q-icon>Pembersihan panel tiap 6 bulan</li>
+              </ul>
+              <q-btn outline color="primary" no-caps label="Pilih Toko" @click="openDlg('Toko')"></q-btn>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- FAQ + CTA -->
+      <section class="solid alt sec" id="faq">
+        <div class="wrap">
+          <div class="sec-head">
+            <span class="eyebrow">FAQ</span>
+            <h2>Yang sering ditanyakan.</h2>
+          </div>
+          <q-list bordered separator class="faq" style="border-radius:16px;background:var(--surface)">
+            <q-expansion-item default-opened label="Apakah panel tetap menghasilkan saat mendung?"><div class="q-pa-md">Ya, tapi lebih sedikit. Di adegan 3D, cuaca berawan memangkas keluaran jadi sekitar sepertiga dan hujan jadi sekitar seperenam. Itu angka contoh, bukan ukuran lapangan.</div></q-expansion-item>
+            <q-expansion-item label="Apakah baterai wajib?"><div class="q-pa-md">Tidak. Tanpa baterai, kelebihan listrik siang hari dikirim ke jaringan sesuai aturan penyedia listrik setempat. Baterai berguna kalau kamu banyak memakai listrik malam hari.</div></q-expansion-item>
+            <q-expansion-item label="Berapa lama pemasangan?"><div class="q-pa-md">Pemasangan di atap satu sampai dua hari. Dengan survei, desain, dan pengajuan izin, totalnya kurang dari dua minggu untuk contoh ini.</div></q-expansion-item>
+            <q-expansion-item label="Apakah angka di halaman ini nyata?"><div class="q-pa-md">Tidak. Surya, kota Semarang sebagai lokasi, semua harga, tarif, dan hasil hitung hanya contoh untuk template.</div></q-expansion-item>
+          </q-list>
+        </div>
+      </section>
+      <section class="solid alt" id="hubungi" style="padding-bottom:1px">
+        <div class="wrap">
+          <div class="cta">
+            <div>
+              <span class="eyebrow">Survei gratis</span>
+              <h2>Lihat atapmu dari atas.</h2>
+              <p>Kirim kota dan tagihan bulananmu. Kami hubungi untuk jadwal survei (di template ini tidak ada yang dikirim).</p>
+            </div>
+            <div class="acts">
+              <q-btn color="white" text-color="deep-orange-10" unelevated no-caps icon="calendar_month" label="Jadwalkan survei" @click="openDlg()"></q-btn>
+              <q-btn outline color="white" no-caps label="Bandingkan paket" href="#paket"></q-btn>
+            </div>
+          </div>
+        </div>
+      </section>
+    </q-page>
+  </q-page-container>
+
+  <footer class="site-footer" style="color:var(--text)">
+    <div class="wrap foot">
+      <div><b style="color:var(--ink)">Surya</b> · template contoh, perusahaan dan lokasi fiktif.</div>
+      <div><a href="#hitung">Hitung hemat</a><a href="#paket">Paket</a><a href="#faq">FAQ</a></div>
+      <div class="muted">UI: Quasar 2.36.0 + Vue 3.5.47 (MIT) · 3D: three.js 0.170.0 (MIT)</div>
+    </div>
+  </footer>
+
+  <q-dialog v-model="dlg" aria-labelledby="dlgTitle">
+    <q-card class="dlg">
+      <q-card-section>
+        <h3 id="dlgTitle">Minta survei atap</h3>
+        <p class="muted" style="margin:0">Formulir contoh. Tidak ada data yang dikirim ke mana pun.</p>
+        <q-form @submit.prevent="kirim" class="fields" greedy>
+          <q-input v-model="form.nama" outlined dense label="Nama" :rules="[v => !!v || 'Isi nama']" hide-bottom-space></q-input>
+          <q-input v-model="form.wa" outlined dense label="Nomor WhatsApp" inputmode="tel" :rules="[v => /^[0-9+ ]{8,16}$/.test(v || '') || 'Isi nomor, 8 sampai 16 angka']" hide-bottom-space></q-input>
+          <q-select v-model="form.city" :options="cityOpts" use-input input-debounce="0" outlined dense label="Kota" option-label="label" option-value="label" @filter="filterCity" behavior="menu" :rules="[v => !!v || 'Pilih kota']" hide-bottom-space>
+            <template v-slot:no-option><q-item><q-item-section class="text-grey">Kota tidak ditemukan</q-item-section></q-item></template>
+          </q-select>
+          <q-select v-model="form.plan" :options="['Warung', 'Keluarga', 'Toko']" outlined dense label="Paket yang diminati" behavior="menu" hide-bottom-space></q-select>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px">
+            <q-btn flat no-caps color="primary" label="Batal" v-close-popup></q-btn>
+            <q-btn type="submit" unelevated no-caps color="primary" label="Kirim permintaan"></q-btn>
+          </div>
+        </q-form>
+      </q-card-section>
+    </q-card>
+  </q-dialog>
+</q-layout>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.47/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/quasar@2.36.0/dist/quasar.umd.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/quasar@2.36.0/dist/lang/id.umd.prod.js"></script>
+<script type="module">
+if (!window.Vue || !window.Quasar) { // CDN gagal: beri pesan, jangan halaman kosong
+  const app = document.getElementById('app'); if (app) app.remove();
+  document.body.insertAdjacentHTML('beforeend', '<p role="status" style="max-width:36rem;margin:20vh auto;padding:0 20px;font:500 1.05rem/1.6 Figtree,system-ui,sans-serif">Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman untuk mencoba lagi.</p>');
+  throw new Error('Vue atau Quasar tidak termuat');
+}
+const root = document.documentElement;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+const fmt = (n, d = 1) => n.toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* ---------- Model surya sederhana (angka contoh), plain object di luar reaktivitas Vue ---------- */
+const WX = { clear: { f: 1, cloud: 0, rain: 0 }, cloudy: { f: .35, cloud: 1, rain: 0 }, rain: { f: .15, cloud: 1, rain: 1 } };
+const LOAD = 1.2;           // kW pemakaian rumah, contoh
+const KWP = .45;            // kWp per panel
+const sunH = h => Math.max(0, Math.sin(clamp((h - 5.5) / 13, 0, 1) * Math.PI));
+const powerAt = (n, h, w) => n * KWP * sunH(h) * WX[w].f * .85;
+const S = { panels: 8, hour: 12, weather: 'clear', battery: true, dark: false };   // dibaca adegan 3D
+
+/* ---------- Vue + Quasar ---------- */
+const { createApp, reactive, ref, computed, watch } = Vue;
+let storedDark = false; try { storedDark = localStorage.getItem('surya-theme') === 'dark'; } catch (e) {}
+S.dark = storedDark;
+const bus = new EventTarget();
+const CITIES = [
+  { label: 'Jakarta', sun: 4.2 }, { label: 'Bandung', sun: 4.0 }, { label: 'Semarang', sun: 4.6 },
+  { label: 'Yogyakarta', sun: 4.5 }, { label: 'Surabaya', sun: 4.9 }, { label: 'Denpasar', sun: 5.0 },
+  { label: 'Makassar', sun: 5.1 }, { label: 'Kupang', sun: 5.6 }, { label: 'Medan', sun: 4.1 }
+];
+const app = createApp({
+  setup() {
+    const ui = reactive({ panels: S.panels, hour: S.hour, weather: S.weather, battery: S.battery });
+    const dark = ref(storedDark);
+    const dlg = ref(false), step = ref(1), appTab = ref('hari');
+    const form = reactive({ nama: '', wa: '', city: null, plan: 'Keluarga' });
+    const est = reactive({ kind: 'rumah', bill: 450000, city: CITIES[2] });
+    const cityOpts = ref(CITIES);
+    const weatherOpts = [
+      { label: 'Cerah', value: 'clear', icon: 'wb_sunny' },
+      { label: 'Berawan', value: 'cloudy', icon: 'cloud' },
+      { label: 'Hujan', value: 'rain', icon: 'water_drop' }
+    ];
+    const kindOpts = [{ label: 'Rumah', value: 'rumah', icon: 'home' }, { label: 'Warung dan toko', value: 'toko', icon: 'storefront' }];
+    const hourLabel = computed(() => { const h = Math.floor(ui.hour), m = ui.hour % 1 ? '30' : '00'; return String(h).padStart(2, '0') + '.' + m; });
+    const power = computed(() => powerAt(ui.panels, ui.hour, ui.weather));
+    const todayKwh = computed(() => { let e = 0; for (let h = 6; h <= ui.hour; h += .5) e += powerAt(ui.panels, h, ui.weather) * .5; return e; });
+    const soc = computed(() => .3 + .65 * clamp(todayKwh.value / 12, 0, 1));
+    const dayBars = computed(() => { const o = []; for (let h = 6; h <= 18; h += 1) o.push(h > ui.hour ? 3 : Math.max(3, powerAt(ui.panels, h, ui.weather) / (ui.panels * KWP * .85) * 100)); return o; });
+    const weekBars = computed(() => [72, 88, 41, 95, 63, 80, Math.min(100, 10 + power.value / Math.max(.1, ui.panels * KWP) * 90)]);
+    const weekKwh = computed(() => ui.panels * KWP * 4.4 * .8 * 7 * .95);
+    const calc = computed(() => {
+      const tariff = est.kind === 'toko' ? 1700 : 1500, need = Math.max(1, (est.bill || 0) / tariff);
+      const perPanel = KWP * est.city.sun * 30 * .8;
+      const panels = clamp(Math.ceil(need * .8 / perPanel), 2, 12), prod = panels * perPanel;
+      const saving = Math.min(need, prod) * tariff;
+      return { tariff, panels, saving, cover: clamp(prod / need, 0, 1), payback: panels * 4.8e6 / (saving * 12) };
+    });
+    const sync = () => { Object.assign(S, { panels: ui.panels, hour: ui.hour, weather: ui.weather, battery: ui.battery }); S.todayKwh = todayKwh.value; bus.dispatchEvent(new Event('change')); };
+    watch(ui, sync, { deep: true });
+    const toggleDark = () => {
+      root.classList.add('no-tr'); dark.value = !dark.value; S.dark = dark.value;
+      Quasar.Dark.set(dark.value); root.setAttribute('data-theme', dark.value ? 'dark' : 'light');
+      try { localStorage.setItem('surya-theme', dark.value ? 'dark' : 'light'); } catch (e) {}
+      bus.dispatchEvent(new Event('change'));
+      requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('no-tr')));
+    };
+    const applyPanels = () => { ui.panels = calc.value.panels; Quasar.Notify.create({ message: calc.value.panels + ' panel dipasang di atap 3D (contoh)', position: 'top', timeout: 2200, color: 'primary', textColor: 'white' }); };
+    const openDlg = plan => { if (plan) form.plan = plan; dlg.value = true; };
+    const kirim = () => { dlg.value = false; Quasar.Notify.create({ message: 'Permintaan contoh tercatat. Tidak ada yang dikirim.', position: 'top', timeout: 2800, color: 'positive', textColor: 'white', icon: 'check' }); };
+    const filterCity = (val, update) => update(() => { const q = (val || '').toLowerCase(); cityOpts.value = CITIES.filter(c => c.label.toLowerCase().includes(q)); });
+    return { ui, dark, dlg, step, appTab, form, est, cityOpts, weatherOpts, kindOpts, hourLabel, power, todayKwh, soc, dayBars, weekBars, weekKwh, calc, fmt, toggleDark, applyPanels, openDlg, kirim, filterCity };
+  }
+});
+Quasar.lang.set(Quasar.lang.id);
+app.use(Quasar, { config: { dark: storedDark }, plugins: { Notify: Quasar.Notify } });
+app.mount('#app');
+Quasar.Dark.set(storedDark);
+S.todayKwh = (() => { let e = 0; for (let h = 6; h <= S.hour; h += .5) e += powerAt(S.panels, h, S.weather) * .5; return e; })();
+window.__surya = { S };
+
+/* ---------- three.js ---------- */
+let THREE = null;
+const stage = document.getElementById('stage');
+try {
+  const c = document.createElement('canvas');
+  if (c.getContext('webgl2') || c.getContext('webgl')) THREE = await import('three');
+} catch (e) { console.warn('three.js tidak dimuat', e); }
+if (!THREE) { document.body.classList.add('no-webgl'); }
+else {
+  const C = h => new THREE.Color(h);
+  const renderer = new THREE.WebGLRenderer({ canvas: stage, antialias: true, powerPreference: 'high-performance' });
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0x8fc9ee, 38, 95);
+  const camera = new THREE.PerspectiveCamera(38, 1, .1, 200);
+  const std = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .85, metalness: 0, ...o });
+
+  /* cahaya */
+  const hemi = new THREE.HemisphereLight(0xcfe6ff, 0x8a7a55, .8); scene.add(hemi);
+  const sunL = new THREE.DirectionalLight(0xfff1d6, 3); sunL.castShadow = true;
+  sunL.shadow.mapSize.set(2048, 2048);
+  Object.assign(sunL.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 1, far: 120 }); sunL.shadow.bias = -.0004;
+  scene.add(sunL, sunL.target);
+
+  /* tanah */
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(80, 64), std(0x7fa65a)); ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+  const yard = new THREE.Mesh(new THREE.BoxGeometry(14, .06, 10), std(0xcdbf9a)); yard.position.set(0, .03, 1.5); yard.receiveShadow = true; scene.add(yard);
+  const road = new THREE.Mesh(new THREE.BoxGeometry(60, .05, 3.2), std(0x59606a)); road.position.set(0, .025, 9.5); road.receiveShadow = true; scene.add(road);
+
+  /* rumah */
+  const house = new THREE.Group(); scene.add(house);
+  const walls = new THREE.Mesh(new THREE.BoxGeometry(9, 3, 6), std(0xefe4cf)); walls.position.y = 1.5; walls.castShadow = walls.receiveShadow = true; house.add(walls);
+  const TH = Math.atan(1.6 / 3), SL = Math.hypot(3, 1.6);
+  const roofMat = std(0xc2644a, { roughness: .7 });
+  const slabF = new THREE.Mesh(new THREE.BoxGeometry(9.8, .16, SL + .3), roofMat); slabF.position.set(0, 3.8, 1.5); slabF.rotation.x = TH; slabF.castShadow = slabF.receiveShadow = true;
+  const slabB = slabF.clone(); slabB.position.z = -1.5; slabB.rotation.x = -TH;
+  house.add(slabF, slabB);
+  for (const sx of [-4.5, 4.5]) {
+    const g = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-3, 0), new THREE.Vector2(3, 0), new THREE.Vector2(0, 1.6)])), std(0xe6d9c0, { side: THREE.DoubleSide }));
+    g.rotation.y = Math.PI / 2; g.position.set(sx, 3, 0); house.add(g);
+  }
+  const door = new THREE.Mesh(new THREE.BoxGeometry(1.1, 2.1, .1), std(0x6b4a33)); door.position.set(0, 1.05, 3.03); house.add(door);
+  for (const wx of [-2.6, 2.4]) { const w = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.1, .1), std(0xb9dcf0, { roughness: .2, metalness: .1, emissive: 0x20384c, emissiveIntensity: .0 })); w.position.set(wx, 1.7, 3.03); house.add(w); house._win = house._win || []; house._win.push(w); }
+
+  /* panel (pengisian dari tengah ke samping) */
+  const pg = new THREE.Group(); pg.position.set(0, 3.8, 1.5); pg.rotation.x = TH; house.add(pg);
+  const tex = (() => {
+    const c = document.createElement('canvas'); c.width = 128; c.height = 192; const x = c.getContext('2d');
+    x.fillStyle = '#10305c'; x.fillRect(0, 0, 128, 192); x.strokeStyle = '#6fa0dd'; x.lineWidth = 2;
+    for (let i = 0; i <= 6; i++) { x.beginPath(); x.moveTo(i * 128 / 6, 0); x.lineTo(i * 128 / 6, 192); x.stroke(); }
+    for (let j = 0; j <= 10; j++) { x.beginPath(); x.moveTo(0, j * 19.2); x.lineTo(128, j * 19.2); x.stroke(); }
+    x.strokeStyle = '#cfd8e3'; x.lineWidth = 6; x.strokeRect(0, 0, 128, 192);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+  })();
+  const panelMat = new THREE.MeshStandardMaterial({ map: tex, roughness: .25, metalness: .55 });
+  const COLS = [2, 3, 1, 4, 0, 5], panels = [];
+  for (let k = 0; k < 12; k++) {
+    const col = COLS[Math.floor(k / 2)], row = k % 2;
+    const m = new THREE.Mesh(new THREE.BoxGeometry(1.25, .07, 1.45), panelMat);
+    m.position.set(-3.25 + col * 1.3, .13, row ? .8 : -.8); m.castShadow = true; m.receiveShadow = true;
+    m.userData.s = k < S.panels ? 1 : 0; m.scale.setScalar(Math.max(.001, m.userData.s)); m.visible = k < S.panels; pg.add(m); panels.push(m);
+  }
+
+  /* inverter, baterai, tiang */
+  const inv = new THREE.Mesh(new THREE.BoxGeometry(.55, .8, .22), std(0xdfe3e8, { roughness: .5 })); inv.position.set(3.5, 1.5, 3.12); inv.castShadow = true; house.add(inv);
+  const invLed = new THREE.Mesh(new THREE.SphereGeometry(.05, 12, 8), new THREE.MeshBasicMaterial({ color: 0x3ddc84 })); invLed.position.set(3.5, 1.78, 3.25); house.add(invLed);
+  const bat = new THREE.Group(); bat.position.set(5.7, 0, 2.2); house.add(bat);
+  const batBody = new THREE.Mesh(new THREE.BoxGeometry(1.2, 1.8, .6), std(0xdcdfe4, { roughness: .45 })); batBody.position.y = .9; batBody.castShadow = true; bat.add(batBody);
+  const batTrack = new THREE.Mesh(new THREE.BoxGeometry(.22, 1.4, .05), std(0x2b3340)); batTrack.position.set(0, .95, .33); bat.add(batTrack);
+  const batFill = new THREE.Mesh(new THREE.BoxGeometry(.2, 1.36, .06), new THREE.MeshBasicMaterial({ color: 0x3ddc84 })); batFill.geometry.translate(0, .68, 0); batFill.position.set(0, .27, .34); bat.add(batFill);
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(.12, .16, 6.5, 8), std(0x7a6a55)); pole.position.set(9.6, 3.25, 3.4); pole.castShadow = true; scene.add(pole);
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(2.2, .12, .12), std(0x7a6a55)); arm.position.set(9.6, 6, 3.4); scene.add(arm);
+
+  /* pohon */
+  const rnd = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647, (s - 1) / 2147483646); })();
+  for (let i = 0; i < 16; i++) {
+    const x = (rnd() - .5) * 60, z = -6 - rnd() * 22; if (Math.abs(x) < 7 && z > -9) continue;
+    const t = new THREE.Group(), h = 1.6 + rnd() * 1.6;
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(.14, .2, h, 6), std(0x6b4a33)); tr.position.y = h / 2; t.add(tr);
+    const cr = new THREE.Mesh(new THREE.IcosahedronGeometry(1 + rnd() * .7, 0), std(0x3f8f4b, { flatShading: true })); cr.position.y = h + .7; cr.castShadow = true; t.add(cr);
+    t.position.set(x, 0, z); scene.add(t);
+  }
+
+  /* matahari */
+  const sunMat = new THREE.MeshBasicMaterial({ color: 0xffd36b, transparent: true });
+  const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(2, 24, 16), sunMat); scene.add(sunMesh);
+  const halo = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    const g = x.createRadialGradient(64, 64, 4, 64, 64, 64); g.addColorStop(0, 'rgba(255,230,160,.9)'); g.addColorStop(1, 'rgba(255,230,160,0)');
+    x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false })); s.scale.set(14, 14, 1); return s;
+  })();
+  scene.add(halo);
+
+  /* awan */
+  const clouds = [];
+  for (let i = 0; i < 8; i++) {
+    const g = new THREE.Group(), n = 4 + Math.floor(rnd() * 3);
+    for (let j = 0; j < n; j++) { const s = new THREE.Mesh(new THREE.IcosahedronGeometry(1.8 + rnd() * 1.4, 1), std(0xffffff, { flatShading: true, roughness: 1 })); s.position.set(j * 2.1 - n, rnd() * .8, (rnd() - .5) * 2); s.scale.y = .62; g.add(s); }
+    g.position.set((i / 8 - .5) * 70, 15 + rnd() * 5, -26 + rnd() * 24); g.userData = { v: .6 + rnd() * .8, s: 0 }; scene.add(g); clouds.push(g);
+  }
+  /* hujan */
+  const NR = 700, rp = new Float32Array(NR * 6);
+  for (let i = 0; i < NR; i++) { const x = (rnd() - .5) * 50, y = rnd() * 22, z = -14 + rnd() * 34; rp.set([x, y, z, x, y - .9, z], i * 6); }
+  const rainGeo = new THREE.BufferGeometry(); rainGeo.setAttribute('position', new THREE.BufferAttribute(rp, 3));
+  const rainMat = new THREE.LineBasicMaterial({ color: 0xcfe0f2, transparent: true, opacity: 0 });
+  const rain = new THREE.LineSegments(rainGeo, rainMat); rain.frustumCulled = false; scene.add(rain);
+
+  /* aliran energi */
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const paths = {
+    A: [V(0, 4.05, 1.4), V(2.2, 3.7, 2.1), V(3.5, 3.0, 3.1), V(3.5, 1.9, 3.3)],
+    B: [V(3.5, 1.3, 3.3), V(1.8, 1.2, 3.7), V(.4, 1.1, 3.25)],
+    C: [V(3.5, 1.2, 3.3), V(4.6, .9, 3.7), V(5.7, 1.05, 2.6)],
+    D: [V(3.5, 1.2, 3.4), V(3.3, .5, 4.9), V(7, .6, 4.8), V(9.5, 5.7, 3.7)]
+  };
+  const NS = 36, streams = {};
+  const dot = (() => { const c = document.createElement('canvas'); c.width = c.height = 32; const x = c.getContext('2d'); const g = x.createRadialGradient(16, 16, 1, 16, 16, 15); g.addColorStop(0, '#fff'); g.addColorStop(.45, '#fff'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 32, 32); return new THREE.CanvasTexture(c); })();
+  const colors = { A: 0xffb21e, B: 0xffb21e, C: 0x3ddc84, D: 0x4aa8ff };
+  for (const k in paths) {
+    const curve = new THREE.CatmullRomCurve3(paths[k], false, 'catmullrom', .3);
+    const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NS * 3), 3));
+    const pts = new THREE.Points(geo, new THREE.PointsMaterial({ color: colors[k], size: .34, map: dot, transparent: true, depthWrite: false, sizeAttenuation: true }));
+    pts.frustumCulled = false; scene.add(pts); streams[k] = { curve, geo, pts };
+  }
+
+  /* kamera: titik per bagian halaman */
+  const WP = [
+    { p: V(7.5, 4.8, 19), t: V(0, 2.2, 0), sx: .24, sy: -.02 },
+    { p: V(1.5, 7.6, 13.5), t: V(0, 3.4, .8), sx: -.22, sy: .24 },
+    { p: V(-12, 5, 13), t: V(-.5, 2.6, .4), sx: .22, sy: .24 },
+    { p: V(11.5, 3.8, 10.5), t: V(3.6, 1.6, 1.8), sx: -.22, sy: .24 }
+  ];
+  const secs = [...document.querySelectorAll('[data-wp]')];
+  let W = 1, H = 1;
+  function size() {
+    W = Math.max(1, innerWidth); H = Math.max(1, innerHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+  }
+  addEventListener('resize', () => { size(); poke(); }); size();
+  const camP = V(7.5, 4.8, 19), camT = V(0, 2.5, 0); let camSx = .2, camSy = .22;
+  const tgtP = V(), tgtT = V(); let tgtSx = 0, tgtSy = 0, first = true, scrollOK = true;
+  function waypoint() {
+    const y = innerHeight / 2, c = secs.map(s => { const r = s.getBoundingClientRect(); return r.top + r.height / 2 - y; });
+    let i = 0; while (i < c.length - 1 && c[i + 1] < 0) i++;
+    const j = Math.min(i + 1, c.length - 1), span = c[j] - c[i], t = span > 1 ? smooth(0, 1, clamp(-c[i] / span, 0, 1)) : 0;
+    const a = WP[i], b = WP[j];
+    tgtP.lerpVectors(a.p, b.p, t); tgtT.lerpVectors(a.t, b.t, t);
+    tgtSx = a.sx + (b.sx - a.sx) * t; tgtSy = a.sy + (b.sy - a.sy) * t;
+    const last = secs[secs.length - 1].getBoundingClientRect(); scrollOK = last.top < innerHeight * .98;
+    const aspect = W / H, pull = aspect < 1 ? 1 + (1 - aspect) * 1.3 : 1; camera.fov = aspect < 1 ? 38 + (1 - aspect) * 26 : 38; camera.updateProjectionMatrix();       // layar tegak: kamera mundur
+    tgtP.sub(tgtT).multiplyScalar(pull).add(tgtT);
+  }
+
+  /* warna langit */
+  const NIGHT = C(0x0a1330), DAWN = C(0xf0a37a), DAY = C(0x86c4ee), GREY = C(0xa7b3bd), DARKG = C(0x6b7884), tmp = C(0), sky = C(0);
+  const A = { cloud: 0, rain: 0, soc: .5 };
+  function frame(dt, t, snapNow) {
+    const k = snapNow ? 1 : 1 - Math.exp(-dt * 3.2);
+    waypoint();
+    if (first || snapNow) { camP.copy(tgtP); camT.copy(tgtT); camSx = tgtSx; camSy = tgtSy; first = false; }
+    else { camP.lerp(tgtP, k); camT.lerp(tgtT, k); camSx += (tgtSx - camSx) * k; camSy += (tgtSy - camSy) * k; }
+    camera.position.copy(camP); camera.lookAt(camT);
+    const wide = W / H >= .9999 && W >= 900;
+    camera.setViewOffset(W, H, wide ? -camSx * W : 0, wide ? 0 : camSy * H, W, H);
+
+    const sh = sunH(S.hour), w = WX[S.weather], ek = snapNow ? 1 : 1 - Math.exp(-dt * 2.2);
+    A.cloud += (w.cloud - A.cloud) * ek; A.rain += (w.rain - A.rain) * ek;
+    const ang = clamp((S.hour - 5.5) / 13, 0, 1) * Math.PI;
+    const sp = V(-Math.cos(ang) * 46, Math.sin(ang) * 19 - 1.5, -28);
+    sunMesh.position.copy(sp); halo.position.copy(sp); sunL.position.set(sp.x * .7, sp.y + 8, 26); sunL.target.position.set(0, 1, 0);
+    sunMesh.visible = halo.visible = sp.y > -1.5;
+    sunMat.opacity = 1 - A.cloud * .55; halo.material.opacity = (1 - A.cloud * .8);
+    sunL.intensity = 3.2 * sh * (.2 + .8 * w.f) + .05; hemi.intensity = .28 + .6 * sh * (1 - .2 * A.cloud);
+    sunL.color.setRGB(1, .86 + .14 * smooth(0, .5, sh), .7 + .3 * smooth(0, .6, sh));
+
+    sky.copy(NIGHT).lerp(DAWN, smooth(0, .18, sh)).lerp(DAY, smooth(.15, .6, sh));
+    tmp.copy(GREY).lerp(DARKG, A.rain).multiplyScalar(.28 + .72 * smooth(0, .45, sh));
+    sky.lerp(tmp, A.cloud * .75);
+    const dm = S.dark ? .5 : 1; sky.multiplyScalar(dm);
+    scene.background = sky; scene.fog.color.copy(sky);
+    ground.material.color.setRGB(.5 * (.35 + .65 * sh) * dm, .65 * (.35 + .65 * sh) * dm, .35 * (.35 + .65 * sh) * dm);
+    renderer.toneMappingExposure = S.dark ? .85 : 1.05;
+
+    // jendela menyala saat gelap
+    const glow = 1 - smooth(.05, .35, sh); house._win.forEach(m => { m.material.emissive.setRGB(1, .8, .45); m.material.emissiveIntensity = glow * 1.1; });
+
+    // awan dan hujan
+    clouds.forEach((c, i) => {
+      const tgt = A.cloud > .02 ? A.cloud : 0, s = c.userData.s += (tgt - c.userData.s) * ek;
+      c.visible = s > .01; c.scale.setScalar(.2 + .8 * s);
+      c.position.x += c.userData.v * dt * (rmq.matches ? 0 : 1); if (c.position.x > 40) c.position.x = -40;
+      c.children.forEach(m => m.material.color.copy(sky).lerp(C(0xffffff), .0).setRGB(1 - .45 * A.rain, 1 - .42 * A.rain, 1 - .36 * A.rain));
+    });
+    rainMat.opacity = A.rain * .6; rain.visible = A.rain > .02;
+    if (rain.visible && !rmq.matches) {
+      const p = rainGeo.attributes.position.array;
+      for (let i = 0; i < NR; i++) { const o = i * 6; p[o + 1] -= 26 * dt; p[o + 4] -= 26 * dt; if (p[o + 4] < 0) { p[o + 1] += 22; p[o + 4] += 22; } }
+      rainGeo.attributes.position.needsUpdate = true;
+    }
+
+    // panel
+    for (let i = 0; i < 12; i++) {
+      const m = panels[i], goal = i < S.panels ? 1 : 0; m.userData.s += (goal - m.userData.s) * ek; if (Math.abs(goal - m.userData.s) < .004) m.userData.s = goal;
+      m.visible = m.userData.s > .01; m.scale.setScalar(Math.max(.001, m.userData.s)); m.position.y = .13 + (1 - m.userData.s) * .9;
+    }
+    const lum = .55 + .45 * sh * (.4 + .6 * w.f); panelMat.color.setRGB(lum * 1.15, lum * 1.15, lum * 1.3);
+
+    // baterai
+    const b = S.battery; A.soc += ((b ? .3 + .65 * clamp((S.todayKwh || 0) / 12, 0, 1) : 0) - A.soc) * ek;
+    batFill.scale.y = Math.max(.02, A.soc); batFill.material.color.set(b ? 0x3ddc84 : 0x555d6a);
+    batTrack.material.color.set(b ? 0x1f2733 : 0x3a4150);
+    invLed.material.color.set(sh * w.f > .03 ? 0x3ddc84 : 0x7a8594);
+
+    // aliran
+    const p = powerAt(S.panels, S.hour, S.weather), pmax = 12 * KWP * .85, tot = clamp(p / pmax, 0, 1);
+    const use = Math.min(p, LOAD), sur = Math.max(0, p - LOAD);
+    const shares = { A: tot, B: clamp(use / pmax, 0, 1), C: b ? clamp(sur / pmax, 0, 1) : 0, D: b ? 0 : clamp(sur / pmax, 0, 1) };
+    const v = V(0, 0, 0);
+    for (const kk in streams) {
+      const s = streams[kk], n = p > .03 ? Math.round(NS * Math.min(1, shares[kk] * 2.2 + (shares[kk] > 0 ? .08 : 0))) : 0, arr = s.geo.attributes.position.array;
+      const sp2 = .12 + shares[kk] * .4;
+      for (let i = 0; i < n; i++) { s.curve.getPoint(((i / n) + t * sp2) % 1, v); arr[i * 3] = v.x; arr[i * 3 + 1] = v.y; arr[i * 3 + 2] = v.z; }
+      s.geo.setDrawRange(0, n); s.geo.attributes.position.needsUpdate = true; s.pts.visible = n > 0;
+    }
+    renderer.render(scene, camera);
+  }
+
+  /* gelung gambar: jalan terus kecuali gerak dikurangi; berhenti saat tertutup bagian solid */
+  let raf = 0, last = 0, pending = true;
+  function tick(now) {
+    raf = 0; const dt = last ? Math.min((now - last) / 1000, .1) : .016; last = now;
+    waypoint();
+    if (!scrollOK && !pending) { last = 0; return; }
+    frame(rmq.matches ? 1 : dt, now / 1000, rmq.matches); pending = false;
+    if (!rmq.matches || settleLeft-- > 0) raf = requestAnimationFrame(tick); else last = 0;
+  }
+  let settleLeft = 0;
+  function poke() { pending = true; settleLeft = rmq.matches ? 1 : 0; if (!raf && !document.hidden) raf = requestAnimationFrame(tick); }
+  bus.addEventListener('change', poke);
+  addEventListener('scroll', () => { if (rmq.matches || !raf) poke(); }, { passive: true });
+  document.addEventListener('visibilitychange', poke); rmq.addEventListener('change', poke);
+  poke();
+  requestAnimationFrame(() => document.body.classList.add('ready'));
+
+  /* alat uji: rekam gambar kecil dari kanvas, bandingkan di dalam halaman */
+  const probe = document.createElement('canvas'); probe.width = 192; probe.height = 120; const pc = probe.getContext('2d', { willReadFrequently: true });
+  window.__surya.grab = () => { frame(0, 5, true); pc.drawImage(stage, 0, 0, 192, 120); return (window.__surya._g = pc.getImageData(0, 0, 192, 120).data.slice()); };
+  window.__surya.diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 36) n++; return +(n / (a.length / 4) * 100).toFixed(1); };
+}
+</script>
+</body>
+</html>

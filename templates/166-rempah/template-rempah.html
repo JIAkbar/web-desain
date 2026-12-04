@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rempah · Koperasi Dagang Rempah Pulau Timur (contoh)</title>
+<meta name="description" content="Rempah: contoh halaman koperasi dagang rempah dari pulau-pulau timur Indonesia (pala, cengkih, kayu manis, lada) dengan pesanan partai, penelusuran asal, dan kunjungan gudang. Pilih rempah, tingkat pengeringan, dan pulau asal, dermaga 3D ikut berubah. Semua nama, harga, dan angka fiktif.">
+<meta name="theme-color" content="#f5ede0">
+<!-- Libraries: Naive UI 2.45.3 (MIT, CSS-in-JS, tanpa berkas css) di atas Vue 3.5.47 (MIT) via UMD jsDelivr, tanpa build · three.js 0.170.0 (MIT) · fon DM Serif Display + DM Sans (SIL OFL 1.1) -->
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js" } }
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<script>
+  /* Tema terang bawaan; gelap hanya bila tersimpan. Tidak mengikuti prefers-color-scheme. */
+  (function(){var t;try{t=localStorage.getItem('rempah-theme')}catch(e){}
+  document.documentElement.setAttribute('data-theme',t==='dark'?'dark':'light');})();
+</script>
+<style>
+  :root{--font:'DM Sans',system-ui,'Segoe UI',Roboto,Arial,sans-serif;--disp:'DM Serif Display',Georgia,'Times New Roman',serif;--bg:#f5ede0;--fg:#2b1a10;--dim:#5e4838;--acc:#a4441a;--line:rgba(110,72,40,.28);--pane:rgba(250,243,231,.86)}
+  :root[data-theme=dark]{--bg:#17110d;--fg:#f0e3d2;--dim:#cdb9a3;--acc:#e39a68;--line:rgba(230,190,150,.22);--pane:rgba(32,23,17,.84)}
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;scrollbar-width:thin;scrollbar-color:#a08a70 transparent}
+  html::-webkit-scrollbar,body ::-webkit-scrollbar{width:4px;height:4px;background:transparent}
+  html::-webkit-scrollbar-thumb,body ::-webkit-scrollbar-thumb{background:#a08a70;border-radius:4px}
+  body{margin:0;font-family:var(--font);line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--fg);transition:background-color .3s,color .3s}
+  code,kbd,pre,samp,button,input,select,textarea{font-family:inherit}
+  h1,h2,h3,h4{font-family:var(--disp);font-weight:400;letter-spacing:-.005em;margin:0}
+  p{margin:0}
+  .num,.n-input input,.n-input-number input,.n-statistic-value__content{font-variant-numeric:tabular-nums}
+  .wrap{width:min(1180px,100% - 32px);margin-inline:auto}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+  .skip{position:absolute;left:-999px;top:8px;z-index:400;background:#2b1a10;color:#fff;padding:8px 14px;border-radius:8px}
+  .skip:focus{left:12px}
+  section{scroll-margin-top:68px}
+  button,.n-button,.n-radio-button,.n-tabs-tab,.n-tag{white-space:nowrap}
+
+  #gl{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;transition:opacity .8s}
+  #gl.ready{opacity:1}
+  .fallback{position:fixed;inset:0;z-index:0;display:none;place-items:center;padding:24px;text-align:center;background:linear-gradient(180deg,#f5ede0,#e8d6b8);color:#5e4838}
+  :root[data-theme=dark] .fallback{background:linear-gradient(180deg,#17110d,#2a1c12);color:#cdb9a3}
+  body.no-webgl .fallback{display:grid}
+  body.no-webgl #gl{display:none}
+  #root{position:relative;z-index:1}
+  .boot{position:fixed;inset:0;display:grid;place-items:center;z-index:2;color:var(--dim)}
+
+  .pane{background:var(--pane);backdrop-filter:blur(12px) saturate(1.2);-webkit-backdrop-filter:blur(12px) saturate(1.2);border:1px solid var(--line);border-radius:22px}
+  .app-head{position:fixed;top:0;left:0;right:0;z-index:50;height:60px;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3);border-bottom:1px solid var(--line)}
+  .hd{height:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .hd-r{display:flex;align-items:center;gap:6px}
+  .nav{display:flex;gap:2px;margin-right:6px}
+  .nav a{color:inherit;text-decoration:none;padding:6px 12px;border-radius:8px;font-weight:500;font-size:.95rem}
+  .nav a:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}
+  @media (max-width:899px){.nav{display:none}}
+  .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;font-family:var(--disp);font-size:1.55rem;white-space:nowrap}
+  .brand svg{width:32px;height:32px;color:var(--acc);flex:0 0 auto}
+  .brand small{font-family:var(--font);font-weight:500;font-size:.72rem;opacity:.7;margin-left:6px}
+  @media (max-width:560px){.brand small,.lbl-long{display:none}}
+  .tagline{display:inline-flex;width:fit-content;align-items:center;font-size:.78rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--acc)}
+  .hero{min-height:100vh;min-height:100svh;display:flex;align-items:center;padding:84px 0 40px}
+  .hero-col{width:min(520px,100%);display:grid;gap:14px}
+  .hero h1{font-size:clamp(2.3rem,4.4vw,3.6rem);line-height:1.08}
+  .lead{font-size:1.05rem;opacity:.86}
+  @media (max-width:900px){.hero{align-items:flex-end;padding-top:76px}.hero-col{width:100%;margin-top:42svh}}
+  .card-in{padding:20px 22px;display:grid;gap:12px}
+  .grp{display:grid;gap:8px;margin-top:12px}
+  .lbl{font-size:.78rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.78}
+  .readout{margin-top:12px;font-size:.9rem;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+  .sec{padding:clamp(56px,9vw,110px) 0}
+  .sec-head{display:grid;gap:8px;max-width:680px;margin-bottom:22px;padding:22px 24px;width:fit-content}
+  .sec-head h2{font-size:clamp(1.9rem,3.8vw,2.9rem);line-height:1.1}
+  .sec-head p{font-size:.95rem;color:var(--dim)}
+  .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+  .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  @media (max-width:1023px){.grid4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid3{grid-template-columns:minmax(0,1fr)}}
+  @media (max-width:600px){.grid4{grid-template-columns:minmax(0,1fr)}}
+  .prod{display:flex;flex-direction:column;gap:6px;height:100%}
+  .prod .thumb{height:78px;border-radius:14px;margin-bottom:6px;border:1px solid var(--line)}
+  .prod h3{font-size:1.3rem}
+  .prod .meta{font-size:.88rem;color:var(--dim)}
+  .prod .price{font-family:var(--disp);font-size:1.45rem;margin:6px 0 10px;font-variant-numeric:tabular-nums}
+  .prod .row-b{margin-top:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .tagrow{display:flex;gap:6px;flex-wrap:wrap}
+  .lg{display:inline}.sm{display:none}
+  @media (max-width:560px){.lg{display:none}.sm{display:inline}}
+  .pane-body{display:grid;gap:10px;padding-top:14px;font-size:.95rem}
+  .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+  .facts div{padding:10px 12px;border-radius:12px;border:1px solid var(--line)}
+  .facts b{display:block;font-family:var(--disp);font-weight:400;font-size:1.5rem;color:var(--acc);font-variant-numeric:tabular-nums;line-height:1.1}
+  .facts span{font-size:.82rem;color:var(--dim)}
+  .lacak{display:flex;gap:8px;margin-top:18px;align-items:center;flex-wrap:wrap}
+  .lacak .n-input{flex:1 1 180px;min-width:0}
+  .stepdetail{margin-top:14px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--acc) 9%,transparent);font-size:.93rem}
+  .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 18px}
+  @media (max-width:600px){.stats{grid-template-columns:minmax(0,1fr)}}
+  .cta{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:center;padding:28px}
+  .cta h2{font-size:clamp(1.8rem,3.4vw,2.6rem);line-height:1.12}
+  .cta .acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:flex-end}
+  @media (max-width:820px){.cta{grid-template-columns:minmax(0,1fr)}.cta .acts{justify-content:flex-start}}
+  .site-footer{padding:36px 0 28px;margin-top:20px;background:color-mix(in srgb,var(--bg) 92%,transparent);border-top:1px solid var(--line);font-size:.9rem}
+  .foot{display:flex;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}
+  .foot a{color:inherit;text-decoration:none;margin-right:16px}
+  .foot a:hover{color:var(--acc)}
+  .n-step-content-header__title,.n-step-content__description{color:var(--fg) !important}
+  .n-step-content__description{color:var(--dim) !important}
+  .dimmed{color:var(--dim)}
+  .formnote{font-size:.85rem;color:var(--dim);margin-bottom:10px}
+
+  @keyframes naik{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+  .masuk{animation:naik .75s cubic-bezier(.2,.7,.2,1) both}
+  .masuk.d2{animation-delay:.12s}.masuk.d3{animation-delay:.24s}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .masuk,.masuk.d2,.masuk.d3{animation:none}
+    *{transition-duration:.01ms !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<canvas id="gl" role="img" aria-label="Adegan 3D: dermaga kayu dengan gundukan rempah, rak jemur, karung, gudang, dan perahu pinisi di depan pulau"></canvas>
+<div class="fallback">Adegan 3D butuh WebGL. Peramban ini tidak menyediakannya, tetapi seluruh isi halaman tetap bisa dibaca.</div>
+<div id="root"><p class="boot">Memuat komponen Naive UI...</p></div>
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.47/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/naive-ui@2.45.3/dist/index.prod.js"></script>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+const root = document.documentElement;
+const isDark = () => root.getAttribute('data-theme') === 'dark';
+
+/* Jembatan keadaan: kontrol Naive UI menulis ke sini, adegan 3D membaca (three.js di luar reaktivitas Vue) */
+const R = window.__rempah = { st: { spice: 'pala', dry: 35, tab: 'banda' }, bus: new EventTarget() };
+R.set = patch => { Object.assign(R.st, patch); R.bus.dispatchEvent(new Event('rempah')); };
+const mounted = new Promise(r => { R.onMount = r; });
+
+/* ---------- Vue + Naive UI (UMD, versi dipin) ---------- */
+if (!window.Vue || !window.naive) {
+  $('#root').innerHTML = '<p class="boot">Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>'; // tanpa no-webgl: penyebabnya jaringan, bukan WebGL
+  throw new Error('Vue atau Naive UI tidak termuat');
+}
+const { createApp, reactive, ref, computed, watch, onMounted, onBeforeUnmount } = Vue;
+const N = naive;
+
+const SPICE = [['pala', 'Pala'], ['cengkih', 'Cengkih'], ['manis', 'Kayu manis'], ['lada', 'Lada']];
+const KADAR = { pala: [42, 10], cengkih: [65, 11], manis: [35, 12], lada: [70, 12] };
+const TABS = [
+  { k: 'banda', n: 'Banda', d: 'Pulau-pulau kecil berkebun pala di kaki gunung api. Buah dipetik, fuli (selaput merah) dilepas, biji dijemur di rak kayu sebelum disortir di gudang dermaga.', tag: ['Pala', 'Fuli'], f: [['3 hari', 'pelayaran ke gudang'], ['14', 'keluarga petani'], ['22 ton', 'per tahun, contoh']] },
+  { k: 'ternate', n: 'Ternate', d: 'Lereng gunung api tinggi dengan kebun cengkih tua. Bunga cengkih dipetik sebelum mekar, dijemur dua sampai tiga hari sampai berwarna cokelat tua.', tag: ['Cengkih'], f: [['4 hari', 'pelayaran ke gudang'], ['19', 'keluarga petani'], ['41 ton', 'per tahun, contoh']] },
+  { k: 'ambon', n: 'Ambon', d: 'Teluk dalam dengan perbukitan hijau, tempat kayu manis dan pala dikumpulkan dari kebun pekarangan. Kulit kayu dikerok, digulung, lalu dijemur sampai kering.', tag: ['Kayu manis', 'Pala'], f: [['2 hari', 'pelayaran ke gudang'], ['11', 'keluarga petani'], ['17 ton', 'per tahun, contoh']] },
+  { k: 'kei', n: 'Kei', d: 'Pulau berpasir putih dengan kebun lada di tanah kapur. Tandan lada dipetik, direndam, dikupas, lalu dijemur di atas tikar sampai hitam dan keras.', tag: ['Lada'], f: [['5 hari', 'pelayaran ke gudang'], ['8', 'keluarga petani'], ['9 ton', 'per tahun, contoh']] }
+];
+const LOT = [
+  { n: 'Pala Banda Super', s: 'pala', dry: 85, t: 'banda', g: 'Mutu A', hrg: 'Rp 285.000', bg: 'linear-gradient(135deg,#6a3a1e,#c8642e)', nota: 'Biji utuh, aroma hangat, kadar air 10 persen' },
+  { n: 'Cengkih Gunung Api', s: 'cengkih', dry: 90, t: 'ternate', g: 'Mutu A', hrg: 'Rp 142.000', bg: 'linear-gradient(135deg,#2a130c,#8a4a30)', nota: 'Kepala bunga penuh, minyak atsiri tinggi' },
+  { n: 'Kayu Manis Teluk', s: 'manis', dry: 70, t: 'ambon', g: 'Mutu B', hrg: 'Rp 74.000', bg: 'linear-gradient(135deg,#9a5c2e,#e6c08a)', nota: 'Gulungan tipis, manis, patah rapi' },
+  { n: 'Lada Hitam Kei', s: 'lada', dry: 95, t: 'kei', g: 'Mutu A', hrg: 'Rp 118.000', bg: 'linear-gradient(135deg,#1f1a17,#6a9a34)', nota: 'Butir padat, pedas bersih, sortir ganda' }
+];
+const LANGKAH = [
+  ['Kebun', 'Dipetik tangan di pulau asal.', 'Tiap kebun punya kode petani. Panen dicatat tanggal dan petaknya, jadi satu karung bisa dilacak sampai keluarga yang memetiknya.'],
+  ['Jemur', 'Rak kayu, diaduk tiap jam.', 'Rempah dijemur sampai kadar air turun ke sekitar 10 sampai 12 persen. Geser penggeser pengeringan di atas untuk melihat warna rempah berubah di rak.'],
+  ['Sortir', 'Dipilah ukuran dan mutunya.', 'Petugas gudang memisahkan biji pecah, kayu, dan debu. Hasilnya dibagi ke mutu A, B, atau curah, lalu diberi label lot.'],
+  ['Kemas', 'Karung goni berlabel.', 'Satu karung berisi 25 kilogram bersih. Label memuat kode lot, tanggal jemur, dan pulau asal. Angka contoh.'],
+  ['Berlayar', 'Pinisi menuju gudang dermaga.', 'Perahu pinisi koperasi mengangkut antara dua dan lima hari tergantung pulau dan cuaca. Penerimaan di dermaga dicatat dan ditimbang ulang.']
+];
+const KOTA = ['Surabaya', 'Jakarta', 'Makassar', 'Semarang', 'Medan', 'Denpasar', 'Bandung', 'Balikpapan'].map(v => ({ label: v, value: v }));
+const SLOT = ['Sabtu 12 Des, pagi', 'Sabtu 12 Des, siang', 'Sabtu 19 Des, pagi', 'Sabtu 19 Des, siang', 'Sabtu 9 Jan, pagi', 'Sabtu 9 Jan, siang'].map(v => ({ label: v, value: v }));
+const LOTOPT = LOT.map(l => ({ label: l.n, value: l.n }));
+const IKON = { moon: 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z', sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0-5v3m0 14v3M2 12h3m14 0h3M4.9 4.9l2.1 2.1m10 10 2.1 2.1m0-14.2-2.1 2.1m-10 10-2.1 2.1' };
+
+const Konten = {
+  emits: ['toggle'],
+  props: { dark: Boolean },
+  setup(props) {
+    const message = N.useMessage();
+    const S = reactive({ ...R.st });
+    watch(S, v => R.set({ spice: v.spice, dry: v.dry, tab: v.tab }), { deep: true, immediate: true });
+    const langkah = ref(2);
+    const kode = ref('');
+    const buka = ref(false);
+    const mode = ref('pesan');
+    const f = reactive({ lot: null, kg: 50, nama: '', kota: null, slot: null, orang: 2 });
+    const sempit = ref(matchMedia('(max-width:640px)').matches);
+    const mq = matchMedia('(max-width:640px)'), onMq = e => { sempit.value = e.matches; };
+    const ariaSlider = () => { const h = document.querySelector('.n-slider-handle'); if (h) { h.setAttribute('role', 'slider'); h.setAttribute('aria-label', 'Tingkat pengeringan'); h.setAttribute('aria-valuemin', '0'); h.setAttribute('aria-valuemax', '100'); h.setAttribute('aria-valuenow', String(S.dry)); } };
+    watch(() => S.dry, () => Vue.nextTick(ariaSlider));
+    onMounted(() => { mq.addEventListener('change', onMq); ariaSlider(); R.onMount(); });
+    onBeforeUnmount(() => mq.removeEventListener('change', onMq));
+
+    const kadar = computed(() => { const [a, b] = KADAR[S.spice]; return Math.round(a - (a - b) * S.dry / 100); });
+    const siap = computed(() => S.dry >= 85);
+    const tabAktif = computed(() => TABS.find(t => t.k === S.tab));
+    const detail = computed(() => LANGKAH[langkah.value - 1]);
+    const bukaModal = (m, lot) => {
+      mode.value = m; f.nama = ''; f.kg = 50; f.orang = 2; f.slot = null; f.kota = null; f.lot = lot || null; buka.value = true;
+    };
+    const coba = l => { S.spice = l.s; S.dry = l.dry; S.tab = l.t; };
+    const kirim = () => {
+      if (!f.nama.trim()) { message.warning('Isi nama dulu.'); return; }
+      if (mode.value === 'pesan') {
+        if (!f.lot || !f.kota) { message.warning('Pilih lot dan kota tujuan.'); return; }
+        message.success('Contoh: pesanan ' + f.kg + ' kg ' + f.lot + ' atas nama ' + f.nama.trim() + ' dicatat. Tidak ada data yang dikirim.');
+      } else {
+        if (!f.slot) { message.warning('Pilih jadwal kunjungan.'); return; }
+        message.success('Contoh: kunjungan ' + f.orang + ' orang, ' + f.slot + ', atas nama ' + f.nama.trim() + ' dicatat. Tidak ada data yang dikirim.');
+      }
+      buka.value = false;
+    };
+    const cekKode = () => {
+      const m = /^RMP-(\d{3})(\d)$/i.exec(kode.value.trim());
+      if (!m) { message.error('Format kode contoh: RMP-0412'); return; }
+      const t = TABS[Number(m[2]) % 4];
+      S.tab = t.k; langkah.value = 5;
+      message.success('Lot ' + kode.value.trim().toUpperCase() + ' berasal dari ' + t.n + ' (data contoh).');
+    };
+    return { S, SPICE, TABS, LOT, LANGKAH, KOTA, SLOT, LOTOPT, IKON, langkah, kode, buka, mode, f, sempit, kadar, siap, tabAktif, detail, bukaModal, coba, kirim, cekKode };
+  },
+  template: `
+  <div>
+    <header class="app-head"><div class="wrap hd">
+      <a class="brand" href="#top" aria-label="Rempah, ke atas">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/><circle cx="16" cy="13" r="5.2" fill="#fff"/><path d="M16 18v7M12.5 21.5l3.5 3.5 3.5-3.5" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="16" cy="13" r="1.8" fill="currentColor"/></svg>
+        <span>Rempah<small>Koperasi dagang pulau timur</small></span>
+      </a>
+      <div class="hd-r">
+        <nav class="nav" aria-label="Utama"><a href="#asal">Asal</a><a href="#katalog">Katalog</a><a href="#gudang">Gudang</a></nav>
+        <n-button quaternary circle :aria-label="dark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'" @click="$emit('toggle')">
+          <template #icon><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path :d="dark ? IKON.sun : IKON.moon"/></svg></template>
+        </n-button>
+        <n-button type="primary" @click="bukaModal('pesan')">Pesan<span class="lbl-long">&nbsp;partai</span></n-button>
+      </div>
+    </div></header>
+
+    <main id="main">
+      <section class="hero" id="top"><div class="wrap"><div class="hero-col">
+        <div class="pane card-in masuk">
+          <span class="tagline">Contoh: koperasi dan lot fiktif</span>
+          <h1>Rempah dari pulau timur, ditimbang di dermaganya.</h1>
+          <p class="lead">Rempah adalah koperasi dagang pala, cengkih, kayu manis, dan lada dari pulau-pulau di timur Indonesia. Pesan per partai, telusuri asal tiap karung, atau datang ke gudang dermaga. Ubah rempah dan pengeringan di bawah, dermaga di belakang ikut berubah.</p>
+          <n-space :size="10"><n-button type="primary" size="large" tag="a" href="#katalog">Lihat katalog</n-button><n-button size="large" tag="a" href="#asal">Telusuri asal</n-button></n-space>
+        </div>
+        <n-card class="pane masuk d3" size="small" title="Atur dermaga" aria-label="Atur dermaga">
+          <div class="grp"><span class="lbl" id="lblSp">Jenis rempah</span>
+            <n-radio-group v-model:value="S.spice" name="spice" size="small" aria-labelledby="lblSp">
+              <n-radio-button v-for="s in SPICE" :key="s[0]" :value="s[0]"><template v-if="s[0]==='manis'"><span class="lg">Kayu manis</span><span class="sm">Manis</span></template><template v-else>{{ s[1] }}</template></n-radio-button>
+            </n-radio-group>
+          </div>
+          <div class="grp"><span class="lbl" id="lblDry">Tingkat pengeringan <b class="num">{{ S.dry }}%</b></span>
+            <n-slider v-model:value="S.dry" :min="0" :max="100" :step="5" :format-tooltip="v => v + '%'" aria-labelledby="lblDry" />
+          </div>
+          <p class="readout" aria-live="polite">Kadar air sekitar <b class="num">{{ kadar }}%</b> (angka contoh).
+            <n-tag :type="siap ? 'success' : 'warning'" size="small" round>{{ siap ? 'Siap kirim' : 'Masih dijemur' }}</n-tag></p>
+        </n-card>
+      </div></div></section>
+
+      <section class="sec" id="asal"><div class="wrap">
+        <div class="pane sec-head"><span class="tagline">Asal-usul</span><h2>Dari pulau mana karung ini datang.</h2><p>Pilih pulau, kamera menuju laut dan pulaunya berganti. Masukkan kode lot untuk melihat jalurnya. Semua data contoh dari satu koperasi fiktif.</p></div>
+        <n-card class="pane" size="medium">
+          <n-tabs v-model:value="S.tab" type="segment" animated>
+            <n-tab-pane v-for="t in TABS" :key="t.k" :name="t.k" :tab="t.n">
+              <div class="pane-body">
+                <p>{{ t.d }}</p>
+                <div class="tagrow"><n-tag v-for="g in t.tag" :key="g" type="warning" size="small" round>{{ g }}</n-tag></div>
+                <div class="facts"><div v-for="x in t.f" :key="x[1]"><b>{{ x[0] }}</b><span>{{ x[1] }}</span></div></div>
+              </div>
+            </n-tab-pane>
+          </n-tabs>
+          <div style="margin-top:22px">
+            <n-steps :current="langkah" :vertical="sempit" size="small" @update:current="v => langkah = v">
+              <n-step v-for="s in LANGKAH" :key="s[0]" :title="s[0]" :description="sempit ? undefined : s[1]" />
+            </n-steps>
+            <p class="stepdetail" aria-live="polite"><b>{{ detail[0] }}.</b> {{ detail[2] }}</p>
+          </div>
+          <div class="lacak">
+            <n-input v-model:value="kode" placeholder="Kode lot, mis. RMP-0412" aria-label="Kode lot" clearable @keyup.enter="cekKode" />
+            <n-button type="primary" @click="cekKode">Lacak lot</n-button>
+          </div>
+        </n-card>
+      </div></section>
+
+      <section class="sec" id="katalog"><div class="wrap">
+        <div class="pane sec-head"><span class="tagline">Katalog</span><h2>Empat lot yang sedang dijual.</h2><p>Tombol Lihat di dermaga memasang rempah, pengeringan, dan pulau lot itu di adegan. Harga contoh per kilogram, pesanan minimal 25 kilogram.</p></div>
+        <div class="grid4">
+          <n-card v-for="l in LOT" :key="l.n" class="pane prod" size="small">
+            <div class="thumb" :style="{ background: l.bg }"></div>
+            <div class="tagrow"><n-tag size="small" round type="info">{{ l.g }}</n-tag><n-tag size="small" round>{{ TABS.find(t => t.k === l.t).n }}</n-tag></div>
+            <h3>{{ l.n }}</h3>
+            <p class="meta">{{ l.nota }}.</p>
+            <div class="price">{{ l.hrg }}<small style="font-size:.8rem;font-family:var(--font)"> /kg</small></div>
+            <div class="row-b">
+              <n-button size="small" @click="coba(l)"><span class="lg">Lihat di dermaga</span><span class="sm">Lihat</span></n-button>
+              <n-button size="small" type="primary" @click="bukaModal('pesan', l.n)">Pesan</n-button>
+            </div>
+          </n-card>
+        </div>
+      </div></section>
+
+      <section class="sec" id="gudang"><div class="wrap">
+        <n-card class="pane" size="large">
+          <div class="sec-head" style="padding:0;margin-bottom:12px"><span class="tagline">Kunjungan gudang</span><h2>Cium, timbang, dan cicip sendiri.</h2></div>
+          <div class="stats">
+            <n-statistic label="Keluarga anggota" :value="52" />
+            <n-statistic label="Pulau asal" :value="4" />
+            <n-statistic label="Rempah per tahun (ton, contoh)" :value="89" />
+          </div>
+          <p class="dimmed" style="margin-bottom:12px">Setengah hari di gudang dermaga: melihat penjemuran di rak, ikut menimbang satu partai, dan mencicipi empat rempah tanpa tambahan apa pun. Pinisi koperasi bersandar di sebelah gudang bila jadwal pelayaran cocok.</p>
+          <n-space :size="10"><n-button type="primary" @click="bukaModal('kunjung')">Jadwalkan kunjungan</n-button><n-tag round size="large">Sabtu, maksimal 10 orang</n-tag></n-space>
+        </n-card>
+      </div></section>
+
+      <section class="sec" id="pesan"><div class="wrap">
+        <n-card class="pane cta">
+          <div><h2>Pesan satu partai, lihat dermaganya.</h2><p class="dimmed" style="margin-top:8px">Formulir di sini contoh dan tidak mengirim data ke mana pun. Pesanan asli diproses lewat gudang dermaga dalam tiga hari kerja.</p></div>
+          <div class="acts"><n-button type="primary" size="large" @click="bukaModal('pesan')">Pesan partai contoh</n-button><n-button size="large" @click="bukaModal('kunjung')">Kunjungan</n-button></div>
+        </n-card>
+      </div></section>
+    </main>
+    <footer class="site-footer"><div class="wrap foot">
+      <div><b>Rempah</b> · template contoh, koperasi dan lot fiktif.</div>
+      <div><a href="#asal">Asal</a><a href="#katalog">Katalog</a><a href="#gudang">Gudang</a></div>
+      <span class="dimmed">UI: Naive UI 2.45.3 (MIT) di atas Vue 3.5.47 · 3D: three.js 0.170.0 (MIT)</span>
+    </div></footer>
+
+    <n-modal v-model:show="buka" preset="card" :title="mode === 'pesan' ? 'Pesan partai (contoh)' : 'Jadwalkan kunjungan (contoh)'" :style="{ width: 'min(520px, calc(100vw - 24px))' }" role="dialog" aria-modal="true" :trap-focus="true" :auto-focus="true">
+      <p class="formnote">Data tidak dikirim. Formulir ini hanya memperlihatkan komponen Naive UI.</p>
+      <n-form label-placement="top" @submit.prevent="kirim">
+        <n-form-item label="Nama pemesan"><n-input v-model:value="f.nama" placeholder="Nama lengkap" /></n-form-item>
+        <template v-if="mode === 'pesan'">
+          <n-form-item label="Lot"><n-select v-model:value="f.lot" :options="LOTOPT" placeholder="Pilih lot" /></n-form-item>
+          <n-form-item label="Jumlah (kg, kelipatan 25)"><n-input-number v-model:value="f.kg" :min="25" :max="2000" :step="25" style="width:100%" /></n-form-item>
+          <n-form-item label="Kota tujuan"><n-select v-model:value="f.kota" :options="KOTA" filterable placeholder="Cari kota" /></n-form-item>
+        </template>
+        <template v-else>
+          <n-form-item label="Jadwal"><n-select v-model:value="f.slot" :options="SLOT" filterable placeholder="Pilih jadwal" /></n-form-item>
+          <n-form-item label="Jumlah orang"><n-input-number v-model:value="f.orang" :min="1" :max="10" style="width:100%" /></n-form-item>
+        </template>
+      </n-form>
+      <template #footer>
+        <n-space justify="end" :wrap="false"><n-button @click="buka = false">Batal</n-button><n-button type="primary" @click="kirim">Kirim contoh</n-button></n-space>
+      </template>
+    </n-modal>
+  </div>`
+};
+
+const App = {
+  components: { Konten },
+  setup() {
+    const dark = ref(isDark());
+    const toggle = () => {
+      const d = !dark.value; dark.value = d;
+      root.setAttribute('data-theme', d ? 'dark' : 'light');
+      try { localStorage.setItem('rempah-theme', d ? 'dark' : 'light'); } catch (e) {}
+    };
+    const FONT = "'DM Sans', system-ui, 'Segoe UI', Roboto, Arial, sans-serif";
+    const over = computed(() => {
+      const d = dark.value;
+      return {
+        common: {
+          fontFamily: FONT, fontFamilyMono: FONT, borderRadius: '10px',
+          primaryColor: d ? '#e39a68' : '#a4441a', primaryColorHover: d ? '#efae80' : '#bd5a2c',
+          primaryColorPressed: d ? '#cf8452' : '#863513', primaryColorSuppl: d ? '#efae80' : '#bd5a2c'
+        },
+        Input: { placeholderColor: d ? '#bda993' : '#6e5a48' },
+        InternalSelection: { placeholderColor: d ? '#bda993' : '#6e5a48' },
+        Card: { color: d ? 'rgba(32,23,17,.84)' : 'rgba(250,243,231,.86)', colorModal: d ? '#241a13' : '#fbf6ec', borderColor: d ? 'rgba(230,190,150,.22)' : 'rgba(110,72,40,.28)', borderRadius: '22px' }
+      };
+    });
+    return { dark, toggle, over, darkTheme: N.darkTheme, idID: N.idID, dateIdID: N.dateIdID };
+  },
+  template: `<n-config-provider :theme="dark ? darkTheme : null" :theme-overrides="over" :locale="idID" :date-locale="dateIdID"><n-message-provider placement="top"><konten :dark="dark" @toggle="toggle" /></n-message-provider></n-config-provider>`
+};
+const app = createApp(App);
+app.use(N);
+app.mount('#root');
+await mounted;
+await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+
+/* ---------- three.js ---------- */
+let THREE = null;
+try {
+  const c = document.createElement('canvas');
+  if (c.getContext('webgl2') || c.getContext('webgl')) THREE = await import('three');
+} catch (e) { console.warn('three.js tidak dimuat', e); }
+if (!THREE) document.body.classList.add('no-webgl');
+
+if (THREE) try {
+  const canvas = $('#gl');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  const scene = new THREE.Scene();
+  const cam = new THREE.PerspectiveCamera(40, 1, .1, 400);
+  const st = R.st, C = hx => new THREE.Color(hx);
+  const rnd = (() => { let s = 11; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
+  const mat = (hex, o = {}) => new THREE.MeshStandardMaterial({ color: hex, roughness: 1, flatShading: true, ...o });
+  const o3 = new THREE.Object3D();
+
+  /* langit gradien, matahari atau bulan, kabut */
+  const skyC = document.createElement('canvas'); skyC.width = 2; skyC.height = 256;
+  const skyX = skyC.getContext('2d'), skyT = new THREE.CanvasTexture(skyC); skyT.colorSpace = THREE.SRGBColorSpace; scene.background = skyT;
+  scene.fog = new THREE.Fog(0xffffff, 30, 110);
+  const orbM = new THREE.MeshBasicMaterial({ color: 0xfff0c0, fog: false });
+  const orb = new THREE.Mesh(new THREE.CircleGeometry(4, 32), orbM); orb.position.set(-26, 20, -120); scene.add(orb);
+
+  /* laut: bidang bersegi dengan riak rendah */
+  const seaG = new THREE.PlaneGeometry(320, 240, 64, 48); seaG.rotateX(-Math.PI / 2);
+  { const p = seaG.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, (rnd() - .5) * .42); seaG.computeVertexNormals(); }
+  const sea = new THREE.Mesh(seaG, mat(0x2b8f8c, { roughness: .55, metalness: .1 })); sea.position.set(0, -1.15, -80); scene.add(sea);
+
+  /* pulau latar: pulau rendah, gunung api (kerucut), semuanya diatur per tab */
+  const islM = mat(0x3f7a45), volM = mat(0x5b4a40);
+  const isl = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), islM); isl.position.set(0, -1.2, -44); scene.add(isl);
+  const vol = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 9, 1), volM); vol.position.set(0, -1.2, -46); scene.add(vol);
+  const islB = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), islM); islB.position.set(26, -1.2, -58); islB.scale.set(10, 2.4, 5); scene.add(islB);
+
+  /* dermaga: papan dek, tiang, lampu */
+  const plC = document.createElement('canvas'); plC.width = 512; plC.height = 256;
+  { const x = plC.getContext('2d'); x.fillStyle = '#b8895a'; x.fillRect(0, 0, 512, 256);
+    for (let r = 0; r < 8; r++) { const sh = 150 + Math.floor(rnd() * 60); x.fillStyle = `rgb(${sh},${sh - 52},${sh - 100})`; x.fillRect(0, r * 32 + 1, 512, 30);
+      x.fillStyle = 'rgba(40,22,10,.55)'; x.fillRect(0, r * 32, 512, 2);
+      for (let j = 0; j < 3; j++) x.fillRect(Math.floor(rnd() * 500), r * 32, 2, 32); } }
+  const plT = new THREE.CanvasTexture(plC); plT.colorSpace = THREE.SRGBColorSpace; plT.anisotropy = 4;
+  const deckM = new THREE.MeshStandardMaterial({ map: plT, roughness: .95 });
+  const deckBase = new THREE.Mesh(new THREE.BoxGeometry(18, .4, 9), mat(0x6a4a2c)); deckBase.position.set(0, -.2, 1.5); scene.add(deckBase);
+  const deck = new THREE.Mesh(new THREE.PlaneGeometry(18, 9), deckM); deck.rotation.x = -Math.PI / 2; deck.position.set(0, .012, 1.5); scene.add(deck);
+  const pileM = mat(0x4a3220);
+  for (let x = -8; x <= 8; x += 2.7) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.22, .26, 2.8, 8), pileM); p.position.set(x, -1.2, -2.9); scene.add(p); }
+  const lampM = new THREE.MeshBasicMaterial({ color: 0xffe2a0, fog: false }), lampL = [];
+  [[-.6, -2.3], [6.2, 5.3]].forEach(([x, z]) => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(.07, .09, 2.8, 6), pileM); post.position.set(x, 1.4, z); scene.add(post);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(.2, 10, 8), lampM); bulb.position.set(x, 2.9, z); scene.add(bulb);
+    const L = new THREE.PointLight(0xffc070, 0, 22, 1.6); L.position.set(x, 2.9, z); scene.add(L); lampL.push(L);
+  });
+
+  /* gudang kayu beratap pelana, pintu terbuka */
+  const wh = new THREE.Group(), whW = mat(0x9a6a42), whR = mat(0x8a3a22);
+  const body = new THREE.Mesh(new THREE.BoxGeometry(5.2, 3.2, 4), whW); body.position.y = 1.6; wh.add(body);
+  const roofS = new THREE.Shape(); roofS.moveTo(-2.9, 0); roofS.lineTo(2.9, 0); roofS.lineTo(0, 1.7); roofS.closePath();
+  const roofG = new THREE.ExtrudeGeometry(roofS, { depth: 4.8, bevelEnabled: false }); roofG.translate(0, 0, -2.4);
+  const roof = new THREE.Mesh(roofG, whR); roof.position.y = 3.2; wh.add(roof);
+  const doorM = new THREE.MeshBasicMaterial({ color: 0x2a1a10 });
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 2.3), doorM); door.position.set(0, 1.15, 2.01); wh.add(door);
+  wh.position.set(6.6, 0, -.6); scene.add(wh);
+
+  /* karung goni dengan permukaan rempah terbuka */
+  const sackM = mat(0xb79a6a), topM = mat(0x8a5a30);
+  [[4.4, 3.4, 0], [5.3, 3.5, .3], [6.2, 3.3, -.2], [4.9, 4.4, .6], [5.8, 4.5, -.4], [6.8, 4.2, .2], [4.6, 5.2, .1], [5.6, 5.4, 0]].forEach(([x, z, r]) => {
+    const g = new THREE.Group();
+    const s = new THREE.Mesh(new THREE.CylinderGeometry(.42, .5, .95, 10), sackM); s.position.y = .47; g.add(s);
+    const t = new THREE.Mesh(new THREE.SphereGeometry(.4, 10, 6, 0, 6.283, 0, 1.2), topM); t.scale.y = .5; t.position.y = .92; g.add(t);
+    g.position.set(x, 0, z); g.rotation.y = r * 2; scene.add(g);
+  });
+
+  /* rak jemur: tiga rak berkaki dengan nampan bertekstur rempah */
+  const wood = mat(0x7b5a3a);
+  const trC = document.createElement('canvas'); trC.width = 256; trC.height = 128;
+  const trX = trC.getContext('2d'), trT = new THREE.CanvasTexture(trC); trT.colorSpace = THREE.SRGBColorSpace; trT.anisotropy = 4;
+  const trayM = new THREE.MeshStandardMaterial({ map: trT, roughness: .95 });
+  [[-6.6, -.3], [-3.8, -.1], [-5.2, 1.9]].forEach(([x, z]) => {
+    const fr = new THREE.Mesh(new THREE.BoxGeometry(2.5, .14, 1.5), wood); fr.position.set(x, .74, z); scene.add(fr);
+    [[-1.15, -.65], [1.15, -.65], [-1.15, .65], [1.15, .65]].forEach(([dx, dz]) => { const lg = new THREE.Mesh(new THREE.BoxGeometry(.1, .75, .1), wood); lg.position.set(x + dx, .37, z + dz); scene.add(lg); });
+    const top = new THREE.Mesh(new THREE.PlaneGeometry(2.36, 1.36), trayM); top.rotation.x = -Math.PI / 2; top.position.set(x, .825, z); scene.add(top);
+  });
+
+  /* gundukan rempah: tiga onggokan di atas terpal, geometri tiap jenis disimpan terpisah */
+  const tarpM = mat(0x5b7f78);
+  const MOUNDS = [[-2.4, 3.0], [.1, 3.7], [2.5, 2.9]];
+  MOUNDS.forEach(([x, z]) => { const t = new THREE.Mesh(new THREE.CircleGeometry(1.5, 24), tarpM); t.rotation.x = -Math.PI / 2; t.position.set(x, .03, z); scene.add(t); });
+  const TYPES = {
+    pala:    { geo: new THREE.SphereGeometry(1, 8, 6), n: 420, sc: () => [.14 + rnd() * .03, .2 + rnd() * .04, .14], lay: false },
+    cengkih: { geo: new THREE.ConeGeometry(1, 1, 5), n: 640, sc: () => [.04, .27 + rnd() * .08, .04], lay: false },
+    manis:   { geo: new THREE.CylinderGeometry(1, 1, 1, 6), n: 260, sc: () => [.04 + rnd() * .012, .6 + rnd() * .3, .04], lay: true },
+    lada:    { geo: new THREE.SphereGeometry(1, 6, 5), n: 900, sc: () => { const s = .065 + rnd() * .015; return [s, s, s]; }, lay: false }
+  };
+  const FRESH = { pala: '#c8642e', cengkih: '#b9805a', manis: '#e6c08a', lada: '#6a9a34' };
+  const DRYC = { pala: '#5a3420', cengkih: '#3a1d12', manis: '#9a5c2e', lada: '#1f1a17' };
+  const TARP = { pala: 0x3f7f78, cengkih: 0x8a4a62, manis: 0x4a6f9a, lada: 0xcdb46c }, FLAG = { pala: 0xc0301c, cengkih: 0xd05a8a, manis: 0x2a6ac0, lada: 0x4aa030 };
+  const meshes = {};
+  for (const [k, T] of Object.entries(TYPES)) {
+    const im = new THREE.InstancedMesh(T.geo, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .8, flatShading: true }), T.n * MOUNDS.length);
+    T.jit = new Float32Array(T.n * MOUNDS.length);
+    let idx = 0;
+    MOUNDS.forEach(([mx, mz]) => {
+      for (let i = 0; i < T.n; i++, idx++) {
+        const a = rnd() * 6.283, r = 1.25 * Math.sqrt(rnd()), hh = 1.05 * Math.pow(Math.max(0, 1 - (r / 1.25)), .8) * (.7 + .3 * rnd());
+        o3.position.set(mx + Math.cos(a) * r, .08 + hh, mz + Math.sin(a) * r);
+        o3.rotation.set(rnd() * 3, rnd() * 6.283, T.lay ? 1.57 + (rnd() - .5) * .5 : rnd() * 3);
+        const [sx, sy, sz] = T.sc(); o3.scale.set(sx, sy, sz); o3.updateMatrix(); im.setMatrixAt(idx, o3.matrix);
+        T.jit[idx] = rnd();
+      }
+    });
+    im.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(T.n * MOUNDS.length * 3), 3);
+    im.visible = false; im.frustumCulled = false; scene.add(im); meshes[k] = im;
+  }
+
+  /* perahu pinisi: lambung terekstrusi, dua tiang, layar segitiga, bendera */
+  const boat = new THREE.Group();
+  const hullS = new THREE.Shape(); [[-3.4, .8], [-2.8, -.55], [2.6, -.55], [3.8, 1.1], [3.4, 1.1], [3, .6], [-3, .9]].forEach(([x, y], i) => i ? hullS.lineTo(x, y) : hullS.moveTo(x, y)); hullS.closePath();
+  const hullG = new THREE.ExtrudeGeometry(hullS, { depth: 1.7, bevelEnabled: false }); hullG.translate(0, 0, -.85);
+  boat.add(new THREE.Mesh(hullG, mat(0x7a3a20)));
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.5, .7, 1.3), mat(0xb08a58)); cab.position.set(-2.1, 1.1, 0); boat.add(cab);
+  const mastM = mat(0x3a2616), sailM = new THREE.MeshStandardMaterial({ color: 0xe8d6b0, roughness: .9, side: THREE.DoubleSide });
+  [[-.2, 5.6], [1.6, 4.9]].forEach(([x, hgt]) => { const m = new THREE.Mesh(new THREE.CylinderGeometry(.06, .09, hgt, 6), mastM); m.position.set(x, hgt / 2 + .3, 0); boat.add(m); });
+  const tri = (a, b, c) => { const s = new THREE.Shape(); s.moveTo(a[0], a[1]); s.lineTo(b[0], b[1]); s.lineTo(c[0], c[1]); s.closePath(); return new THREE.ShapeGeometry(s); };
+  [[[-.15, 1.2], [-.15, 5.6], [-2.8, 1.3]], [[1.65, 1.2], [1.65, 4.8], [-.05, 1.3]],
+   [[1.7, 1.3], [1.7, 4.4], [3.9, 1.4]], [[.1, 1.3], [.1, 4.0], [2.2, 1.4]]].forEach(t => boat.add(new THREE.Mesh(tri(...t), sailM)));
+  const flag = new THREE.Mesh(tri([-.2, 5.9], [-.2, 5.55], [-1, 5.7]), new THREE.MeshBasicMaterial({ color: 0xc0301c, side: THREE.DoubleSide })); boat.add(flag);
+  boat.scale.setScalar(1.15); scene.add(boat);
+
+  const hemi = new THREE.HemisphereLight(0xffffff, 0x6b5a34, 1.1), sun = new THREE.DirectionalLight(0xffffff, 2.2); sun.position.set(-6, 10, 9); scene.add(hemi, sun);
+
+  /* konfigurasi per pulau (tab): angka dan warna yang diluruhkan menuju target */
+  const CFG = {
+    banda:   { iX: -16, iSx: 11, iSy: 4.5, iSz: 7, vX: -9, vR: 3.4, vH: 9, bx: 3, br: .3, iC: '#3f7a45', vC: '#5b4a40', sea: '#2b8f8c', skT: '#f0a56a', skH: '#fbe0b8' },
+    ternate: { iX: 4, iSx: 13, iSy: 3, iSz: 8, vX: 4, vR: 7.5, vH: 16, bx: -1.5, br: -.25, iC: '#2f6a3c', vC: '#463b38', sea: '#25678f', skT: '#e8899a', skH: '#f9d8d0' },
+    ambon:   { iX: -6, iSx: 17, iSy: 5.8, iSz: 8, vX: 13, vR: 2.8, vH: 4.6, bx: 5.5, br: .45, iC: '#357a3a', vC: '#3e6a3a', sea: '#1f9a96', skT: '#86c0e4', skH: '#e4f2f4' },
+    kei:     { iX: 0, iSx: 22, iSy: 1.7, iSz: 5, vX: 0, vR: .5, vH: .02, bx: -4, br: -.55, iC: '#e6d6a8', vC: '#e6d6a8', sea: '#3ec0bc', skT: '#f4d278', skH: '#fdf1c8' }
+  };
+  const NUM = ['iX', 'iSx', 'iSy', 'iSz', 'vX', 'vR', 'vH', 'bx', 'br'], COL = ['iC', 'vC', 'sea', 'skT', 'skH'];
+  const mk = k => { const o = {}; NUM.forEach(n => o[n] = CFG[k][n]); COL.forEach(n => o[n] = C(CFG[k][n])); return o; };
+  const cur = mk(st.tab); let tgt = mk(st.tab);
+  const cT = new THREE.Color(), NIGHT = C('#0b1226');
+  const dk = (c, f) => cT.copy(c).multiplyScalar(f).lerp(NIGHT, .45);
+
+  function applyCur(){
+    const dark = isDark();
+    isl.position.x = cur.iX; isl.scale.set(cur.iSx, cur.iSy, cur.iSz); islM.color.copy(cur.iC).multiplyScalar(dark ? .5 : 1);
+    vol.position.x = cur.vX; vol.scale.set(cur.vR, Math.max(cur.vH, .02), cur.vR); vol.position.y = -1.2 + cur.vH / 2; volM.color.copy(cur.vC).multiplyScalar(dark ? .55 : 1);
+    sea.material.color.copy(cur.sea).multiplyScalar(dark ? .32 : 1);
+    boat.position.set(cur.bx, -.85, -11); boat.rotation.y = cur.br;
+    const t = dark ? dk(cur.skT, .12) : cur.skT, hz = dark ? dk(cur.skH, .3) : cur.skH;
+    skyX.clearRect(0, 0, 2, 256); const gr = skyX.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#' + t.getHexString()); gr.addColorStop(.7, '#' + hz.getHexString()); gr.addColorStop(1, '#' + hz.getHexString()); skyX.fillStyle = gr; skyX.fillRect(0, 0, 2, 256); skyT.needsUpdate = true;
+    scene.fog.color.copy(hz);
+  }
+  const settle = (dt, instant) => {
+    let moving = false; const k = instant ? 1 : Math.min(1, dt * 3.2);
+    NUM.forEach(n => { const d = tgt[n] - cur[n]; if (Math.abs(d) > 1e-3) { cur[n] += d * k; moving = true; } else cur[n] = tgt[n]; });
+    COL.forEach(n => { if (Math.abs(cur[n].r - tgt[n].r) + Math.abs(cur[n].g - tgt[n].g) + Math.abs(cur[n].b - tgt[n].b) > 2e-3) { cur[n].lerp(tgt[n], k); moving = true; } else cur[n].copy(tgt[n]); });
+    if (moving || instant) applyCur();
+    return moving;
+  };
+
+  /* warna rempah mengikuti jenis dan pengeringan */
+  const cA = new THREE.Color(), cB = new THREE.Color(), cV = new THREE.Color();
+  function paintSpice(){
+    const kind = st.spice, T = TYPES[kind], im = meshes[kind], d = st.dry / 100;
+    for (const [k, m] of Object.entries(meshes)) m.visible = k === kind;
+    cA.set(FRESH[kind]); cB.set(DRYC[kind]);
+    for (let i = 0; i < T.jit.length; i++) {
+      const t = clamp((d - T.jit[i] * .22) / .78, 0, 1), j = .86 + .28 * ((i * 7919) % 100) / 100;
+      cV.copy(cA).lerp(cB, t).multiplyScalar(j); im.setColorAt(i, cV);
+    }
+    im.instanceColor.needsUpdate = true; im.scale.y = 1 - .2 * d;
+    topM.color.copy(cA).lerp(cB, d); tarpM.color.set(TARP[kind]); flag.material.color.set(FLAG[kind]);
+    /* nampan jemur: bintik rempah di atas dasar */
+    const base = cA.clone().lerp(cB, d); trX.fillStyle = '#' + base.clone().multiplyScalar(.8).getHexString(); trX.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 520; i++) {
+      const t = clamp((d - T.jit[i % T.jit.length] * .22) / .78, 0, 1); cV.copy(cA).lerp(cB, t).multiplyScalar(.85 + rnd() * .3);
+      trX.fillStyle = '#' + cV.getHexString(); const x = rnd() * 256, y = rnd() * 128;
+      trX.save(); trX.translate(x, y); trX.rotate(rnd() * 3.14); trX.beginPath();
+      if (kind === 'manis') trX.rect(-9, -2, 18, 4); else if (kind === 'cengkih') trX.rect(-5, -1.2, 10, 2.4); else trX.ellipse(0, 0, kind === 'pala' ? 5 : 2.6, kind === 'pala' ? 3.6 : 2.6, 0, 0, 7);
+      trX.fill(); trX.restore();
+    }
+    trT.needsUpdate = true;
+  }
+  let fogN = 30, fogF = 110;
+  function retheme(){
+    const dark = isDark();
+    hemi.color.set(dark ? 0x8fa0d0 : 0xffffff); hemi.groundColor.set(dark ? 0x201810 : 0x6b5a34); hemi.intensity = dark ? .55 : 1.05;
+    sun.color.set(dark ? 0xaebcf0 : 0xfff0d8); sun.intensity = dark ? .9 : 2.2;
+    deckM.color.set(dark ? 0xaaa6b8 : 0xffffff);
+    lampL.forEach(L => { L.intensity = dark ? 70 : 0; });
+    lampM.color.set(dark ? 0xffd890 : 0xcdb98a);
+    doorM.color.set(dark ? 0xd9944a : 0x2a1a10);
+    orbM.color.set(dark ? 0xdfe6ff : 0xfff0c0); orb.scale.setScalar(dark ? .8 : 1.2);
+    sailM.color.set(dark ? 0xb8ad98 : 0xe8d6b0);
+    applyCur();
+  }
+  function retexture(){
+    const tab = st.tab; tgt = mk(tab);
+    paintSpice(); if (rmq.matches) settle(0, true); request();
+  }
+
+  /* kamera: lima titik, mengikuti seksi di layar; W = lebar dunia yang harus muat di layar sempit */
+  const V = (x, y, z) => new THREE.Vector3(x, y, z);
+  const KEYS = [
+    { p: V(3, 4.6, 15.5), t: V(0, .9, 1.5), W: 10 },
+    { p: V(-3.5, 3, 4.5), t: V(1.5, .8, -12), W: 14 },
+    { p: V(0, 2.4, 8.2), t: V(.1, .7, 3), W: 8.5 },
+    { p: V(-1, 3.8, 6.5), t: V(-4.8, .9, 0), W: 9 },
+    { p: V(1, 7, 17), t: V(0, .3, -2), W: 22 }
+  ];
+  const SECS = ['#top', '#asal', '#katalog', '#gudang', '#pesan'].map(s => $(s));
+  let anchors = [], prog = 0, shown = 0, aspect = 1, w0 = 1, h0 = 1;
+  const measure = () => { anchors = SECS.map(s => s.offsetTop + s.offsetHeight / 2); };
+  function readProg(){
+    const y = scrollY + innerHeight * .5; let f = 0;
+    if (y >= anchors[anchors.length - 1]) f = SECS.length - 1;
+    else for (let i = 0; i < anchors.length - 1; i++) if (y < anchors[i + 1]) { f = i + clamp((y - anchors[i]) / (anchors[i + 1] - anchors[i]), 0, 1); break; }
+    prog = Math.max(0, f);
+  }
+
+  let raf = 0, last = 0;
+  const tVec = new THREE.Vector3(), pVec = new THREE.Vector3();
+  function frame(now){
+    const still = rmq.matches, time = now / 1000, dt = last ? Math.min((now - last) / 1000, .1) : .016; last = now;
+    settle(dt, still);
+    shown += (prog - shown) * (still ? 1 : Math.min(1, dt * 4)); if (Math.abs(prog - shown) < 1e-3) shown = prog;
+    const i = Math.min(KEYS.length - 2, Math.floor(shown)), k = smooth(0, 1, shown - i), A = KEYS[i], B = KEYS[i + 1];
+    tVec.copy(A.t).lerp(B.t, k); pVec.copy(A.p).lerp(B.p, k);
+    const Wk = A.W + (B.W - A.W) * k, tanH = Math.tan(cam.fov * Math.PI / 360), dist = pVec.distanceTo(tVec), fit = clamp(Wk / (2 * tanH * aspect * dist), 1, 3.2);
+    pVec.sub(tVec).multiplyScalar(fit).add(tVec);
+    scene.fog.near = 30 * fit; scene.fog.far = 110 * fit;
+    if (!still) { pVec.x += Math.sin(time * .25) * .25; boat.position.y = -.85 + Math.sin(time * 1.1) * .08; boat.rotation.z = Math.sin(time * .9) * .035; flag.rotation.y = Math.sin(time * 3) * .3; }
+    else { boat.rotation.z = 0; flag.rotation.y = 0; }
+    cam.position.copy(pVec); cam.lookAt(tVec);
+    const hero = 1 - smooth(0, .9, shown);
+    if (aspect > 1.15) cam.setViewOffset(w0, h0, -w0 * .17 * (.3 + .7 * hero), 0, w0, h0);
+    else cam.setViewOffset(w0, h0, 0, h0 * .17 * hero, w0, h0);
+    renderer.render(scene, cam);
+    raf = (!still && !document.hidden) ? requestAnimationFrame(frame) : 0; if (!raf) last = 0;
+  }
+  function request(){ if (!raf) raf = requestAnimationFrame(frame); }
+  function resize(){
+    const w = Math.max(1, canvas.clientWidth), h = Math.max(1, canvas.clientHeight);
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2)); renderer.setSize(w, h, false);
+    w0 = w; h0 = h; aspect = w / h; cam.aspect = aspect; cam.updateProjectionMatrix(); measure(); readProg(); request();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  new ResizeObserver(() => { measure(); readProg(); request(); }).observe(document.body);
+  addEventListener('scroll', () => { readProg(); request(); }, { passive: true });
+  document.addEventListener('visibilitychange', request);
+  rmq.addEventListener('change', request);
+  R.bus.addEventListener('rempah', retexture);
+  new MutationObserver(() => { retheme(); const mt = $('meta[name=theme-color]'); if (mt) mt.content = isDark() ? '#17110d' : '#f5ede0'; request(); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  paintSpice(); settle(0, true); retheme(); resize(); shown = prog;
+  canvas.classList.add('ready');
+
+  /* alat ukur: render sinkron (tanpa peluruhan), salin ke kanvas kecil, bandingkan dua tangkapan */
+  R.render = () => { cancelAnimationFrame(raf); raf = 0; shown = prog; tgt = mk(st.tab); settle(0, true); frame(performance.now()); };
+  const sc2 = document.createElement('canvas'); sc2.width = 192; sc2.height = 120; const sx = sc2.getContext('2d', { willReadFrequently: true });
+  R.snap = () => { R.render(); sx.drawImage(canvas, 0, 0, 192, 120); return sx.getImageData(0, 0, 192, 120).data.slice(); };
+  R.diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i += 4) if (Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]) > 30) n++; return +(n / (a.length / 4) * 100).toFixed(1); };
+} catch (e) { console.warn('Adegan 3D gagal', e); document.body.classList.add('no-webgl'); }
+</script>
+</body>
+</html>
