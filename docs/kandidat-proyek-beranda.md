@@ -35,3 +35,13 @@ Tidak menjawab (curl status 000, batas 15 dtk): `https://arung-parfumary.pages.d
 Tanpa URL produksi yang ditemukan: AI Lokal, Dairy Meruno, Jurnalism, Parfumary, Replika Nadi Isometrik, Web 3D, Video Exhibition PDFV, Web Perpusdig FV (situs resmi `perpusdig-fv.um.ac.id` milik instansi), IDX Statistik, ARPUS Magetan (prototipe), Slims 9 (perangkat pihak lain).
 
 Langkah sesudah Johan mencentang: spek `docs/spek-revamp-beranda.md` ("Pelajaran yang dipakai", aturan 29) + galeri 8–10 acuan portofolio bersumber (re-imagine, aturan 07) ditunjukkan sebelum kode; tangkapan layar tiap proyek diambil dari produksi (halaman publik/masuk saja, tanpa data nyata).
+
+## Acuan terpilih (5 Des 2026)
+
+Johan: "pakai acuan rekomendasimu". Kanvas: https://claude.ai/artifact/DmfNqcaGZGaAmH4W7pCE7Y
+
+- 5 Brittany Chiang (https://brittanychiang.com): split lengket, kolom kiri tetap (nama, peran, menu, kontak), kanan bergulir; telepon satu kolom.
+- 9 Grégory Lallé (https://gregorylalle.com): grid tangkapan layar proyek bernomor.
+- 3 Andy Clarke (https://stuffandnonsense.co.uk): satu baris masalah → hasil per proyek.
+- Dasar `#karya`: grid kartu papan "Proyek dipajang" (gambar, nama, tautan, label syarat). Design system JIA (Inter, aksen #2f5596) sudah terpasang di kanvas; beranda sekarang punya gaya sendiri, keputusan memakai token JIA di beranda masuk spek.
+- Tidak dipakai: Bruno Simon, Rauno (berat interaksi, tujuan beranda memajang proyek).
