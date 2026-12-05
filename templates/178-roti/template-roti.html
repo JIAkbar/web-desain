@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roti Fajar · Roti Biang dan Pre-order Toko Roti Lingkungan (contoh)</title>
+<meta name="description" content="Roti Fajar: contoh halaman toko roti lingkungan fiktif. Pilih tahap adonan, panas oven, dan jumlah roti; adonan naik dan kulit roti menggelap lewat Web Animations API. Semua nama, harga, dan jadwal fiktif.">
+<meta name="theme-color" content="#fbf3e4">
+<!-- Libraries: Evergreen evergreen-ui 7.1.9 (MIT, Segment) di atas React 18.3.1 (MIT) via esm.sh, tanpa build · htm 3.1.1 (Apache-2.0) · animasi: Web Animations API bawaan peramban, tanpa pustaka animasi · fon Fraunces + Figtree (SIL OFL 1.1) -->
+<!-- Evergreen 7.1.9 menyatakan peerDependencies React 16-18. Dicoba React 19.2.9: esm.sh membalas 500 untuk evergreen-ui, jadi dipakai React 18.3.1 (satu salinan: react-dom dan evergreen dipasang external). -->
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@18.3.1",
+  "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+  "react-dom": "https://esm.sh/react-dom@18.3.1?deps=react@18.3.1",
+  "react-dom/client": "https://esm.sh/react-dom@18.3.1/client?deps=react@18.3.1",
+  "https://esm.sh/react-dom?external=react&target=es2022": "https://esm.sh/react-dom@18.3.1?deps=react@18.3.1"
+} }
+</script>
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..800&family=Figtree:wght@400..700&display=swap" rel="stylesheet">
+<script>
+  /* Tema terang bawaan; gelap hanya bila tersimpan. Tidak mengikuti prefers-color-scheme. */
+  (function(){var t;try{t=localStorage.getItem('roti-theme')}catch(e){}
+  var c=document.documentElement.classList;c.remove('light','dark');c.add(t==='dark'?'dark':'light');})();
+</script>
+<style>
+  :root{--font:'Figtree',system-ui,'Segoe UI',Roboto,Arial,sans-serif;--disp:'Fraunces',Georgia,serif;
+    --bg:#fbf3e4;--ink:#2a1b0d;--mut:#6f5a42;--panel:#f3e6cf;--line:#e0d3bf;--acc:#a24f0b;--head:#fbf3e4}
+  html.dark{--bg:#15100b;--ink:#f7ead6;--mut:#bba78a;--panel:#1f1710;--line:#3c3023;--acc:#eaa24f;--head:#15100b;color-scheme:dark}
+  html.light{color-scheme:light}
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-y:scroll;scrollbar-width:thin;scrollbar-color:#a24f0b transparent}
+  html::-webkit-scrollbar,body ::-webkit-scrollbar{width:4px;height:4px;background:transparent}
+  html::-webkit-scrollbar-thumb,body ::-webkit-scrollbar-thumb{background:#a24f0b;border-radius:4px}
+  html.dark{scrollbar-color:#eaa24f transparent}
+  html.dark::-webkit-scrollbar-thumb,html.dark body ::-webkit-scrollbar-thumb{background:#eaa24f}
+  body{margin:0;font-family:var(--font);line-height:1.6;overflow-x:clip;-webkit-font-smoothing:antialiased;background:var(--bg);color:var(--ink)}
+  code,kbd,pre,samp,button,input,select,textarea{font-family:inherit}
+  .num,table,[role=row]{font-variant-numeric:tabular-nums}
+  button,[role=tab]{white-space:nowrap}
+  :focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+  .skip{position:absolute;left:-999px;top:8px;z-index:400;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px}
+  .skip:focus{left:12px}
+  .boot{display:grid;place-items:center;min-height:100svh;padding:24px;text-align:center;color:var(--mut)}
+  .wrap{width:min(1240px,100% - 32px);margin-inline:auto}
+  .hd{position:sticky;top:0;z-index:15;height:56px;background:var(--head);border-bottom:1px solid var(--line)}
+  .hd .wrap{height:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .hd-r{display:flex;align-items:center;gap:6px;min-width:0}
+  .brand{display:flex;align-items:center;gap:9px;color:inherit;text-decoration:none;font-family:var(--disp);font-weight:700;font-size:1.35rem;white-space:nowrap}
+  .brand svg{width:30px;height:30px;flex:0 0 auto}
+  .nav{display:none;gap:18px;align-items:center}
+  @media (min-width:900px){.nav{display:flex}.navm{display:none!important}}
+  .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,3vw,48px);align-items:start;padding-top:20px}
+  .stage-col{position:sticky;top:56px;height:calc(100vh - 56px);height:calc(100svh - 56px);display:flex;flex-direction:column;justify-content:center;gap:12px;min-width:0;padding-bottom:14px}
+  .stage-sticky{min-width:0;display:grid;gap:10px}
+  .stage-box{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:10px;display:grid;place-items:center;min-width:0}
+  .stage-box svg{display:block;width:min(100%,calc((100svh - 56px - 250px) * 1.4545));height:auto}
+  .oven-ctl{display:grid;gap:12px;min-width:0}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;min-width:0}
+  .lbl{font-size:.74rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--mut)}
+  .content{min-width:0;display:grid;gap:clamp(36px,6vw,72px);padding-bottom:40px}
+  .sec{scroll-margin-top:72px;min-width:0}
+  .stack{display:grid;gap:14px;min-width:0}
+  .hero{display:grid;gap:16px;padding-top:clamp(8px,4vw,40px)}
+  .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+  .form{display:grid;gap:16px;max-width:520px}
+  .twin{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  .nw{white-space:nowrap}
+  .hide-s{display:flex}
+  .foot{border-top:1px solid var(--line);padding:26px 0 34px}
+  @media (max-width:899px){
+    .split{display:block;padding-top:0}
+    .stage-col{display:contents}
+    .stage-sticky{position:sticky;top:56px;z-index:12;background:var(--bg);padding:8px 0 6px;margin-inline:-16px;padding-inline:16px;border-bottom:1px solid var(--line)}
+    .stage-box{padding:6px;border-radius:16px}
+    .stage-box svg{width:min(100%,calc(30svh * 1.4545))}
+    .oven-ctl{padding:18px 0 0}
+    .content{padding-top:30px}
+  }
+  @media (max-width:899px) and (max-height:640px){.stage-sticky{position:static}}
+  @media (max-width:640px){.cards{grid-template-columns:1fr}.twin{grid-template-columns:1fr}}
+  @media (max-width:420px){.lbl-s{display:none}.hd-r{gap:2px}}
+  @media (max-width:520px){.hide-s{display:none!important}.brand span{font-size:1.2rem}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+  /* Evergreen SideSheet menulis background "white" langsung (bukan token tema), jadi tema gelap ditimpa di wadahnya. */
+  html.dark [aria-label="Pesanan saya"]{background:#231a12!important}
+</style>
+</head>
+<body>
+<a class="skip" href="#isi">Lewati ke isi</a>
+<div id="root"><p class="boot">Memuat Roti Fajar...</p></div>
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s);
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+const root = document.documentElement;
+
+/* ---------- React + Evergreen (ESM dari esm.sh, versi dipin, satu salinan React) ---------- */
+let R, RD, E, htmM;
+try {
+  [R, RD, E, htmM] = await Promise.all([
+    import('react'),
+    import('react-dom/client'),
+    import('https://esm.sh/evergreen-ui@7.1.9?bundle&external=react,react-dom'),
+    import('https://esm.sh/htm@3.1.1')
+  ]);
+} catch (e) {
+  console.warn('Evergreen gagal dimuat', e);
+  $('#root').innerHTML = '<p class="boot">Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>';
+  throw e;
+}
+const h = R.createElement, html = (htmM.default || htmM).bind(h);
+const { useState, useEffect, useRef, useMemo } = R;
+const { ThemeProvider, defaultTheme, mergeTheme, Pane, Heading, Paragraph, Text, Strong, Link, Button, IconButton, Group, Tablist, Tab, Switch,
+  Pill, Badge, Avatar, Table, Pagination, SideSheet, toaster, Tooltip, SelectMenu, Combobox, TextInputField, SearchInput, Checkbox, RadioGroup,
+  Alert, InlineAlert, Popover, Menu, Position,
+  FlameIcon, TimeIcon, ShoppingCartIcon, ContrastIcon, TickCircleIcon, PlusIcon, MinusIcon, MapMarkerIcon, PhoneIcon, MenuIcon, CrossIcon,
+  InfoSignIcon, CalendarIcon, ChevronDownIcon, ArrowRightIcon, HeartIcon, ShopIcon } = E;
+
+/* ---------- Tema Evergreen: terang dan gelap lewat mergeTheme (Evergreen tidak punya tema gelap bawaan) ---------- */
+const UI = "'Figtree', system-ui, 'Segoe UI', Roboto, Arial, sans-serif", DISP = "'Fraunces', Georgia, serif";
+const fonts = { fontFamilies: { display: DISP, ui: UI, mono: UI }, fontSizes: ['11px', '13px', '15px', '17px', '19px', '22px', '26px', '34px'], lineHeights: ['16px', '20px', '22px', '25px', '28px', '32px', '40px'] };
+const intents = (bg, bd, tx) => ({ background: bg, border: bd, text: tx, icon: bd });
+const THEME_LIGHT = mergeTheme(defaultTheme, {
+  ...fonts,
+  colors: {
+    gray900: '#2a1b0d', gray800: '#5a4630', gray700: '#6f5a42', gray600: '#74604a', gray500: '#cdbda6', gray400: '#e0d3bf', gray300: '#ebe0cd',
+    gray200: '#f2e9d8', gray100: '#f7efe0', gray90: '#f8f1e3', gray75: '#fbf6ea', gray50: '#fdf9f0', white: '#fffdf8',
+    blue900: '#2b1505', blue800: '#4a2409', blue700: '#6e3509', blue600: '#8a4308', blue500: '#a24f0b', blue400: '#8a4308', blue300: '#dba064',
+    blue200: '#ebc79a', blue100: '#f6e1c4', blue50: '#faeedb', blue25: '#fcf5ea',
+    muted: '#6f5a42', default: '#5a4630', dark: '#2a1b0d', selected: '#a24f0b', tint1: '#fdf9f0', tint2: '#fbf6ea', blueTint: '#fcf5ea',
+    overlay: 'rgba(42,27,13,.55)',
+    border: { default: '#e0d3bf', muted: '#ebe0cd' },
+    icon: { default: '#6f5a42', muted: '#8f7a62', disabled: '#cdbda6', selected: '#a24f0b' },
+    text: { danger: '#a73636', success: '#317159', info: '#a24f0b' }
+  },
+  fills: { orange: { color: '#6b4208', backgroundColor: '#fbe6cf' }, blue: { color: '#6e3509', backgroundColor: '#f6e1c4' }, neutral: { color: '#5a4630', backgroundColor: '#f2e9d8' } },
+  intents: { info: intents('#fcf5ea', '#a24f0b', '#8a4308') },
+  shadows: { focusRing: '0 0 0 3px rgba(162,79,11,.38)' }
+});
+const THEME_DARK = mergeTheme(defaultTheme, {
+  ...fonts,
+  colors: {
+    gray900: '#f7ead6', gray800: '#dccbb0', gray700: '#bba78a', gray600: '#aa9779', gray500: '#5d4b38', gray400: '#4a3b2b', gray300: '#3c3023',
+    gray200: '#32281d', gray100: '#2b2218', gray90: '#281f16', gray75: '#251d14', gray50: '#211a12', white: '#231a12',
+    blue900: '#fdeccd', blue800: '#fadba8', blue700: '#f7c987', blue600: '#f3b667', blue500: '#eaa24f', blue400: '#c98630', blue300: '#9b6523',
+    blue200: '#6b4519', blue100: '#4a3015', blue50: '#3a2711', blue25: '#2f2010',
+    green900: '#d9f5e8', green800: '#b5ead2', green700: '#8fe0bd', green600: '#6fd0a8', green500: '#52bd95', green200: '#21553f', green100: '#1d3a2d', green25: '#15281f',
+    red700: '#f9c4c4', red600: '#f5a3a3', red500: '#ee7a7a', red300: '#a34444', red100: '#4a2020', red25: '#2e1818',
+    orange700: '#ffcf7a', orange500: '#ffb020', orange100: '#4a3513', orange25: '#2f2410',
+    muted: '#bba78a', default: '#dccbb0', dark: '#f7ead6', selected: '#eaa24f', tint1: '#211a12', tint2: '#251d14', blueTint: '#2f2010',
+    greenTint: '#15281f', orangeTint: '#2f2410', redTint: '#2e1818',
+    overlay: 'rgba(8,5,2,.72)',
+    border: { default: '#3c3023', muted: '#32281d' },
+    icon: { default: '#bba78a', muted: '#9a8669', disabled: '#5d4b38', selected: '#eaa24f' },
+    text: { danger: '#f5a3a3', success: '#8fe0bd', info: '#eaa24f' }
+  },
+  fills: {
+    blue: { color: '#fadba8', backgroundColor: '#4a3015' }, neutral: { color: '#dccbb0', backgroundColor: '#32281d' },
+    green: { color: '#8fe0bd', backgroundColor: '#1d3a2d' }, red: { color: '#f5a3a3', backgroundColor: '#4a2020' },
+    orange: { color: '#ffcf7a', backgroundColor: '#4a3513' }, yellow: { color: '#ffd98a', backgroundColor: '#4a3a13' },
+    teal: { color: '#8fe0e0', backgroundColor: '#14383a' }, purple: { color: '#cfc6f5', backgroundColor: '#352f5a' }
+  },
+  intents: {
+    info: intents('#2f2010', '#eaa24f', '#f3b667'), success: intents('#15281f', '#52bd95', '#8fe0bd'),
+    warning: intents('#2f2410', '#ffb020', '#ffcf7a'), danger: intents('#2e1818', '#ee7a7a', '#f5a3a3')
+  },
+  shadows: { focusRing: '0 0 0 3px rgba(234,162,79,.45)' },
+  /* Evergreen menulis 'white' sebagai teks literal di beberapa komponen (bukan token), jadi tema gelap menimpanya per komponen. */
+  components: {
+    Button: { appearances: {
+      default: { backgroundColor: '#2b2218', border: '1px solid #4a3b2b', color: '#dccbb0', selectors: { _disabled: { color: '#6b5a44', borderColor: '#3c3023' }, _hover: { border: '1px solid #6b5a44', backgroundColor: '#32281d' }, _active: { backgroundColor: '#3c3023' } } },
+      primary: { backgroundColor: '#eaa24f', border: '1px solid transparent', color: '#231a12', selectors: { _disabled: { opacity: .5, cursor: 'not-allowed' }, _hover: { backgroundColor: '#f3b667' }, _active: { backgroundColor: '#f7c987' } } }
+    } },
+    Input: { appearances: { default: { backgroundColor: '#2b2218' } } },
+    Select: { appearances: { default: { backgroundColor: '#2b2218' } } },
+    MenuItem: { appearances: { default: { backgroundColor: '#231a12' } } },
+    Option: { baseStyle: { backgroundColor: '#231a12' } },
+    Checkbox: { appearances: { default: { selectors: { _base: { color: '#2b2218', background: '#2b2218' }, _checked: { color: '#231a12' }, _checkedHover: { color: '#231a12' } } } } },
+    Radio: { appearances: { default: { selectors: { _base: { color: '#2b2218', background: '#2b2218' }, _checked: { color: '#231a12' }, _checkedHover: { color: '#231a12' } } } } },
+    TableRow: { appearances: { default: { backgroundColor: 'transparent', selectors: { _hover: { backgroundColor: '#2b2218' }, _focus: { backgroundColor: '#32281d' }, _active: { backgroundColor: '#3c3023' }, _current: { backgroundColor: '#3a2711' } } } } }
+  }
+});
+
+/* ---------- Adegan oven: SVG + Web Animations API (tanpa pustaka animasi) ---------- */
+const mix = (a, b, t) => { const p = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)); const A = p(a), B = p(b);
+  return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const ST = [
+  { name: 'Adonan',   sx: .72, sy: .52, glow: 0,   flame: 0,   score: 0 },
+  { name: 'Naik',     sx: 1,   sy: 1,   glow: 0,   flame: 0,   score: .25 },
+  { name: 'Oven',     sx: 1.08, sy: 1.18, glow: .95, flame: 1,  score: 1 },
+  { name: 'Matang',   sx: 1.05, sy: 1.12, glow: .4,  flame: .35, score: 1 }
+];
+const DOUGH = ['#f1e0bb', '#f3dba9'];
+const CRUST = { 2: ['#e9bd78', '#d9944a', '#b8662a'], 3: ['#d9a257', '#ad6425', '#7c3a13'] };
+const HEAT = [
+  { t: 160, g0: '#ffd98a', g1: '#ffb347', flame: .65, needle: -52 },
+  { t: 200, g0: '#ffb04a', g1: '#ff7a1f', flame: 1,   needle: 0 },
+  { t: 240, g0: '#ff7a3a', g1: '#e02f12', flame: 1.45, needle: 52 }
+];
+const SLOTS = [[190, 205], [450, 205], [320, 330], [190, 330], [450, 330], [320, 205]];
+const EASE = 'cubic-bezier(.3,.7,.2,1)';
+
+function createStage(host) {
+  const rise = 'transform-box:fill-box;transform-origin:50% 100%';
+  host.innerHTML = `<svg viewBox="0 0 640 440" role="img" aria-label="Oven roti dengan loyang berisi adonan yang naik dan menggelap">
+  <defs><radialGradient id="rgl" cx="50%" cy="100%" r="90%"><stop id="rs0" offset="0" style="stop-color:#ffb04a"/><stop id="rs1" offset="1" style="stop-color:#ff7a1f;stop-opacity:0"/></radialGradient></defs>
+  <ellipse cx="320" cy="424" rx="270" ry="10" fill="#000" opacity=".22"/>
+  <rect x="24" y="30" width="592" height="384" rx="42" fill="#3e2917" stroke="#24160a" stroke-width="4"/>
+  <rect x="24" y="30" width="592" height="40" rx="40" fill="#4c3320"/>
+  <circle cx="560" cy="50" r="17" fill="#1b100a" stroke="#c9a46a" stroke-width="3"/>
+  <line id="rneedle" x1="0" y1="0" x2="0" y2="-13" transform="translate(560 51)" stroke="#ff8a4a" stroke-width="3" stroke-linecap="round" style="${rise}"/>
+  <circle cx="560" cy="51" r="3" fill="#c9a46a"/>
+  <rect x="74" y="42" width="130" height="16" rx="8" fill="#2b1a0d"/><rect x="82" y="46" width="42" height="8" rx="4" fill="#c9a46a" opacity=".7"/>
+  <rect x="58" y="74" width="524" height="298" rx="28" fill="#1b100a" stroke="#6b4a2a" stroke-width="5"/>
+  <g id="rpulse"><rect id="rglow" x="63" y="79" width="514" height="288" rx="24" fill="url(#rgl)" opacity="0"/></g>
+  <g id="rsteam" opacity="0" stroke="#fff3dc" stroke-width="5" stroke-linecap="round" fill="none">
+    <path class="w" d="M190 118 q-9 -15 0 -29 t0 -29" opacity=".5"/><path class="w" d="M320 112 q-9 -15 0 -29 t0 -29" opacity=".5"/><path class="w" d="M450 118 q-9 -15 0 -29 t0 -29" opacity=".5"/></g>
+  <rect x="90" y="206" width="460" height="9" rx="4" fill="#7a5a36"/><rect x="90" y="331" width="460" height="9" rx="4" fill="#7a5a36"/>
+  <g id="rloaves"></g>
+  <g id="rflames" style="${rise};opacity:0">${[0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => `<path class="f" d="M${112 + i * 52} 368 q-12 -14 0 -32 q4 12 14 14 q4 10 -14 18z" fill="${i % 2 ? '#ffb347' : '#ff7a1f'}" style="${rise}"/>`).join('')}</g>
+</svg>`;
+  const svg = host.firstElementChild, q = s => svg.querySelector(s);
+  const loavesG = q('#rloaves'), loaves = [];
+  SLOTS.forEach(([x, y]) => {
+    loavesG.insertAdjacentHTML('beforeend', `<g transform="translate(${x} ${y}) scale(1.12)" data-loaf>
+      <g class="pop" style="${rise};opacity:0;transform:scale(.4)"><ellipse cx="0" cy="3" rx="58" ry="6" fill="#000" opacity=".4"/><g class="rise" style="${rise};transform:scale(.72,.52)"><g class="breath" style="${rise}">
+        <path class="body" d="M-50 0 C-54 -52 -26 -78 0 -78 C26 -78 54 -52 50 0 Z" style="fill:#f1e0bb"/>
+        <ellipse cx="-18" cy="-46" rx="13" ry="22" transform="rotate(-18 -18 -46)" fill="#fff" opacity=".16"/>
+        <g class="score" fill="none" stroke="#f7e4b6" stroke-width="5" stroke-linecap="round" style="opacity:0"><path d="M-24 -62 Q-8 -40 -14 -14"/><path d="M2 -70 Q18 -44 10 -12"/></g>
+      </g></g></g></g>`);
+    const g = loavesG.lastElementChild;
+    loaves.push({ pop: g.querySelector('.pop'), rise: g.querySelector('.rise'), breath: g.querySelector('.breath'), body: g.querySelector('.body'), score: g.querySelector('.score') });
+  });
+  const o = { glow: q('#rglow'), s0: q('#rs0'), s1: q('#rs1'), flames: q('#rflames'), needle: q('#rneedle'), steam: q('#rsteam') };
+  let force = false;
+  const reduce = () => rmq.matches || force;
+
+  /* Satu animasi WAAPI per perubahan: dari nilai terhitung sekarang ke nilai tujuan; hemat gerak = loncat ke bingkai akhir. */
+  function go(el, to, dur = 1400, delay = 0) {
+    const cs = getComputedStyle(el), from = {};
+    for (const k in to) from[k] = cs[k];
+    const a = el.animate([from, to], { duration: dur, delay, easing: EASE, fill: 'both' });
+    const prev = el._a; el._a = a; if (prev) prev.cancel();
+    if (reduce()) a.currentTime = delay + dur;
+    a.finished.then(() => { if (el._a === a) { try { a.commitStyles(); } catch (e) {} a.cancel(); el._a = null; } }).catch(() => {});
+  }
+  /* Animasi latar (api, uap, napas adonan): bingkai pertama = pose diam, hemat gerak = berhenti di bingkai pertama. */
+  const amb = [];
+  function loop(el, frames, o2) {
+    const a = el.animate(frames, { iterations: Infinity, easing: 'ease-in-out', ...o2 });
+    amb.push(a); if (rmq.matches) { a.pause(); a.currentTime = 0; } return a;
+  }
+  rmq.addEventListener('change', () => amb.forEach(a => { if (rmq.matches) { a.pause(); a.currentTime = 0; } else a.play(); }));
+  svg.querySelectorAll('.f').forEach((f, i) => loop(f, [{ transform: 'scale(1,1)' }, { transform: 'scale(.86,1.22)' }, { transform: 'scale(1,1)' }], { duration: 700 + (i % 4) * 130, delay: i * 90 }));
+  svg.querySelectorAll('.w').forEach((w, i) => loop(w, [{ transform: 'translateY(0)', opacity: .5 }, { transform: 'translateY(-16px)', opacity: 0 }], { duration: 2600, delay: i * 700, easing: 'ease-out' }));
+  loop(q('#rpulse'), [{ opacity: 1 }, { opacity: .86 }, { opacity: 1 }], { duration: 1800 });
+  loaves.forEach((L, i) => loop(L.breath, [{ transform: 'scale(1,1)' }, { transform: 'scale(1.015,1.03)' }, { transform: 'scale(1,1)' }], { duration: 3200, delay: i * 300 }));
+
+  function apply(s, instant) {
+    force = !!instant;
+    const st = ST[s.stage], hp = HEAT[s.heat];
+    const base = s.stage < 2 ? DOUGH[s.stage] : CRUST[s.stage][s.heat];
+    const fill = mix(base, '#4b2f16', s.tone * .5);
+    loaves.forEach((L, i) => {
+      const on = i < s.count, d = i * 70;
+      go(L.pop, { opacity: on ? 1 : 0, transform: `scale(${on ? 1 : .4})` }, on ? 700 : 350, on ? d : 0);
+      go(L.rise, { transform: `scale(${st.sx},${st.sy})` }, 1500, d);
+      go(L.body, { fill }, 1500, d);
+      go(L.score, { opacity: st.score }, 1200, d);
+    });
+    go(o.glow, { opacity: st.glow }, 1300);
+    go(o.s0, { stopColor: hp.g0 }, 900); go(o.s1, { stopColor: hp.g1 }, 900);
+    go(o.flames, { opacity: st.flame, transform: `scaleY(${hp.flame})` }, 1000);
+    go(o.needle, { transform: `rotate(${hp.needle}deg)` }, 900);
+    go(o.steam, { opacity: s.steam && s.stage >= 2 ? 1 : 0 }, 700);
+    force = false;
+  }
+  return { apply, svg };
+}
+
+/* ---------- Data fiktif ---------- */
+const ROTI = [
+  { value: 'biang', label: 'Roti biang pedesaan', tone: .1, harga: 'Rp38.000' },
+  { value: 'gandum', label: 'Roti gandum utuh', tone: .45, harga: 'Rp34.000' },
+  { value: 'rye', label: 'Roti rye biji labu', tone: .8, harga: 'Rp42.000' },
+  { value: 'baguette', label: 'Baguette fajar', tone: 0, harga: 'Rp22.000' },
+  { value: 'brioche', label: 'Brioche mentega', tone: 0, harga: 'Rp36.000' },
+  { value: 'cokelat', label: 'Roti manis cokelat', tone: .6, harga: 'Rp18.000' },
+  { value: 'sobek', label: 'Roti sobek susu', tone: .05, harga: 'Rp24.000' },
+  { value: 'tawar', label: 'Roti tawar kupas', tone: 0, harga: 'Rp20.000' }
+];
+const JADWAL = [
+  { jam: '04.30', roti: 'Roti biang pedesaan', n: 6, tone: .1, st: 'Selesai' },
+  { jam: '05.00', roti: 'Baguette fajar', n: 5, tone: 0, st: 'Selesai' },
+  { jam: '05.45', roti: 'Roti rye biji labu', n: 3, tone: .8, st: 'Selesai' },
+  { jam: '06.30', roti: 'Roti sobek susu', n: 6, tone: .05, st: 'Di oven' },
+  { jam: '07.15', roti: 'Roti gandum utuh', n: 4, tone: .45, st: 'Di oven' },
+  { jam: '08.30', roti: 'Brioche mentega', n: 4, tone: 0, st: 'Menunggu' },
+  { jam: '10.00', roti: 'Roti manis cokelat', n: 6, tone: .6, st: 'Menunggu' },
+  { jam: '11.30', roti: 'Roti tawar kupas', n: 5, tone: 0, st: 'Menunggu' },
+  { jam: '13.00', roti: 'Roti biang pedesaan', n: 6, tone: .1, st: 'Menunggu' },
+  { jam: '14.30', roti: 'Baguette fajar', n: 3, tone: 0, st: 'Menunggu' }
+];
+const JAM = ['05.30', '06.30', '07.30', '08.30', '10.00', '11.30', '13.00', '14.30', '16.00'];
+const STATUS = {
+  'Selesai': { color: 'green', Icon: TickCircleIcon }, 'Di oven': { color: 'orange', Icon: FlameIcon }, 'Menunggu': { color: 'neutral', Icon: TimeIcon }
+};
+const HEAT_LBL = ['Lembut', 'Sedang', 'Tinggi'];
+const PAGE = 4;
+
+/* ---------- Komponen ---------- */
+function Stage({ state }) {
+  const host = useRef(null), st = useRef(null), first = useRef(true);
+  useEffect(() => {
+    st.current = createStage(host.current);
+    st.current.apply({ stage: 0, heat: state.heat, count: 0, steam: false, tone: state.tone }, true);
+    window.__roti = { stage: st.current, anims: () => document.getAnimations().length };
+  }, []);
+  useEffect(() => {
+    if (!st.current) return;
+    const t = first.current ? setTimeout(() => { st.current.apply(state); window.__rotiIntro = true; }, 350) : 0;
+    if (!first.current) st.current.apply(state);
+    first.current = false;
+    return () => t && clearTimeout(t);
+  }, [state.stage, state.heat, state.count, state.steam, state.tone]);
+  return html`<div ref=${host} style=${{ width: '100%', display: 'grid', placeItems: 'center' }}></div>`;
+}
+
+/* Hemat gerak: animasi geser SideSheet dimatikan CSS, jadi lembar dipasang langsung di posisi akhir. */
+function noSlide(el) { const w = el && el.parentElement && el.parentElement.parentElement; if (w && rmq.matches) w.style.transform = 'none'; }
+
+function Logo() {
+  return html`<svg viewBox="0 0 32 32" aria-hidden="true"><ellipse cx="16" cy="25" rx="13" ry="3" fill="currentColor" opacity=".2"/><path d="M3 24 C2 11 9 5 16 5 C23 5 30 11 29 24 Z" fill="#d9944a" stroke="#7c3a13" stroke-width="1.5"/><path d="M10 12 Q13 17 11 22 M17 9 Q21 15 18 22" stroke="#f7e4b6" stroke-width="2" stroke-linecap="round" fill="none"/></svg>`;
+}
+
+function App() {
+  const [dark, setDark] = useState(root.classList.contains('dark'));
+  const [stage, setStage] = useState(2);
+  const [heat, setHeat] = useState(1);
+  const [count, setCount] = useState(4);
+  const [steam, setSteam] = useState(true);
+  const [tone, setTone] = useState(.1);
+  const [roti, setRoti] = useState('biang');
+  const [jam, setJam] = useState('06.30');
+  const [nama, setNama] = useState('');
+  const [salah, setSalah] = useState('');
+  const [iris, setIris] = useState(true);
+  const [cara, setCara] = useState('ambil');
+  const [orders, setOrders] = useState([]);
+  const [sheet, setSheet] = useState(false);
+  const [q, setQ] = useState('');
+  const [page, setPage] = useState(1);
+  const [pick, setPick] = useState('');
+
+  const theme = dark ? THEME_DARK : THEME_LIGHT;
+  const rotiObj = ROTI.find(r => r.value === roti);
+  const rows = JADWAL.filter(r => r.roti.toLowerCase().includes(q.trim().toLowerCase()));
+  const pages = Math.max(1, Math.ceil(rows.length / PAGE));
+  const view = rows.slice((page - 1) * PAGE, page * PAGE);
+  const state = useMemo(() => ({ stage, heat, count, steam, tone }), [stage, heat, count, steam, tone]);
+
+  const toggleTheme = () => {
+    const next = !dark;
+    const swap = () => { root.classList.toggle('dark', next); root.classList.toggle('light', !next); setDark(next); try { localStorage.setItem('roti-theme', next ? 'dark' : 'light'); } catch (e) {} };
+    if (document.startViewTransition && !rmq.matches) document.startViewTransition(swap); else swap();
+  };
+  const go = id => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: rmq.matches ? 'auto' : 'smooth', block: 'start' }); };
+  const kirim = () => {
+    if (!nama.trim()) { setSalah('Nama pemesan wajib diisi.'); return; }
+    setSalah('');
+    setOrders(o => [...o, { id: o.length + 1, nama: nama.trim(), roti: rotiObj.label, n: count, jam, cara, iris, harga: rotiObj.harga }]);
+    toaster.success('Pre-order dicatat', { description: `${rotiObj.label}, ${count} roti, ambil ${jam}.`, duration: 4 });
+    setSheet(true);
+  };
+  const pilihBaris = r => { setPick(r.jam); setCount(Math.min(6, r.n)); setTone(r.tone); const ro = ROTI.find(x => x.label === r.roti); if (ro) setRoti(ro.value); };
+
+  /* SelectMenu Evergreen tidak mengembalikan fokus ke tombolnya saat Esc: dipulihkan di sini. */
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape' && document.getElementById('btn-roti') && document.querySelector('[data-selectmenu-open]') === null) setTimeout(() => { if (document.activeElement === document.body && window.__lastTrigger) window.__lastTrigger.focus(); }, 450); };
+    const onDown = e => { const b = e.target.closest && e.target.closest('button'); if (b) window.__lastTrigger = b; };
+    document.addEventListener('keydown', onKey); document.addEventListener('click', onDown, true);
+    return () => { document.removeEventListener('keydown', onKey); document.removeEventListener('click', onDown, true); };
+  }, []);
+  /* Evergreen tidak punya API terjemahan: label aria bawaannya (Inggris) ditulis ulang ke Indonesia lewat MutationObserver. */
+  useEffect(() => {
+    const MAP = { 'Pagination': 'Navigasi halaman', 'Previous page': 'Halaman sebelumnya', 'Next page': 'Halaman berikutnya', 'open menu': 'Buka daftar jam', 'close menu': 'Tutup daftar jam', 'Close': 'Tutup' };
+    const fix = () => document.querySelectorAll('[aria-label]').forEach(e => { const v = e.getAttribute('aria-label'); const t = MAP[v] || (/^Page [0-9]+$/.test(v) ? v.replace('Page', 'Halaman') : null); if (t) e.setAttribute('aria-label', t); });
+    fix(); const mo = new MutationObserver(fix); mo.observe(document.body, { childList: true, subtree: true });
+    return () => mo.disconnect();
+  }, []);
+  useEffect(() => {
+    document.fonts.ready.then(() => requestAnimationFrame(() => {
+      if (!rmq.matches) document.querySelectorAll('[data-enter]').forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(16px)' }, { opacity: 1, transform: 'none' }], { duration: 650, delay: 120 + i * 90, easing: EASE, fill: 'backwards' }));
+      root.dataset.ready = '1';
+    }));
+  }, []);
+
+  const nav = [['jadwal', 'Jadwal'], ['biang', 'Roti biang'], ['preorder', 'Pre-order']];
+  const tabs = ST.map((s, i) => html`<${Tab} key=${s.name} isSelected=${stage === i} onSelect=${() => setStage(i)} aria-controls="stage" marginRight=${14} fontSize=${14}>${i + 1}. ${s.name}<//>`);
+
+  return html`<${ThemeProvider} value=${theme}>
+    <header class="hd"><div class="wrap">
+      <a class="brand" href="#isi" aria-label="Roti Fajar, ke awal halaman"><${Logo}/><span>Roti Fajar</span></a>
+      <nav class="nav" aria-label="Navigasi utama">${nav.map(([id, t]) => html`<${Link} key=${id} href=${'#' + id} color="default" size=${400} onClick=${e => { e.preventDefault(); go(id); }}>${t}<//>`)}</nav>
+      <div class="hd-r">
+        <${Tooltip} content=${dark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'}><${IconButton} icon=${ContrastIcon} appearance="minimal" aria-label=${dark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'} onClick=${toggleTheme}/><//>
+        <${Button} iconBefore=${ShoppingCartIcon} appearance="default" aria-label=${'Pesanan, ' + orders.length + ' tercatat'} onClick=${() => setSheet(true)}><span class="lbl-s">Pesanan</span> <${Pill} marginLeft=${6} color=${orders.length ? 'blue' : 'neutral'} isSolid=${orders.length > 0}>${orders.length}<//><//>
+        <${Popover} position=${Position.BOTTOM_RIGHT} content=${({ close }) => html`<${Menu}><${Menu.Group}>${nav.map(([id, t]) => html`<${Menu.Item} key=${id} onSelect=${() => { close(); go(id); }}>${t}<//>`)}<//><//>`}>
+          <${IconButton} className="navm" icon=${MenuIcon} appearance="minimal" aria-label="Buka menu navigasi"/><//>
+      </div>
+    </div></header>
+
+    <div class="wrap split" id="isi">
+      <aside class="stage-col" aria-label="Oven dan kendali">
+        <div class="stage-sticky">
+          <div class="stage-box" id="stage"><${Stage} state=${state}/></div>
+          <${Tablist} display="flex" flexWrap="nowrap" overflowX="auto" aria-label="Tahap roti">${tabs}<//>
+        </div>
+        <div class="oven-ctl">
+          <div class="row">
+            <div class="stack" style=${{ gap: '6px' }}><span class="lbl">Panas oven</span>
+              <${Group}>${HEAT.map((hp, i) => html`<${Button} key=${hp.t} aria-pressed=${heat === i} appearance=${heat === i ? 'primary' : 'default'} onClick=${() => setHeat(i)}>${hp.t} °C<//>`)}<//></div>
+            <div class="stack" style=${{ gap: '6px' }}><span class="lbl">Jumlah roti</span>
+              <div class="row" style=${{ gap: '6px', flexWrap: 'nowrap' }}>
+                <${Tooltip} content="Kurangi satu roti"><${IconButton} icon=${MinusIcon} aria-label="Kurangi jumlah roti" disabled=${count <= 1} onClick=${() => setCount(c => Math.max(1, c - 1))}/><//>
+                <${Pill} color="blue" isSolid minWidth=${28} textAlign="center" className="num">${count}<//>
+                <${Tooltip} content="Tambah satu roti"><${IconButton} icon=${PlusIcon} aria-label="Tambah jumlah roti" disabled=${count >= 6} onClick=${() => setCount(c => Math.min(6, c + 1))}/><//></div></div>
+            <div class="stack" style=${{ gap: '6px' }}><span class="lbl">Uap oven</span>
+              <div class="row" style=${{ gap: '8px', flexWrap: 'nowrap' }}><${Switch} height=${22} checked=${steam} onChange=${e => setSteam(e.target.checked)} aria-label="Uap oven"/><${Text} size=${300} className="nw">${steam ? 'Hidup' : 'Mati'}<//></div></div>
+          </div>
+          <${Text} size=${300} color="muted" aria-live="polite" role="status">Tahap ${stage + 1} dari 4: ${ST[stage].name} · ${HEAT[heat].t} °C (${HEAT_LBL[heat].toLowerCase()}) · ${count} roti<//>
+        </div>
+      </aside>
+
+      <main class="content">
+        <section class="hero" data-enter>
+          <div class="row" style=${{ gap: '8px' }}><${Badge} color="orange" isSolid=${false}><${TimeIcon} size=${11} marginRight=${4}/>Buka 05.30 - 16.00<//><${Badge} color="neutral">Bumiasri (kota fiktif)<//></div>
+          <${Heading} is="h1" size=${900} fontSize="clamp(2.6rem,5.4vw,4.2rem)" lineHeight=${1.04} fontWeight=${700}>Roti biang yang keluar dari oven sebelum subuh selesai.<//>
+          <${Paragraph} size=${500} color="default" maxWidth=${520}>Roti Fajar memanggang enam adonan setiap hari dengan biang yang dirawat sejak 2019. Atur tahap, panas, dan jumlah roti di panel oven, lalu pesan untuk besok pagi.<//>
+          <div class="row">
+            <${Button} appearance="primary" height=${44} iconAfter=${ArrowRightIcon} onClick=${() => go('preorder')}>Pre-order besok<//>
+            <${Button} height=${44} onClick=${() => go('jadwal')}>Lihat jadwal panggang<//>
+          </div>
+          <div class="row" style=${{ gap: '12px' }}>
+            <div style=${{ display: 'flex' }}>${['Ratri Wulandari', 'Dimas Pratama', 'Sari Anjani', 'Wahyu Santoso'].map((n, i) => html`<${Tooltip} key=${n} content=${n}><${Avatar} name=${n} size=${40} color=${['orange', 'yellow', 'neutral', 'green'][i]} marginLeft=${i ? -10 : 0} border="2px solid var(--bg)" tabIndex=${0}/><//>`)}</div>
+            <${Text} size=${400} color="default">4 tukang roti · 1 oven batu · <${Strong}>6 adonan sehari<//><//>
+          </div>
+        </section>
+
+        <section class="sec stack" id="jadwal" data-enter>
+          <div class="stack" style=${{ gap: '6px' }}>
+            <${Heading} is="h2" size=${800} fontWeight=${700}>Jadwal panggang hari ini<//>
+            <${Paragraph} color="default">Pilih satu baris untuk melihat adonan itu di oven kiri.<//>
+          </div>
+          <${SearchInput} placeholder="Cari nama roti" aria-label="Cari nama roti" width="100%" value=${q} onChange=${e => { setQ(e.target.value); setPage(1); }}/>
+          <${Pane} elevation=${1} background="white" borderRadius=${14} overflow="hidden">
+            <${Table}>
+              <${Table.Head} background="tint2">
+                <${Table.TextHeaderCell} flexBasis=${64} flexShrink=${0} flexGrow=${0}>Jam<//>
+                <${Table.TextHeaderCell}>Roti<//>
+                <${Table.TextHeaderCell} className="hide-s" flexBasis=${66} flexShrink=${0} flexGrow=${0}>Jumlah<//>
+                <${Table.TextHeaderCell} flexBasis=${112} flexShrink=${0} flexGrow=${0}>Status<//>
+              <//>
+              <${Table.Body}>
+                ${view.length ? view.map(r => { const S = STATUS[r.st]; return html`<${Table.Row} key=${r.jam} height=${52} isSelectable isSelected=${pick === r.jam} onSelect=${() => pilihBaris(r)}>
+                  <${Table.TextCell} flexBasis=${64} flexShrink=${0} flexGrow=${0} className="num">${r.jam}<//>
+                  <${Table.TextCell}>${r.roti}<//>
+                  <${Table.TextCell} className="hide-s num" flexBasis=${66} flexShrink=${0} flexGrow=${0}>${r.n}<//>
+                  <${Table.Cell} flexBasis=${112} flexShrink=${0} flexGrow=${0}><${Badge} color=${S.color} className="nw" display="inline-flex" alignItems="center"><${S.Icon} size=${11} marginRight=${4}/>${r.st}<//><//>
+                <//>`; }) : html`<${Pane} padding=${28} textAlign="center"><${Heading} size=${500}>Tidak ada roti yang cocok<//><${Paragraph} color="muted" marginTop=${6}>Coba kata lain, misalnya "biang" atau "baguette".<//><//>`}
+              <//>
+            <//>
+          <//>
+          <div class="row" style=${{ justifyContent: 'space-between' }}>
+            <${Text} color="muted" size=${300} className="num">${rows.length} adonan · halaman ${page} dari ${pages}<//>
+            <${Pagination} page=${page} totalPages=${pages} onPageChange=${setPage} onNextPage=${() => setPage(p => Math.min(pages, p + 1))} onPreviousPage=${() => setPage(p => Math.max(1, p - 1))}/>
+          </div>
+        </section>
+
+        <section class="sec stack" id="biang" data-enter>
+          <${Heading} is="h2" size=${800} fontWeight=${700}>Roti biang, pelan-pelan<//>
+          <${Paragraph} color="default">Tidak ada ragi pabrik. Biang dirawat dengan tepung dan air, diberi makan dua kali sehari, dan dijaga pada suhu ruang 26 °C.<//>
+          <div class="cards">
+            ${[[CalendarIcon, '12 jam', 'Adonan naik semalam di rak dingin, bukan dikejar ragi instan.'], [FlameIcon, '240 °C', 'Oven batu dipanaskan satu jam, uap dilepas di menit pertama.'], [HeartIcon, '6 adonan', 'Tiap adonan maksimal enam roti agar tetap segar di jam ambil.']].map(([Ic, t, d]) => html`<${Pane} key=${t} elevation=${1} background="white" borderRadius=${14} padding=${16} display="grid" gap=${6}>
+              <${Ic} color="selected" size=${20}/><${Heading} is="h3" size=${600} className="num">${t}<//><${Paragraph} size=${300} color="default">${d}<//><//>`)}
+          </div>
+          <${Alert} intent="none" title="Coba di panel oven" marginTop=${4}>Geser ke tahap Oven lalu naikkan panas ke 240 °C: kulit roti makin gelap dan api membesar.<//>
+        </section>
+
+        <section class="sec stack" id="preorder" data-enter>
+          <${Heading} is="h2" size=${800} fontWeight=${700}>Pre-order untuk besok pagi<//>
+          <${Paragraph} color="default">Jumlah roti mengikuti panel oven (${count}). Pesanan ditutup pukul 20.00.<//>
+          <form class="form" onSubmit=${e => { e.preventDefault(); kirim(); }} noValidate>
+            <${TextInputField} label="Nama pemesan" placeholder="Contoh: Bu Lestari" value=${nama} isInvalid=${!!salah} validationMessage=${salah || null} onChange=${e => setNama(e.target.value)} width="100%" marginBottom=${0}/>
+            <div class="twin">
+              <div class="stack" style=${{ gap: '6px' }}><span class="lbl">Pilih roti</span>
+                <${SelectMenu} title="Pilih roti" options=${ROTI.map(r => ({ label: r.label, value: r.value }))} selected=${roti} hasFilter filterPlaceholder="Cari roti" closeOnSelect
+                  emptyView=${html`<${Pane} padding=${16} textAlign="center"><${Text} color="muted">Tidak ada yang cocok<//><//>`}
+                  onSelect=${it => { setRoti(it.value); setTone(ROTI.find(r => r.value === it.value).tone); setTimeout(() => { const b = document.getElementById('btn-roti'); if (b) b.focus(); }, 60); }}>
+                  <${Button} id="btn-roti" iconAfter=${ChevronDownIcon} justifyContent="space-between" width="100%" type="button">${rotiObj.label}<//><//></div>
+              <div class="stack" style=${{ gap: '6px' }}><span class="lbl">Jam ambil</span>
+                <${Combobox} items=${JAM} selectedItem=${jam} onChange=${v => v && setJam(v)} placeholder="Pilih jam" openOnFocus width="100%" autocompleteProps=${{ itemsFilter: (items, v) => (!v || v === jam) ? items : items.filter(i => i.includes(v)) }} inputProps=${{ 'aria-label': 'Jam ambil' }}/></div>
+            </div>
+            <${RadioGroup} label="Cara terima" size=${16} value=${cara} options=${[{ label: 'Ambil di toko', value: 'ambil' }, { label: 'Antar (radius 3 km)', value: 'antar' }]} onChange=${e => setCara(e.target.value)}/>
+            <${Checkbox} label="Iris roti dengan mesin" checked=${iris} onChange=${e => setIris(e.target.checked)} marginY=${0}/>
+            <div class="row">
+              <${Button} type="submit" appearance="primary" height=${44} iconBefore=${ShoppingCartIcon}>Kirim pre-order<//>
+              <${Text} color="muted" size=${300} className="num">${rotiObj.harga} per roti (contoh)<//>
+            </div>
+          </form>
+        </section>
+
+        <footer class="foot">
+          <${Pane} display="grid" gap=${10}>
+            <div class="row" style=${{ gap: '8px' }}><${MapMarkerIcon} color="muted"/><${Text} color="default">Jl. Kenari 12, Bumiasri (alamat fiktif)<//></div>
+            <div class="row" style=${{ gap: '8px' }}><${PhoneIcon} color="muted"/><${Text} color="default" className="num">0000-000-000 (nomor fiktif)<//></div>
+            <${Text} size=${300} color="muted">Roti Fajar hanya contoh. Semua nama, harga, jadwal, dan alamat di halaman ini fiktif. Dibuat dengan <${Link} href="https://evergreen.segment.com" target="_blank" rel="noopener">Evergreen<//> dan Web Animations API.<//>
+          <//>
+        </footer>
+      </main>
+    </div>
+
+    <${SideSheet} isShown=${sheet} onCloseComplete=${() => setSheet(false)} width=${420} containerProps=${{ display: 'flex', flexDirection: 'column', maxWidth: '100vw', background: dark ? '#231a12' : '#fffdf8', role: 'dialog', 'aria-modal': true, 'aria-label': 'Pesanan saya' }}>
+      <${Pane} ref=${noSlide} padding=${20} borderBottom="default" display="flex" justifyContent="space-between" alignItems="center">
+        <${Heading} is="h2" size=${700}>Pesanan saya<//>
+        <${IconButton} icon=${CrossIcon} appearance="minimal" aria-label="Tutup ringkasan pesanan" onClick=${() => setSheet(false)}/>
+      <//>
+      <${Pane} padding=${20} flex="1" overflowY="auto" display="grid" gap=${12} alignContent="start">
+        ${orders.length ? orders.map(o => html`<${Pane} key=${o.id} elevation=${1} background="white" borderRadius=${12} padding=${14} display="grid" gap=${4}>
+          <${Strong}>${o.roti}<//><${Text} color="default" className="num">${o.n} roti · ambil ${o.jam} · ${o.cara === 'ambil' ? 'di toko' : 'diantar'}${o.iris ? ' · diiris' : ''}<//>
+          <${Text} color="muted" size=${300}>Atas nama ${o.nama}<//><//>`)
+        : html`<${Pane} padding=${24} textAlign="center" display="grid" gap=${8} justifyItems="center"><${ShoppingCartIcon} size=${28} color="muted"/><${Heading} size=${600}>Belum ada pesanan<//><${Paragraph} color="muted">Isi formulir pre-order, lalu pesananmu muncul di sini.<//><//>`}
+        ${orders.length ? html`<${InlineAlert} intent="info">Pembayaran di toko saat ambil. Tidak ada pembayaran sungguhan di contoh ini.<//>` : null}
+      <//>
+      <${Pane} padding=${16} borderTop="default" display="flex" justifyContent="flex-end"><${Button} onClick=${() => setSheet(false)}>Tutup<//><//>
+    <//>
+  <//>`;
+}
+
+RD.createRoot($('#root')).render(h(App));
+</script>
+</body>
+</html>

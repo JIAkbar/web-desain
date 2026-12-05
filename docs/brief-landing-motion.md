@@ -5,7 +5,7 @@ Repo: C:\1-Johan\10. Pengembangan\Portoweb\.claude\worktrees\baca-hemat-ffa433 (
 Why this brief changed (Johan, 5 Des 2026): the 46 previous landings all share one pattern (fixed three.js canvas behind, hero panel left, control panel with tabs/slider/switch, booking dialog). New landings must differ in animation technique, layout anatomy and components.
 
 ## 1. Animation technique — exactly the one assigned to you
-Pinned exact version from jsDelivr/esm.sh, license in a top comment. The technique must be the page's main visual idea, not decoration. Do NOT use three.js. Do NOT use GSAP (not OSI-licensed) or p5 (LGPL).
+Pinned exact version from jsDelivr/esm.sh, license in a top comment. Read the actual license: if npm says `SEE LICENSE...`, open that file; if it is not OSI (MIT/Apache-2.0/BSD/ISC/Unlicense), STOP and report instead of building (lesson 179: Calcite is Esri MLA). The technique must be the page's main visual idea, not decoration. Do NOT use three.js. Do NOT use GSAP (not OSI-licensed) or p5 (LGPL).
 
 ## 2. Layout anatomy — the one assigned to you
 FORBIDDEN: full-viewport fixed canvas behind content + floating hero panel on the left + floating controls panel. Build the assigned anatomy instead (examples: bento grid, sticky split screen, horizontal scroll track, magazine columns, vertical timeline, dashboard-like). On phones re-stack to one column deliberately (not just shrink).
