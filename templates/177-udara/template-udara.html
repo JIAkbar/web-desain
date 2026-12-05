@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pantau Udara · Jaringan Sensor Udara Warga (contoh)</title>
+<meta name="description" content="Pantau Udara: contoh dasbor jaringan sensor kualitas udara warga di kota fiktif Anginmas. Medan angin dan partikel PM2.5 digambar dengan shader WebGL. Semua angka, stasiun, dan nama di halaman ini fiktif.">
+<meta name="theme-color" content="#eef3f4">
+<script>
+  /* Tema terang bawaan; pilihan gelap disimpan. Tidak mengikuti prefers-color-scheme. */
+  (function(){var t;try{t=localStorage.getItem('177-udara-theme')}catch(e){}
+  if(t==='dark')document.documentElement.classList.add('app-dark');})();
+</script>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Manrope (SIL OFL 1.1): nol polos, angka tabular. -->
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<!-- PrimeVue 4.5.5 (MIT) + tema Aura dari @primeuix/themes 3.1.1 (MIT) + PrimeIcons 7.0.0 (MIT), di atas Vue 3.5.47 (MIT), build global.
+     OGL 1.0.11 (Unlicense, domain publik) lewat esm.sh, dipakai untuk shader fragmen medan angin. -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/primeicons@7.0.0/primeicons.css">
+<style>
+  :root{--bg:#eef3f4;--ink:#0d1b1f;--muted:#455560;--line:#d3dde0;--shadow:0 18px 40px -28px rgba(13,27,31,.45);--font:'Manrope',system-ui,-apple-system,'Segoe UI',sans-serif;color-scheme:light}
+  html.app-dark{--bg:#080e10;--ink:#eef4f5;--muted:#a9b6bb;--line:#26343a;--shadow:0 18px 40px -26px rgba(0,0,0,.9);color-scheme:dark}
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;background:var(--bg);scrollbar-width:thin;scrollbar-color:var(--line) var(--bg)}
+  body{margin:0;background:var(--bg);color:var(--p-text-color,var(--ink));font-family:var(--font);line-height:1.55;overflow-x:clip;-webkit-font-smoothing:antialiased}
+  code,kbd,pre,button,input,textarea,select{font-family:inherit}
+  .p-component{font-family:inherit}
+  h1,h2,h3{margin:0;color:var(--ink);line-height:1.15;letter-spacing:-.015em;font-weight:800}
+  p{margin:0 0 .9em}
+  .num{font-variant-numeric:tabular-nums}
+  .muted{color:var(--muted)}
+  .mw0{min-width:0}
+  [v-cloak]{display:none}
+  ::-webkit-scrollbar{width:4px;height:4px}
+  ::-webkit-scrollbar-track{background:var(--bg)}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+  :focus-visible{outline:2px solid var(--p-primary-color);outline-offset:2px}
+  .skip{position:absolute;left:-999px;top:8px;z-index:3000;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:8px}
+  .skip:focus{left:12px}
+  section[id],div[id].tile{scroll-margin-top:84px}
+
+  /* ---------- Kop (Menubar) ---------- */
+  .site-head{position:sticky;top:0;z-index:60;padding:10px clamp(10px,2vw,24px) 0}
+  .brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none;font-weight:800;font-size:1.15rem;white-space:nowrap;margin-right:8px}
+  .brand svg{width:30px;height:30px;flex:0 0 auto;color:var(--p-primary-color)}
+  .head-end{display:flex;align-items:center;gap:6px}
+  .wrap{width:min(1320px,100% - clamp(20px,4vw,48px));margin-inline:auto}
+  .crumb{padding:10px 0 0;--p-breadcrumb-item-color:var(--muted);--p-breadcrumb-item-icon-color:var(--muted);--p-breadcrumb-separator-color:var(--muted)}
+
+  /* ---------- Hero ---------- */
+  .hero{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 28px;padding:12px 0 18px}
+  .hero h1{font-size:clamp(1.6rem,3.2vw,2.5rem);margin:8px 0 6px}
+  .hero h1 span{color:var(--p-primary-color)}
+  .hero p{max-width:56ch;color:var(--muted);margin:0}
+  .hero-cta{display:flex;gap:8px;flex-wrap:wrap}
+  .hero-cta a{text-decoration:none}
+  .stack{grid-column:span 6;display:flex;flex-direction:column;gap:16px;min-width:0}
+  .stack .tile{flex:1}
+  .t-time{grid-column:span 6}
+  .mk{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;border:2px solid var(--p-primary-color);background:var(--p-content-background);color:var(--p-primary-color);font-size:.85rem}
+
+  /* ---------- Papan (grid) ---------- */
+  .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;padding-bottom:40px}
+  .tile{min-width:0;border:1px solid var(--line);box-shadow:var(--shadow);animation:naik .7s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--i,0) * 70ms)}
+  .kpi{grid-column:span 3}
+  .t-stage{grid-column:span 8}
+  .t-ctrl{grid-column:span 4}
+  .t-table{grid-column:span 8}
+  .t-date{grid-column:span 4}
+  .cbody{display:flex;flex-direction:column;flex:1;min-height:0}
+  .ccont{display:flex;flex-direction:column;flex:1;min-height:0;gap:10px}
+  .tile h2{font-size:1.1rem}
+  .tile .sub{font-size:.84rem;color:var(--muted);margin:2px 0 0}
+  .th{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .lab{font-size:.78rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+  .big{font-size:clamp(1.9rem,2.6vw,2.4rem);font-weight:800;color:var(--ink);line-height:1.05;white-space:nowrap}
+  .big small{font-size:.9rem;font-weight:600;color:var(--muted);margin-left:4px}
+  .kpi .cbody{gap:6px}
+  .kpi .row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+
+  /* Panggung shader */
+  .stage-box{position:relative;flex:1;min-height:340px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#dbe8ea}
+  html.app-dark .stage-box{background:#07100f}
+  #stage{position:absolute;inset:0;width:100%;height:100%;display:block}
+  .stage-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:20px;text-align:center;font-weight:600;color:var(--ink)}
+  .stage-box.nogl .stage-msg{display:flex}
+  .stage-box.nogl #stage{display:none}
+  .legend{display:flex;flex-wrap:wrap;gap:6px}
+  .readout{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .readout b{font-size:1.5rem;color:var(--ink);white-space:nowrap}
+
+  /* Kendali */
+  .field{display:flex;flex-direction:column;gap:8px}
+  .field .fl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-weight:700;font-size:.9rem;color:var(--ink)}
+  .field .fl output{font-weight:600;color:var(--muted);white-space:nowrap}
+  .sw{display:flex;align-items:center;gap:10px;font-weight:600;font-size:.92rem}
+  .sw label{cursor:pointer}
+  .sel-w{width:100%}
+  .p-slider-handle{touch-action:none}
+
+  /* Tabel */
+  .tb-tool{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .nowrap{white-space:nowrap}
+
+  /* Linimasa, pelapor */
+  .ev-time{font-weight:700;color:var(--ink);white-space:nowrap;margin-right:8px}
+  .ev-t{font-size:.9rem}
+  .ev-t b{display:block;color:var(--ink);font-weight:700}
+  .avs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .step-p{min-height:96px;font-size:.92rem}
+  .act-row{display:flex;gap:8px;flex-wrap:wrap}
+
+  .site-footer{padding:26px 0 30px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted)}
+  .site-footer .wrap{display:flex;justify-content:space-between;gap:10px 28px;flex-wrap:wrap;align-items:center}
+
+  @keyframes naik{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .hero,.crumb{animation:naik .6s cubic-bezier(.2,.7,.2,1) both}
+
+  /* ---------- Tablet ---------- */
+  @media (max-width:1100px){
+    .kpi{grid-column:span 6}
+    .t-stage,.t-ctrl,.t-table{grid-column:span 12}
+    .t-date{grid-column:span 12}
+    .stage-box{min-height:380px}
+  }
+  /* ---------- Telepon: satu kolom, urutan disusun ulang ---------- */
+  @media (max-width:720px){
+    .grid{gap:12px}
+    .t-time,.stack{grid-column:span 12}
+    .kpi{grid-column:span 6}
+    .big{font-size:1.55rem}
+    .stage-box{min-height:300px;flex:none;height:300px}
+    .hero{padding-bottom:12px}
+    .hero-cta .p-button-label{white-space:nowrap}
+  }
+  @media (max-width:360px){
+    .stack .p-step-header{gap:4px;padding:0}
+    .stack .p-stepper-separator{display:none}
+  }
+  @media (max-width:340px){
+    .kpi{grid-column:span 12}
+    .site-head{padding-inline:8px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke konten</a>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 32 32">
+      <rect x="1" y="1" width="30" height="30" rx="9" fill="currentColor"/>
+      <path d="M6 12h13a3.2 3.2 0 1 0-3.2-3.2M6 17.5h18a3.4 3.4 0 1 1-3.4 3.4M6 23h9" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="app" v-cloak>
+  <p-toast position="bottom-right" :breakpoints="{'640px':{width:'calc(100vw - 24px)',right:'12px',left:'12px',bottom:'12px'}}"></p-toast>
+
+  <div class="site-head">
+    <p-menubar :model="nav" aria-label="Navigasi utama">
+      <template #start>
+        <a class="brand" href="#top" aria-label="Pantau Udara, ke atas"><svg aria-hidden="true"><use href="#logo"></use></svg><span>Pantau Udara</span></a>
+      </template>
+      <template #end>
+        <div class="head-end">
+          <p-button :icon="dark ? 'pi pi-sun' : 'pi pi-moon'" severity="secondary" rounded text :aria-label="dark ? 'Ganti ke tema terang' : 'Ganti ke tema gelap'" @click="toggleDark"></p-button>
+          <p-overlaybadge :value="alerts.length" :severity="alerts.length ? 'danger' : 'success'">
+            <p-button id="btn-head-alert" icon="pi pi-bell" severity="secondary" rounded :aria-label="'Buka peringatan, ' + alerts.length + ' aktif'" @click="openDrawer"></p-button>
+          </p-overlaybadge>
+        </div>
+      </template>
+    </p-menubar>
+  </div>
+
+  <main id="main" class="wrap">
+    <p-breadcrumb class="crumb" :home="{icon:'pi pi-home',url:'#top',label:'Beranda'}" :model="mobile ? crumbs.slice(-1) : crumbs" aria-label="Jejak halaman"></p-breadcrumb>
+
+    <section class="hero" id="top">
+      <div>
+        <p-tag severity="secondary" icon="pi pi-info-circle" value="Contoh: kota dan angka fiktif"></p-tag>
+        <h1>Udara Kota Anginmas, <span>terbaca per jam</span>.</h1>
+        <p>Dua puluh empat sensor warga memantau PM2.5. Geser tingkat partikel, kerapatan, dan arah angin di panel kendali, lalu lihat medan angin di peta ikut berubah.</p>
+      </div>
+      <div class="hero-cta">
+        <p-button id="btn-hero-alert" label="Lihat peringatan" icon="pi pi-bell" @click="openDrawer"></p-button>
+        <p-button label="Pasang sensor" icon="pi pi-plus" severity="secondary" as="a" href="#pasang"></p-button>
+      </div>
+    </section>
+
+    <div class="grid" id="ringkasan">
+      <!-- KPI -->
+      <p-card class="tile kpi" style="--i:1">
+        <template #content>
+          <div class="cbody">
+            <span class="lab">PM2.5 rata-rata kota</span>
+            <div class="big num">{{ avg }}<small>µg/m³</small></div>
+            <div class="row"><p-tag :severity="catAvg.sev" :icon="'pi ' + catAvg.ic" :value="catAvg.t"></p-tag><span class="muted num" style="font-size:.82rem">{{ dateLabel }}</span></div>
+          </div>
+        </template>
+      </p-card>
+      <p-card class="tile kpi" style="--i:2">
+        <template #content>
+          <div class="cbody">
+            <span class="lab">Stasiun daring</span>
+            <div class="big num">22<small>dari 24</small></div>
+            <p-progressbar :value="92" :show-value="false" style="height:8px" aria-label="Stasiun daring, 92 persen"></p-progressbar>
+          </div>
+        </template>
+      </p-card>
+      <p-card class="tile kpi" style="--i:3">
+        <template #content>
+          <div class="cbody">
+            <span class="lab">Peringatan aktif</span>
+            <div class="big num">{{ alerts.length }}<small>stasiun &gt; 55</small></div>
+            <div class="row"><p-button id="btn-kpi-alert" label="Buka daftar" icon="pi pi-arrow-right" icon-pos="right" size="small" severity="secondary" @click="openDrawer"></p-button></div>
+          </div>
+        </template>
+      </p-card>
+      <p-card class="tile kpi" style="--i:4">
+        <template #content>
+          <div class="cbody">
+            <span class="lab">Laporan warga hari ini</span>
+            <div class="big num">1.284</div>
+            <p-avatargroup>
+              <p-avatar v-for="a in avatars" :key="a" :label="a" shape="circle" :style="avStyle"></p-avatar>
+              <p-avatar label="+96" shape="circle" :style="avStyle"></p-avatar>
+            </p-avatargroup>
+          </div>
+        </template>
+      </p-card>
+
+      <!-- Shader -->
+      <p-card class="tile t-stage" id="peta" style="--i:5" :pt="{body:{class:'cbody'},content:{class:'ccont'}}">
+        <template #content>
+          <div class="th">
+            <div><h2>Medan angin dan partikel PM2.5</h2><p class="sub">Titik berwarna = partikel, garis pendek = arah aliran, cincin = stasiun.</p></div>
+            <div class="readout" aria-live="polite"><b class="num">{{ ui.level }}</b><span class="muted">µg/m³</span><p-tag :severity="catLevel.sev" :icon="'pi ' + catLevel.ic" :value="catLevel.t"></p-tag></div>
+          </div>
+          <div class="stage-box" id="stage-box">
+            <canvas id="stage" role="img" :aria-label="'Medan angin: partikel PM2.5 mengalir dari ' + windName + ', tingkat ' + ui.level + ' mikrogram per meter kubik, ' + catLevel.t"></canvas>
+            <p class="stage-msg" role="status">{{ stageMsg }}</p>
+          </div>
+          <div class="legend" role="list" aria-label="Skala PM2.5 contoh">
+            <p-tag role="listitem" severity="success" icon="pi pi-check-circle" value="Baik ≤ 15"></p-tag>
+            <p-tag role="listitem" severity="info" icon="pi pi-info-circle" value="Sedang ≤ 35"></p-tag>
+            <p-tag role="listitem" severity="warn" icon="pi pi-exclamation-triangle" value="Tidak sehat ≤ 55"></p-tag>
+            <p-tag role="listitem" severity="danger" icon="pi pi-times-circle" value="Berbahaya &gt; 55"></p-tag>
+          </div>
+        </template>
+      </p-card>
+
+      <!-- Kendali -->
+      <p-card class="tile t-ctrl" style="--i:6" :pt="{body:{class:'cbody'},content:{class:'ccont'}}">
+        <template #content>
+          <div><h2>Panel kendali</h2><p class="sub">Semua kendali mengubah gambar di peta secara langsung.</p></div>
+          <div class="field">
+            <label class="fl" id="lbLok">Lokasi acuan</label>
+            <p-select class="sel-w" v-model="lokasi" :options="lokasiList" option-label="n" option-value="n" filter filter-placeholder="Cari wilayah" placeholder="Pilih wilayah" aria-labelledby="lbLok" @change="pilihLokasi"></p-select>
+          </div>
+          <div class="field">
+            <label class="fl" id="lbLvl"><span>Tingkat PM2.5</span><output class="num">{{ ui.level }} µg/m³</output></label>
+            <p-slider id="sl-level" v-model="ui.level" :min="5" :max="150" :step="1" aria-labelledby="lbLvl"></p-slider>
+          </div>
+          <div class="field">
+            <label class="fl" id="lbDen"><span>Kerapatan partikel</span><output class="num">{{ ui.dens }}%</output></label>
+            <p-slider id="sl-dens" v-model="ui.dens" :min="10" :max="100" :step="1" aria-labelledby="lbDen"></p-slider>
+          </div>
+          <div class="field">
+            <label class="fl" id="lbSpd"><span>Kecepatan angin</span><output class="num">{{ kmj }} km/j</output></label>
+            <p-slider id="sl-speed" v-model="ui.speed" :min="0" :max="100" :step="1" aria-labelledby="lbSpd"></p-slider>
+          </div>
+          <div class="field">
+            <span class="fl" id="lbWind">Angin bertiup dari</span>
+            <p-selectbutton id="sb-wind" v-model="ui.wind" :options="winds" option-label="l" option-value="v" :allow-empty="false" size="small" aria-labelledby="lbWind"></p-selectbutton>
+          </div>
+          <div class="sw"><p-toggleswitch v-model="ui.color" input-id="tgColor"></p-toggleswitch><label for="tgColor">Warna menurut indeks</label></div>
+          <div class="sw"><p-toggleswitch v-model="ui.stations" input-id="tgSt"></p-toggleswitch><label for="tgSt">Tampilkan cincin stasiun</label></div>
+        </template>
+      </p-card>
+
+      <!-- Tabel -->
+      <p-card class="tile t-table" id="stasiun" style="--i:7" :pt="{body:{class:'cbody'},content:{class:'ccont'}}">
+        <template #content>
+          <div class="tb-tool">
+            <div><h2>Daftar stasiun</h2><p class="sub">Nilai ikut tingkat PM2.5 dan tanggal yang dipilih.</p></div>
+            <p-iconfield>
+              <p-inputicon class="pi pi-search"></p-inputicon>
+              <p-inputtext v-model="q" placeholder="Cari stasiun" aria-label="Cari stasiun"></p-inputtext>
+            </p-iconfield>
+          </div>
+          <p-datatable :value="rows" data-key="id" paginator :rows="6" :page-link-size="3" paginator-template="FirstPageLink PrevPageLink PageLinks NextPageLink CurrentPageReport" current-page-report-template="{first}–{last} dari {totalRecords}" row-hover sort-field="pm" :sort-order="-1" removable-sort :table-style="{tableLayout:'fixed',width:'100%'}" size="small">
+            <template #empty>Tidak ada stasiun yang cocok.</template>
+            <p-column header="No" :style="{width: mobile ? '12%' : '8%'}"><template #body="{index}"><span class="num">{{ index + 1 }}</span></template></p-column>
+            <p-column field="name" header="Stasiun" sortable :style="{width: mobile ? '40%' : '30%'}"></p-column>
+            <p-column v-if="!mobile" field="kec" header="Kecamatan" sortable style="width:22%"></p-column>
+            <p-column field="pm" header="PM2.5" sortable :style="{width: mobile ? '20%' : '12%'}"><template #body="{data}"><span class="num">{{ data.pm }}</span></template></p-column>
+            <p-column header="Status" :style="{width: mobile ? '28%' : '18%'}"><template #body="{data}"><p-tag class="nowrap" :severity="cat(data.pm).sev" :icon="'pi ' + cat(data.pm).ic" :value="cat(data.pm).t"></p-tag></template></p-column>
+            <p-column v-if="!mobile" header="Pembaruan" style="width:10%"><template #body="{data}"><span class="num muted">{{ data.ago }} mnt</span></template></p-column>
+          </p-datatable>
+        </template>
+      </p-card>
+
+      <!-- Tanggal -->
+      <p-card class="tile t-date" style="--i:8" :pt="{body:{class:'cbody'},content:{class:'ccont'}}">
+        <template #content>
+          <div><h2>Tanggal data</h2><p class="sub">Pilih hari untuk membandingkan nilai stasiun (contoh).</p></div>
+          <p-datepicker v-model="date" inline :max-date="maxDate" date-format="dd/mm/yy" :pt="{root:{style:'width:100%'},panel:{style:'width:100%;min-width:0'}}" aria-label="Pilih tanggal data"></p-datepicker>
+        </template>
+      </p-card>
+
+      <!-- Linimasa -->
+      <p-card class="tile t-time" id="kejadian" style="--i:9" :pt="{body:{class:'cbody'},content:{class:'ccont'}}">
+        <template #content>
+          <div><h2>Kejadian hari ini</h2><p class="sub">Catatan contoh dari jaringan sensor.</p></div>
+          <p-timeline :value="events" :pt="{eventOpposite:{style:'display:none'}}">
+            <template #marker="{item}"><span class="mk"><span class="pi" :class="item.ic" aria-hidden="true"></span></span></template>
+            <template #content="{item}"><div class="ev-t num"><b>{{ item.t }}</b>{{ item.d }}</div></template>
+          </p-timeline>
+        </template>
+      </p-card>
+
+      <div class="stack">
+      <!-- Langkah pasang -->
+      <p-card class="tile" id="pasang" style="--i:10" :pt="{body:{class:'cbody'},content:{class:'ccont'}}">
+        <template #content>
+          <div><h2>Pasang stasiun di RT Anda</h2><p class="sub">Tiga langkah, contoh saja.</p></div>
+          <p-stepper v-model:value="step">
+            <p-steplist><p-step :value="1">Lokasi</p-step><p-step :value="2">Pasang</p-step><p-step :value="3">Sambung</p-step></p-steplist>
+            <p-steppanels>
+              <p-steppanel :value="1" v-slot="{activateCallback}"><p class="step-p">Pilih tiang atau dinding setinggi 2 sampai 3 meter, jauh dari asap dapur dan knalpot.</p><div class="act-row"><p-button label="Lanjut" size="small" icon="pi pi-arrow-right" icon-pos="right" @click="activateCallback(2)"></p-button></div></p-steppanel>
+              <p-steppanel :value="2" v-slot="{activateCallback}"><p class="step-p">Kencangkan dudukan sensor dengan dua baut, lubang udara menghadap ke bawah.</p><div class="act-row"><p-button label="Kembali" size="small" severity="secondary" @click="activateCallback(1)"></p-button><p-button label="Lanjut" size="small" icon="pi pi-arrow-right" icon-pos="right" @click="activateCallback(3)"></p-button></div></p-steppanel>
+              <p-steppanel :value="3" v-slot="{activateCallback}"><p class="step-p">Hubungkan ke Wi-Fi RT, beri nama stasiun, lalu tunggu data pertama masuk.</p><div class="act-row"><p-button label="Kembali" size="small" severity="secondary" @click="activateCallback(2)"></p-button><p-button label="Selesai" size="small" icon="pi pi-check" @click="selesaiPasang(activateCallback)"></p-button></div></p-steppanel>
+            </p-steppanels>
+          </p-stepper>
+        </template>
+      </p-card>
+
+      <!-- Rating -->
+      <p-card class="tile" style="--i:11" :pt="{body:{class:'cbody'},content:{class:'ccont'}}">
+        <template #content>
+          <div><h2>Seberapa nyaman udara di sekitar Anda?</h2><p class="sub">Penilaian warga membantu memeriksa sensor (contoh).</p></div>
+          <p-rating v-model="rate" :stars="5" @update:model-value="terimaRating"></p-rating>
+          <div class="avs"><p-avatargroup><p-avatar v-for="a in avatars" :key="'r' + a" :label="a" shape="circle" :style="avStyle"></p-avatar></p-avatargroup><span class="muted num" style="font-size:.86rem">{{ rate ? 'Terima kasih, nilai ' + rate + ' dari 5.' : 'Belum ada nilai dari Anda.' }}</span></div>
+        </template>
+      </p-card>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span><b style="color:var(--ink)">Pantau Udara</b> · halaman contoh; kota, stasiun, dan semua angka fiktif.</span>
+      <span>UI: PrimeVue 4.5.5 + Aura (MIT), Vue 3.5.47 (MIT) · Shader: OGL 1.0.11 (Unlicense)</span>
+    </div>
+  </footer>
+
+  <p-drawer v-model:visible="drawer" position="right" header="Peringatan aktif" block-scroll :style="{width:'min(26rem,100vw)'}" @after-hide="restoreFocus" aria-label="Peringatan aktif">
+    <p class="muted num" style="font-size:.88rem">Ambang contoh: PM2.5 di atas 55 µg/m³ pada {{ dateLabel }}. Tidak ada pesan asli yang dikirim.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin:10px 0 14px">
+      <p-message v-for="a in alerts.slice(0, 3)" :key="a.id" severity="error" icon="pi pi-times-circle"><span class="num">{{ a.name }}: {{ a.pm }} µg/m³</span></p-message>
+      <p-message v-if="!alerts.length" severity="success" icon="pi pi-check-circle">Tidak ada stasiun di atas ambang.</p-message>
+      <p-message v-if="alerts.length > 3" severity="secondary" icon="pi pi-ellipsis-h"><span class="num">dan {{ alerts.length - 3 }} stasiun lain</span></p-message>
+    </div>
+    <p-button label="Berlangganan peringatan" icon="pi pi-bell" @click="langganan"></p-button>
+  </p-drawer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/vue@3.5.47/dist/vue.global.prod.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/primevue@4.5.5/umd/primevue.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@primeuix/themes@3.1.1/umd/aura.js"></script>
+<script type="module">
+const GAGAL = 'Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.';
+if (!window.Vue || !window.PrimeVue || !window.PrimeUIX || !PrimeUIX.Themes || !PrimeUIX.Themes.Aura) { // CDN gagal: beri pesan, jangan halaman kosong
+  const a = document.getElementById('app'); if (a) a.remove();
+  document.body.insertAdjacentHTML('beforeend', '<p role="status" style="max-width:36rem;margin:20vh auto;padding:0 20px;font:500 1.05rem/1.6 Manrope,system-ui,sans-serif">' + GAGAL + '</p>');
+  throw new Error('Vue atau PrimeVue tidak termuat');
+}
+const root = document.documentElement, PV = PrimeVue;
+const rmq = matchMedia('(prefers-reduced-motion: reduce)');
+const mqMob = matchMedia('(max-width:720px)');
+let storedDark = false; try { storedDark = localStorage.getItem('177-udara-theme') === 'dark'; } catch (e) {}
+
+/* ---------- Tema PrimeVue: warna utama lewat definePreset, terang dan gelap ---------- */
+const teal = { 50: '#f0fdfa', 100: '#ccfbf1', 200: '#99f6e4', 300: '#5eead4', 400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e', 800: '#115e59', 900: '#134e4a', 950: '#042f2e' };
+const Preset = PV.definePreset(PrimeUIX.Themes.Aura, {
+  semantic: {
+    primary: teal,
+    colorScheme: {
+      light: { primary: { color: '{primary.700}', contrastColor: '#ffffff', hoverColor: '{primary.800}', activeColor: '{primary.900}' } },
+      dark: { primary: { color: '{primary.400}', contrastColor: '{surface.950}', hoverColor: '{primary.300}', activeColor: '{primary.200}' } }
+    }
+  },
+  components: { badge: { colorScheme: { light: { danger: { background: '{red.700}', color: '#ffffff' } } } }, togglebutton: { colorScheme: { light: { root: { color: '{surface.600}' } }, dark: { root: { color: '{surface.400}' } } } }, message: { colorScheme: { light: { error: { color: '{red.700}' }, success: { color: '{green.700}' } }, dark: { error: { color: '{red.200}' }, success: { color: '{green.200}' } } } }, breadcrumb: { root: { background: 'transparent', padding: '0' } }, card: { root: { borderRadius: '18px' }, body: { padding: '16px', gap: '10px' } } }
+});
+
+/* ---------- Bahasa Indonesia untuk teks bawaan PrimeVue ---------- */
+const locale = {
+  startsWith: 'Diawali', contains: 'Mengandung', notContains: 'Tidak mengandung', endsWith: 'Diakhiri', equals: 'Sama dengan', notEquals: 'Tidak sama dengan',
+  noFilter: 'Tanpa filter', lt: 'Kurang dari', lte: 'Kurang dari atau sama dengan', gt: 'Lebih dari', gte: 'Lebih dari atau sama dengan', dateIs: 'Tanggal sama', dateIsNot: 'Tanggal tidak sama', dateBefore: 'Sebelum', dateAfter: 'Sesudah',
+  clear: 'Bersihkan', apply: 'Terapkan', matchAll: 'Cocok semua', matchAny: 'Cocok salah satu', addRule: 'Tambah aturan', removeRule: 'Hapus aturan', accept: 'Ya', reject: 'Tidak',
+  choose: 'Pilih', upload: 'Unggah', cancel: 'Batal', completed: 'Selesai', pending: 'Menunggu',
+  dayNames: ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'], dayNamesShort: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], dayNamesMin: ['Mi', 'Sn', 'Sl', 'Rb', 'Km', 'Jm', 'Sb'],
+  monthNames: ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'], monthNamesShort: ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'],
+  chooseYear: 'Pilih tahun', chooseMonth: 'Pilih bulan', chooseDate: 'Pilih tanggal', prevDecade: 'Dekade sebelumnya', nextDecade: 'Dekade berikutnya', prevYear: 'Tahun sebelumnya', nextYear: 'Tahun berikutnya', prevMonth: 'Bulan sebelumnya', nextMonth: 'Bulan berikutnya',
+  prevHour: 'Jam sebelumnya', nextHour: 'Jam berikutnya', prevMinute: 'Menit sebelumnya', nextMinute: 'Menit berikutnya', prevSecond: 'Detik sebelumnya', nextSecond: 'Detik berikutnya', am: 'pagi', pm: 'sore',
+  today: 'Hari ini', weekHeader: 'Mg', firstDayOfWeek: 1, showMonthAfterYear: false, dateFormat: 'dd/mm/yy',
+  weak: 'Lemah', medium: 'Sedang', strong: 'Kuat', passwordPrompt: 'Masukkan kata sandi',
+  emptyFilterMessage: 'Tidak ada yang cocok', searchMessage: '{0} hasil tersedia', selectionMessage: '{0} item dipilih', emptySelectionMessage: 'Belum ada yang dipilih', emptySearchMessage: 'Tidak ada yang cocok',
+  fileChosenMessage: '{0} berkas', noFileChosenMessage: 'Belum ada berkas', emptyMessage: 'Tidak ada pilihan',
+  aria: {
+    trueLabel: 'Ya', falseLabel: 'Tidak', nullLabel: 'Belum dipilih', star: '1 bintang', stars: '{star} bintang', selectAll: 'Semua item dipilih', unselectAll: 'Semua item dilepas', close: 'Tutup', previous: 'Sebelumnya', next: 'Berikutnya',
+    navigation: 'Navigasi', scrollTop: 'Ke atas', moveTop: 'Pindah ke atas', moveUp: 'Naik', moveDown: 'Turun', moveBottom: 'Pindah ke bawah', moveToTarget: 'Pindah ke tujuan', moveToSource: 'Pindah ke sumber', moveAllToTarget: 'Pindahkan semua ke tujuan', moveAllToSource: 'Pindahkan semua ke sumber',
+    pageLabel: 'Halaman {page}', firstPageLabel: 'Halaman pertama', lastPageLabel: 'Halaman terakhir', nextPageLabel: 'Halaman berikutnya', prevPageLabel: 'Halaman sebelumnya', rowsPerPageLabel: 'Baris per halaman', jumpToPageDropdownLabel: 'Pilihan lompat halaman', jumpToPageInputLabel: 'Isian lompat halaman',
+    selectRow: 'Baris dipilih', unselectRow: 'Baris dilepas', expandRow: 'Baris dibuka', collapseRow: 'Baris ditutup', showFilterMenu: 'Tampilkan menu filter', hideFilterMenu: 'Sembunyikan menu filter', filterOperator: 'Operator filter', filterConstraint: 'Syarat filter',
+    editRow: 'Ubah baris', saveEdit: 'Simpan', cancelEdit: 'Batal ubah', listView: 'Tampilan daftar', gridView: 'Tampilan kotak', slide: 'Slide', slideNumber: '{slideNumber}', zoomImage: 'Perbesar gambar', zoomIn: 'Perbesar', zoomOut: 'Perkecil', rotateRight: 'Putar kanan', rotateLeft: 'Putar kiri', listLabel: 'Daftar pilihan'
+  }
+};
+
+/* ---------- Data contoh (semua fiktif) ---------- */
+const WINDS = [{ l: 'Utara', v: 'U', a: -90 }, { l: 'Timur', v: 'T', a: 180 }, { l: 'Selatan', v: 'S', a: 90 }, { l: 'Barat', v: 'B', a: 0 }];
+const LOKASI = [
+  { n: 'Anginmas Pusat', pm: 38, w: 'B' }, { n: 'Pasar Lama', pm: 82, w: 'B' }, { n: 'Tegalrejo', pm: 24, w: 'U' }, { n: 'Pelabuhan Baru', pm: 61, w: 'T' },
+  { n: 'Kampung Sawah', pm: 12, w: 'S' }, { n: 'Industri Selatan', pm: 118, w: 'U' }, { n: 'Bukit Harapan', pm: 9, w: 'S' }, { n: 'Lembah Sari', pm: 29, w: 'T' },
+  { n: 'Taman Kota', pm: 17, w: 'B' }, { n: 'Rawa Biru', pm: 46, w: 'T' }, { n: 'Sentra Niaga', pm: 71, w: 'U' }, { n: 'Karang Asri', pm: 33, w: 'S' }
+];
+const NAMA = ['Pos Balai Warga', 'SD Negeri 3', 'Pasar Pagi', 'Terminal Lama', 'Taman Tengah', 'Puskesmas Utara', 'Dermaga Kecil', 'Gudang Garam Laut', 'Sawah Kidul', 'Gerbang Tol', 'Menara Air', 'Kantor Kelurahan', 'SMP Negeri 1', 'Lapangan Karya', 'Kebun Kota', 'Jembatan Biru', 'Pabrik Genteng', 'Rumah Sakit Kecil', 'Alun-alun', 'Bukit Pandang', 'Stasiun Bus', 'Kolam Retensi', 'Masjid Agung', 'Perumahan Asri'];
+const MULT = [.9, 1.15, .7, 1.3, .6, 1.05, .8, 1.4, .55, 1.25, .75, .95, .65, 1.1, .5, .85, 1.5, 1.0, .7, .6, 1.2, .8, .95, .75];
+const EVENTS = [
+  { t: '06.10', d: 'Sensor Pos Balai Warga daring kembali setelah baterai diganti.', ic: 'pi-check-circle' },
+  { t: '07.45', d: 'PM2.5 di Pasar Lama naik, kategori Tidak sehat.', ic: 'pi-exclamation-triangle' },
+  { t: '09.20', d: 'Angin berbalik arah dari barat ke utara.', ic: 'pi-compass' },
+  { t: '10.05', d: 'Peringatan contoh dikirim ke 312 pelanggan.', ic: 'pi-bell' },
+  { t: '11.30', d: 'Warga melapor bau asap pembakaran sampah di Rawa Biru.', ic: 'pi-users' }
+];
+const bulan = locale.monthNames;
+const catOf = pm => pm <= 15 ? { t: 'Baik', sev: 'success', ic: 'pi-check-circle' } : pm <= 35 ? { t: 'Sedang', sev: 'info', ic: 'pi-info-circle' } : pm <= 55 ? { t: 'Tidak sehat', sev: 'warn', ic: 'pi-exclamation-triangle' } : { t: 'Berbahaya', sev: 'danger', ic: 'pi-times-circle' };
+
+/* Keadaan yang dibaca shader (objek biasa di luar reaktivitas Vue) */
+const S = { level: 48, dens: 60, speed: 45, ang: 0, color: true, stations: true, dark: storedDark };
+
+const { createApp, reactive, ref, computed, watch } = Vue;
+let requestRender = () => {};
+const app = createApp({
+  setup() {
+    const ui = reactive({ level: S.level, dens: S.dens, speed: S.speed, wind: 'B', color: true, stations: true });
+    const dark = ref(storedDark), q = ref(''), lokasi = ref('Anginmas Pusat'), rate = ref(0), step = ref(1), drawer = ref(false);
+    const date = ref(new Date(2026, 11, 5)), maxDate = new Date(2026, 11, 5);
+    const mobile = ref(mqMob.matches); mqMob.addEventListener('change', e => { mobile.value = e.matches; });
+    const stageMsg = ref('');
+    const toast = PV.useToast();
+    const nav = [{ label: 'Ringkasan', url: '#ringkasan' }, { label: 'Peta angin', url: '#peta' }, { label: 'Stasiun', url: '#stasiun' }, { label: 'Kejadian', url: '#kejadian' }, { label: 'Pasang sensor', url: '#pasang' }];
+    const crumbs = [{ label: 'Kota Anginmas' }, { label: 'Jaringan sensor' }, { label: 'Ringkasan' }];
+    const avatars = ['AR', 'DW', 'SN', 'BK'];
+    const avStyle = { marginInlineStart: '-.35rem', width: '2.6rem', height: '2.6rem', background: 'color-mix(in srgb, var(--p-primary-color) 20%, var(--p-content-background))', color: 'var(--p-text-color)', fontWeight: 700 };
+    const dateLabel = computed(() => date.value.getDate() + ' ' + bulan[date.value.getMonth()] + ' ' + date.value.getFullYear());
+    const seed = computed(() => date.value.getDate() + date.value.getMonth() * 31);
+    const all = computed(() => NAMA.map((name, i) => {
+      const jit = Math.sin(seed.value * (i + 1.7)) * 6;
+      return { id: i, name, kec: LOKASI[Math.floor(i / 2)].n, pm: Math.max(3, Math.round(ui.level * MULT[i] + jit)), ago: 1 + (i * 7) % 9 };
+    }));
+    const rows = computed(() => { const k = q.value.trim().toLowerCase(); return k ? all.value.filter(r => (r.name + ' ' + r.kec).toLowerCase().includes(k)) : all.value; });
+    const alerts = computed(() => all.value.filter(r => r.pm > 55).sort((a, b) => b.pm - a.pm));
+    const avg = computed(() => Math.round(all.value.reduce((s, r) => s + r.pm, 0) / all.value.length));
+    const catAvg = computed(() => catOf(avg.value)), catLevel = computed(() => catOf(ui.level));
+    const windName = computed(() => WINDS.find(w => w.v === ui.wind).l.toLowerCase());
+    const kmj = computed(() => Math.round(2 + ui.speed * .28));
+    watch(ui, () => {
+      Object.assign(S, { level: ui.level, dens: ui.dens, speed: ui.speed, color: ui.color, stations: ui.stations, ang: WINDS.find(w => w.v === ui.wind).a });
+      requestRender();
+    }, { deep: true, immediate: true });
+    const toggleDark = () => {
+      dark.value = !dark.value; S.dark = dark.value;
+      root.classList.toggle('app-dark', dark.value);
+      try { localStorage.setItem('177-udara-theme', dark.value ? 'dark' : 'light'); } catch (e) {}
+      requestRender();
+    };
+    const pilihLokasi = () => { const l = LOKASI.find(x => x.n === lokasi.value); if (l) { ui.level = l.pm; ui.wind = l.w; } };
+    let trigger = null;
+    const openDrawer = ev => { trigger = (ev && ev.currentTarget) || document.activeElement; drawer.value = true; };
+    const restoreFocus = () => { if (trigger && document.contains(trigger)) trigger.focus(); };
+    const notif = (s, d, sev = 'success') => toast.add({ severity: sev, summary: s, detail: d, life: 4000 });
+    const langganan = () => { drawer.value = false; notif('Langganan contoh dicatat', 'Tidak ada pesan asli yang akan dikirim.'); };
+    const terimaRating = v => { if (v) notif('Terima kasih', 'Nilai ' + v + ' dari 5 dicatat sebagai contoh.'); };
+    const selesaiPasang = cb => { notif('Stasiun contoh dibuat', 'Tidak ada sensor nyata yang terdaftar.'); cb(1); };
+    window.__udara = { S, ui, setStageMsg: m => { stageMsg.value = m; } };
+    return { ui, dark, q, lokasi, rate, step, drawer, date, maxDate, mobile, stageMsg, nav, crumbs, avatars, avStyle, dateLabel, rows, alerts, avg, catAvg, catLevel, windName, kmj, winds: WINDS, lokasiList: LOKASI, events: EVENTS, cat: catOf, toggleDark, pilihLokasi, openDrawer, restoreFocus, langganan, terimaRating, selesaiPasang };
+  }
+});
+app.use(PV.Config, { locale, theme: { preset: Preset, options: { darkModeSelector: '.app-dark', cssLayer: false } } });
+app.use(PV.ToastService);
+const reg = { Toast: 'toast', Menubar: 'menubar', Button: 'button', OverlayBadge: 'overlaybadge', Breadcrumb: 'breadcrumb', Tag: 'tag', Card: 'card', ProgressBar: 'progressbar', AvatarGroup: 'avatargroup', Avatar: 'avatar', Select: 'select', Slider: 'slider', SelectButton: 'selectbutton', ToggleSwitch: 'toggleswitch', IconField: 'iconfield', InputIcon: 'inputicon', InputText: 'inputtext', DataTable: 'datatable', Column: 'column', DatePicker: 'datepicker', Timeline: 'timeline', Stepper: 'stepper', StepList: 'steplist', Step: 'step', StepPanels: 'steppanels', StepPanel: 'steppanel', Rating: 'rating', Drawer: 'drawer', Message: 'message' };
+for (const k in reg) app.component('p-' + reg[k], PV[k]);
+app.mount('#app');
+
+/* ---------- OGL: shader fragmen medan angin ---------- */
+const stageBox = document.getElementById('stage-box'), canvas = document.getElementById('stage');
+const markReady = () => { root.dataset.ready = '1'; };
+const stageFail = (m) => { stageBox.classList.add('nogl'); window.__udara.setStageMsg(m); markReady(); };
+const hasGL = (() => { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch (e) { return false; } })();
+if (!hasGL) stageFail('WebGL tidak tersedia di peramban ini, jadi medan angin tidak bisa digambar. Angka dan tabel di halaman tetap bisa dipakai.');
+else {
+  let OGL = null;
+  try { OGL = await import('https://esm.sh/ogl@1.0.11'); } catch (e) { console.warn('OGL tidak dimuat', e); }
+  if (!OGL) stageFail(GAGAL);
+  else {
+    const { Renderer, Program, Mesh, Triangle } = OGL;
+    const renderer = new Renderer({ canvas, dpr: Math.min(devicePixelRatio || 1, 1.5), alpha: false, antialias: false, powerPreference: 'high-performance' });
+    const gl = renderer.gl;
+    const vertex = `
+      attribute vec2 uv; attribute vec2 position; varying vec2 vUv;
+      void main(){ vUv = uv; gl_Position = vec4(position, 0.0, 1.0); }`;
+    const fragment = `
+      precision highp float;
+      uniform vec2 uRes; uniform float uTime, uLevel, uDens, uSpeed, uAng, uDark, uColor, uSt;
+      varying vec2 vUv;
+      float h11(float n){ return fract(sin(n * 127.1) * 43758.5453); }
+      vec2 h22(vec2 p){ p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3))); return fract(sin(p) * 43758.5453); }
+      vec3 ramp(float t){ // 0..1 = PM2.5 0..150: tosca, hijau muda, kuning tua, jingga, anggur
+        t = clamp(t, 0.0, 1.0);
+        vec3 c0 = vec3(0.08, 0.66, 0.70), c1 = vec3(0.52, 0.74, 0.14), c2 = vec3(0.96, 0.62, 0.05), c3 = vec3(0.90, 0.26, 0.10), c4 = vec3(0.50, 0.08, 0.30);
+        vec3 c = mix(c0, c1, smoothstep(0.0, 0.18, t));
+        c = mix(c, c2, smoothstep(0.18, 0.40, t));
+        c = mix(c, c3, smoothstep(0.40, 0.65, t));
+        return mix(c, c4, smoothstep(0.65, 1.0, t));
+      }
+      float flowAng(vec2 p, float t){
+        return uAng + 0.85 * sin(p.x * 2.1 + 1.3 * sin(p.y * 1.7 + t * 0.25)) + 0.6 * cos(p.y * 2.3 - p.x * 1.1 + t * 0.2);
+      }
+      void main(){
+        float asp = uRes.x / uRes.y;
+        vec2 p = (vUv - 0.5) * vec2(asp, 1.0);
+        float t = uTime;
+        float lv = uLevel;
+        vec3 tint = uColor > 0.5 ? ramp(lv) : vec3(0.20, 0.45, 0.60);
+        vec2 wd = vec2(cos(uAng), sin(uAng));
+        // latar: kabut menebal bersama tingkat partikel, peta jalan samar
+        vec3 bgClean = mix(vec3(0.86, 0.93, 0.94), vec3(0.03, 0.07, 0.08), uDark);
+        vec3 bg = mix(bgClean, mix(bgClean, tint, 0.42 - 0.22 * uDark), lv * 0.95);
+        bg += (1.0 - uDark) * 0.04 * (0.5 - vUv.y) - uDark * 0.02 * (0.5 - vUv.y);
+        vec2 g = abs(fract(p * 5.0 + 0.5) - 0.5);
+        float road = smoothstep(0.012, 0.0, min(g.x, g.y));
+        bg = mix(bg, mix(vec3(1.0), vec3(0.5, 0.7, 0.75), uDark), road * (0.13 - 0.06 * uDark));
+        // pita aliran: garis arus searah angin
+        vec2 pd = vec2(-wd.y, wd.x);
+        float along = dot(p, wd), perp = dot(p, pd);
+        float band = 0.5 + 0.5 * sin(perp * 16.0 + 2.2 * sin(along * 3.0 - t * 0.5 * (0.3 + uSpeed)) + 1.4 * sin(perp * 3.7));
+        bg = mix(bg, tint, band * band * (0.10 + 0.34 * lv) * (0.55 + 0.45 * uSpeed + 0.2));
+        vec3 col = bg;
+        // partikel: lima lapis sel acak, tiap titik jadi garis pendek searah arus setempat
+        for (int i = 0; i < 5; i++) {
+          float fi = float(i);
+          float sc = 6.0 + 5.0 * fi;
+          vec2 q = p * sc - wd * t * (0.35 + 0.9 * uSpeed) * (0.6 + 0.3 * fi);
+          q += 0.8 * vec2(sin(p.y * 3.0 + t * 0.4 + fi), cos(p.x * 3.0 - t * 0.3 + fi * 2.0));
+          vec2 cell = floor(q), f = fract(q);
+          vec2 r = h22(cell + fi * 17.0);
+          float show = step(r.x, uDens * (0.42 + 0.06 * fi));
+          vec2 pos = 0.3 + 0.4 * h22(cell + 7.0 + fi);
+          float th = flowAng((cell + 0.5) / sc, t);
+          vec2 d = vec2(cos(th), sin(th));
+          vec2 loc = f - pos;
+          float al = dot(loc, d), pp = dot(loc, vec2(-d.y, d.x));
+          float len = 0.03 + 0.16 * uSpeed * (0.6 + 0.4 * r.y);
+          float rad = 0.09 + 0.05 * r.x;
+          float dist = length(vec2(max(abs(al) - len, 0.0), pp));
+          float a = smoothstep(rad, rad * 0.25, dist) * show * (0.45 + 0.13 * fi);
+          vec3 pc = uColor > 0.5 ? ramp(lv + (r.y - 0.5) * 0.22) : vec3(0.20, 0.45, 0.60) * (0.8 + 0.5 * r.y);
+          pc = mix(pc * 0.85, pc * 1.25 + 0.05, uDark);
+          col = mix(col, pc, clamp(a, 0.0, 1.0));
+        }
+        // cincin stasiun
+        for (int k = 0; k < 7; k++) {
+          float fk = float(k);
+          vec2 sp = (vec2(0.12 + 0.76 * h11(fk * 3.1 + 1.0), 0.16 + 0.68 * h11(fk * 7.7 + 2.0)) - 0.5) * vec2(asp, 1.0);
+          float dd = length(p - sp);
+          float local = clamp(lv * (0.55 + 0.9 * h11(fk * 5.3 + 4.0)), 0.0, 1.0);
+          vec3 sc2 = uColor > 0.5 ? ramp(local) : vec3(0.12, 0.35, 0.50);
+          float pulse = 0.5 + 0.5 * sin(t * 1.6 + fk * 1.9);
+          float ring = smoothstep(0.012, 0.0, abs(dd - (0.034 + 0.012 * pulse))) * (0.9 - 0.5 * pulse);
+          float dot0 = smoothstep(0.014, 0.008, dd);
+          col = mix(col, sc2, uSt * 0.30 * smoothstep(0.17, 0.0, dd));
+          col = mix(col, sc2, uSt * clamp(ring + dot0, 0.0, 1.0));
+        }
+        gl_FragColor = vec4(col, 1.0);
+      }`;
+    const geometry = new Triangle(gl);
+    const program = new Program(gl, { vertex, fragment, uniforms: { uRes: { value: [1, 1] }, uTime: { value: 0 }, uLevel: { value: .3 }, uDens: { value: .6 }, uSpeed: { value: .5 }, uAng: { value: 0 }, uDark: { value: 0 }, uColor: { value: 1 }, uSt: { value: 1 } } });
+    const mesh = new Mesh(gl, { geometry, program });
+    const U = program.uniforms;
+    const still = 14.0; // waktu tetap saat gerak dikurangi
+    let t0 = performance.now(), visible = true, raf = 0, pending = false;
+    const sync = () => {
+      U.uLevel.value = Math.min(1, S.level / 150); U.uDens.value = S.dens / 100; U.uSpeed.value = S.speed / 100;
+      U.uAng.value = S.ang * Math.PI / 180; U.uDark.value = S.dark ? 1 : 0; U.uColor.value = S.color ? 1 : 0; U.uSt.value = S.stations ? 1 : 0;
+    };
+    const draw = () => {
+      pending = false; sync();
+      U.uTime.value = rmq.matches ? still : (performance.now() - t0) / 1000;
+      renderer.render({ scene: mesh });
+    };
+    const loop = () => { raf = 0; if (!visible || document.hidden || rmq.matches) return; draw(); raf = requestAnimationFrame(loop); };
+    const kick = () => { if (!rmq.matches && visible && !document.hidden && !raf) raf = requestAnimationFrame(loop); };
+    requestRender = () => { if (rmq.matches || !raf) { if (!pending) { pending = true; requestAnimationFrame(draw); } } };
+    const resize = () => {
+      const w = stageBox.clientWidth, h = stageBox.clientHeight; if (!w || !h) return;
+      renderer.setSize(w, h); U.uRes.value = [gl.drawingBufferWidth, gl.drawingBufferHeight]; draw();
+    };
+    new ResizeObserver(resize).observe(stageBox);
+    new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) kick(); }, { threshold: 0 }).observe(stageBox);
+    document.addEventListener('visibilitychange', kick);
+    rmq.addEventListener('change', () => { draw(); kick(); });
+    gl.canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); });
+    resize(); kick();
+    try { await document.fonts.ready; } catch (e) {}
+    requestAnimationFrame(() => requestAnimationFrame(() => { draw(); markReady(); }));
+  }
+}
+</script>
+</body>
+</html>
