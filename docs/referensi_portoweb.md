@@ -133,11 +133,25 @@ Fon angka: semua fon di atas bernol polos; Space Grotesk diuji raster 27 Okt 202
 ### Ditolak: Preline UI (28 Okt 2026)
 `preline@5.0.0`: "Licensed under MIT and Preline UI Fair Use License"; berkas LICENSE menambah larangan produk pesaing, atribusi wajib, dan hak cabut oleh penulis. Bukan lisensi terbuka murni → Kerjain memakai Basecoat (MIT).
 
+## Tangkapan layar proyek di beranda (antrean #38, 5 Des 2026)
+
+| Sumber | Jenis | Akses | Diambil | Berkas lokal | Dipakai untuk | Diverifikasi |
+|---|---|---|---|---|---|---|
+| 19 situs produksi milik proyek Johan (daftar URL: `docs/spek-revamp-beranda.md` §3) | tangkapan layar halaman publik/halaman masuk | publik, tanpa login | 1440x900, tema terang, reduced-motion, Playwright (`shot.js`) | `img/proyek/*.webp` 960x600 q78 (PIL) | kartu grid Proyek `index.html#karya` | 5 Des 2026: dilihat satu per satu oleh sesi utama; tidak ada nama orang, nominal pribadi, NIK, data pasien/warga/pegawai. Foto guru di hero SD Negeri 1 Ardimulyo diburamkan (Gaussian 16) karena foto orang nyata (aturan 25). Akun contoh `demo@sarana.id` / `demo@satria.id` yang tertulis di halaman masuk publik dibiarkan (memang dipajang situsnya). |
+
+Bukan data contoh stok: semua tangkapan milik proyek sendiri. Ringkasan kartu diambil dari `og:description`/`description` tiap situs (curl, 5 Des 2026).
+
+## Transisi
+
+- Beranda (`index.html`, revamp #38, 5 Des 2026): judul bagian `.rv` naik 24 px + pudar 0,8 dtk (`IntersectionObserver`); kartu proyek masuk berurutan dengan jeda `min(i,4) × 60 ms`; sorot kartu (naik 3 px, gambar `scale(1.03)`) hanya di `@media (hover: hover)`; `prefers-reduced-motion` mematikan semuanya. Penilaian sesudah dipakai: belum ada (diisi sesudah Johan melihat produksi).
+
 ## Keputusan "tidak diambil" / ganti sumber / jahit
 
 Tidak berlaku — belum pernah ada penggantian sumber, jahitan data, atau ruas yang sengaja dilewatkan di proyek ini. Proyek murni template statis, tidak ada angka/data sensitif yang berasal dari sumber luar.
 
 ## Riwayat
+
+- 2026-12-05 — tambah sumber tangkapan layar 19 proyek beranda + bagian Transisi (#38).
 
 - 2026-10-28 — tambah 6 pustaka untuk landing 3D 150–155 (#32 gelombang 5); Preline ditolak (Fair Use License).
 

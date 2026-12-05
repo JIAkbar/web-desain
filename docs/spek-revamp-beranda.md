@@ -83,11 +83,11 @@ Kalimat "Ringkasan" diambil dari `og:description` / `description` produksi (curl
 | 09 | SD Negeri 1 Ardimulyo | https://sdn1ardimulyo.my.id | Sekolah | Informasi sekolah lewat grup pesan → situs resmi: pengumuman, prestasi, layanan | sdn1ardimulyo.webp | — |
 | 10 | 10 Jari Komputer | https://10jari.pages.dev | UMKM | Jasa servis sulit ditemukan → situs servis laptop & printer dengan tombol langsung WhatsApp | 10jari.webp (ada) | — |
 | 11 | d'Goorenginsss | https://dgoorenginsss.pages.dev | UMKM | Pesanan gorengan lewat chat tak tertata → menu, jam buka, pesan lewat WhatsApp | dgoorenginsss.webp (ada) | Demo |
-| 12 | Stok Lensa KCMTKU | https://kcmtku.pages.dev | Klien | Stok lensa dicatat terpisah dari nota → nota yang langsung mengurangi stok, opname tanpa tutup toko | kcmtku.webp | Aplikasi internal; tampilan halaman masuk |
+| 12 | Stok Lensa KCMTKU | https://kcmtku.pages.dev | Klien | Stok lensa dicatat terpisah dari nota → nota yang langsung mengurangi stok, opname tanpa tutup toko | kcmtku.webp | Aplikasi internal; tampilan halaman depan (koreksi pemeriksa 5 Des) |
 | 13 | Faiq Studio | https://faiq-studio.pages.dev | Klien | Studio desain perlu etalase → katalog template PPT dan desain | faiq-studio.webp | — |
 | 14 | Iuran Warga Blok HB | https://ppg-hb.pages.dev | Komunitas | Iuran kebersihan dan keamanan dicatat manual → kas warga tercatat dan terbuka | ppg-hb.webp | Tampilan halaman masuk; data warga tidak ditampilkan |
 | 15 | Dompet Rumah | https://dompetrumah.pages.dev | Pribadi | Uang keluarga tercatat di banyak tempat → satu buku kas harian dari HP | dompetrumah.webp | Tampilan publik; data keluarga tidak ditampilkan |
-| 16 | RIRJ | https://rirj.pages.dev | Kesehatan | Laporan klaim INACBGs disusun manual → laporan rawat inap & rawat jalan otomatis | rirj.webp | Tampilan halaman masuk; data pasien tidak ditampilkan (K2) |
+| 16 | RIRJ | https://rirj.pages.dev | Kesehatan | Laporan klaim INACBGs disusun manual → laporan rawat inap & rawat jalan otomatis | rirj.webp | Tampilan halaman unggah kosong; data pasien tidak ditampilkan (K2; koreksi pemeriksa 5 Des: tangkapan bukan halaman masuk) |
 | 17 | PRD Sistem | https://prd-sistem.pages.dev | Alat | Menulis PRD dari nol lama → jawab beberapa pertanyaan, dapat berkas PRD siap tempel ke asisten AI | prd-sistem.webp | — |
 | 18 | Race Timer | https://race-timer.pages.dev | Alat | Undian pemenang membosankan → balapan bebek: isi nama, atur waktu, tekan Mulai | racetimer.webp (ada) | — |
 | 19 | Template Library | https://jiaporto.pages.dev/gallery.html (tautan relatif `gallery.html`) | Alat | Tiap proyek mulai dari kosong → 179 template HTML siap pakai | templates.webp (ada) | — |
