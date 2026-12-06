@@ -72,11 +72,12 @@
 .kartu-timbul{box-shadow:var(--timbul);transition:translate .25s ease,box-shadow .25s ease}
 @media (hover:hover){.kartu-naik:hover{translate:0 -3px}}
 [data-sorot]{outline:2px solid var(--ring);outline-offset:6px;border-radius:var(--radius)}
-.buku{position:relative;overflow:hidden;padding-left:.5rem}
-.buku::before{content:"";position:absolute;top:0;bottom:0;left:2.75rem;width:2px;background:color-mix(in oklab,#c9695f 55%,transparent);pointer-events:none}
-.buku::after{content:"";position:absolute;top:0;bottom:0;left:.4rem;width:12px;background:radial-gradient(circle,var(--background) 4px,transparent 5px) 0 0/12px 110px repeat-y;pointer-events:none}
-.buku-kop{background-image:repeating-linear-gradient(to bottom,transparent 0 27px,color-mix(in oklab,var(--border) 80%,transparent) 27px 28px);padding-left:3.5rem}
-@media (max-width:639px){.buku::before{left:2rem}.buku-kop{padding-left:2.75rem}}
+.teller{background:var(--background);color:var(--foreground);border:10px solid #2d2619;border-radius:1.25rem;box-shadow:var(--timbul),inset 0 0 0 1px #0007}
+.teller-layar{background:linear-gradient(#0d0a06,#17130c);border:1px solid #3a3122;border-radius:.6rem;box-shadow:inset 0 2px 10px #000b;background-image:repeating-linear-gradient(to bottom,transparent 0 3px,rgb(255 255 255 / .025) 3px 4px),linear-gradient(#0d0a06,#17130c)}
+.teller-led{width:8px;height:8px;border-radius:50%;background:#b7c76c;box-shadow:0 0 8px #b7c76c;animation:teller-led 2.4s ease-in-out infinite}
+@keyframes teller-led{50%{opacity:.35}}
+.struk{position:relative;background:#fffdf3;color:#2b2418;padding:14px 16px 20px}
+.struk::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:conic-gradient(from -45deg at bottom,#0000,#fffdf3 1deg 89deg,#0000 90deg) 50%/12px 100%}
 code,kbd,pre,button,input{font-family:inherit}
 </style>
 <style>html:not([data-ready]) #root{visibility:hidden}</style>
@@ -325,10 +326,29 @@ function Aliran({ rows, onOpen }) {
   <//>`;
 }
 
-function BukuTransaksi({ data, onOpen, onNew }) {
+function Struk({ r, ulang }) {
+  return html`<div className="mx-auto w-full max-w-[270px] pb-2">
+    <div className="h-2.5 rounded-full bg-black shadow-[inset_0_1px_3px_#000]" aria-hidden="true"></div>
+    <div className="overflow-hidden px-3 pb-3" aria-live="polite">
+      <${AnimatePresence} mode="wait">
+        ${r && html`<${motion.div} key=${r.id + "-" + ulang} initial=${{ y: "-100%" }} animate=${{ y: 0 }} exit=${{ y: "-100%" }} transition=${RM ? { duration: 0 } : { duration: 0.8, ease: "easeOut" }} className="struk text-sm">
+          <p className="serif text-center font-bold">TABUNG DESA</p>
+          <p className="text-center text-[11px] tracking-widest">STRUK ${r.jenis.toUpperCase()} · CONTOH</p>
+          <div className="my-2 border-t border-dashed border-[#2b2418]/60"></div>
+          <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs"><dt>No.</dt><dd className="text-right tabular-nums">${String(r.id).padStart(6, "0")}</dd><dt>Tanggal</dt><dd className="text-right">${r.tanggal}</dd><dt>Nama</dt><dd className="text-right">${r.nama}</dd><dt>Dusun</dt><dd className="text-right">${namaDusun(r.dusun)}</dd><dt>Status</dt><dd className="text-right">${STATUS[r.status].label}</dd></dl>
+          <div className="my-2 border-t border-dashed border-[#2b2418]/60"></div>
+          <p className="serif text-center text-xl tabular-nums">${rp(r.nilai)}</p>
+          <p className="mt-1 text-center text-[10px]">Terima kasih. Data fiktif.</p>
+        <//>`}
+      <//>
+    </div>
+  </div>`;
+}
+
+function Teller({ data, onOpen, onNew }) {
   const [dusun, setDusun] = useState("");
   const [rng, setRng] = useState();
-  const extra = useCallback((r) => {
+  const extra_ = useCallback((r) => {
     if (dusun && r.dusun !== dusun) return false;
     if (rng?.from) {
       const a = new Date(rng.from); a.setHours(0, 0, 0, 0);
@@ -338,26 +358,42 @@ function BukuTransaksi({ data, onOpen, onNew }) {
     return true;
   }, [dusun, rng]);
   const cols = [
-    { key: "nama", header: "Nama", width: "22%", cell: (r) => html`<div className="min-w-0"><${Button} variant="link" className="h-auto max-w-full justify-start p-0 text-left" data-aksi="Membuka laci rincian transaksi" onClick=${() => onOpen(r.id)}><span className="truncate">${r.nama}</span><//><div className="truncate text-xs text-muted-foreground">${namaDusun(r.dusun)}</div></div>` },
-    { key: "jenis", header: "Jenis", width: "14%" },
-    { key: "tanggal", header: "Tanggal", width: "20%" },
-    { key: "nilai", header: "Nilai", width: "20%", cell: (r) => rp(r.nilai), className: "tabular-nums" },
+    { key: "nama", header: "Nama", width: "21%", cell: (r) => html`<div className="min-w-0"><${Button} variant="link" className="h-auto max-w-full justify-start p-0 text-left" data-aksi="Membuka laci rincian transaksi" onClick=${() => onOpen(r.id)}><span className="truncate">${r.nama}</span><//><div className="truncate text-xs text-muted-foreground">${namaDusun(r.dusun)}</div></div>` },
+    { key: "jenis", header: "Jenis", width: "16%" },
+    { key: "tanggal", header: "Tanggal", width: "18%" },
+    { key: "nilai", header: "Nilai", width: "21%", cell: (r) => rp(r.nilai), className: "tabular-nums" },
     { key: "status", header: "Status", width: "24%" },
   ];
-  const aktifN = data.rows.filter((r) => !r.archived).length, lunasN = data.rows.filter((r) => !r.archived && r.status === "lunas").length;
-  return html`<${Card} className="kartu-timbul buku">
-    <${CardHeader} className="buku-kop">
-      <${CardTitle} className="serif text-xl">Buku kas desa, Desember 2026<//>
-      <${CardDescription}>Tercatat ${aktifN} baris pada halaman ini, ${lunasN} di antaranya lunas. Cari, centang beberapa baris, lalu arsipkan atau ekspor.<//>
-      <${CardAction}><${Button} size="sm" data-aksi="Membuka dialog catat transaksi" onClick=${onNew}><${PlusIcon} />Catat<//><//>
-    <//>
-    <${CardContent} className="pl-6 sm:pl-8">
+  const [ulang, setUlang] = useState(0);
+  const aktif = data.rows.filter((r) => !r.archived);
+  const masuk = sum(aktif.filter((r) => r.status === "lunas" && r.jenis !== "Pinjaman").map((r) => r.nilai));
+  const cair = sum(aktif.filter((r) => r.jenis === "Pinjaman" && r.status !== "batal").map((r) => r.nilai));
+  const tertahan = aktif.filter((r) => r.status === "menunggu" || r.status === "telat").length;
+  const terakhir = [...aktif].sort((a, b) => b.tgl - a.tgl || b.id - a.id)[0];
+  return html`<div className="dark teller kartu-timbul overflow-hidden">
+    <div className="flex items-center justify-between gap-3 border-b border-[#3a3122] bg-[#221c12] px-4 py-2.5 text-xs tracking-widest uppercase">
+      <span className="flex items-center gap-2"><span className="teller-led" aria-hidden="true"></span>Teller 01 · Tabung Desa</span>
+      <span className="text-muted-foreground max-sm:hidden">Sesi 6 Des 2026</span>
+    </div>
+    <div className="grid gap-4 p-3 sm:p-4">
+      <div className="grid gap-3 sm:grid-cols-[1.5fr_1fr]">
+        <div className="teller-layar p-4"><div className="text-xs tracking-widest text-muted-foreground uppercase">Kas masuk tercatat</div>
+          <div className="mt-1 text-3xl font-semibold text-primary sm:text-5xl"><${Angka} value=${masuk} format=${rp} /></div>
+          <div className="mt-1 text-xs text-muted-foreground">Setoran dan angsuran lunas dari ${aktif.length} transaksi aktif</div></div>
+        <div className="grid gap-3"><div className="teller-layar px-4 py-3"><div className="text-xs tracking-widest text-muted-foreground uppercase">Pinjaman cair</div><div className="text-xl font-semibold tabular-nums sm:text-2xl"><${Angka} value=${cair} format=${rp} /></div></div>
+          <div className="teller-layar px-4 py-3"><div className="text-xs tracking-widest text-muted-foreground uppercase">Perlu ditindak</div><div className="text-xl font-semibold tabular-nums sm:text-2xl"><${Angka} value=${tertahan} /> <span className="text-sm font-normal text-muted-foreground">menunggu atau telat</span></div></div></div>
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><p className="text-sm text-muted-foreground">Cari, centang beberapa baris, lalu arsipkan atau ekspor. Nama fiktif.</p>
+        <${Button} size="sm" data-aksi="Membuka dialog catat transaksi" onClick=${onNew}><${PlusIcon} />Catat transaksi<//></div>
       <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.nama} itemName="transaksi" searchKeys=${["nama", "dusun", "jenis"]} searchPlaceholder="Cari nama, dusun, jenis"
-        extraFilter=${extra} onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${(r) => onOpen(r.id)}
+        extraFilter=${extra_} onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${(r) => onOpen(r.id)}
         toolbar=${html`<${Combobox} options=${[{ value: "", label: "Semua dusun" }, ...DUSUN]} value=${dusun} onValueChange=${(v) => setDusun(v || "")} placeholder="Semua dusun" aria-label="Dusun" searchPlaceholder="Cari dusun" />
           <${DatePicker} mode="range" value=${rng} onChange=${setRng} placeholder="Rentang tanggal" aria-label="Rentang tanggal" />`} />
-    <//>
-  <//>`;
+      <div className="grid gap-2 border-t border-[#3a3122] pt-4"><p className="text-center text-xs tracking-widest text-muted-foreground uppercase">Struk transaksi terakhir</p>
+        <${Struk} r=${terakhir} ulang=${ulang} />
+        <div className="flex justify-center"><${Button} size="sm" variant="outline" data-aksi="Mencetak ulang struk transaksi terakhir" onClick=${() => { setUlang((u) => u + 1); toast.message("Struk dicetak ulang (contoh, tanpa kertas)"); }}>Cetak ulang struk<//></div></div>
+    </div>
+  </div>`;
 }
 
 /* ---------- panel 3: laporan bulanan ---------- */
@@ -496,8 +532,8 @@ function Laci({ row, onClose, onStatus, onBatal }) {
 function Kop({ onDaftar }) {
   const [menu, setMenu] = useState(false);
   const [layanan, setLayanan] = useState(true);
-  const LINK = [["fitur", "Fitur"], ["harga", "Keanggotaan"], ["testimoni", "Cerita anggota"], ["faq", "Tanya jawab"]];
-  const LAYANAN = [["panel-ringkasan", "Ringkasan kas"], ["panel-transaksi", "Buku kas"], ["panel-laporan", "Laporan bulanan"]];
+  const LINK = [["fitur", "Fitur"], ["harga", "Tangga simpanan"], ["testimoni", "Cerita anggota"], ["faq", "Tanya jawab"]];
+  const LAYANAN = [["panel-ringkasan", "Ringkasan kas"], ["panel-transaksi", "Layar teller"], ["panel-laporan", "Laporan bulanan"]];
   const lompat = (id) => (e) => { e.preventDefault(); gulir(id); };
   const Tautan = ([id, t]) => html`<${NavigationMenuItem} key=${id}><${NavigationMenuLink} href=${"#" + id} onClick=${lompat(id)} data-aksi=${`Menggulir ke bagian ${t}`}>${t}<//><//>`;
   const Samping = ([id, t]) => html`<${Button} key=${id} variant="ghost" size="sm" className="w-full justify-start" data-aksi=${`Menggulir ke bagian ${t}`} onClick=${() => gulir(id)}>${t}<//>`;
@@ -600,39 +636,39 @@ function Fitur({ onRincian }) {
   </div></section>`;
 }
 
-const KOLOM = [["biasa", "Biasa"], ["luar", "Luar biasa"], ["pengurus", "Pengurus"]];
-const HAK = [
-  ["Siapa yang cocok", "Warga tetap desa", "Warga luar desa atau pemilik usaha di desa", "Warga yang dipilih rapat anggota"],
-  ["Simpanan pokok, sekali bayar", "Rp 100.000", "Rp 250.000", "Rp 250.000"],
-  ["Simpanan wajib per bulan", "Rp 15.000", "Rp 35.000", "Rp 50.000"],
-  ["Hak suara di rapat anggota", true, false, true],
-  ["Hak dipilih menjadi pengurus", true, false, true],
-  ["Pinjaman maksimum", "Rp 10 juta", "Rp 5 juta", "Rp 25 juta"],
-  ["Bagian sisa hasil usaha (SHU)", "Penuh", "Setengah", "Penuh dan jasa pengurus"],
-  ["Wajib hadir rapat tahunan", true, false, true],
-  ["Wajib menyetor laporan bulanan", false, false, true],
+const TINGKAT = [
+  { k: 1, nama: "Simpanan pokok", badge: "Sekali bayar", biaya: "Rp 100.000 sekali bayar", hak: ["Menjadi anggota dan menerima buku tabungan", "Hak suara di rapat anggota"], pct: 34 },
+  { k: 2, nama: "Simpanan wajib", badge: "Tiap bulan", biaya: "Rp 15.000 per bulan", hak: ["Pinjaman sampai Rp 10 juta", "Bagian sisa hasil usaha penuh", "Pengingat angsuran"], pct: 67 },
+  { k: 3, nama: "Simpanan sukarela", badge: "Fleksibel", biaya: "Mulai Rp 10.000, setor kapan saja", hak: ["Bunga simpanan 4% per tahun (contoh)", "Pinjaman sampai Rp 25 juta", "Boleh ditarik kapan saja"], pct: 100 },
 ];
 function Harga({ onPilih }) {
-  const [sorot, setSorot] = useState(typeof matchMedia === "function" && matchMedia("(max-width:639px)").matches ? "biasa" : "semua");
-  const tampil = KOLOM.filter(([k]) => sorot === "semua" || sorot === k);
-  const sel = (v) => typeof v === "boolean"
-    ? html`<span className="inline-flex items-center gap-1.5">${v ? html`<${CheckIcon} className="size-4 text-primary" aria-hidden="true" />Ya` : html`<${XIcon} className="size-4 text-muted-foreground" aria-hidden="true" />Tidak`}</span>`
-    : v;
-  return html`<section id="harga" className="scroll-mt-20 border-t bg-secondary/40 py-14"><div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-6 px-4 sm:px-6">
-    <div className="flex flex-wrap items-end justify-between gap-4"><div className="grid max-w-xl gap-2"><h2 className="serif text-3xl">Hak dan kewajiban anggota</h2><p className="text-muted-foreground">Tiga jenis keanggotaan contoh. Bandingkan simpanan, hak suara, dan kewajiban sebelum membuka rekening.</p></div>
-      <${ToggleGroup} type="single" variant="outline" size="sm" value=${sorot} onValueChange=${(v) => v && setSorot(v)} className="max-w-full flex-wrap" aria-label="Pilih kolom yang ditampilkan">
-        <${ToggleGroupItem} value="semua" data-aksi="Menampilkan ketiga jenis keanggotaan">Semua<//>
-        ${KOLOM.map(([k, n]) => html`<${ToggleGroupItem} key=${k} value=${k} data-aksi=${`Menampilkan hanya anggota ${n}`}>${n}<//>`)}
-      <//></div>
-    <${motion.div} layout><${Card} className="kartu-timbul py-2"><${CardContent} className="px-2 sm:px-4">
-      <${Table} className="min-w-[320px]">
-        <${TableHeader}><${TableRow}><${TableHead} className="w-[34%]">Keterangan<//>${tampil.map(([k, n]) => html`<${TableHead} key=${k} className="font-semibold text-foreground">${n}<//>`)}<//><//>
-        <${TableBody}>
-          ${HAK.map(([label, ...v]) => html`<${TableRow} key=${label}><${TableCell} className="font-medium whitespace-normal">${label}<//>${KOLOM.map(([k], i) => (sorot === "semua" || sorot === k) && html`<${TableCell} key=${k} className="tabular-nums whitespace-normal">${sel(v[i])}<//>`)}<//>`)}
-          <${TableRow}><${TableCell}><span className="sr-only">Daftar</span><//>${tampil.map(([k, n]) => html`<${TableCell} key=${k}><${Button} size="sm" variant=${k === "biasa" ? "default" : "outline"} data-aksi=${`Mendaftar sebagai anggota ${n} dan membuka formulir`} onClick=${() => onPilih(n)}>Daftar<//><//>`)}<//>
-        <//>
+  const [lv, setLv] = useState(2);
+  const pilih = TINGKAT[lv - 1];
+  return html`<section id="harga" className="scroll-mt-20 border-t bg-secondary/40 py-14"><div className="mx-auto grid max-w-4xl grid-cols-[minmax(0,1fr)] gap-6 px-4 sm:px-6">
+    <div className="grid gap-2"><h2 className="serif text-3xl">Tangga simpanan anggota</h2><p className="text-muted-foreground">Keanggotaan naik selangkah demi selangkah. Tiap tingkat membuka hak baru dan membawa kewajiban tingkat di bawahnya.</p></div>
+    <div className="flex flex-wrap items-center justify-between gap-3"><${ToggleGroup} type="single" variant="outline" size="sm" value=${String(lv)} onValueChange=${(v) => v && setLv(+v)} aria-label="Pilih tingkat keanggotaan">
+        ${TINGKAT.map((t) => html`<${ToggleGroupItem} key=${t.k} value=${String(t.k)} data-aksi=${`Memilih tingkat ${t.k}, ${t.nama}`}>Tingkat ${t.k}<//>`)}
       <//>
-    <//><//><//>
+      <span className="text-sm text-muted-foreground">Hak terbuka: <span className="font-medium text-foreground tabular-nums">${lv} dari 3</span></span></div>
+    <ol className="grid gap-3">
+      ${TINGKAT.map((t) => {
+    const buka = t.k <= lv;
+    return html`<${motion.li} key=${t.k} layout className=${cn("list-none", t.k === 2 && "sm:ml-8", t.k === 3 && "sm:ml-16")}>
+          <${Card} className=${cn("kartu-timbul gap-3 py-4 transition-opacity", !buka && "opacity-70")}>
+            <${CardHeader} className="gap-1">
+              <${CardTitle} className="serif flex flex-wrap items-center gap-2 text-lg"><span className="grid size-7 place-items-center rounded-full border text-sm">${t.k}</span>${t.nama}<${Badge} variant=${buka ? "default" : "outline"}>${t.badge}<//><//>
+              <${CardDescription}>${t.biaya}<//>
+              <${CardAction}>${buka ? html`<${Badge} variant="secondary"><${CheckIcon} />Terbuka<//>` : html`<${Button} size="sm" variant="outline" data-aksi=${`Naik ke tingkat ${t.k}, ${t.nama}`} onClick=${() => setLv(t.k)}>Naik ke sini<//>`}<//>
+            <//>
+            <${CardContent} className="grid gap-3">
+              <ul className="grid gap-1 text-sm">${t.hak.map((h) => html`<li key=${h} className="flex items-start gap-2"><${CheckIcon} className=${cn("mt-0.5 size-4 shrink-0", buka ? "text-primary" : "text-muted-foreground")} aria-hidden="true" />${h}</li>`)}</ul>
+              <${Progress} value=${buka ? t.pct : 0} aria-label=${`Kelengkapan hak sampai ${t.nama}`} />
+            <//>
+          <//>
+        <//>`; })}
+    </ol>
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed p-4"><p className="text-sm">Tingkat terpilih: <span className="font-medium">${pilih.nama}</span>. ${lv === 1 ? "Kewajiban: simpanan pokok." : lv === 2 ? "Kewajiban: pokok dan wajib bulanan." : "Kewajiban: pokok, wajib bulanan, sukarela sesuai kemampuan."}</p>
+      <${Button} data-aksi=${`Mendaftar sampai tingkat ${lv} dan membuka formulir`} onClick=${() => onPilih(`tingkat ${lv}`)}>Daftar sampai tingkat ${lv}<//></div>
   </div></section>`;
 }
 
@@ -706,7 +742,7 @@ function App() {
     return () => io.disconnect();
   }, []);
 
-  const LANGKAH = [["panel-ringkasan", "Lihat kas desa", "Saldo, setoran, pinjaman"], ["panel-transaksi", "Catat dan cari transaksi", "Aliran, buku, aksi massal"], ["panel-laporan", "Baca laporan bulanan", "Simpanan dan kolektibilitas"], ["harga", "Bandingkan keanggotaan", "Hak dan kewajiban"]];
+  const LANGKAH = [["panel-ringkasan", "Lihat kas desa", "Saldo, setoran, pinjaman"], ["panel-transaksi", "Catat dan cari transaksi", "Aliran, teller, aksi massal"], ["panel-laporan", "Baca laporan bulanan", "Simpanan dan kolektibilitas"], ["harga", "Naik tingkat simpanan", "Pokok, wajib, sukarela"]];
 
   return html`<${MotionConfig} reducedMotion="user" transition=${RM ? { duration: 0 } : { type: "spring", stiffness: 280, damping: 30 }}>
     <div id="atas" className="min-[1360px]:pl-60">
@@ -721,7 +757,7 @@ function App() {
               <p className="kit-enter max-w-lg text-lg text-muted-foreground" style=${{ "--i": 2 }}>Tabung Desa membantu pengurus koperasi mencatat simpanan, pinjaman, dan angsuran tanpa buku tulis. Telusuri halaman ini dan coba dasbornya langsung.</p>
               <div className="kit-enter flex flex-wrap gap-3" style=${{ "--i": 3 }}>
                 <${Button} size="lg" data-aksi="Membuka dialog catat transaksi pertama" onClick=${() => bukaForm("Setoran")}>Buka rekening<//>
-                <${Button} size="lg" variant="outline" data-aksi="Menggulir ke buku transaksi" onClick=${() => gulir("panel-transaksi")}>Lihat buku kas<//>
+                <${Button} size="lg" variant="outline" data-aksi="Menggulir ke buku transaksi" onClick=${() => gulir("panel-transaksi")}>Lihat layar teller<//>
               </div>
               <ol className="kit-enter grid gap-1.5 border-t pt-5" style=${{ "--i": 4 }} aria-label="Langkah menjelajah halaman">
                 ${LANGKAH.map(([id, t, s], i) => html`<li key=${id}><${Button} variant="ghost" aria-current=${aktif === id ? "step" : undefined} className=${cn("h-auto w-full justify-start gap-3 px-3 py-2 text-left whitespace-normal", aktif === id && "kartu-timbul bg-card")} data-aksi=${`Menggulir ke langkah ${t}`} onClick=${() => gulir(id)}>
@@ -735,14 +771,14 @@ function App() {
             <section id="panel-ringkasan" className="scroll-mt-20"><${Ringkasan} /></section>
             <section id="panel-transaksi" className="flex scroll-mt-20 flex-col gap-8">
               <${motion.div} initial=${{ opacity: 0, y: 24 }} whileInView=${{ opacity: 1, y: 0 }} viewport=${{ once: true, amount: 0.1 }}><${Aliran} rows=${data.rows} onOpen=${setDetailId} /><//>
-              <${motion.div} initial=${{ opacity: 0, y: 24 }} whileInView=${{ opacity: 1, y: 0 }} viewport=${{ once: true, amount: 0.05 }}><${BukuTransaksi} data=${data} onOpen=${setDetailId} onNew=${() => bukaForm("Setoran")} /><//>
+              <${motion.div} initial=${{ opacity: 0, y: 24 }} whileInView=${{ opacity: 1, y: 0 }} viewport=${{ once: true, amount: 0.05 }}><${Teller} data=${data} onOpen=${setDetailId} onNew=${() => bukaForm("Setoran")} /><//>
             </section>
             <section id="panel-laporan" className="scroll-mt-20"><${motion.div} initial=${{ opacity: 0, y: 24 }} whileInView=${{ opacity: 1, y: 0 }} viewport=${{ once: true, amount: 0.1 }}><${Laporan} onTutup=${setTutup} /><//></section>
           </div>
         </div>
       </main>
       <${Fitur} onRincian=${() => setDetailId(data.rows[0]?.id ?? null)} />
-      <${Harga} onPilih=${(n) => { toast.success(`Keanggotaan ${n} dipilih (contoh)`); bukaForm("Setoran"); }} />
+      <${Harga} onPilih=${(n) => { toast.success(`Pendaftaran ${n} dipilih (contoh)`); bukaForm("Setoran"); }} />
       <${Testimoni} />
       <${Faq} onDaftar=${bukaForm} />
       <${Kaki} />
