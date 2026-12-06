@@ -77,6 +77,8 @@ code,kbd,pre,button,input{font-family:inherit}
 .tanda{background:var(--primary);color:var(--primary-foreground);padding:0 .3em;border:3px solid var(--nb-line);box-shadow:3px 3px 0 var(--nb-line);display:inline-block;rotate:-1deg}
 @media (hover:hover){.kartu-naik:hover{translate:-2px -2px;box-shadow:6px 6px 0 var(--nb-line)}}
 .kartu-naik{transition:translate .15s ease,box-shadow .15s ease}
+.buku{border-left-width:14px;border-left-style:double;border-left-color:var(--destructive)}
+.buku-kop{background-image:repeating-linear-gradient(transparent 0 27px,rgb(36 87 197 / .22) 27px 28px);padding-bottom:.75rem}
 .kamar[draggable=true]{cursor:grab}
 .kamar.diseret{opacity:.45}
 </style>
@@ -191,11 +193,11 @@ function Pratinjau({ on, n, bentuk }) {
     const a = (i / cnt) * Math.PI * 2 - Math.PI / 2, c = on ? WARNA[i % 4] : "var(--muted-foreground)";
     const x0 = 120 + Math.cos(a) * r0, y0 = 120 + Math.sin(a) * r0, x1 = 120 + Math.cos(a) * (r0 + len), y1 = 120 + Math.sin(a) * (r0 + len);
     const ss = on ? "" : "4 5";
-    if (bentuk === "circle") return html`<circle key=${i} cx=${x1} cy=${y1} r="7" fill=${c} stroke="var(--nb-line)" strokeWidth="2" opacity=${on ? 1 : 0.5} />`;
+    if (bentuk === "circle") return html`<circle key=${i} cx=${x1} cy=${y1} r="19" fill=${c} stroke="var(--nb-line)" strokeWidth="3" opacity=${on ? 1 : 0.5} />`;
     if (bentuk === "zigzag") {
-      const px = -Math.sin(a) * 6, py = Math.cos(a) * 6;
+      const px = -Math.sin(a) * 11, py = Math.cos(a) * 11;
       const p = [[0, 0], [0.25, 1], [0.5, -1], [0.75, 1], [1, 0]].map(([t, s]) => `${x0 + (x1 - x0) * t + px * s},${y0 + (y1 - y0) * t + py * s}`).join(" ");
-      return html`<polyline key=${i} points=${p} fill="none" stroke=${on ? "var(--nb-line)" : c} strokeWidth="4" strokeLinejoin="round" strokeDasharray=${ss} />`;
+      return html`<polyline key=${i} points=${p} fill="none" stroke=${on ? "var(--nb-line)" : c} strokeWidth="7" strokeLinejoin="round" strokeDasharray=${ss} />`;
     }
     return html`<line key=${i} x1=${x0} y1=${y0} x2=${x1} y2=${y1} stroke=${c} strokeWidth="7" strokeLinecap="round" strokeDasharray=${ss} />`;
   });
@@ -241,11 +243,6 @@ const KELUHAN0 = [
   { id: 4, kamar: "K-201", judul: "Kunci pintu seret", status: "dikerjakan", tgl: "1 Des" },
   { id: 5, kamar: "K-206", judul: "Wi-Fi putus malam hari", status: "selesai", tgl: "28 Nov" },
 ];
-const PAKET = [
-  { id: "kipas", nama: "Kamar Kipas", bln: 650000, ket: "Kamar 3x3 meter, kasur, lemari, kipas angin.", fitur: ["Kamar mandi bersama", "Wi-Fi 20 Mbps", "Listrik token sendiri"] },
-  { id: "ac", nama: "Kamar AC", bln: 900000, ket: "Kamar 3x4 meter dengan AC dan meja kerja.", fitur: ["Kamar mandi dalam", "Wi-Fi 30 Mbps", "Bersih kamar tiap pekan", "Parkir motor"], laris: true },
-  { id: "premium", nama: "Kamar Premium", bln: 1250000, ket: "Kamar 4x4 meter di lantai atas dengan balkon.", fitur: ["Kamar mandi dalam, air panas", "Wi-Fi 50 Mbps", "Bersih kamar dua kali sepekan", "Parkir motor dan sepeda"] },
-];
 const TESTI = [
   ["Rudi Hartanto", "Penghuni K-102, karyawan toko", "Tagihan tiap tanggal 5 jelas, ada pengingatnya. Tidak perlu lagi mencari ibu kos untuk bayar."],
   ["Maya Sari", "Penghuni K-103, mahasiswa", "Lapor AC kurang dingin hari Senin, hari Rabu teknisi datang. Statusnya kelihatan di papan."],
@@ -263,7 +260,7 @@ const TERTIB = ["Jam tamu sampai pukul 21.00, tamu tidak boleh menginap.", "List
 function useList(initial) {
   const [rows, setRows] = useState(initial);
   const patch = (ids, f) => setRows((p) => p.map((r) => (ids.includes(r.id) ? { ...r, ...f } : r)));
-  return { rows, add: (r) => setRows((p) => [r, ...p]), archive: (ids) => patch(ids, { archived: true }), restore: (ids) => patch(ids, { archived: false }), remove: (ids) => setRows((p) => p.filter((r) => !ids.includes(r.id))), setStatus: (id, status) => patch([id], { status }) };
+  return { rows, add: (r) => setRows((p) => [r, ...p]), archive: (ids) => patch(ids, { archived: true }), restore: (ids) => patch(ids, { archived: false }), remove: (ids) => setRows((p) => p.filter((r) => !ids.includes(r.id))), setStatus: (id, status) => patch([id], { status }), mark: (id) => patch([id], { lunasAt: Date.now() }) };
 }
 
 /* ---------- panggung efek (hero kanan) ---------- */
@@ -384,6 +381,15 @@ function Ringkasan({ rooms, tagihan, keluhan }) {
 }
 
 /* ---------- tagihan ---------- */
+function Kuitansi({ r }) {
+  return html`<aside aria-label="Kuitansi terakhir" className="relative grid h-fit gap-3 rounded-md border-[3px] border-dashed bg-card p-4 text-card-foreground" style=${{ borderColor: "var(--nb-line)" }}>
+    <p className="text-xs font-extrabold tracking-widest uppercase">Kuitansi No. ${String(r?.id ?? 0).padStart(4, "0")}</p>
+    ${r ? html`<div className="grid gap-1 text-sm"><span className="text-muted-foreground">Sudah terima dari</span><span className="text-lg font-extrabold">${r.nama}</span><span className="text-muted-foreground">Kamar ${r.kamar}, jatuh tempo ${r.tanggal}</span><span className="judul text-2xl tabular-nums">${rp(r.nilai)}</span></div>
+      <span className="w-fit -rotate-6 rounded-md border-[3px] px-3 py-0.5 text-lg font-black tracking-widest text-destructive" style=${{ borderColor: "var(--destructive)" }}>LUNAS</span>` : html`<p className="text-sm text-muted-foreground">Belum ada tagihan lunas.</p>`}
+    <p className="text-xs text-muted-foreground">Kuitansi contoh, berubah tiap tagihan ditandai lunas.</p>
+  </aside>`;
+}
+
 function Tagihan({ data, onOpen }) {
   const [kamar, setKamar] = useState("");
   const [rng, setRng] = useState();
@@ -404,15 +410,16 @@ function Tagihan({ data, onOpen }) {
     { key: "status", header: "Status", width: "20%" },
   ];
   const opsi = [{ value: "", label: "Semua kamar" }, ...KAMAR0.map((k) => ({ value: k.no, label: k.no }))];
-  return html`<${Card}>
-    <${CardHeader}><${CardTitle} className="judul text-2xl">Tagihan bulanan<//><${CardDescription}>Cari, saring, centang beberapa baris, lalu arsipkan atau ekspor. Buka satu baris untuk menandai lunas.<//><//>
+  const terakhir = data.rows.filter((r) => r.status === "lunas" && !r.archived).sort((a, b) => (b.lunasAt || 0) - (a.lunasAt || 0) || b.tgl - a.tgl)[0];
+  return html`<div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_260px]"><${Card} className="buku">
+    <${CardHeader} className="buku-kop"><${CardTitle} className="judul text-2xl">Buku tagihan Desember 2026<//><${CardDescription}>Halaman buku besar pemilik kos: cari, centang beberapa baris, lalu arsipkan atau ekspor. Buka satu baris untuk menandai lunas dan menerbitkan kuitansi.<//><//>
     <${CardContent}>
       <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS_TAGIHAN} rowLabel=${(r) => `${r.nama} ${r.kamar}`} itemName="tagihan" searchKeys=${["nama", "kamar"]} searchPlaceholder="Cari penghuni atau kamar"
         extraFilter=${extra} onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${(r) => onOpen(r.id)}
         toolbar=${html`<${Combobox} options=${opsi} value=${kamar} onValueChange=${(v) => setKamar(v || "")} placeholder="Semua kamar" aria-label="Kamar" searchPlaceholder="Cari kamar" />
           <${DatePicker} mode="range" value=${rng} onChange=${setRng} placeholder="Rentang jatuh tempo" aria-label="Rentang jatuh tempo" />`} />
     <//>
-  <//>`;
+  <//><${Kuitansi} r=${terakhir} /></div>`;
 }
 
 /* ---------- keluhan ---------- */
@@ -529,42 +536,51 @@ function LaciTagihan({ row, onClose, onLunas }) {
   <//>`;
 }
 
-/* ---------- kop ---------- */
+/* ---------- kop vertikal: bilah samping tetap di layar lebar, bilah atas ringkas di telepon ---------- */
+const NAV = [["panel-papan", "Papan kamar"], ["panel-tagihan", "Buku tagihan"], ["panel-keluhan", "Keluhan"], ["harga", "Harga kamar"], ["testimoni", "Cerita penghuni"], ["faq", "Tanya jawab"]];
 function Kop({ onPesan }) {
   const [menu, setMenu] = useState(false);
-  const LINK = [["panel-papan", "Papan kamar"], ["panel-tagihan", "Tagihan"], ["panel-keluhan", "Keluhan"], ["harga", "Paket"], ["testimoni", "Cerita penghuni"], ["faq", "Tanya jawab"]];
-  return html`<header className="sticky top-0 z-40 border-b-[3px] bg-background" style=${{ borderColor: "var(--nb-line)" }}>
-    <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6">
-      <${Tujuan} id="atas" className="flex items-center gap-2" data-aksi="Menggulir ke bagian atas halaman">
-        <span className="judul grid size-9 place-items-center rounded-md border-[3px] bg-primary text-sm text-primary-foreground" style=${{ borderColor: "var(--nb-line)", boxShadow: "2px 2px 0 var(--nb-teduh)" }}>KR</span><span className="judul text-lg">Kos Rukun</span>
-      <//>
-      <${NavigationMenu} className="max-lg:hidden">
-        <${NavigationMenuList}>
+  const logo = html`<${Tujuan} id="atas" className="flex items-center gap-2" data-aksi="Menggulir ke bagian atas halaman">
+    <span className="judul grid size-9 place-items-center rounded-md border-[3px] bg-primary text-sm text-primary-foreground" style=${{ borderColor: "var(--nb-line)", boxShadow: "2px 2px 0 var(--nb-teduh)" }}>KR</span><span className="judul text-xl">Kos Rukun</span>
+  <//>`;
+  return html`<header className="contents">
+    <aside aria-label="Navigasi utama" className="fixed inset-y-0 left-0 z-40 flex w-48 flex-col gap-4 border-r-[3px] bg-background p-4 max-lg:hidden" style=${{ borderColor: "var(--nb-line)" }}>
+      ${logo}
+      <${NavigationMenu} viewport=${false} orientation="vertical" className="w-full max-w-none flex-none justify-start">
+        <${NavigationMenuList} className="w-full flex-col items-stretch gap-1">
           <${NavigationMenuItem}>
-            <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Kelola">Kelola<//>
-            <${NavigationMenuContent}>
-              <ul className="grid w-[300px] gap-1 p-1">
-                ${LINK.slice(0, 3).map(([id, t]) => html`<li key=${id}><${NavigationMenuLink} href=${"#" + id} onClick=${(e) => { e.preventDefault(); gulir(id); }} data-aksi=${`Menggulir ke ${t}`}>${t}<//></li>`)}
+            <${NavigationMenuTrigger} className="w-full justify-between font-bold" data-aksi="Membuka menu bertingkat Kelola">Kelola<//>
+            <${NavigationMenuContent} className="group-data-[viewport=false]/navigation-menu:top-0 group-data-[viewport=false]/navigation-menu:left-full group-data-[viewport=false]/navigation-menu:ml-3 group-data-[viewport=false]/navigation-menu:mt-0">
+              <ul className="grid w-[220px] gap-1 p-1">
+                ${NAV.slice(0, 3).map(([id, t]) => html`<li key=${id}><${NavigationMenuLink} href=${"#" + id} onClick=${(e) => { e.preventDefault(); gulir(id); }} data-aksi=${`Menggulir ke ${t}`}>${t}<//></li>`)}
               </ul>
             <//>
           <//>
-          ${LINK.slice(3).map(([id, t]) => html`<${NavigationMenuItem} key=${id}><${NavigationMenuLink} href=${"#" + id} onClick=${(e) => { e.preventDefault(); gulir(id); }} data-aksi=${`Menggulir ke bagian ${t}`}>${t}<//><//>`)}
+          ${NAV.slice(3).map(([id, t]) => html`<${NavigationMenuItem} key=${id}><${NavigationMenuLink} href=${"#" + id} className="font-bold" onClick=${(e) => { e.preventDefault(); gulir(id); }} data-aksi=${`Menggulir ke bagian ${t}`}>${t}<//><//>`)}
         <//>
       <//>
-      <div className="ml-auto flex items-center gap-2">
-        <${WireframeToggle} />
-        <${ThemeToggle} storageKey="kosrukun-theme" />
-        <${Button} size="sm" className="max-sm:hidden" data-aksi="Membuka dialog pesan kamar" onClick=${() => onPesan()}>Pesan kamar<//>
-        <${Sheet} open=${menu} onOpenChange=${setMenu}>
-          <${Button} variant="outline" size="sm" className="lg:hidden" data-aksi="Membuka menu samping" onClick=${() => setMenu(true)}>Menu<//>
-          <${SheetContent} side="left">
-            <${SheetHeader}><${SheetTitle} className="judul">Kos Rukun<//><${SheetDescription}>Loncat ke bagian halaman contoh ini.<//><//>
-            <nav className="flex flex-col gap-1 px-4 pb-4">
-              ${LINK.map(([id, t]) => html`<a key=${id} href=${"#" + id} className="rounded-md px-2 py-2 font-bold hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`} onClick=${(e) => { e.preventDefault(); setMenu(false); setTimeout(() => gulir(id), 350); }}>${t}</a>`)}
-              <${Button} className="mt-3" data-aksi="Membuka dialog pesan kamar" onClick=${() => { setMenu(false); setTimeout(() => onPesan(), 350); }}>Pesan kamar<//>
-            </nav>
+      <div className="mt-auto grid gap-2">
+        <div className="flex gap-2"><${WireframeToggle} className="flex-1" /><${ThemeToggle} storageKey="kosrukun-theme" /></div>
+        <${Button} data-aksi="Membuka dialog pesan kamar" onClick=${() => onPesan()}>Pesan kamar<//>
+      </div>
+    </aside>
+    <div className="sticky top-0 z-40 border-b-[3px] bg-background lg:hidden" style=${{ borderColor: "var(--nb-line)" }}>
+      <div className="flex h-14 items-center gap-2 px-4">
+        ${logo}
+        <div className="ml-auto flex items-center gap-2">
+          <${WireframeToggle} />
+          <${ThemeToggle} storageKey="kosrukun-theme" />
+          <${Sheet} open=${menu} onOpenChange=${setMenu}>
+            <${Button} variant="outline" size="sm" data-aksi="Membuka menu samping" onClick=${() => setMenu(true)}>Menu<//>
+            <${SheetContent} side="left">
+              <${SheetHeader}><${SheetTitle} className="judul">Kos Rukun<//><${SheetDescription}>Loncat ke bagian halaman contoh ini.<//><//>
+              <nav className="flex flex-col gap-1 px-4 pb-4">
+                ${NAV.map(([id, t]) => html`<a key=${id} href=${"#" + id} className="rounded-md px-2 py-2 font-bold hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`} onClick=${(e) => { e.preventDefault(); setMenu(false); setTimeout(() => gulir(id), 450); }}>${t}</a>`)}
+                <${Button} className="mt-3" data-aksi="Membuka dialog pesan kamar" onClick=${() => { setMenu(false); setTimeout(() => onPesan(), 450); }}>Pesan kamar<//>
+              </nav>
+            <//>
           <//>
-        <//>
+        </div>
       </div>
     </div>
   </header>`;
@@ -594,22 +610,29 @@ function Fitur({ onRincian }) {
   </div></section>`;
 }
 
+const BANDING = [
+  ["Ukuran", "3x3 m", "3x4 m", "4x4 m"], ["Kamar mandi", "Bersama", "Dalam", "Dalam, air panas"], ["Wi-Fi", "20 Mbps", "30 Mbps", "50 Mbps"],
+  ["Bersih kamar", "Sendiri", "1x pekan", "2x pekan"], ["Parkir", "Motor", "Motor", "Motor, sepeda"],
+];
+const TARIF = [["Kipas", 650000], ["AC", 900000], ["Premium", 1250000]];
 function Harga({ onPilih }) {
-  const [semester, setSemester] = useState(false);
-  return html`<section id="harga" className="scroll-mt-20 border-t-[3px] bg-secondary/50 py-14" style=${{ borderColor: "var(--nb-line)" }}><div className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 sm:px-6">
-    <div className="flex flex-wrap items-end justify-between gap-4"><div className="grid max-w-xl gap-2"><h2 className="judul text-3xl sm:text-4xl">Harga kamar</h2><p className="text-muted-foreground">Tiga tipe contoh. Bayar enam bulan sekali, satu bulan gratis.</p></div>
-      <div className="flex items-center gap-3"><${Label} htmlFor="s-sem">Per bulan<//><${Switch} id="s-sem" checked=${semester} onCheckedChange=${setSemester} aria-label="Bayar enam bulan sekali" data-aksi="Mengganti harga per bulan atau per enam bulan" /><${Label} htmlFor="s-sem">Per 6 bulan<//></div></div>
-    <div className="grid gap-5 lg:grid-cols-3">
-      ${PAKET.map((p, i) => html`<${Card} key=${p.id} className=${cn("kartu-naik kit-enter h-full", p.laris && "bg-primary text-primary-foreground")} style=${{ "--i": i }}>
-        <${CardHeader}><${CardTitle} className="judul text-xl">${p.nama}<//><${CardDescription} className=${p.laris ? "text-inherit opacity-80" : ""}>${p.ket}<//>${p.laris && html`<${CardAction}><${Badge} variant="secondary">Paling laris<//><//>`}<//>
-        <${CardContent} className="grid flex-1 content-start gap-4">
-          <div><span className="judul text-3xl tabular-nums">${rp(semester ? p.bln * 5 : p.bln)}</span><span className="text-sm"> / ${semester ? "6 bulan" : "bulan"}</span></div>
-          <${Separator} />
-          <ul className="grid gap-2 text-sm">${p.fitur.map((f) => html`<li key=${f} className="flex items-start gap-2"><${CheckIcon} className="mt-0.5 size-4 shrink-0" />${f}</li>`)}</ul>
-        <//>
-        <${CardFooter}><${Button} className="w-full" variant=${p.laris ? "secondary" : "default"} data-aksi=${`Memilih ${p.nama} dan membuka formulir`} onClick=${() => onPilih(p.nama)}>Pilih tipe ini<//><//>
-      <//>`)}
-    </div>
+  const [jml, setJml] = useState("1");
+  const n = Number(jml);
+  return html`<section id="harga" className="scroll-mt-20 border-t-[3px] bg-secondary/50 py-14" style=${{ borderColor: "var(--nb-line)" }}><div className="mx-auto grid max-w-5xl grid-cols-[minmax(0,1fr)] gap-6 px-4 sm:px-6">
+    <div className="flex flex-wrap items-end justify-between gap-4"><div className="grid max-w-xl gap-2"><h2 className="judul text-3xl sm:text-4xl">Harga kamar</h2><p className="text-muted-foreground">Tabel banding tiga tipe. Pilih jumlah kamar, harga per bulan ikut dikalikan.</p></div>
+      <${ToggleGroup} type="single" variant="outline" value=${jml} onValueChange=${(v) => v && setJml(v)} aria-label="Jumlah kamar">
+        ${["1", "2", "3"].map((k) => html`<${ToggleGroupItem} key=${k} value=${k} data-aksi=${`Menampilkan harga untuk ${k} kamar`}>${k} kamar<//>`)}
+      <//></div>
+    <${Table} className="table-fixed bg-card text-xs sm:text-sm">
+      <${TableHeader}><${TableRow}><${TableHead} className="w-[22%]"><span className="sr-only">Fasilitas</span><//>
+        ${TARIF.map(([nm], i) => html`<${TableHead} key=${nm} className="px-1 text-center font-extrabold sm:px-2">${nm}${i === 0 && html`<div><${Badge} variant="secondary" className="mt-1 px-1 text-[10px]">Termurah<//></div>`}<//>`)}<//><//>
+      <${TableBody}>
+        <${TableRow}><${TableCell} className="font-bold whitespace-normal">Per bulan<//>${TARIF.map(([nm, h]) => html`<${TableCell} key=${nm} className="px-1 text-center font-extrabold tabular-nums whitespace-normal sm:px-2">${rp(h * n)}<//>`)}<//>
+        ${BANDING.map(([k, ...v]) => html`<${TableRow} key=${k}><${TableCell} className="font-bold whitespace-normal">${k}<//>${v.map((x, i) => html`<${TableCell} key=${i} className="px-1 text-center whitespace-normal sm:px-2">${x}<//>`)}<//>`)}
+        <${TableRow}><${TableCell}><//>${TARIF.map(([nm]) => html`<${TableCell} key=${nm} className="px-1 text-center sm:px-2"><${Button} size="sm" className="max-sm:px-2 max-sm:text-xs" data-aksi=${`Memilih kamar ${nm} dan membuka formulir`} onClick=${() => onPilih(`Kamar ${nm} x ${n}`)}>Pilih<//><//>`)}<//>
+      <//>
+    <//>
+    <p className="text-sm text-muted-foreground">Sewa 6 bulan sekali, gratis 1 bulan. Semua harga contoh.</p>
   </div></section>`;
 }
 
@@ -714,7 +737,7 @@ function App() {
   }, [gerak.n]);
 
   const lunas = (id, [x, y]) => {
-    tagihan.setStatus(id, "lunas");
+    tagihan.setStatus(id, "lunas"); tagihan.mark(id);
     const ok = ledak(x, y);
     toast.success(`Tagihan ditandai lunas${ok ? "" : ""} (contoh)`);
   };
@@ -735,7 +758,7 @@ function App() {
   return html`<div id="atas">
     <${Tujuan} id="panel-papan" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2" data-aksi="Melompat ke papan kamar">Lewati ke papan kamar<//>
     <${Kop} onPesan=${bukaForm} />
-    <main>
+    <main className="lg:pl-48">
       <section className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-8 sm:px-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-10 lg:pt-12">
         <div className="grid gap-5">
           <div className="kit-enter" style=${{ "--i": 0 }}><${Badge} variant="secondary">Contoh fiktif · pengelolaan rumah kos<//></div>
@@ -756,11 +779,11 @@ function App() {
       <section id="panel-tagihan" className="mx-auto grid max-w-7xl scroll-mt-20 grid-cols-[minmax(0,1fr)] gap-5 px-4 pb-10 sm:px-6"><${Tagihan} data=${tagihan} onOpen=${setLaciT} /></section>
       <section id="panel-keluhan" className="mx-auto grid max-w-7xl scroll-mt-20 grid-cols-[minmax(0,1fr)] gap-5 px-4 pb-14 sm:px-6"><${Keluhan} list=${keluhan} onNext=${lanjutKeluhan} /></section>
       <${Fitur} onRincian=${() => setLaciK(102)} />
-      <${Harga} onPilih=${(n) => { toast.success(`${n} dipilih (contoh)`); bukaForm(); }} />
+      <${Harga} onPilih=${(n) => { toast.success(`${n} disiapkan (contoh)`); bukaForm(); }} />
       <${Testimoni} />
       <${Faq} onPesan=${bukaForm} />
     </main>
-    <${Kaki} />
+    <div className="lg:pl-48"><${Kaki} /></div>
     <${FormPesan} open=${form.open} kamar0=${form.kamar} rooms=${rooms} onOpenChange=${(v) => setForm((f) => ({ ...f, open: v }))} onSubmit=${pesan} />
     <${LaciKamar} room=${detailK} tagihan=${tagihan.rows} onClose=${() => setLaciK(null)} onMove=${minta} />
     <${LaciTagihan} row=${detailT} onClose=${() => setLaciT(null)} onLunas=${lunas} />
