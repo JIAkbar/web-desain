@@ -17,3 +17,10 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 2. Buka di devtools tab 1/3, tangkap, kirim ke Johan.
 3. Commit lokal. Papan + antrean diperbarui. Push hanya atas kata Johan.
 4. `get_usage` sebelum kiriman baru; ≥88% = berhenti kirim.
+
+## Pembaruan (6 Des, konteks sesi utama 73%, kuota 75%)
+- Pemeriksa opus giliran 1: 2 bug kit tinggi (Select di Dialog; menu di AlertDialog tertutup) → diperbaiki `OverlayHostCtx` (d617474). Bagian tengah seragam → aturan "Anti-seragam" butir 1–6 di brief.
+- Perapian anti-seragam selesai + commit: 182 (1685016), 184 (bb4ddf7), 185 (60c6760), 183 (58cc79d), 181 (187e238). 189 baru (de77cd6).
+- Masih berjalan: 180 putaran ke-2 (kop buku tabungan + tabel banding), 186, 187 (perapian), 188 (bangun), revamp 32 instansi.
+- Sisa seragam yang belum diputuskan: harga kalkulator+nota di 182/184/185/189; bingkai buku berjilid 180/183/184/185 → minta pemeriksa giliran 2 menilai.
+- Berikutnya: pemeriksa opus giliran 2 (180–189 + revamp 57/40/32), lalu revamp agen merapikan 58/15/57/40 menurut anti-seragam; giliran 3 (190–194) bila kuota < 88%.
