@@ -150,7 +150,7 @@ const NAV = [["bak", "Bak timbang"], ["komoditas", "Komoditas"], ["setoran", "Pa
 /* ---------- Panggung gerak: bak timbang, biji kopi berfisika Matter.js (buatan tangan; kendali dari kit shadcn) ---------- */
 const { Engine, Bodies, Composite, Body } = Matter;
 const KG_MAX = 500;
-const dunia = (portrait) => (portrait ? { W: 400, H: 480, R: 9, MAX: 210 } : { W: 640, H: 380, R: 10.5, MAX: 330 });
+const dunia = (portrait) => (portrait ? { W: 400, H: 300, R: 9, MAX: 330 } : { W: 640, H: 300, R: 10.5, MAX: 380 });
 const gradeBiji = (i, mutu) => { const u = (i * 0.6180339887) % 1, s = SHARE[mutu]; return u < s[0] ? 0 : u < s[0] + s[1] ? 1 : 2; };
 
 function BakTimbang({ kg, mutu, goyang, portrait }) {
@@ -167,15 +167,20 @@ function BakTimbang({ kg, mutu, goyang, portrait }) {
     x.strokeStyle = garis; x.lineWidth = 6; x.lineJoin = "round";
     x.beginPath(); x.moveTo(30, 0); x.lineTo(30, H - 24); x.lineTo(W - 30, H - 24); x.lineTo(W - 30, 0); x.stroke();
     x.fillStyle = garis; x.fillRect(0, H - 24, W, 24);
-    x.fillStyle = fg; x.globalAlpha = 0.55; x.font = "600 13px Inter, sans-serif"; x.textAlign = "left";
-    [100, 200, 300, 400, 500].forEach((t) => { const y = H - 24 - ((t / KG_MAX) * s.d.MAX * 2.9 * R * R) / (W - 60); if (y < 20) return; x.fillRect(34, y, 16, 1.5); x.fillText(t + " kg", 54, y + 4); });
-    x.globalAlpha = 1;
     s.beans.forEach((b, i) => {
       x.save(); x.translate(b.position.x, b.position.y); x.rotate(b.angle);
       x.fillStyle = warna[gradeBiji(i, P.current.mutu)];
       x.beginPath(); x.ellipse(0, 0, R, R * 0.78, 0, 0, Math.PI * 2); x.fill();
       x.strokeStyle = "rgba(0,0,0,.45)"; x.lineWidth = 1.4; x.beginPath(); x.moveTo(-R * 0.75, 0); x.quadraticCurveTo(0, R * 0.45, R * 0.75, 0); x.stroke();
       x.restore();
+    });
+    // Skala di lapisan paling atas (sesudah biji) dengan alas pil supaya terbaca di atas tumpukan.
+    x.font = "700 13px Inter, sans-serif"; x.textAlign = "left";
+    [100, 200, 300, 400, 500].forEach((t) => {
+      const y = H - 24 - ((t / KG_MAX) * s.d.MAX * 2.9 * R * R) / (W - 60); if (y < 20) return;
+      const w = x.measureText(t + " kg").width;
+      x.globalAlpha = 0.92; x.fillStyle = v("--bak"); x.beginPath(); x.roundRect(36, y - 10, w + 28, 20, 4); x.fill();
+      x.globalAlpha = 1; x.fillStyle = fg; x.fillRect(40, y - 0.75, 12, 1.5); x.fillText(t + " kg", 58, y + 4.5);
     });
   };
   const bangun = (portrait) => {
@@ -236,7 +241,7 @@ function BakTimbang({ kg, mutu, goyang, portrait }) {
 }
 
 function Hero({ onSetor }) {
-  const [kg, setKg] = useState(300);
+  const [kg, setKg] = useState(350);
   const [mutu, setMutu] = useState("A");
   const [goyang, setGoyang] = useState(false);
   const [portrait, setPortrait] = useState(false);
@@ -248,22 +253,23 @@ function Hero({ onSetor }) {
   const s = SHARE[mutu], est = kg * (s[0] * HARGA.Kopi[0] + s[1] * HARGA.Kopi[1] + s[2] * HARGA.Kopi[2]);
   return html`<div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
     <div ref=${wrap} className="min-w-0"><${BakTimbang} kg=${kg} mutu=${mutu} goyang=${goyang} portrait=${portrait} /></div>
-    <div className="flex flex-col gap-4">
-      <div className="grid gap-4 rounded-xl border bg-card p-4">
-        <div className="flex flex-col gap-2"><${Label}>Mutu panen yang ditimbang<//>
-          <${ToggleGroup} type="single" variant="outline" value=${mutu} onValueChange=${(v) => v && setMutu(v)}>
-            ${GRADE.map((g) => html`<${ToggleGroupItem} key=${g} value=${g} aria-label=${`Mutu dominan grade ${g}`} data-aksi=${`Mewarnai biji di bak menurut mutu dominan grade ${g}`}>Grade ${g}<//>`)}
-          <//></div>
-        <div className="flex flex-col gap-3"><div className="flex items-center justify-between gap-3 text-sm"><${Label}>Berat di bak<//><span className="tabular-nums text-muted-foreground">${kg} kg</span></div>
-          <${Slider} value=${[kg]} min=${0} max=${KG_MAX} step=${10} aria-label="Berat kopi di bak" onValueChange=${(v) => setKg(v[0])} /></div>
-        <div className="flex items-center gap-2"><${Switch} id="sw-goyang" checked=${goyang} onCheckedChange=${setGoyang} /><${Label} htmlFor="sw-goyang">Goyang bak<//></div>
-        <div className="flex flex-wrap gap-2">
-          <${Button} data-aksi="Menuang 50 kilogram panen contoh ke bak" onClick=${() => { setKg((k) => Math.min(KG_MAX, k + 50)); toast.success("50 kg panen contoh dituang ke bak"); }}>Tuang 50 kg<//>
-          <${Button} variant="outline" data-aksi="Mengosongkan bak timbang" onClick=${() => { setKg(0); toast.message("Bak dikosongkan"); }}>Kosongkan<//>
-        </div>
+    <div className="grid gap-4 rounded-xl border bg-card p-4">
+      <div className="rounded-lg bg-foreground px-3 py-2 text-background" aria-live="polite">
+        <p className="kt-stensil text-xs !text-background">Layar timbangan · mutu ${mutu}</p>
+        <p className="kt-judul text-4xl tabular-nums">${kg} kg</p>
+        <p className="text-sm tabular-nums">Perkiraan setoran kopi ${rp(est)} <span className="opacity-70">(harga contoh)</span></p>
       </div>
-      <${StatCard} label="Berat tercatat" value=${`${kg} kg`} delta=${`Mutu dominan grade ${mutu}`} />
-      <${StatCard} label="Perkiraan setoran (kopi)" value=${rp(est)} delta="Harga beli contoh, fiktif" tone="success" Icon=${CircleCheckIcon} />
+      <div className="flex flex-col gap-2"><${Label}>Mutu panen yang ditimbang<//>
+        <${ToggleGroup} type="single" variant="outline" spacing=${1} className="w-full" value=${mutu} onValueChange=${(v) => v && setMutu(v)}>
+          ${GRADE.map((g) => html`<${ToggleGroupItem} key=${g} value=${g} className="flex-1" aria-label=${`Mutu dominan grade ${g}`} data-aksi=${`Mewarnai biji di bak menurut mutu dominan grade ${g}`}>Grade ${g}<//>`)}
+        <//></div>
+      <div className="flex flex-col gap-3"><div className="flex items-center justify-between gap-3 text-sm"><${Label}>Berat di bak<//><span className="tabular-nums text-muted-foreground">${kg} kg</span></div>
+        <${Slider} value=${[kg]} min=${0} max=${KG_MAX} step=${10} aria-label="Berat kopi di bak" onValueChange=${(v) => setKg(v[0])} /></div>
+      <div className="flex items-center gap-2"><${Switch} id="sw-goyang" checked=${goyang} onCheckedChange=${setGoyang} /><${Label} htmlFor="sw-goyang">Goyang bak<//></div>
+      <div className="flex flex-wrap gap-2">
+        <${Button} data-aksi="Menuang 50 kilogram panen contoh ke bak" onClick=${() => { setKg((k) => Math.min(KG_MAX, k + 50)); toast.success("50 kg panen contoh dituang ke bak"); }}>Tuang 50 kg<//>
+        <${Button} variant="outline" data-aksi="Mengosongkan bak timbang" onClick=${() => { setKg(0); toast.message("Bak dikosongkan"); }}>Kosongkan<//>
+      </div>
       <${Button} variant="secondary" data-aksi="Membuka dialog Catat setoran" onClick=${onSetor}>Catat setoran dari angka ini<//>
     </div>
   </div>`;
@@ -327,7 +333,7 @@ function Setoran({ open, setOpen, onTambah }) {
 
 function Bagian({ id, label, judul, i = 0, children }) {
   return html`<section id=${id} data-bagian=${id} className="kt-masuk flex scroll-mt-24 flex-col gap-6" style=${{ "--i": i }}>
-    <header className="flex flex-col gap-2"><span className="inline-flex w-fit items-center gap-2 rounded-sm bg-accent px-2 py-0.5 text-sm font-semibold text-accent-foreground">${label}</span><h2 className="kt-judul text-3xl sm:text-5xl">${judul}</h2></header>
+    <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b-4 border-double pb-2"><h2 className="kt-judul text-3xl sm:text-5xl">${judul}</h2><span className="kt-stensil text-xs sm:text-sm">${label}</span></header>
     ${children}
   </section>`;
 }
@@ -361,8 +367,9 @@ function App() {
   return html`<div id="atas">
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3">
-        <div className="flex">
+        <div className="flex items-center gap-1">
           <${Button} variant="outline" className="justify-start gap-2 text-muted-foreground max-sm:size-9 max-sm:p-0 sm:w-56" aria-label="Cari halaman" data-aksi="Membuka pencarian halaman" onClick=${() => setCari(true)}><${SearchIcon} /><span className="max-sm:sr-only">Cari halaman</span><kbd className="ml-auto rounded border px-1 text-xs max-sm:hidden">Ctrl K</kbd><//>
+          <${WireframeToggle} className="max-sm:size-9" /><${ThemeToggle} storageKey="arjuno-koperasi-theme" />
         </div>
         <a href="#atas" className="flex items-center gap-2" data-aksi="Menggulir ke bagian atas halaman">
           <svg viewBox="0 0 24 24" className="size-7 text-primary" aria-hidden="true"><path d="M12 2c4 3 6 6.5 6 10a6 6 0 0 1-12 0c0-3.500 2-7 6-10zm0 6v12" fill="currentColor" opacity=".9"/><path d="M12 8v13" stroke="var(--background)" stroke-width="1.5" fill="none"/></svg>
@@ -378,7 +385,6 @@ function App() {
         </div>
       </div>
     </header>
-    <div className="fixed bottom-3 left-3 z-40 flex items-center gap-1 rounded-xl border bg-card p-1 shadow-lg"><${WireframeToggle} /><${ThemeToggle} storageKey="arjuno-koperasi-theme" /></div>
 
     <${CommandDialog} open=${cari} onOpenChange=${setCari} title="Cari halaman" description="Ketik nama bagian halaman lalu tekan Enter.">
       <${CommandInput} placeholder="Cari bagian halaman…" />
@@ -392,13 +398,9 @@ function App() {
     <main className="mx-auto flex max-w-6xl flex-col gap-20 px-4 py-8">
       <section id="bak" data-bagian="bak" className="kt-masuk flex scroll-mt-24 flex-col gap-6" style=${{ "--i": 0 }}>
         <div className="flex flex-col gap-3">
-          <${Breadcrumb}><${BreadcrumbList}>
-            <${BreadcrumbItem}><${BreadcrumbLink} href="#atas" data-aksi="Menggulir ke bagian atas halaman">Beranda<//><//><${BreadcrumbSeparator} />
-            <${BreadcrumbItem}><${BreadcrumbPage}>Bak timbang<//><//>
-          <//><//>
           <h1 className="kt-judul max-w-4xl text-4xl sm:text-6xl lg:text-7xl">Panen kopi petani, ditimbang di depan mata.</h1>
           <p className="max-w-2xl text-lg text-muted-foreground">Koperasi Kopi Lereng Arjuno membeli panen anggota, menilai gradenya, lalu memasarkannya bersama. Tuang panen ke bak contoh di bawah dan lihat berat serta perkiraan setorannya.</p>
-          <div className="flex flex-wrap gap-2"><${Button} data-aksi="Membuka dialog Catat setoran" onClick=${() => setBuka(true)}>Catat setoran<//><${Button} variant="outline" asChild><a href="#harga" data-aksi="Menggulir ke bagian Harga beli">Lihat harga beli<${ArrowRight} /></a><//></div>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2"><${Button} data-aksi="Membuka dialog Catat setoran" onClick=${() => setBuka(true)}>Catat setoran<//><a href="#harga" className="text-sm font-medium underline underline-offset-4" data-aksi="Menggulir ke bagian Harga beli">Lihat daftar harga beli</a></div>
         </div>
         <${Hero} onSetor=${() => setBuka(true)} />
       </section>
