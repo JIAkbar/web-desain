@@ -80,6 +80,7 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 37 | tab editor kode; Wireframe/tema di bilah status bawah | lembar sel + bilah rumus fx | hasil kueri SQL tarif (Radio per baris) | Cytoscape.js |
 | 199 | lakban cokelat + nav spidol; Wireframe/tema di stiker FRAGILE | manifes kraft di balik pintu gulung bak truk | siluet truk dipilih, harga di pelat nomor | tween.js |
 | 196 | layar LCD kamera (nav angka) + dua tombol bulat fisik | koper kamera berbusa potong | roda mode P/A/S/M + LCD harga | Splitting.js + CSS custom prop |
+| 195 | hang tag bertali kanan atas; Wireframe/tema di ekor tag | kertas pola cokelat + kapur | kartu kancing (Checkbox) | Zdog |
 | 194 | pita kain miring, nav label jahitan | lembar film sablon bertumpuk | tangga jumlah kaos S→XXL | WAAPI + SVG turbulensi |
 Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
 7. (pemeriksa giliran 2) Harga "tabel banding 3 kolom + tombol Pilih per kolom" sudah dipakai 180, 186, 187, 32 — jangan diulang. Kop "logo+nav kiri, Wireframe+tema+tombol kanan" di laptop tetap dilarang walau ada strip di atasnya.
