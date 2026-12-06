@@ -2066,8 +2066,11 @@ function Slider({
   value,
   min = 0,
   max = 100,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledby,
   ...props
 }) {
+  // nama aksesibel milik Thumb (role=slider), bukan Root
   const _values = React.useMemo(
     () => Array.isArray(value) ? value : Array.isArray(defaultValue) ? defaultValue : [min, max],
     [value, defaultValue, min, max]
@@ -2109,6 +2112,8 @@ function Slider({
       {
         "data-slot": "slider-thumb",
         key: index,
+        "aria-label": ariaLabel,
+        "aria-labelledby": ariaLabelledby,
         className: "block size-4 shrink-0 rounded-full border border-primary bg-white shadow-sm ring-ring/50 transition-[color,box-shadow] hover:ring-4 focus-visible:ring-4 focus-visible:outline-hidden disabled:pointer-events-none disabled:opacity-50"
       }
     ))

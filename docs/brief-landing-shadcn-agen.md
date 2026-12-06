@@ -81,3 +81,11 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
 7. (pemeriksa giliran 2) Harga "tabel banding 3 kolom + tombol Pilih per kolom" sudah dipakai 180, 186, 187, 32 — jangan diulang. Kop "logo+nav kiri, Wireframe+tema+tombol kanan" di laptop tetap dilarang walau ada strip di atasnya.
 8. (pemeriksa giliran 3) Jangan diulang: struk bergerigi (40, 180, 184), tiket/kupon bertumpuk bersobekan (15, 187), map berlabel tab (57, 187), papan tulis kapur (185, 39). Tombol/pil melayang tidak boleh menutupi teks atau tombol lain saat digulir, di telepon DAN laptop (pola: sembunyi saat gulir turun, muncul saat gulir naik atau fokus).
+9. (pemeriksa giliran 4, 6 Des) Jangan diulang:
+   - **Hero:** "breadcrumb Beranda > X, judul raksasa, paragraf, tombol utama + tombol garis berpanah" (39, 14, 41, 33).
+   - **Judul bagian:** badge kecil di atas judul raksasa di tiap bagian.
+   - **StatCard:** sepasang StatCard di sebelah panggung (190, 191, 192, 39, 14, 33).
+   - **Harga:** "kendali di kiri, kartu total + tombol di kanan" (194, 33, 14, 192).
+   - **Wireframe/tema:** baki melayang di kiri bawah (14, 33, 39). Tombol ini tinggal di dalam bentuk kop sendiri.
+   - **Isi bingkai demo data:** ikut tema, termasuk latar, fon, dan kalimat penghitung bertema ("7 dari 24 kandang tercatat"). Jangan hanya tepinya yang bertekstur sementara isinya kartu putih yang sama.
+   - **Bilah tetap (atas/bawah):** tidak boleh menutupi kendali atau teks. Sembunyikan bilah saat gulir turun, atau beri `padding` setinggi bilah. Ukur dengan tangkapan layar, karena bilah `pointer-events-none` lolos dari uji `elementFromPoint`.
