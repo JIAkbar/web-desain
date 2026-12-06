@@ -61,3 +61,10 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 - Revamp: 33 selesai (141d18d, 1f5e653); 37 + 06 (aa09c93). Agen revamp sonnet BARU sedang: 39 → 41 → revamp 64 trackbase → perbaikan hero/kop telepon 37. Berkas 37/39/41 sedang diubah, jangan commit sebelum lapor.
 - Brief: butir 9 (pemeriksa g4), 10 (nama merek telepon, ToggleGroup, hero di layar pertama), catatan ikon size-4/`!h-auto`.
 - Berikutnya: terima 196/197 + revamp → pemeriksa opus giliran 5 (195–199 + 06, 37, 64 + sapuan butir 9–10 atas landing shadcn lama) → giliran 5 bila kuota < 88%.
+
+## Pembaruan 8 (7 Des, kuota 78%, konteks sesi 84%: akan diringkas)
+- Giliran 4 tuntas + di galeri: 195 (4c8cb74, 92d084a), 196 (b667763, 624066a), 197 (7b247f9), 198 (4eed44b), 199 (9e4aaaa).
+- Revamp: 64 TrackBase baru + 37 hero kueri + 39/41 butir 9–10 (e56ce95). Entri galeri n:64 kini menunjuk `-revamp.html`.
+- BERJALAN: pemeriksa opus giliran 5 (195–199, 06, 37, 64, 39 + sapuan butir 9–10 atas 180–189, 58, 15, 57, 40, 32, 14 + panel wireframe telepon tembus pandang). Port 8852. Tunggu lapor → perbaiki sanggahan (resume agen pembangun masing-masing; revamp = agen sonnet revamp terakhir).
+- Antrean revamp berikutnya: kategori `database` sisa No. 65 SchemaHub, lalu kategori `apidev` (43, 86).
+- Giliran 5 landing baru (200–204) bila kuota < 88%: tulis `docs/giliran5-shadcn.md` dengan kolom Hero + letak Wireframe/tema (wajib terlihat saat diam, karena audit mengklik).
