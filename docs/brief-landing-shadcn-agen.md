@@ -43,3 +43,23 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 4. Bandingkan dengan landing lain di `templates/18x-*` dan revamp sebelum lapor; sebut di laporan apa yang membuat kop, demo data, dan harga landing ini berbeda.
 5. (6 Des, sesudah perapian) Pola yang SUDAH terpakai dan jangan diulang lagi: harga "kalkulator Slider + nota/struk" (182, 184, 185, 189); kop "logo tengah + nav terbelah" (182, 185). Pilih bentuk lain: tabel banding fitur, kupon/tiket, paket tunggal + tambahan, harga per item di katalog, langganan bertingkat dalam daftar; kop bilah bawah, kop transparan di atas panggung, kop menu besar layar penuh, kop vertikal.
 6. Bingkai demo data "buku bergaris dengan lubang jilid + garis margin merah" sudah dipakai 180, 183, 184, 185 — jangan diulang. Bentuk lain: layar kasir/terminal, papan tulis kapur, kartu indeks berkotak, papan pengumuman, layar ponsel di dalam bingkai perangkat, map berlabel tab, peta dengan panel samping.
+
+## Peta bentuk terpakai (6 Des 2026) — baca sebelum memilih
+| Landing | Kop | Bingkai demo data | Harga | Teknik |
+|---|---|---|---|---|
+| 180 | bilah sisi sampul buku tabungan | buku kas berjilid | tabel banding hak anggota | motion |
+| 181 | dua tingkat + bilah bawah telepon | papan antrean plat | tarif per item + Checkbox | WAAPI+SVG |
+| 182 | strip + logo tengah nav terbelah | lembar pesanan dapur | kalkulator + nota | CSS scroll-driven |
+| 183 | dua tingkat + bilah bawah telepon | buku pinjam berjilid | paket tunggal + tambahan | AutoAnimate |
+| 184 | masthead majalah | buku nota bergaris | tarif per kg + struk | Two.js |
+| 185 | dua tingkat logo tengah | lembar timbang + buku gudang | kalkulator sewa + nota | Konva |
+| 186 | bilah samping vertikal | buku tagihan + kuitansi | tabel banding tipe kamar | mo.js |
+| 187 | dua tingkat lengket | buku absensi paranada | tabel banding paket | Paper.js |
+| 188 | pita hitam + logo besar | buku daftar stan | tarif zona per m² + kupon | D3 |
+| 189 | bilah sisi ciut | buku agenda | kalkulator desa + nota | Canvas2D+WAAPI |
+| 32 | bilah sisi + bilah bawah | papan antrean loket | tabel banding jalur | Chart.js |
+| 58 | Sheet menu layar penuh | jendela aplikasi | tabel paket | Vivus |
+| 15 | transparan di atas panggung | layar kasir | tiket bertumpuk | Konva |
+| 57 | kapsul melayang | map berlabel tab | katalog tarif per item | Rough.js |
+| 40 | dua tingkat strip hijau | struk bergerigi | Accordion bertingkat | flubber |
+Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
