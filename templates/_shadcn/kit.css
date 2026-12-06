@@ -1,0 +1,207 @@
+/*
+ * Kit shadcn/ui (new-york v4): token, animasi, modal, tabel data, mode wireframe. CSS BIASA (bukan diproses Tailwind).
+ * Bagian yang butuh Tailwind (@theme, @custom-variant, @utility animate-*, @layer base) disuntik otomatis oleh kit.js
+ * lewat <style type="text/tailwindcss"> (peramban Tailwind v4 tidak mendukung @import untuk berkas luar).
+ *
+ * HEAD tiap landing (urutan wajib):
+ *   <script type="importmap">...</script>                        (salin dari demo.html)
+ *   <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+ *   <link rel="stylesheet" href="../_shadcn/kit.css">
+ *   <style id="merek">:root{...} .dark{...}</style>                 (palet merek, SESUDAH kit.css; menimpa token di DUA blok, WEB-260)
+ * Jangan menulis @import "tailwindcss" di mana pun (Tailwind menambahkannya sendiri). Gaya tambahan landing yang memakai
+ * @apply/@theme ditaruh di <style type="text/tailwindcss"> tanpa @import.
+ * Tema terang bawaan (tanpa prefers-color-scheme); kelas .dark di <html> hanya bila tersimpan.
+ */
+@layer theme, base, components, utilities;
+
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.5 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.55 0.23 27.3);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.72 0 0);
+  --accent: oklch(0.371 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.45 0.18 25);
+  --border: oklch(1 0 0 / 12%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 12%);
+  --sidebar-ring: oklch(0.439 0 0);
+}
+
+/* Batang gulir 4 px ikut token (Firefox: thin, batasnya 8 px). */
+* { scrollbar-width: thin; scrollbar-color: var(--muted-foreground) transparent; }
+::-webkit-scrollbar { width: 4px; height: 4px; background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--muted-foreground); border-radius: 4px; }
+
+/* ---- Transisi masuk halaman (pembantu; tiap landing boleh memakai gaya sendiri) ---- */
+@keyframes kit-enter { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+.kit-enter { animation: kit-enter .55s cubic-bezier(.2,.7,.2,1) both; animation-delay: calc(var(--i, 0) * 70ms); }
+
+/* ---- Modal <dialog> asli: Dialog, AlertDialog, Sheet ---- */
+@keyframes kit-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes kit-pop-in { from { opacity: 0; scale: .95; } to { opacity: 1; scale: 1; } }
+@keyframes kit-pop-out { from { opacity: 1; scale: 1; } to { opacity: 0; scale: .95; } }
+@keyframes kit-slide-r-in { from { translate: 100% 0; } to { translate: 0 0; } }
+@keyframes kit-slide-r-out { from { translate: 0 0; } to { translate: 100% 0; } }
+@keyframes kit-slide-l-in { from { translate: -100% 0; } to { translate: 0 0; } }
+@keyframes kit-slide-l-out { from { translate: 0 0; } to { translate: -100% 0; } }
+@keyframes kit-slide-b-in { from { translate: 0 100%; } to { translate: 0 0; } }
+@keyframes kit-slide-b-out { from { translate: 0 0; } to { translate: 0 100%; } }
+@keyframes kit-slide-t-in { from { translate: 0 -100%; } to { translate: 0 0; } }
+@keyframes kit-slide-t-out { from { translate: 0 0; } to { translate: 0 -100%; } }
+dialog.kit-modal { color: var(--foreground); }
+dialog.kit-modal::backdrop { background: rgb(0 0 0 / .5); }
+dialog.kit-modal[data-state=open] { animation: kit-pop-in .2s ease-out both; }
+dialog.kit-modal[data-state=closed] { animation: kit-pop-out .2s ease-in both; }
+dialog.kit-modal[data-state=open]::backdrop { animation: kit-fade .2s ease-out both; }
+dialog.kit-modal[data-state=closed]::backdrop { animation: kit-fade .2s ease-in reverse both; }
+dialog.kit-modal[data-side=right][data-state=open] { animation: kit-slide-r-in .3s ease-out both; }
+dialog.kit-modal[data-side=right][data-state=closed] { animation: kit-slide-r-out .3s ease-in both; }
+dialog.kit-modal[data-side=left][data-state=open] { animation: kit-slide-l-in .3s ease-out both; }
+dialog.kit-modal[data-side=left][data-state=closed] { animation: kit-slide-l-out .3s ease-in both; }
+dialog.kit-modal[data-side=bottom][data-state=open] { animation: kit-slide-b-in .3s ease-out both; }
+dialog.kit-modal[data-side=bottom][data-state=closed] { animation: kit-slide-b-out .3s ease-in both; }
+dialog.kit-modal[data-side=top][data-state=open] { animation: kit-slide-t-in .3s ease-out both; }
+dialog.kit-modal[data-side=top][data-state=closed] { animation: kit-slide-t-out .3s ease-in both; }
+html:has(dialog.kit-modal[open]) { overflow: hidden; }
+
+/* ---- Ganti tema: View Transition 0,3 dtk + semua elemen berpindah warna ---- */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+html.theme-switching *, html.theme-switching *::before, html.theme-switching *::after {
+  transition: background-color .3s, color .3s, border-color .3s, fill .3s, stroke .3s, box-shadow .3s !important;
+}
+
+/* ---- Tabel data: nomor-pilih gaya Airtable ---- */
+[data-slot=data-table] .rowsel [data-slot=checkbox] { display: none; position: relative; }
+[data-slot=data-table] .rowsel [data-slot=checkbox]::after { content: ""; position: absolute; inset: -14px; }
+[data-slot=data-table] thead .rowsel [data-slot=checkbox],
+[data-slot=data-table] .rowsel [data-slot=checkbox][data-state=checked],
+[data-slot=data-table] tr:focus-within .rowsel [data-slot=checkbox] { display: inline-flex; }
+[data-slot=data-table] tr:focus-within .nomor,
+[data-slot=data-table] tr[data-selected] .nomor { display: none; }
+@media (hover: hover) {
+  [data-slot=data-table] tr:hover .rowsel [data-slot=checkbox] { display: inline-flex; }
+  [data-slot=data-table] tr:hover .nomor { display: none; }
+}
+@media (hover: none) {
+  [data-slot=data-table] .rowsel [data-slot=checkbox] { display: inline-flex; }
+  [data-slot=data-table] .nomor { display: inline !important; }
+}
+/* Di bawah 640 px baris tabel jadi kartu: label kolom dari data-judul. */
+@media (max-width: 639px) {
+  [data-slot=data-table] .nomor { display: inline !important; }
+  [data-slot=data-table] .rowsel [data-slot=checkbox] { display: inline-flex; }
+  [data-slot=data-table] [data-slot=table-container] { overflow: visible; }
+  [data-slot=data-table] [data-slot=table], [data-slot=data-table] tbody { display: block; width: 100%; }
+  [data-slot=data-table] thead, [data-slot=data-table] colgroup { display: none; }
+  [data-slot=data-table] tbody tr {
+    display: grid; grid-template-columns: 1fr auto; gap: .35rem .75rem; align-items: center;
+    margin-bottom: .6rem; padding: .75rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card);
+  }
+  [data-slot=data-table] tbody td { display: block; min-width: 0; height: auto; padding: 0; border: 0; white-space: normal; text-align: left; }
+  [data-slot=data-table] tbody td[data-judul]::before {
+    content: attr(data-judul); display: block; font-size: .7rem; line-height: 1.2; letter-spacing: .04em; text-transform: uppercase; color: var(--muted-foreground);
+  }
+  [data-slot=data-table] tbody td[data-judul=Pilih] { grid-area: 1 / 1; }
+  [data-slot=data-table] tbody td[data-judul=Aksi] { grid-area: 1 / 2; text-align: right; }
+  [data-slot=data-table] tbody td[data-judul=Pilih]::before, [data-slot=data-table] tbody td[data-judul=Aksi]::before { display: none; }
+  [data-slot=data-table] tbody td:not([data-judul=Pilih]):not([data-judul=Aksi]) { grid-column: 1 / -1; }
+  [data-slot=data-table] tbody td .rowsel { justify-content: flex-start; }
+}
+
+/* ---- Mode wireframe ---- */
+.wf-layer { position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; overflow: hidden; }
+.wf-chip { position: absolute; left: 0; top: 0; padding: 0 3px; font: 600 9px/14px system-ui, sans-serif; color: #fff; background: #4b5563; white-space: nowrap; max-width: 220px; overflow: hidden; text-overflow: ellipsis; border-bottom-right-radius: 3px; }
+.wf-media { position: absolute; left: 0; top: 0; background-color: #d1d5db; border: 1px solid #9ca3af;
+  background-image: linear-gradient(to top right, transparent calc(50% - 1px), #9ca3af, transparent calc(50% + 1px)), linear-gradient(to bottom right, transparent calc(50% - 1px), #9ca3af, transparent calc(50% + 1px)); }
+html[data-wireframe] { color-scheme: light; }
+html[data-wireframe] body { background: #f3f4f6 !important; color: #374151 !important; }
+html[data-wireframe] *, html[data-wireframe] *::before, html[data-wireframe] *::after {
+  animation: none !important; transition: none !important; box-shadow: none !important; text-shadow: none !important;
+  background-image: none !important; border-color: #9ca3af !important; color: #4b5563 !important; backdrop-filter: none !important;
+}
+html[data-wireframe] [data-slot] { background-color: transparent !important; }
+html[data-wireframe] [data-slot=card], html[data-wireframe] [data-slot=stat-card], html[data-wireframe] [data-slot=dialog-content],
+html[data-wireframe] [data-slot=sheet-content], html[data-wireframe] [data-slot=popover-content], html[data-wireframe] [data-slot=alert] { background-color: #eceef1 !important; }
+html[data-wireframe] [data-slot=button], html[data-wireframe] [data-slot=badge], html[data-wireframe] [data-slot=status-badge] { background-color: #e5e7eb !important; }
+html[data-wireframe] img, html[data-wireframe] video, html[data-wireframe] canvas, html[data-wireframe] picture { visibility: hidden !important; }
+html[data-wireframe] svg[data-wf-media] { visibility: hidden !important; }
+html[data-wireframe] .wf-chip { color: #fff !important; background-color: #4b5563 !important; }
+html[data-wireframe] .wf-media { background-color: #d1d5db !important; border-color: #9ca3af !important; }
+html[data-wireframe] .wf-media { background-image: linear-gradient(to top right, transparent calc(50% - 1px), #9ca3af, transparent calc(50% + 1px)), linear-gradient(to bottom right, transparent calc(50% - 1px), #9ca3af, transparent calc(50% + 1px)) !important; }
+html[data-wireframe] [data-wf-root] { outline: 1px dashed #6b7280; outline-offset: -1px; }
+html[data-wireframe] [data-wf-hl] { outline: 2px solid #2563eb !important; outline-offset: -2px; }
+html[data-wireframe] [data-wf-panel], html[data-wireframe] [data-wf-panel] * { color: #111827 !important; }
+[data-wf-panel] { background-color: #fff !important; }
+
+/* ---- Reduced motion: universal + !important mengalahkan semua selektor animasi di atas dan tw-animate ---- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition-duration: 0s !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
+
+/* ---- Animasi komponen Radix (pengganti tw-animate-css; utilitasnya ada di blok Tailwind di kit.js) ---- */
+@keyframes kit-in { from { opacity: var(--kit-in-o, 1); translate: var(--kit-in-x, 0) var(--kit-in-y, 0); scale: var(--kit-in-s, 1); } }
+@keyframes kit-out { to { opacity: var(--kit-out-o, 1); translate: var(--kit-out-x, 0) var(--kit-out-y, 0); scale: var(--kit-out-s, 1); } }
+@keyframes accordion-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+@keyframes accordion-up { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+
+/* Wadah toast Sonner dinaikkan ke top layer (popover) supaya di atas modal; reset gaya bawaan popover. */
+section[aria-label^=Notifikasi][popover] { position: fixed; inset: 0; width: 0; height: 0; margin: 0; padding: 0; border: 0; overflow: visible; background: transparent; color: inherit; pointer-events: none; }
+section[aria-label^=Notifikasi][popover] ol { pointer-events: auto; }
