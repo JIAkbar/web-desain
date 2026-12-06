@@ -76,7 +76,7 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 191 | tab bar keranjang di bawah (semua ukuran) | kardus berselotip + lembar belanja bercap | harga per item di katalog + ongkir zona | @formkit/drag-and-drop |
 | 192 | papan nama gantung berantai + baris ikon | monitor pantau REC | rak telur 10/30/60 + tag gantung | Canvas2D partikel (rAF) |
 | 06 | jendela penjelajah berkas: Wireframe/tema kiri, alamat berjalur tengah | laci kartu katalog kayu + kartu indeks | pohon folder paket (Radio + Checkbox) | Shuffle.js |
-| 193 | kapsul kaca setengah lebar kiri atas, melebar saat gulir; Wireframe/tema di baki pojok | layar ponsel teknisi (device frame) | batang termometer per layanan | Lenis + offset-path + animation-timeline |
+| 193 | kapsul kaca setengah lebar kiri atas, melebar saat gulir; Wireframe/tema ikon di dalam kapsul | layar ponsel teknisi (device frame) | batang termometer per layanan | Lenis + offset-path + animation-timeline |
 | 194 | pita kain miring, nav label jahitan | lembar film sablon bertumpuk | tangga jumlah kaos S→XXL | WAAPI + SVG turbulensi |
 Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
 7. (pemeriksa giliran 2) Harga "tabel banding 3 kolom + tombol Pilih per kolom" sudah dipakai 180, 186, 187, 32 — jangan diulang. Kop "logo+nav kiri, Wireframe+tema+tombol kanan" di laptop tetap dilarang walau ada strip di atasnya.

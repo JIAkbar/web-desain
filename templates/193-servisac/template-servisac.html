@@ -83,6 +83,7 @@ html.lenis,html.lenis body{height:auto}
 .lenis.lenis-stopped{overflow:hidden}
 /* kaca beku */
 .kaca{background:color-mix(in oklab,var(--card) 64%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid color-mix(in oklab,var(--card) 55%,var(--primary) 22%)}
+.kop-ikon [data-wf-toggle] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .kop{transition:width .35s cubic-bezier(.2,.7,.2,1)}
 .denyut{animation:denyut 1.8s ease-out infinite}
 @keyframes denyut{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--chart-2) 55%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
@@ -259,7 +260,7 @@ function Kop({ lebar, onPesan, aktif }) {
     <div className="flex h-14 items-center gap-2 px-3">
       <a href="#atas" className="flex shrink-0 items-center gap-2 font-semibold" style=${{ fontFamily: "var(--font-head)" }} data-aksi="Menggulir ke bagian atas halaman" onClick=${(e) => { e.preventDefault(); gulir("atas"); }}>
         <span className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground"><${Snowflake} className="size-4" aria-hidden="true" /></span>
-        <span className="max-sm:hidden">Sejuk Kilat</span>
+        <span className="max-[359px]:hidden">Sejuk Kilat</span>
       </a>
       <${NavigationMenu} className="max-md:hidden">
         <${NavigationMenuList}>
@@ -279,7 +280,8 @@ function Kop({ lebar, onPesan, aktif }) {
       <//>
       ${lebar && html`<span className="mx-auto flex items-center gap-2 rounded-full border px-3 py-1 text-sm text-muted-foreground max-lg:hidden"><span className="denyut size-2 rounded-full bg-[var(--chart-2)]"></span>3 teknisi sedang bertugas</span>`}
       <div className="ml-auto flex items-center gap-1.5">
-        <${Button} size="sm" className="h-10 gap-2 whitespace-nowrap rounded-full px-3" aria-label="Pesan teknisi" data-aksi="Membuka dialog pesan teknisi" onClick=${() => onPesan()}><span className="denyut size-3 shrink-0 rounded-full bg-primary-foreground" aria-hidden="true"></span><span>Pesan</span><//>
+        <span className="kop-ikon flex items-center gap-1.5"><${WireframeToggle} /><${ThemeToggle} storageKey="servisac-theme" /></span>
+        <${Button} size="sm" className="h-10 gap-2 whitespace-nowrap rounded-full px-3 max-[430px]:w-10 max-[430px]:px-0" aria-label="Pesan teknisi" data-aksi="Membuka dialog pesan teknisi" onClick=${() => onPesan()}><span className="denyut size-3 shrink-0 rounded-full bg-primary-foreground" aria-hidden="true"></span><span className="max-[430px]:sr-only">Pesan</span><//>
         <${Sheet} open=${menu} onOpenChange=${setMenu}>
           <${SheetTrigger} asChild><${Button} variant="outline" size="icon" className="md:hidden" aria-label="Buka menu" data-aksi="Membuka menu samping"><${Menu} aria-hidden="true" /><//><//>
           <${SheetContent} side="right">
@@ -293,23 +295,6 @@ function Kop({ lebar, onPesan, aktif }) {
       </div>
     </div>
   </header>`;
-}
-
-// ---------- baki kecil pojok kanan bawah: Wireframe + tema; sembunyi saat gulir turun, muncul saat gulir naik ----------
-function Baki() {
-  const [tampil, setTampil] = useState(true);
-  const ref = useRef(null);
-  useEffect(() => {
-    let y0 = window.scrollY;
-    const awal = setTimeout(() => setTampil((t) => (ref.current?.contains(document.activeElement) ? t : false)), 3500);
-    const f = () => { const y = window.scrollY; if (Math.abs(y - y0) < 6) return; clearTimeout(awal); setTampil(y < y0 || !!ref.current?.contains(document.activeElement)); y0 = y; };
-    window.addEventListener("scroll", f, { passive: true });
-    return () => { clearTimeout(awal); window.removeEventListener("scroll", f); };
-  }, []);
-  return html`<div ref=${ref} className=${cn("kaca fixed right-3 bottom-3 z-40 flex items-center gap-1.5 rounded-2xl p-1.5 shadow-lg transition-[translate,opacity] duration-300", tampil ? "translate-y-0 opacity-100" : "translate-y-[150%] opacity-0")}>
-    <${WireframeToggle} />
-    <${ThemeToggle} storageKey="servisac-theme" />
-  </div>`;
 }
 
 // ---------- peta rute ----------
@@ -750,7 +735,6 @@ function App() {
   return html`<div id="atas" className="min-h-dvh">
     <div ref=${sentinel} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 h-16 w-px"></div>
     <${Kop} lebar=${lebar} onPesan=${pesan} />
-    <${Baki} />
     <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-16 px-3 pb-4 sm:gap-20 sm:px-6">
       <${Hero} onPesan=${pesan} />
       <${Cara} />
