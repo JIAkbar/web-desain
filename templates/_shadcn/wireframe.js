@@ -128,6 +128,12 @@ function labelOf(el) {
 }
 function scan() {
   S.dirty = false;
+  // Bilah tetap/lengket (kop atas, bilah bawah, tombol melayang): label komponen lain tidak boleh menimpanya.
+  S.bars = [...document.body.querySelectorAll("*")].filter((e) => {
+    if (e === S.layer || S.layer?.contains(e) || e.closest("[data-wf-panel],[data-wf-toggle],dialog")) return false;
+    const p = getComputedStyle(e).position;
+    return p === "fixed" || p === "sticky";
+  });
   if (!S.on) return;
   ensureLayer();
   const found = new Set();
@@ -176,12 +182,15 @@ function place() {
   if (!S.on) return;
   const W = innerWidth, H = innerHeight, T = topBar();
   const inBar = (el) => !!el.closest("header, [data-wf-top]");
+  const bars = (S.bars || []).map((b) => [b, b.getBoundingClientRect()]).filter(([, r]) => r.width > 0 && r.height > 0);
+  const covered = (el, x, y) => bars.some(([b, r]) => !b.contains(el) && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
   S.targets.forEach((chip, el) => {
     const r = el.getBoundingClientRect();
     const top = inBar(el) ? 0 : T;
     const vis = r.width > 2 && r.height > 2 && r.bottom > top && r.right > 0 && r.top < H && r.left < W && (inBar(el) || r.top >= T - 2);
-    chip.style.display = vis ? "" : "none";
-    if (vis) chip.style.transform = `translate(${Math.max(r.left, 0)}px,${Math.max(r.top, 0)}px)`;
+    const shown = vis && !covered(el, Math.max(r.left, 0) + 2, Math.max(r.top, 0) + 2);
+    chip.style.display = shown ? "" : "none";
+    if (shown) chip.style.transform = `translate(${Math.max(r.left, 0)}px,${Math.max(r.top, 0)}px)`;
   });
   S.media.forEach((box, el) => {
     const r = el.getBoundingClientRect();

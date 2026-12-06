@@ -70,3 +70,4 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 39 | pencarian dulu (Ctrl K), logo tengah | papan tulis kapur (KEMBAR dgn 185) | Tabs komoditas × harga per grade | Matter.js |
 Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
 7. (pemeriksa giliran 2) Harga "tabel banding 3 kolom + tombol Pilih per kolom" sudah dipakai 180, 186, 187, 32 — jangan diulang. Kop "logo+nav kiri, Wireframe+tema+tombol kanan" di laptop tetap dilarang walau ada strip di atasnya.
+8. (pemeriksa giliran 3) Jangan diulang: struk bergerigi (40, 180, 184), tiket/kupon bertumpuk bersobekan (15, 187), map berlabel tab (57, 187), papan tulis kapur (185, 39). Tombol/pil melayang tidak boleh menutupi teks atau tombol lain di telepon saat digulir.
