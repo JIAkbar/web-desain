@@ -31,7 +31,7 @@
 <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Patrick+Hand&display=swap" rel="stylesheet">
 <script>
   (function(){var t;try{t=localStorage.getItem('lumbung-theme')}catch(e){}
   var c=document.documentElement.classList;c.remove('light','dark');c.add(t==='dark'?'dark':'light');})();
@@ -82,8 +82,14 @@ code,kbd,pre,button,input,textarea{font-family:inherit}
 .denah-host{touch-action:pan-y;min-width:0}
 .denah-host canvas{display:block;max-width:100%}
 .tile{min-width:0}
-/* lembar buku besar: garis margin ganda merah dan garis buku tipis */
-.buku{border-left:4px double var(--destructive);padding-left:14px;background-image:repeating-linear-gradient(transparent 0 35px,color-mix(in oklch,var(--border) 40%,transparent) 35px 36px)}
+/* papan tulis kapur: token lokal gelap hijau, bingkai kayu, tulisan kapur */
+.papan{--background:oklch(.27 .045 160);--foreground:oklch(.96 .012 100);--card:oklch(.27 .045 160);--card-foreground:oklch(.96 .012 100);--popover:oklch(.3 .045 160);--popover-foreground:oklch(.96 .012 100);--muted:oklch(.33 .045 160);--muted-foreground:oklch(.86 .02 110);--accent:oklch(.38 .05 160);--accent-foreground:oklch(.96 .012 100);--border:oklch(1 0 0 / 40%);--input:oklch(1 0 0 / 48%);--primary:oklch(.9 .1 95);--primary-foreground:oklch(.25 .04 160);--secondary:oklch(.38 .05 160);--secondary-foreground:oklch(.96 .01 100);--ring:oklch(.9 .1 95);
+  border:10px solid #8A5A2B !important;border-radius:6px;background-color:oklch(.27 .045 160);background-image:radial-gradient(ellipse at 18% 8%,rgb(255 255 255 / 7%),transparent 55%),radial-gradient(ellipse at 85% 95%,rgb(255 255 255 / 5%),transparent 50%);box-shadow:inset 0 0 44px rgb(0 0 0 / 38%),0 5px 0 #5E3C1B}
+.f-kapur{font-family:"Patrick Hand",cursive;font-weight:400;letter-spacing:.01em;font-stretch:100%;line-height:1.1}
+.kapur{display:block;height:8px;border-radius:999px;background:#F3EFE0}
+/* label tarif gantung: lubang tali di kiri */
+.label-tarif{position:relative;padding:14px 16px 14px 46px;border:2px dashed var(--border);border-radius:6px 18px 18px 6px;background:var(--card)}
+.label-tarif::before{content:"";position:absolute;left:14px;top:50%;translate:0 -50%;width:15px;height:15px;border-radius:50%;border:2px solid var(--border);background:var(--background)}
 </style>
 <script>
   setTimeout(function(){ if(!document.documentElement.dataset.ready && !document.querySelector('[data-kit-gagal]')){
@@ -168,7 +174,10 @@ const FAQ = [
   ["Bisakah mengambil sebagian saja?", "Bisa. Timbang keluar sebagian, sisanya tetap di rak. Rak kosong dipakai penitip lain."],
   ["Siapa yang menanggung bila stok rusak?", "Stok yang rusak karena gudang diganti sesuai harga titip. Rusak karena kondisi awal hasil tani ditandai saat ditimbang masuk. Ketentuan ini contoh."],
 ];
-const TARIF = { titip: 7500, jemur: 3000, angkut: 2500 }; // rupiah per karung 50 kg per bulan
+// rupiah per karung 50 kg per bulan, per komoditas; angkut per karung; timbang per transaksi
+const TARIF = { gabah: { titip: 7500, jemur: 3000 }, jagung: { titip: 6500, jemur: 2500 }, kopi: { titip: 12000, jemur: 4000 } };
+const ANGKUT = 2500, TIMBANG = 5000;
+const karungOf = (r) => Math.max(1, Math.ceil(r.kg / 50));
 
 /* ---------- denah gudang: Konva (kanvas 2D), petak rak bisa diseret dan menempel ke kisi ---------- */
 const OFF = 20, BAG_C = 4, BAG_R = 3;
@@ -192,6 +201,18 @@ function createDenah(host, cb) {
     const t = new Konva.Tween({ node, duration: dur, easing: Konva.Easings.EaseOut, ...attrs });
     tweens.push(t); t.play();
   };
+  let hov = null;
+  const sendHover = () => {
+    if (Konva.isDragging()) return;
+    const pos = stage.getPointerPosition();
+    const r = pos ? S.racks.find((o) => o.col === Math.floor((pos.x - OFF) / S.cell) && o.row === Math.floor((pos.y - OFF) / S.cell)) : null;
+    const id = r ? r.id : null;
+    if (id === hov && id === null) return;
+    hov = id;
+    cb.onHover(r ? { id: r.id, x: OFF + r.col * S.cell, y: OFF + r.row * S.cell, w: S.cell } : null);
+  };
+  stage.on("mousemove touchstart tap click", sendHover);
+  stage.on("mouseleave", () => { hov = null; cb.onHover(null); });
   const pct = (r) => Math.min(1, r.kg / KOM[r.kom].kap);
   const cocok = (r) => (S.kom === "semua" || S.kom === r.kom) && pct(r) * 100 >= S.min;
 
@@ -246,7 +267,7 @@ function createDenah(host, cb) {
     const op = cocok(r) ? 1 : 0.16;
     if (old && old.op !== op) { g.opacity(old.op); later.push(() => to(g, { opacity: op }, 0.35)); } else g.opacity(op);
     g.dragBoundFunc((pos) => ({ x: clamp(pos.x, OFF, OFF + c * (COLS - 1)), y: clamp(pos.y, OFF, OFF + c * (ROWS - 1)) }));
-    g.on("dragstart", () => { g.moveToTop(); host.style.cursor = "grabbing"; });
+    g.on("dragstart", () => { g.moveToTop(); host.style.cursor = "grabbing"; hov = null; cb.onHover(null); });
     g.on("dragend", () => {
       host.style.cursor = "";
       const col = clamp(Math.round((g.x() - OFF) / c), 0, COLS - 1), row = clamp(Math.round((g.y() - OFF) / c), 0, ROWS - 1);
@@ -289,18 +310,18 @@ function createDenah(host, cb) {
   mo.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   fit();
   return {
-    update(next) { Object.assign(S, next); render(); },
+    update(next) { Object.assign(S, next); render(); hov = -1; sendHover(); },
     destroy() { ro.disconnect(); mo.disconnect(); tweens.forEach((t) => { try { t.destroy(); } catch (e) { /* abaikan */ } }); stage.destroy(); },
   };
 }
 
-function Denah({ racks, kom, min, sel, onSelect, onMove, onBlocked, onScale }) {
+function Denah({ racks, kom, min, sel, onSelect, onMove, onBlocked, onScale, onHover }) {
   const host = React.useRef(null), eng = React.useRef(null), cbs = React.useRef({});
-  cbs.current = { onSelect, onMove, onBlocked, onScale };
+  cbs.current = { onSelect, onMove, onBlocked, onScale, onHover };
   React.useEffect(() => {
     eng.current = createDenah(host.current, {
       onSelect: (...a) => cbs.current.onSelect(...a), onMove: (...a) => cbs.current.onMove(...a),
-      onBlocked: (...a) => cbs.current.onBlocked(...a), onScale: (...a) => cbs.current.onScale(...a),
+      onBlocked: (...a) => cbs.current.onBlocked(...a), onScale: (...a) => cbs.current.onScale(...a), onHover: (...a) => cbs.current.onHover(...a),
     });
     return () => eng.current.destroy();
   }, []);
@@ -313,58 +334,49 @@ function Bagian({ id, className, children }) {
 }
 
 /* ---------- kop ---------- */
-const NAV = [["denah", "Denah gudang"], ["stok", "Buku gudang"], ["layanan", "Layanan"], ["jadwal", "Jadwal jemur"], ["tarif", "Tarif sewa"], ["cerita", "Cerita penitip"]];
+const NAV = [["denah", "Denah gudang"], ["stok", "Papan stok"], ["layanan", "Layanan"], ["jadwal", "Jadwal jemur"], ["tarif", "Tarif tempel"], ["cerita", "Cerita penitip"]];
 function Logo() {
   return html`<svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden="true"><path d="M3 14 16 4l13 10v13H3z" fill="#E5BE4B" stroke="#6B4F2E" strokeWidth="2" strokeLinejoin="round"/><rect x="11" y="17" width="10" height="10" fill="#6B4F2E"/><path d="M13 17v10M16 17v10M19 17v10" stroke="#E5BE4B" strokeWidth="1.2"/></svg>`;
 }
+function Dock() {
+  return html`<div className="fixed bottom-3 left-3 z-40 flex items-center gap-1.5 rounded-lg border-2 border-dashed bg-background/90 p-1.5 backdrop-blur"><${WireframeToggle} /><${ThemeToggle} storageKey="lumbung-theme" /></div>`;
+}
 function Kop({ onTimbang }) {
   const [menu, setMenu] = useState(false);
+  const [gulir, setGulir] = useState(false);
+  React.useEffect(() => {
+    const f = () => setGulir(window.scrollY > 40);
+    f(); window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
   const tutup = () => setMenu(false);
-  return html`<header className="sticky top-0 z-40 bg-background/90 backdrop-blur">
-    <div className="border-b-2 border-dashed">
-      <div className="mx-auto flex h-12 max-w-7xl items-center gap-2 px-4 text-xs text-muted-foreground">
-        <span className="flex min-w-0 items-center gap-1.5"><${Clock} className="size-3.5 shrink-0" /><span className="truncate max-sm:hidden">Gudang buka Senin sampai Sabtu, 06.00 sampai 16.00 (contoh)</span><span className="sm:hidden">Buka 06.00 sampai 16.00</span></span>
-        <div className="ml-auto flex items-center gap-1.5"><${WireframeToggle} /><${ThemeToggle} storageKey="lumbung-theme" /></div>
-      </div>
-    </div>
-    <div className="border-b-2 border-dashed">
-      <div className="mx-auto grid h-14 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4">
-        <div className="flex items-center">
-          <${NavigationMenu} className="max-lg:hidden">
-            <${NavigationMenuList}>
-              <${NavigationMenuItem}>
-                <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Gudang">Gudang<//>
-                <${NavigationMenuContent}>
-                  <ul className="grid w-[260px] gap-1 p-1">
-                    ${NAV.slice(0, 2).map(([h, t]) => html`<li key=${h}><${NavigationMenuLink} href=${"#" + h} data-aksi=${`Menggulir ke bagian ${t}`}>${t}<//></li>`)}
-                    <li><${NavigationMenuLink} href="#jadwal" data-aksi="Menggulir ke bagian Jadwal jemur">Jadwal jemur<//></li>
-                  </ul>
-                <//>
-              <//>
-              <${NavigationMenuItem}><${NavigationMenuLink} href="#layanan" data-aksi="Menggulir ke bagian Layanan">Layanan<//><//>
+  return html`<header className=${cn("fixed inset-x-0 top-0 z-40 border-b-2 transition-[height,background-color,border-color] duration-300", gulir ? "h-12 border-dashed bg-background/90 backdrop-blur" : "h-16 border-transparent bg-transparent")}>
+    <div className="mx-auto flex h-full max-w-7xl items-center gap-3 px-4">
+      <a href="#atas" className="flex items-center gap-2" data-aksi="Menggulir ke bagian atas halaman"><${Logo} /><span className="f-wide text-base whitespace-nowrap max-[399px]:sr-only sm:text-lg">Lumbung Tani</span></a>
+      <${NavigationMenu} className="mx-auto max-lg:hidden">
+        <${NavigationMenuList}>
+          <${NavigationMenuItem}>
+            <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Jelajah">Jelajah<//>
+            <${NavigationMenuContent}>
+              <ul className="grid w-[280px] gap-1 p-1">
+                ${NAV.map(([h, t]) => html`<li key=${h}><${NavigationMenuLink} href=${"#" + h} data-aksi=${`Menggulir ke bagian ${t}`}>${t}<//></li>`)}
+              </ul>
             <//>
           <//>
-          <${Sheet} open=${menu} onOpenChange=${setMenu}>
-            <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="lg:hidden" data-aksi="Membuka laci menu navigasi">Menu<//><//>
-            <${SheetContent} side="left">
-              <${SheetHeader}><${SheetTitle}>Lumbung Tani<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-              <nav className="flex flex-col gap-1 px-4 pb-4">
-                ${NAV.map(([h, t]) => html`<a key=${h} href=${"#" + h} className="rounded-md px-3 py-2.5 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`} onClick=${tutup}>${t}</a>`)}
-                <${Button} className="mt-2" data-aksi="Membuka dialog Timbang stok" onClick=${() => { tutup(); onTimbang(); }}>Timbang stok<//>
-              </nav>
-            <//>
+        <//>
+      <//>
+      <div className="ml-auto flex items-center gap-2">
+        <${Button} size="sm" data-aksi="Membuka dialog Timbang stok" onClick=${() => onTimbang()}><${Scale} />Timbang<//>
+        <${Sheet} open=${menu} onOpenChange=${setMenu}>
+          <${SheetTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka laci menu navigasi">Menu<//><//>
+          <${SheetContent} side="right">
+            <${SheetHeader}><${SheetTitle}>Lumbung Tani<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
+            <nav className="flex flex-col gap-1 px-4 pb-4">
+              ${NAV.map(([h, t]) => html`<a key=${h} href=${"#" + h} className="f-wide rounded-md px-3 py-2.5 text-xl hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`} onClick=${tutup}>${t}</a>`)}
+              <${Button} className="mt-3" data-aksi="Membuka dialog Timbang stok" onClick=${() => { tutup(); onTimbang(); }}>Timbang stok<//>
+            </nav>
           <//>
-        </div>
-        <a href="#atas" className="flex items-center gap-2" data-aksi="Menggulir ke bagian atas halaman"><${Logo} /><span className="f-wide text-base whitespace-nowrap max-[399px]:sr-only sm:text-lg">Lumbung Tani</span></a>
-        <div className="flex items-center justify-end">
-          <${NavigationMenu} className="max-lg:hidden" >
-            <${NavigationMenuList}>
-              <${NavigationMenuItem}><${NavigationMenuLink} href="#tarif" data-aksi="Menggulir ke bagian Tarif sewa">Tarif<//><//>
-              <${NavigationMenuItem}><${NavigationMenuLink} href="#cerita" data-aksi="Menggulir ke bagian Cerita penitip">Cerita<//><//>
-            <//>
-          <//>
-          <${Button} size="sm" data-aksi="Membuka dialog Timbang stok" onClick=${() => onTimbang()}><${Scale} />Timbang<//>
-        </div>
+        <//>
       </div>
     </div>
   </header>`;
@@ -445,11 +457,7 @@ function App() {
   const [kolom, setKolom] = useState("");
   const [rentang, setRentang] = useState();
   const [hariJemur, setHariJemur] = useState(() => [8, 9, 10, 15, 16, 17, 22, 23].map((d) => new Date(2026, 11, d)));
-  const [musim, setMusim] = useState(false);
-  const [karung, setKarung] = useState([60]);
-  const [bulan, setBulan] = useState([3]);
-  const [jemurOn, setJemurOn] = useState(true);
-  const [angkutOn, setAngkutOn] = useState(false);
+  const [hover, setHover] = useState(null);
   const [syarat, setSyarat] = useState(false);
 
   const aktif = racks.filter((r) => !r.archived);
@@ -520,46 +528,26 @@ function App() {
   ];
   const extra = (r) => (!kolom || r.colKey === kolom) && (!rentang?.from || (r.date >= rentang.from && r.date <= (rentang.to || rentang.from)));
   const opsiRak = aktif.map((r) => ({ value: String(r.id), label: `${r.kode} · ${KOM[r.kom].label} · ${POS(r.col, r.row)}` }));
-  const faktor = musim ? 0.85 : 1, kb = karung[0] * bulan[0];
-  const nota = [[`Titip ${karung[0]} karung x ${bulan[0]} bln`, rp(TARIF.titip * kb)], ...(jemurOn ? [["Jemur", rp(TARIF.jemur * kb)]] : []), ...(angkutOn ? [["Angkut", rp(TARIF.angkut * kb)]] : []), ...(musim ? [["Potongan musim panen 15%", "-" + rp((TARIF.titip + (jemurOn ? TARIF.jemur : 0) + (angkutOn ? TARIF.angkut : 0)) * kb * 0.15)]] : [])];
-  const totalNota = (TARIF.titip + (jemurOn ? TARIF.jemur : 0) + (angkutOn ? TARIF.angkut : 0)) * kb * faktor;
-
+  const hr = hover ? aktif.find((r) => r.id === hover.id) : null;
   return html`<div id="atas" className="pb-16">
     <${Kop} onTimbang=${() => bukaForm()} />
-    <main className="mx-auto flex max-w-7xl flex-col gap-5 px-4 py-5 sm:gap-7 sm:py-8">
-
-      <section className="kit-enter grid items-center gap-5 lg:grid-cols-12 lg:gap-8">
-        <div className="flex min-w-0 flex-col gap-4 lg:col-span-7">
-          <div className="flex flex-wrap items-center gap-2"><${Badge} variant="secondary" className="whitespace-nowrap">Gudang desa contoh, panen Desember 2026<//></div>
-          <h1 className="f-wide text-3xl break-words sm:text-5xl lg:text-6xl">Tiap karung punya rak. Tiap rak ada catatannya.</h1>
-          <p className="max-w-xl text-base text-muted-foreground">Lumbung Tani (nama fiktif) menyimpan gabah, jagung, dan kopi milik petani desa. Seret rak di denah, timbang masuk dan keluar, lalu lihat stoknya berubah di tempat.</p>
-          <div className="flex flex-wrap items-center gap-3">
-            <${Button} size="lg" data-aksi="Membuka dialog Timbang stok" onClick=${() => bukaForm()}><${Scale} />Timbang stok<//>
-            <${Button} size="lg" variant="outline" data-aksi="Menggulir ke bagian Denah gudang" onClick=${() => ke("denah")}>Lihat denah gudang<//>
-          </div>
-        </div>
-        <${Card} className="gap-3 border-2 border-dashed py-5 shadow-none lg:col-span-5">
-          <${CardHeader}><${CardTitle} className="f-wide text-base">Lembar timbang hari ini<//><${CardDescription}>Dihitung langsung dari denah di bawah.<//><//>
-          <${CardContent}>
-            <dl className="flex flex-col gap-2.5 text-sm tabular-nums">
-              ${[["Stok di gudang", kgf(totalKg)], ["Terisi dari kapasitas rak", Math.round((totalKg / totalKap) * 100) + "%"], ["Rak terpakai", `${aktif.length} dari ${COLS * ROWS - 1}`], ["Perkiraan karung 50 kg", Math.round(totalKg / 50).toLocaleString("id-ID")], ["Rak rusak", String(rusak)]].map(([k, v]) => html`<div key=${k} className="flex items-baseline gap-2"><dt className="shrink-0 text-muted-foreground">${k}</dt><span aria-hidden="true" className="min-w-3 flex-1 border-b-2 border-dotted border-border"></span><dd className="shrink-0 font-semibold">${v}</dd></div>`)}
-            </dl>
-          <//>
-          <${CardFooter} className="text-xs text-muted-foreground">Satu sel milik timbangan. Angka contoh.<//>
-        <//>
-      </section>
+    <${Dock} />
+    <main className="mx-auto flex max-w-7xl flex-col gap-5 px-4 pt-20 pb-8 sm:gap-7 sm:pt-24">
 
       <${Bagian} id="denah" className="kit-enter">
         <${CardHeader}>
-          <${CardTitle} className="f-wide text-xl sm:text-2xl">Denah gudang Sukamakmur<//>
-          <${CardDescription}>Seret petak rak ke sel lain, ketuk rak untuk melihat isinya, ketuk kotak Timbang untuk mencatat. Data contoh.<//>
-          <${CardAction}>
-            <${Popover}><${PopoverTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka popover cara membaca denah"><${InfoIcon} />Cara baca<//><//>
-              <${PopoverContent} className="w-72"><p className="text-sm font-semibold">Membaca denah</p><p className="mt-1 text-sm text-muted-foreground">Warna petak menunjukkan isi: kuning gabah, oranye jagung, cokelat kopi. Tiap kotak kecil di dalamnya satu kelipatan terisi. Lingkaran di sudut menunjukkan status rak.</p><//>
-            <//>
-          <//>
+          <div className="flex flex-wrap items-center gap-2"><${Badge} variant="secondary" className="whitespace-nowrap">Gudang desa contoh, panen Desember 2026<//></div>
+          <h1 className="f-wide mt-2 text-3xl break-words sm:text-4xl lg:text-5xl">Tiap karung punya rak. Tiap rak ada catatannya.</h1>
+          <${CardDescription} className="mt-2 max-w-2xl text-base">Lumbung Tani (nama fiktif) menyimpan gabah, jagung, dan kopi milik petani desa. Seret petak rak ke sel lain, ketuk rak untuk melihat isinya, ketuk kotak Timbang untuk mencatat. Data contoh.<//>
         <//>
         <${CardContent} className="flex flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <${Button} size="lg" data-aksi="Membuka dialog Timbang stok" onClick=${() => bukaForm()}><${Scale} />Timbang stok<//>
+            <${Button} size="lg" variant="outline" data-aksi="Menggulir ke bagian Papan stok" onClick=${() => ke("stok")}>Lihat papan stok<//>
+            <${Popover}><${PopoverTrigger} asChild><${Button} variant="outline" size="lg" data-aksi="Membuka popover cara membaca denah"><${InfoIcon} />Cara baca<//><//>
+              <${PopoverContent} className="w-72"><p className="text-sm font-semibold">Membaca denah</p><p className="mt-1 text-sm text-muted-foreground">Warna petak menunjukkan isi: kuning gabah, oranye jagung, cokelat kopi. Tiap kotak kecil di dalamnya satu kelipatan terisi. Lingkaran di sudut menunjukkan status rak.</p><//>
+            <//>
+          </div>
           <div className="grid items-end gap-4 md:grid-cols-2">
             <div className="grid gap-2"><${Label}>Tampilkan komoditas<//>
               <${ToggleGroup} type="single" variant="outline" value=${kom} onValueChange=${(v) => setKom(v || "semua")} aria-label="Pilih komoditas" className="w-full max-w-full">
@@ -571,13 +559,33 @@ function App() {
           </div>
           <div className="grid items-start gap-4 lg:grid-cols-12">
             <div className="flex min-w-0 flex-col gap-3 lg:col-span-8">
-              <${Denah} racks=${aktif} kom=${kom} min=${min} sel=${sel} onSelect=${setSel} onMove=${pindah} onBlocked=${tertahan} onScale=${() => bukaForm()} />
+              <div className="relative">
+                <${Denah} racks=${aktif} kom=${kom} min=${min} sel=${sel} onSelect=${setSel} onMove=${pindah} onBlocked=${tertahan} onScale=${() => bukaForm()} onHover=${setHover} />
+                <${HoverCard} open=${!!hr}>
+                  <${HoverCardTrigger} asChild><span aria-hidden="true" className="pointer-events-none absolute" style=${{ left: (hover?.x ?? 0) + 2, top: (hover?.y ?? 0) + 2, width: hover?.w ?? 0, height: hover?.w ?? 0 }}></span><//>
+                  <${HoverCardContent} side="top" className="pointer-events-none w-80 max-w-[calc(100vw-2rem)]">
+                    ${hr && html`<p className="text-sm font-semibold">Label tarif rak ${hr.kode}</p>
+                    <dl className="mt-2 flex flex-col gap-1 text-sm tabular-nums">
+                      ${[[`Titip ${KOM[hr.kom].label.toLowerCase()}`, `${rp(TARIF[hr.kom].titip)} / karung / bln`], ["Jemur (tambahan)", `${rp(TARIF[hr.kom].jemur)} / karung`], ["Angkut (tambahan)", `${rp(ANGKUT)} / karung`], [`Sewa rak ini (${karungOf(hr)} karung)`, `${rp(karungOf(hr) * TARIF[hr.kom].titip)} / bln`]].map(([k, v]) => html`<div key=${k} className="flex justify-between gap-2"><dt className="text-muted-foreground">${k}</dt><dd className="text-right font-medium whitespace-nowrap">${v}</dd></div>`)}
+                    </dl>`}
+                  <//>
+                <//>
+              </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
                 ${Object.entries(STATUS).map(([k]) => html`<${StatusBadge} key=${k} status=${k} map=${STATUS} />`)}
                 <${Button} variant="ghost" size="sm" className="ml-auto" data-aksi="Mengatur ulang sorotan komoditas dan kapasitas" onClick=${() => { setKom("semua"); setMin(0); toast.info("Tampilan denah diatur ulang"); }}>Atur ulang tampilan<//>
               </div>
             </div>
-            <${Card} className="min-w-0 gap-3 border-2 border-dashed py-4 shadow-none lg:col-span-4">
+            <div className="flex min-w-0 flex-col gap-4 lg:col-span-4">
+            <${Card} className="gap-3 border-2 border-dashed py-4 shadow-none">
+              <${CardHeader}><${CardTitle} className="f-wide text-base">Lembar timbang hari ini<//><${CardDescription}>Dihitung langsung dari denah.<//><//>
+              <${CardContent}>
+                <dl className="flex flex-col gap-2 text-sm tabular-nums">
+                  ${[["Stok di gudang", kgf(totalKg)], ["Terisi dari kapasitas", Math.round((totalKg / totalKap) * 100) + "%"], ["Rak terpakai", `${aktif.length} dari ${COLS * ROWS - 1}`], ["Perkiraan karung", Math.round(totalKg / 50).toLocaleString("id-ID")], ["Rak rusak", String(rusak)]].map(([k, v]) => html`<div key=${k} className="flex items-baseline gap-2"><dt className="shrink-0 text-muted-foreground">${k}</dt><span aria-hidden="true" className="min-w-3 flex-1 border-b-2 border-dotted border-border"></span><dd className="shrink-0 font-semibold">${v}</dd></div>`)}
+                </dl>
+              <//>
+            <//>
+            <${Card} className="min-w-0 gap-3 border-2 border-dashed py-4 shadow-none">
               <${CardHeader}>
                 <${CardTitle} className="f-wide text-lg">${cur ? `Rak ${cur.kode}` : "Rak terpilih"}<//>
                 <${CardDescription}>${cur ? `${KOM[cur.kom].label} di sel ${POS(cur.col, cur.row)}` : "Ketuk satu rak di denah."}<//>
@@ -599,6 +607,7 @@ function App() {
                   <div className="flex flex-wrap items-center gap-2"><${StatusBadge} status=${cur.status} map=${STATUS} /><${Badge} variant="outline" className="gap-1 whitespace-nowrap"><${KOM[cur.kom].Ic} className="size-3" />${KOM[cur.kom].label}<//></div>
                   <div className="grid gap-1.5"><div className="flex justify-between text-sm"><span className="tabular-nums">${kgf(cur.kg)} dari ${kgf(KOM[cur.kom].kap)}</span><span className="tabular-nums">${Math.round((cur.kg / KOM[cur.kom].kap) * 100)}%</span></div>
                     <${Progress} value=${(cur.kg / KOM[cur.kom].kap) * 100} aria-label="Isi rak terpilih" /></div>
+                  <p className="text-sm tabular-nums">Sewa rak sebulan: <strong>${rp(karungOf(cur) * TARIF[cur.kom].titip)}</strong> <span className="text-muted-foreground">(${rp(TARIF[cur.kom].titip)} per karung)</span></p>
                   <p className="text-sm text-muted-foreground tabular-nums">Sekitar ${Math.round(cur.kg / 50)} karung ukuran 50 kg. Masuk ${tglPendek(cur.date)}.</p>
                   <div className="grid gap-1.5"><${Label}>Ubah status rak<//>
                     <${Select} value=${cur.status} onValueChange=${(v) => { ubahRak(cur.id, () => ({ status: v })); toast.success(`Rak ${cur.kode} kini ${STATUS[v].label.toLowerCase()}`); }}>
@@ -627,21 +636,23 @@ function App() {
                   </div>` : html`<${EmptyState} title="Belum ada rak dipilih" description="Ketuk satu petak di denah atau pakai daftar Pilih rak." />`}
               <//>
             <//>
+            </div>
           </div>
         <//>
       <//>
 
-      <${Bagian} id="stok" className="kit-enter">
-        <${CardHeader}><${CardTitle} className="f-wide text-xl sm:text-2xl">Buku gudang<//><${CardDescription}>Satu baris satu rak, ditulis petugas tiap pagi. Centang beberapa baris untuk diarsipkan, rak terarsip keluar dari denah.<//>
+      <${Bagian} id="stok" className="kit-enter papan">
+        <${CardHeader}><${CardTitle} className="f-kapur text-3xl sm:text-4xl">Papan stok gudang<//><${CardDescription} className="f-kapur text-lg">Ditulis petugas tiap pagi, satu baris satu rak. Centang beberapa baris untuk diarsipkan, rak terarsip keluar dari denah.<//>
           <${CardAction}><${Button} size="sm" data-aksi="Membuka dialog Timbang stok" onClick=${() => bukaForm()}><${PlusIcon} />Timbang<//><//>
         <//>
-        <${CardContent} className="buku">
+        <${CardContent}>
           <${DataTable} columns=${cols} rows=${rows} statusMap=${STATUS} rowLabel=${(r) => r.kode} itemName="rak" searchPlaceholder="Cari rak, komoditas, sel"
             searchKeys=${["kode", "kom", "pos", "berat", "status"]} extraFilter=${extra}
             toolbar=${html`<${Combobox} options=${KOLOM} value=${kolom} onValueChange=${setKolom} placeholder="Semua kolom" aria-label="Filter kolom rak" searchPlaceholder="Cari kolom" />
               <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Semua tanggal masuk" aria-label="Rentang tanggal masuk" />`}
             onArchive=${arsip} onRestore=${pulih} onDelete=${hapus} onOpenRow=${(r) => setDetail(racks.find((x) => x.id === r.id))} />
         <//>
+        <${CardFooter} aria-hidden="true" className="gap-2"><span className="kapur w-12"></span><span className="kapur w-7 -rotate-3"></span><span className="kapur w-9 rotate-2"></span><//>
       <//>
 
       <div className="grid gap-5 lg:grid-cols-12">
@@ -690,28 +701,13 @@ function App() {
       </div>
 
       <${Bagian} id="tarif" className="kit-enter">
-        <${CardHeader}><${CardTitle} className="f-wide text-xl sm:text-2xl">Tarif sewa per karung per bulan<//><${CardDescription}>Atur jumlah karung dan lama titip, nota di sebelah kanan ikut berubah. Angka fiktif.<//><//>
-        <${CardContent} className="grid items-start gap-5 lg:grid-cols-12">
-          <div className="flex min-w-0 flex-col gap-5 lg:col-span-7">
-            <div className="grid gap-2"><${Label} htmlFor="s-karung">Jumlah karung (50 kg): <span className="tabular-nums">${karung[0]}</span><//><${Slider} id="s-karung" value=${karung} onValueChange=${setKarung} min=${10} max=${200} step=${5} aria-label="Jumlah karung" /></div>
-            <div className="grid gap-2"><${Label} htmlFor="s-bulan">Lama titip: <span className="tabular-nums">${bulan[0]} bulan</span><//><${Slider} id="s-bulan" value=${bulan} onValueChange=${setBulan} min=${1} max=${6} step=${1} aria-label="Lama titip dalam bulan" /></div>
-            <div className="grid gap-3 rounded-lg border-2 border-dashed p-4">
-              <p className="text-sm font-semibold">Layanan tambahan</p>
-              <div className="flex items-start gap-2"><${Checkbox} id="x-jemur" checked=${jemurOn} onCheckedChange=${(v) => setJemurOn(v === true)} data-aksi="Menambah atau melepas layanan jemur dari nota" /><${Label} htmlFor="x-jemur" className="leading-snug">Jemur sampai kering, tambah ${rp(TARIF.jemur)} per karung per bulan<//></div>
-              <div className="flex items-start gap-2"><${Checkbox} id="x-angkut" checked=${angkutOn} onCheckedChange=${(v) => setAngkutOn(v === true)} data-aksi="Menambah atau melepas layanan angkut dari nota" /><${Label} htmlFor="x-angkut" className="leading-snug">Angkut ke pembeli, tambah ${rp(TARIF.angkut)} per karung per bulan<//></div>
-              <div className="flex items-center gap-2"><${Switch} id="musim" checked=${musim} onCheckedChange=${setMusim} data-aksi="Mengganti tarif biasa dan tarif musim panen" /><${Label} htmlFor="musim">Titip musim panen, potongan 15%<//></div>
-            </div>
-          </div>
-          <${Card} className="min-w-0 gap-3 border-2 border-dashed bg-muted/50 py-5 shadow-none lg:col-span-5" aria-label="Nota sewa contoh">
-            <${CardHeader}><${CardTitle} className="f-wide text-base">Nota sewa (contoh)<//><${CardDescription}>Gudang Lumbung Tani Sukamakmur<//><//>
-            <${CardContent} className="flex flex-col gap-2 text-sm tabular-nums">
-              ${nota.map(([k, v]) => html`<div key=${k} className="flex items-baseline gap-2"><span className="shrink-0">${k}</span><span aria-hidden="true" className="min-w-3 flex-1 border-b-2 border-dotted border-border"></span><span className="shrink-0">${v}</span></div>`)}
-              <${Separator} className="my-1" />
-              <div className="flex items-baseline justify-between gap-2"><span className="font-semibold">Total</span><span className="f-wide text-2xl">${rp(totalNota)}</span></div>
-              <p className="text-xs text-muted-foreground">Setara ${rp(totalNota / (karung[0] * bulan[0]))} per karung per bulan.</p>
-            <//>
-            <${CardFooter}><${Button} className="w-full" data-aksi="Membuka dialog Timbang stok untuk memesan tempat" onClick=${() => bukaForm()}>Pesan tempat<//><//>
-          <//>
+        <${CardHeader}><${CardTitle} className="f-wide text-xl sm:text-2xl">Tarif tempel di tiap rak<//><${CardDescription}>Setiap rak digantungi label tarifnya sendiri. Arahkan kursor atau ketuk rak di denah untuk membaca label rak itu. Ringkasannya ada di bawah. Angka fiktif.<//>
+          <${CardAction}><${Button} variant="outline" size="sm" data-aksi="Menggulir ke Denah gudang untuk membaca label rak" onClick=${() => ke("denah")}>Ke denah<//><//>
+        <//>
+        <${CardContent} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          ${[["Titip gabah", rp(TARIF.gabah.titip), "per karung 50 kg per bulan"], ["Titip jagung", rp(TARIF.jagung.titip), "per karung 50 kg per bulan"], ["Titip kopi", rp(TARIF.kopi.titip), "per karung 50 kg per bulan"],
+            ["Jemur", `${rp(TARIF.jagung.jemur)} sampai ${rp(TARIF.kopi.jemur)}`, "tambahan per karung, menurut komoditas"], ["Angkut", rp(ANGKUT), "per karung sampai ke pembeli"], ["Timbang resmi", rp(TIMBANG), "per transaksi, bukti dikirim"]]
+            .map(([k, v, ket]) => html`<div key=${k} className="label-tarif"><p className="text-sm font-semibold">${k}</p><p className="f-wide text-xl tabular-nums">${v}</p><p className="text-xs text-muted-foreground">${ket}</p></div>`)}
         <//>
       <//>
 
