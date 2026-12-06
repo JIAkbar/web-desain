@@ -54,3 +54,10 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 - Berjalan: 33 sisa (ToggleGroup pecah, nama sekolah telepon, panel kosong) di agen 190; revamp agen (a922c501): 06 perbaikan telepon → 37 database.
 - Giliran 4 DIKIRIM (5 sonnet): 195–199, spek `docs/giliran4-shadcn.md` (kolom Hero + letak Wireframe/tema), port 8871–8875.
 - Antre untuk revamp agen: ruang kosong 39 dan 41, label skala 39 ditutup biji (sanggahan g4 no. 7–8).
+
+## Pembaruan 7 (7 Des, kuota 78%, konteks sesi 78%)
+- Giliran 4 masuk galeri: 195 (4c8cb74, 92d084a), 196 (b667763), 198 (4eed44b), 199 (9e4aaaa). 197 masih membangun (port 8873).
+- 196 perbaikan berjalan (kop laptop jangan gugus tombol kanan; judul telepon menindih kamera). Berkas sedang diubah agen, belum commit.
+- Revamp: 33 selesai (141d18d, 1f5e653); 37 + 06 (aa09c93). Agen revamp sonnet BARU sedang: 39 → 41 → revamp 64 trackbase → perbaikan hero/kop telepon 37. Berkas 37/39/41 sedang diubah, jangan commit sebelum lapor.
+- Brief: butir 9 (pemeriksa g4), 10 (nama merek telepon, ToggleGroup, hero di layar pertama), catatan ikon size-4/`!h-auto`.
+- Berikutnya: terima 196/197 + revamp → pemeriksa opus giliran 5 (195–199 + 06, 37, 64 + sapuan butir 9–10 atas landing shadcn lama) → giliran 5 bila kuota < 88%.
