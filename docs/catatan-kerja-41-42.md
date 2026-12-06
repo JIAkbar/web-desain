@@ -30,3 +30,10 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 - Putaran 3 berjalan (resume agen lama): 187 (menu layar penuh, map tab alat, kupon), 185 (kop transparan, papan kapur, tarif per rak), 180 (layar teller, langganan bertingkat), 183 (bilah bawah laptop, label gantung).
 - Revamp #42: 58/15/57/40 dirapikan (26ce444), 32 (80e7b17); agen revamp BARU sedang 14 klinik (port 8830).
 - Sesudah putaran 3: giliran 3 (190–194) dengan "Peta bentuk terpakai" di brief; pemeriksa g3.
+
+## Pembaruan 3 (6 Des, konteks sesi utama 84% — sebelum diringkas)
+- Putaran 3 selesai + commit: 180 (4c89e70), 187 (ea52efc), 183 (7893bc6). 185 putaran 3 MASIH BERJALAN (agen 185, port 8841: kop transparan, papan kapur, tarif per rak) — commit sesudah lapor.
+- Revamp #42: 14 klinik selesai (9f3ee28). Berjalan: 39 koperasi (agen revamp kedua, port 8830). Urutan sesudahnya: portaldesa (41), pendidikan (33), lalu kategori sidebar berikutnya.
+- Catatan untuk pemeriksa g3: 187 map bertab mirip 57; 187 kop tanpa logo, tombol Menu melayang bisa menutup judul di telepon; 180 teller mirip layar kasir 15; 183 uji peta + dialog belum diulang; 40 struk bergerigi mirip 184.
+- Berikutnya: commit 185 → pemeriksa opus g3 (180, 183, 185, 187, 14, 39) → giliran 3 (190–194) dari "Peta bentuk terpakai". Kuota 75% (get_usage), batas 88%.
+- Mode Johan: "lanjut terus"; hasil tiap agen ditampilkan di devtools (tab 1 laptop, tab 3 telepon, server 8790).
