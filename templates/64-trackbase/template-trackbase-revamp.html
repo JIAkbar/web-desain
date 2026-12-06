@@ -77,7 +77,9 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 /* Gantt: warna lewat token halaman; teks bar selalu berkontras. */
 .gantt-container{--g-arrow-color:var(--muted-foreground);--g-bar-color:var(--tb-bar);--g-bar-border:var(--primary);--g-progress-color:var(--tb-prog);--g-text-dark:var(--foreground);--g-text-muted:var(--muted-foreground);--g-text-light:var(--foreground);--g-border-color:var(--border);--g-row-color:var(--card);--g-row-border-color:var(--border);--g-tick-color:var(--border);--g-tick-color-thick:var(--input);--g-header-background:var(--card);--g-actions-background:var(--secondary);--g-weekend-highlight-color:var(--muted);--g-weekend-label-color:var(--muted-foreground);--g-handle-color:var(--primary);--g-today-highlight:var(--primary);--g-expected-progress:var(--accent);--g-popup-actions:var(--secondary);font-family:inherit;color:var(--foreground);background:var(--card)}
 .gantt-container .bar-label,.gantt-container .lower-text,.gantt-container .upper-text{font-family:inherit}
-.gantt-container .bar-label{fill:var(--foreground)!important}
+.gantt-container .bar-label{fill:var(--foreground)!important;paint-order:stroke;stroke:var(--card);stroke-width:4px;stroke-linejoin:round}
+.gantt-container .current-highlight{width:1px!important;opacity:.55}
+.gantt-container .bar-wrapper .bar-label{pointer-events:none}
 .gantt-container .popup-wrapper{color:var(--foreground);background:var(--popover);border:1px solid var(--border)}
 .tb-tanpa-panah .arrow,.tb-tanpa-panah .gantt .arrow,.tb-tanpa-panah svg path.arrow{display:none}
 .tb-gantt .gantt-container{max-height:372px}
@@ -334,13 +336,15 @@ function App() {
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-3 px-3">
         <a href="#atas" className="flex items-center gap-2" data-aksi="Menggulir ke bagian atas halaman"><${Logo} /><span className="tb-judul text-2xl">TrackBase</span></a>
-        <nav aria-label="Jalur halaman" className="max-lg:hidden"><ol className="relative mx-auto flex max-w-xl justify-between">
-          <li aria-hidden="true" className="absolute top-[8px] right-3 left-3 h-1 rounded-full bg-border"><span className="absolute inset-y-0 left-0 rounded-full bg-primary" style=${{ width: (prog * 100).toFixed(1) + "%" }}></span></li>
+        <nav aria-label="Jalur halaman" className="max-lg:hidden"><ol className="relative mx-auto flex max-w-2xl justify-between">
+          <li aria-hidden="true" className="absolute top-[8px] right-4 left-4 h-1 rounded-full bg-border"><span className="absolute inset-y-0 left-0 rounded-full bg-primary" style=${{ width: (prog * 100).toFixed(1) + "%" }}></span></li>
+          <li className="relative z-10 -mt-1 flex w-14 flex-col items-center gap-1 text-xs font-medium"><${WireframeToggle} className="size-7 min-w-0 rounded-full px-0 [&>span]:sr-only" /><span className="text-muted-foreground">Kerangka</span></li>
           ${NAV.map(([id, t], i) => html`<li key=${id} className="relative z-10"><a href=${"#" + id} aria-current=${i === aktifNav ? "true" : undefined} className="flex w-16 flex-col items-center gap-1 text-xs font-medium" data-aksi=${`Menggulir ke bagian ${t}`}>
             <span className=${"size-5 rounded-full border-2 " + (i <= aktifNav ? "border-primary bg-primary" : "border-input bg-background")}></span><span className=${i === aktifNav ? "text-foreground" : "text-muted-foreground"}>${t.split(" ")[0]}</span></a></li>`)}
+          <li className="relative z-10 -mt-1 flex w-14 flex-col items-center gap-1 text-xs font-medium"><${ThemeToggle} storageKey="trackbase-theme" className="size-7 rounded-full" /><span className="text-muted-foreground">Tema</span></li>
         </ol></nav>
         <div className="col-start-3 flex items-center justify-end gap-1.5 max-lg:col-start-3">
-          <${WireframeToggle} className="max-sm:size-9" /><${ThemeToggle} storageKey="trackbase-theme" />
+          <span className="flex items-center gap-1.5 lg:hidden"><${WireframeToggle} className="max-sm:size-9" /><${ThemeToggle} storageKey="trackbase-theme" /></span>
           <${Button} size="sm" className="max-lg:hidden" data-aksi="Membuka dialog Tambah tugas" onClick=${() => setBuka(true)}>Tambah tugas<//>
           <${Sheet} open=${menu} onOpenChange=${setMenu}>
             <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="lg:hidden" data-aksi="Membuka menu halaman">Menu<//><//>

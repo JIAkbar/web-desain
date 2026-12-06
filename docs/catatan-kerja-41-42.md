@@ -78,3 +78,4 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
   4. SEDANG retrofit landing lama: 181 (breadcrumb, ToggleGroup pecah), 182/183/189 (merek telepon), 183/185/187 (StatCard pasangan), 188 (breadcrumb, ToggleGroup pecah, merek "PKN"), 58/57/14/40/32 (breadcrumb hero), 57/14 (StatCard pasangan).
   5. RENDAH: 196 judul menimpa rol film + "ISI PAKET" pecah di 768; 64 label Gantt tertimpa garis; ruang kosong Harga 196/198; penghitung 197 tidak konsisten; klik overlay menutup Dialog formulir tanpa konfirmasi (195, 199).
 - Kuota 78% (get_usage terakhir).
+- (7 Des, sesudah Pembaruan 9) Sanggahan g5 no. 1–3 + 199 selesai: 198 d667adb, 199 af419ac, 06/37/64 (commit berikut). Sisa: retrofit landing lama (daftar di Pembaruan 9 butir 4) + RENDAH 196/197.

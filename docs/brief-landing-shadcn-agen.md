@@ -75,7 +75,7 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 190 | vertikal tipis kanan, dock bawah telepon | kalkir di meja tukang + penggaris siku | plakat gravir per meter + bahan | CSS @property + motion-path |
 | 191 | tab bar keranjang di bawah (semua ukuran) | kardus berselotip + lembar belanja bercap | harga per item di katalog + ongkir zona | @formkit/drag-and-drop |
 | 192 | papan nama gantung: Wireframe/tema & Pesan tergantung di rantai, baris ikon tengah | monitor pantau REC | rak telur 10/30/60 + tag gantung | Canvas2D partikel (rAF) |
-| 06 | jendela penjelajah berkas: Wireframe/tema kiri, alamat berjalur tengah | laci kartu katalog kayu + kartu indeks | pohon folder paket (Radio + Checkbox) | Shuffle.js |
+| 06 | jendela penjelajah berkas; hero laci katalog dengan kendali di dalam gambar | laci kartu katalog kayu + kartu indeks | pohon folder paket (Radio + Checkbox) | Shuffle.js |
 | 193 | kapsul kaca setengah lebar kiri atas, melebar saat gulir; Wireframe/tema ikon di dalam kapsul | layar ponsel teknisi (device frame) | batang termometer per layanan | Lenis + offset-path + animation-timeline |
 | 37 | tab editor kode; Wireframe/tema di bilah status bawah | lembar sel + bilah rumus fx | hasil kueri SQL tarif (Radio per baris) | Cytoscape.js |
 | 199 | stiker FRAGILE (Wireframe/tema) di ujung kiri, lalu lakban + nav spidol | manifes kraft di balik pintu gulung bak truk | siluet truk dipilih, harga di pelat nomor | tween.js |
@@ -83,7 +83,7 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 195 | hang tag bertali kanan atas; Wireframe/tema di ekor tag | kertas pola cokelat + kapur | kartu kancing (Checkbox) | Zdog |
 | 198 | ember seng + nav berupa tangkai bunga di rak (Wireframe/tema tangkai ujung kanan) | koran pembungkus bunga | tiga pot terakota bertumpuk + label gantung | Snap.svg |
 | 197 | dasbor mobil: busur spedometer berangka; Wireframe/tema lampu indikator | kalender dinding sobek harian | tuas persneling H, harga di kenop | SVG.js |
-| 64 | jalur 5 stasiun + garis kemajuan gulir | papan keberangkatan flap | label "Fakta Paket" (Tabs + Table) | Frappe Gantt |
+| 64 | jalur stasiun, Wireframe/tema = dua stasiun ujung | papan keberangkatan flap | label "Fakta Paket" (Tabs + Table) | Frappe Gantt |
 | 37* | (hero jendela kueri mengetik SELECT) | lembar sel | hasil kueri SQL | Cytoscape.js |
 | 39* | (hero tanpa breadcrumb; layar timbangan) | karung goni | Tabs komoditas | Matter.js |
 | 194 | pita kain miring, nav label jahitan | lembar film sablon bertumpuk | tangga jumlah kaos S→XXL | WAAPI + SVG turbulensi |

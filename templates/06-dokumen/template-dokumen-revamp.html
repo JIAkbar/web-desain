@@ -6,7 +6,7 @@
 <title>ArsipCerdas Contoh: rak dokumen yang bisa disaring (halaman contoh)</title>
 <meta name="description" content="Halaman contoh ArsipCerdas, sistem arsip dokumen fiktif. Rak dokumen yang menata ulang diri saat disaring, laci kartu katalog, dan paket berbentuk pohon folder. Semua nama, berkas, dan harga fiktif.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<!-- Libraries: React 19.2.9 (MIT) · htm 3.1.1 (Apache-2.0) · radix-ui 1.8.2 · tailwind-merge 3.7.3 · clsx 2.1.1 · sonner 2.0.8 · cmdk 1.1.1 · react-day-picker 9.14.0 · embla-carousel-react 8.6.0 (semua MIT) · class-variance-authority 0.7.1 (Apache-2.0) · lucide-react 1.88.0 (ISC) · @tailwindcss/browser 4.3.5 (MIT) · Shuffle.js 6.1.0 (MIT, tata ulang rak dokumen) · fon Inter dan Sora (SIL OFL 1.1) · kode komponen shadcn/ui (MIT) -->
+<!-- Libraries: React 19.2.9 (MIT) · htm 3.1.1 (Apache-2.0) · radix-ui 1.8.2 · tailwind-merge 3.7.3 · clsx 2.1.1 · sonner 2.0.8 · cmdk 1.1.1 · react-day-picker 9.14.0 · embla-carousel-react 8.6.0 (semua MIT) · class-variance-authority 0.7.1 (Apache-2.0) · lucide-react 1.88.0 (ISC) · @tailwindcss/browser 4.3.5 (MIT) · Shuffle.js 6.1.0 (MIT, tata ulang rak dokumen) · fon Inter, Sora, dan Special Elite (SIL OFL 1.1) · kode komponen shadcn/ui (MIT) -->
 <script type="importmap">
 { "imports": {
   "react": "https://esm.sh/react@19.2.9",
@@ -30,7 +30,7 @@
 <link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Sora:wght@600..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Sora:wght@600..800&family=Special+Elite&display=swap" rel="stylesheet">
 <script>
   (function(){var t;try{t=localStorage.getItem('arsipcerdas-dokumen-theme')}catch(e){}
   var c=document.documentElement.classList;c.remove('light','dark');c.add(t==='dark'?'dark':'light');})();
@@ -84,6 +84,10 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 .dk-laci{background:linear-gradient(180deg,var(--kayu1),var(--kayu2));border:2px solid rgba(0,0,0,.35)}
 .dk-kuningan{background:linear-gradient(180deg,#f3dc85,var(--kuningan));color:#2b2000}
 .dk-kisi{background-image:repeating-linear-gradient(0deg,var(--garis-kartu) 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,var(--garis-kartu) 0 1px,transparent 1px 16px)}
+/* Kartu indeks: isi tabel ikut tema (krem, bergaris biru tipis, huruf mesin tik); token dibatasi ke bingkai ini. */
+.dk-kartu{--card:#f6ecd0;--card-foreground:#2a2212;--background:#f6ecd0;--foreground:#2a2212;--muted:#eddfb8;--muted-foreground:#65552f;--secondary:#e9dab0;--secondary-foreground:#2a2212;--border:#b8a676;--input:#8b7a4f;background-color:var(--card);background-image:repeating-linear-gradient(0deg,transparent 0 27px,var(--garis-kartu) 27px 28px);color:var(--card-foreground)}
+.dark .dk-kartu{--card:#272114;--card-foreground:#f2e7c9;--background:#272114;--foreground:#f2e7c9;--muted:#31291a;--muted-foreground:#cdbd93;--secondary:#3a311f;--secondary-foreground:#f2e7c9;--border:rgba(242,231,201,.3);--input:rgba(242,231,201,.45)}
+.dk-kartu [data-slot=table-cell],.dk-kartu [data-slot=table-head],.dk-ketik{font-family:"Special Elite","Courier New",monospace;font-variant-numeric:tabular-nums}
 /* Transisi masuk khas halaman ini: laci ditarik, bagian muncul dari tepi kanan ke kiri. */
 @keyframes dk-tarik{from{opacity:0;translate:48px 0;clip-path:inset(0 0 0 100%)}to{opacity:1;translate:0 0;clip-path:inset(0 0 0 0)}}
 .dk-masuk{animation:dk-tarik .8s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*110ms)}
@@ -160,7 +164,7 @@ const SEED = [
 const NAV = [["rak", "Rak dokumen"], ["cara", "Cara kerja"], ["laci", "Laci kartu"], ["paket", "Paket"], ["ulasan", "Kata pengguna"], ["tanya", "Tanya jawab"]];
 
 /* ---------- Panggung gerak: rak dokumen, tata ulang animasi Shuffle.js (kendali dari kit shadcn) ---------- */
-function Rak() {
+function Rak({ onBuat }) {
   const [kat, setKat] = useState("semua");
   const [tahun, setTahun] = useState(2019);
   const [baru, setBaru] = useState(false);
@@ -172,19 +176,19 @@ function Rak() {
   useEffect(() => { sh.current && sh.current.filter((el) => (kat === "semua" || el.dataset.kat === kat) && Number(el.dataset.th) >= tahun); }, [kat, tahun]);
   useEffect(() => { sh.current && sh.current.sort(baru ? { reverse: true, by: (el) => Number(el.dataset.th) } : { by: (el) => Number(el.dataset.id) }); }, [baru]);
   const tampil = BERKAS.filter((b) => (kat === "semua" || b.kat === kat) && b.th >= tahun);
-  return html`<div className="flex flex-col gap-4">
-    <div className="grid gap-4 rounded-xl border bg-card p-4 lg:grid-cols-[auto_1fr_auto] lg:items-end [&>*]:min-w-0">
-      <div className="flex flex-col gap-2"><${Label}>Kategori<//>
-        <${ToggleGroup} type="single" variant="outline" value=${kat} onValueChange=${(v) => setKat(v || "semua")} className="flex w-full flex-nowrap justify-start overflow-x-auto pb-1 sm:w-fit">
-          <${ToggleGroupItem} className="shrink-0" value="semua" aria-label="Semua kategori" data-aksi="Menampilkan semua berkas di rak">Semua<//>
-          ${KAT.map((x) => html`<${ToggleGroupItem} className="shrink-0" key=${x.k} value=${x.k} aria-label=${`Kategori ${x.k}`} data-aksi=${`Menyaring rak ke kategori ${x.k}`}>${x.k}<//>`)}
-        <//></div>
-      <div className="flex flex-col gap-3"><div className="flex items-center justify-between gap-3 text-sm"><${Label}>Dari tahun<//><span className="tabular-nums text-muted-foreground">${tahun} sampai 2026</span></div>
-        <${Slider} value=${[tahun]} min=${2019} max=${2026} step=${1} aria-label="Tahun paling awal" onValueChange=${(v) => setTahun(v[0])} /></div>
-      <div className="flex items-center gap-2"><${Switch} id="sw-baru" checked=${baru} onCheckedChange=${setBaru} /><${Label} htmlFor="sw-baru">Terbaru dulu<//></div>
+  return html`<div className="dk-laci rounded-xl p-3 shadow-lg sm:p-5">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <h1 className="dk-kuningan dk-judul max-w-3xl rounded-sm border-2 border-black/30 px-3 py-2 text-xl sm:px-5 sm:text-3xl">Dokumen kantor, ketemu dalam hitungan detik.</h1>
+      <${Tooltip}><${TooltipTrigger} asChild><${Button} data-aksi="Membuka dialog Unggah dokumen" onClick=${onBuat}>Unggah dokumen<//><//><${TooltipContent}>Isi formulir contoh<//><//>
     </div>
-    <p className="text-sm text-muted-foreground" aria-live="polite"><strong className="tabular-nums text-foreground">${tampil.length}</strong> dari ${BERKAS.length} berkas contoh tampil di rak.</p>
-    <div data-panggung="rak" className="rounded-xl border-2 bg-secondary/50 p-1 sm:p-2" role="group" aria-label=${`Rak dokumen contoh, ${tampil.length} berkas tampil`}>
+    <div className="dark mb-3 flex items-center gap-2 rounded-md bg-[#2a1c0e] p-2 text-foreground">
+      <${Badge} variant="secondary" className="shrink-0">Laci A<//>
+      <${ToggleGroup} type="single" variant="outline" value=${kat} onValueChange=${(v) => setKat(v || "semua")} className="flex w-fit max-w-full min-w-0 flex-nowrap justify-start overflow-x-auto pb-1" aria-label="Pelat label kategori">
+        <${ToggleGroupItem} className="shrink-0" value="semua" aria-label="Semua kategori" data-aksi="Menampilkan semua berkas di rak">Semua<//>
+        ${KAT.map((x) => html`<${ToggleGroupItem} className="shrink-0" key=${x.k} value=${x.k} aria-label=${`Kategori ${x.k}`} data-aksi=${`Menyaring rak ke kategori ${x.k}`}>${x.k}<//>`)}
+      <//>
+    </div>
+    <div data-panggung="rak" className="rounded-lg border-2 border-black/30 bg-secondary/60 p-1 sm:p-2" role="group" aria-label=${`Rak dokumen contoh, ${tampil.length} berkas tampil`}>
       <div ref=${wadah} className="relative">
         <div ref=${sizer} className="dk-sizer"></div>
         ${BERKAS.map((b) => html`<div key=${b.id} className="dk-item" data-kat=${b.kat} data-th=${b.th} data-id=${b.id}>
@@ -195,6 +199,12 @@ function Rak() {
           <//>
         </div>`)}
       </div>
+    </div>
+    <div className="dark mt-3 grid gap-3 rounded-md bg-[#2a1c0e] p-3 text-foreground sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+      <div className="flex flex-col gap-2"><div className="flex items-center justify-between gap-3 text-sm"><${Label}>Dari tahun<//><span className="tabular-nums text-muted-foreground">${tahun} sampai 2026</span></div>
+        <${Slider} value=${[tahun]} min=${2019} max=${2026} step=${1} aria-label="Tahun paling awal" onValueChange=${(v) => setTahun(v[0])} /></div>
+      <div className="flex items-center gap-2"><${Switch} id="sw-baru" checked=${baru} onCheckedChange=${setBaru} /><${Label} htmlFor="sw-baru">Terbaru dulu<//></div>
+      <p className="dk-ketik text-sm text-muted-foreground sm:col-span-2" aria-live="polite"><strong className="tabular-nums text-foreground">${tampil.length}</strong> dari ${BERKAS.length} map contoh terlihat di rak.</p>
     </div>
   </div>`;
 }
@@ -252,7 +262,7 @@ function Unggah({ open, setOpen, onTambah }) {
 
 function Bagian({ id, label, judul, i = 0, children }) {
   return html`<section id=${id} data-bagian=${id} className="dk-masuk flex scroll-mt-24 flex-col gap-6" style=${{ "--i": i }}>
-    <header className="flex flex-col gap-2"><span className="inline-flex w-fit items-center rounded-sm bg-accent px-2 py-0.5 text-sm font-semibold text-accent-foreground">${label}</span><h2 className="dk-judul text-3xl sm:text-5xl">${judul}</h2></header>
+    <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b-4 border-double pb-2"><h2 className="dk-judul text-3xl sm:text-5xl">${judul}</h2><span className="dk-ketik text-sm text-muted-foreground">No. register: ${label}</span></header>
     ${children}
   </section>`;
 }
@@ -319,16 +329,7 @@ function App() {
 
     <main className="mx-auto flex max-w-6xl flex-col gap-20 px-4 py-8">
       <section id="rak" data-bagian="rak" className="dk-masuk flex scroll-mt-24 flex-col gap-6" style=${{ "--i": 0 }}>
-        <div className="flex flex-col gap-3">
-          <${Breadcrumb}><${BreadcrumbList}>
-            <${BreadcrumbItem}><${BreadcrumbLink} href="#atas" data-aksi="Menggulir ke bagian atas halaman">Beranda<//><//><${BreadcrumbSeparator} />
-            <${BreadcrumbItem}><${BreadcrumbPage}>Rak dokumen<//><//>
-          <//><//>
-          <h1 className="dk-judul max-w-4xl text-4xl sm:text-5xl">Dokumen kantor, ketemu dalam hitungan detik.</h1>
-          <p className="max-w-2xl text-lg text-muted-foreground">Pilih kategori, geser tahun, atau urutkan terbaru. Berkas di rak menata ulang dirinya dengan gerak halus.</p>
-          <div className="flex flex-wrap gap-2"><${Tooltip}><${TooltipTrigger} asChild><${Button} data-aksi="Membuka dialog Unggah dokumen" onClick=${() => setBuka(true)}>Unggah dokumen<//><//><${TooltipContent}>Isi formulir contoh<//><//><${Button} variant="outline" asChild><a href="#paket" data-aksi="Menggulir ke bagian Paket">Lihat paket<${ArrowRight} /></a><//></div>
-        </div>
-        <${Rak} />
+        <${Rak} onBuat=${() => setBuka(true)} />
       </section>
 
       <${Bagian} id="cara" label="Cara kerja" judul="Tiga langkah, satu rak." i=${1}>
@@ -344,14 +345,14 @@ function App() {
         <p className="text-lg" aria-live="polite"><strong className="tabular-nums">${aktif.length} kartu</strong> di laci, <strong className="tabular-nums">${aktif.filter((r) => r.status === "disetujui").length}</strong> sudah disetujui.</p>
         <div className="dk-laci rounded-xl p-3 pt-4 shadow-lg sm:p-5 sm:pt-5" role="group" aria-label="Laci kartu katalog kayu dengan daftar dokumen contoh">
           <div className="mx-auto mb-4 flex w-fit items-center gap-3" aria-hidden="true"><span className="dk-kuningan rounded-sm border-2 border-black/30 px-4 py-1 text-xs font-bold tracking-widest uppercase sm:text-sm">Surat dan kontrak · 2026</span></div>
-          <div className="flex flex-col gap-3 border-t-4 border-destructive bg-card p-3 text-card-foreground shadow-md sm:p-5">
-            <div className="dk-kisi flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed p-2 pb-3"><div className="dk-judul text-xl">Kartu indeks dokumen</div>
+          <div className="dk-kartu flex flex-col gap-3 border-t-4 border-destructive p-3 shadow-md sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed p-2 pb-3"><div className="dk-ketik text-xl uppercase tracking-wider">Kartu indeks dokumen</div>
               <${AlertDialog}>
                 <${AlertDialogTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka konfirmasi atur ulang kartu di laci">Atur ulang laci<//><//>
                 <${AlertDialogContent}><${AlertDialogHeader}><${AlertDialogTitle}>Atur ulang laci kartu?<//><${AlertDialogDescription}>Tabel kembali ke 12 dokumen awal.<//><//>
                   <${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Membatalkan atur ulang laci">Batal<//><${AlertDialogAction} data-aksi="Mengembalikan tabel ke data awal" onClick=${() => { setRows(SEED); toast.success("Laci kartu dikembalikan"); }}>Atur ulang<//><//><//>
               <//></div>
-            <${DataTable} columns=${cols} rows=${rows} statusMap=${STATUS} rowLabel=${(r) => r.nama} itemName="dokumen" searchKeys=${["nama", "kat"]} searchPlaceholder="Cari judul atau kategori…" extraFilter=${extra}
+            <${DataTable} columns=${cols} rows=${rows} statusMap=${STATUS} rowLabel=${(r) => r.nama} itemName="dokumen" countText=${({ from, to, total, tab }) => (total ? `Kartu ${from} sampai ${to} dari ${total} di laci ${tab === "arsip" ? "arsip" : "aktif"}` : "Laci ini kosong")} searchKeys=${["nama", "kat"]} searchPlaceholder="Cari judul atau kategori…" extraFilter=${extra}
               toolbar=${html`<${Combobox} options=${KAT_OPT} value=${katF} onValueChange=${setKatF} placeholder="Semua kategori" aria-label="Filter kategori" searchPlaceholder="Cari kategori…" />
                 <${Select} value=${rhF} onValueChange=${setRhF}><${SelectTrigger} className="w-full sm:w-[150px]" aria-label="Filter akses" data-aksi="Membuka pilihan filter akses"><${SelectValue} /><//>
                   <${SelectContent}><${SelectItem} value="semua">Semua akses<//>${RAHASIA.map((x) => html`<${SelectItem} key=${x} value=${x}>${x}<//>`)}<//><//>
