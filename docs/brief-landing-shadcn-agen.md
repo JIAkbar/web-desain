@@ -27,3 +27,10 @@ Repo: `C:\1-Johan\10. Pengembangan\Portoweb\.claude\worktrees\baca-hemat-ffa433`
 ## Laporan
 Berkas + jumlah baris; teknik + versi + lisensi; anatomi; jumlah jenis komponen; keluaran langkah 2–4; yang dibuat tangan; masalah tersisa jujur; cacat kit (bila ada); entri galeri siap tempel:
 `{n:<n>, slug:"<slug>", title:"<judul> · shadcn/ui", cats:["shadcn","motion","<kategori domain>"], path:"templates/<slug>/<berkas>.html", tags:[...]}`
+
+## Pelajaran giliran 1 (6 Des 2026)
+- Overlay kit (Popover, Select, DropdownMenu, HoverCard, Tooltip, DatePicker, Combobox) kini dirender ke `<dialog>` yang terbuka (`overlayHost()` di `kit.js`), jadi boleh dipakai di dalam Dialog/Sheet. Uji klik satu tanggal DatePicker di dalam Dialog formulir (`elementFromPoint` mengenai tombol hari).
+- Uji "kendali mengubah gambar": ukur hanya elemen panggung gerak (`locator.screenshot`), dan gambar perubahan sebagai AREA terisi, bukan garis tipis saja.
+- Pemicu Sheet/aksi yang hanya tampil di telepon perlu padanan terlihat di laptop supaya terjangkau audit.
+- Ruang kosong besar di bawah petak grid (bento/majalah) = cacat rupa; isi atau rapatkan.
+- `Combobox`/`DatePicker` di formulir: beri `className="w-full"`.
