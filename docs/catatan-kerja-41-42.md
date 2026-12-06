@@ -79,3 +79,4 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
   5. RENDAH: 196 judul menimpa rol film + "ISI PAKET" pecah di 768; 64 label Gantt tertimpa garis; ruang kosong Harga 196/198; penghitung 197 tidak konsisten; klik overlay menutup Dialog formulir tanpa konfirmasi (195, 199).
 - Kuota 78% (get_usage terakhir).
 - (7 Des, sesudah Pembaruan 9) Sanggahan g5 no. 1–3 + 199 selesai: 198 d667adb, 199 af419ac, 06/37/64 (commit berikut). Sisa: retrofit landing lama (daftar di Pembaruan 9 butir 4) + RENDAH 196/197.
+- (7 Des) Johan: "nnt saja wes", jadi kerja DITUNDA sebelum batch berikutnya dikirim. Tidak ada agen yang sedang jalan. Saat dilanjutkan: kirim batch tanpa berhenti sampai get_usage 88% (memori feedback_jalan-terus-sampai-kuota). Urutan: retrofit butir 9–10 (Pembaruan 9 butir 4), giliran 5 (200–204, tulis docs/giliran5-shadcn.md), revamp 65 SchemaHub lalu apidev 43/86. Total di galeri: 32 landing shadcn (20 baru 180–199, 12 revamp).
