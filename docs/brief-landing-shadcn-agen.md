@@ -34,3 +34,10 @@ Berkas + jumlah baris; teknik + versi + lisensi; anatomi; jumlah jenis komponen;
 - Pemicu Sheet/aksi yang hanya tampil di telepon perlu padanan terlihat di laptop supaya terjangkau audit.
 - Ruang kosong besar di bawah petak grid (bento/majalah) = cacat rupa; isi atau rapatkan.
 - `Combobox`/`DatePicker` di formulir: beri `className="w-full"`.
+
+## Anti-seragam (temuan pemeriksa giliran 1, 6 Des 2026) — WAJIB
+Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+nav kiri, Wireframe+tema+tombol kanan), blok "Coba aplikasi" (3 stat-card + tab Aktif/Arsip + bilah saring + "Menampilkan 1–5 dari N"), dan harga 3 kartu dengan "Paling laris" di tengah + Switch tahunan. Itu dilarang mulai sekarang:
+1. **Kop**: bentuk sendiri per landing (mis. logo tengah + nav terbelah, bilah sisi, kop dua tingkat, kop bawah di telepon, kop transparan di atas panggung). Tombol Wireframe dan tema tetap ada, letaknya bebas.
+2. **Demo data**: DataTable tetap ada (fiturnya wajib), tetapi BINGKAINYA khas tema: mis. buku kas, papan antrean, kartu struk, panel samping peta, layar kasir, lembar absen. Stat-card tidak wajib berjumlah 3 dan tidak wajib di atas tabel. Teks penghitung boleh dalam kalimat tema.
+3. **Harga**: bukan 3 kartu sejajar dengan "Paling laris" di tengah. Pilih yang cocok tema: tabel banding, kalkulator Slider, struk/nota, paket tunggal + tambahan Checkbox, tarif per kg/per jam, kupon. Switch tahunan opsional.
+4. Bandingkan dengan landing lain di `templates/18x-*` dan revamp sebelum lapor; sebut di laporan apa yang membuat kop, demo data, dan harga landing ini berbeda.

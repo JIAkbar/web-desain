@@ -498,6 +498,7 @@ function Calendar({
   captionLayout = "label",
   buttonVariant = "ghost",
   formatters,
+  locale = idLocale,
   components,
   ...props
 }) {
@@ -506,6 +507,7 @@ function Calendar({
     DayPicker,
     {
       showOutsideDays,
+      locale,
       className: cn(
         "group/calendar bg-background p-3 [--cell-size:--spacing(8)] [[data-slot=card-content]_&]:bg-transparent [[data-slot=popover-content]_&]:bg-transparent",
         String.raw`rtl:**:[.rdp-button\_next>svg]:rotate-180`,
@@ -1145,17 +1147,15 @@ function DropdownMenu({
 }) {
   return h(DropdownMenuPrimitive.Root, { "data-slot": "dropdown-menu", ...props });
 }
-// Overlay (Popover, Select, DropdownMenu, HoverCard, Tooltip) dirender ke <dialog> modal teratas yang
-// sedang terbuka; kalau ke <body>, ia berada di bawah top layer showModal() dan tidak bisa diklik.
-function overlayHost() {
-  if (typeof document === "undefined") return undefined;
-  const open = document.querySelectorAll("dialog[open]");
-  return open.length ? open[open.length - 1] : undefined;
-}
+// Overlay (Popover, Select, DropdownMenu, HoverCard, Tooltip) dirender ke <dialog> modal yang MEMBUNGKUSNYA
+// (konteks dari ModalPanel); kalau ke <body>, ia berada di bawah top layer showModal() dan tidak bisa diklik.
+// Overlay di luar dialog mendapat undefined (= <body>), jadi tidak ikut dialog lain yang kebetulan terbuka.
+const OverlayHostCtx = React.createContext(undefined);
+function useOverlayHost() { return React.useContext(OverlayHostCtx); }
 function DropdownMenuPortal({
   ...props
 }) {
-  return h(DropdownMenuPrimitive.Portal, { "data-slot": "dropdown-menu-portal", container: overlayHost(), ...props });
+  return h(DropdownMenuPrimitive.Portal, { "data-slot": "dropdown-menu-portal", container: useOverlayHost(), ...props });
 }
 function DropdownMenuTrigger({
   ...props
@@ -1173,7 +1173,7 @@ function DropdownMenuContent({
   sideOffset = 4,
   ...props
 }) {
-  return h(DropdownMenuPrimitive.Portal, { container: overlayHost() }, h(
+  return h(DropdownMenuPrimitive.Portal, { container: useOverlayHost() }, h(
     DropdownMenuPrimitive.Content,
     {
       "data-slot": "dropdown-menu-content",
@@ -1371,7 +1371,7 @@ function HoverCardContent({
   sideOffset = 4,
   ...props
 }) {
-  return h(HoverCardPrimitive.Portal, { "data-slot": "hover-card-portal", container: overlayHost() }, h(
+  return h(HoverCardPrimitive.Portal, { "data-slot": "hover-card-portal", container: useOverlayHost() }, h(
     HoverCardPrimitive.Content,
     {
       "data-slot": "hover-card-content",
@@ -1693,7 +1693,7 @@ function PopoverContent({
   sideOffset = 4,
   ...props
 }) {
-  return h(PopoverPrimitive.Portal, { container: overlayHost() }, h(
+  return h(PopoverPrimitive.Portal, { container: useOverlayHost() }, h(
     PopoverPrimitive.Content,
     {
       "data-slot": "popover-content",
@@ -1910,7 +1910,7 @@ function SelectContent({
   align = "center",
   ...props
 }) {
-  return h(SelectPrimitive.Portal, { container: overlayHost() }, h(
+  return h(SelectPrimitive.Portal, { container: useOverlayHost() }, h(
     SelectPrimitive.Content,
     {
       "data-slot": "select-content",
@@ -2473,7 +2473,7 @@ function TooltipContent({
   children,
   ...props
 }) {
-  return h(TooltipPrimitive.Portal, { container: overlayHost() }, h(
+  return h(TooltipPrimitive.Portal, { container: useOverlayHost() }, h(
     TooltipPrimitive.Content,
     {
       "data-slot": "tooltip-content",
@@ -2585,6 +2585,7 @@ function ModalClose({ slot, asChild, onClick, ...props }) {
 function ModalPanel({ slot, kind, role, dismissOnBackdrop = true, className, children, ...props }) {
   const m = useModal();
   const ref = React.useRef(null);
+  const [host, setHost] = React.useState(undefined);
   const returnRef = React.useRef(null);
   const [mounted, setMounted] = React.useState(m.open);
   const exitMs = EXIT_MS[kind === "sheet" ? "sheet" : "dialog"];
@@ -2616,7 +2617,7 @@ function ModalPanel({ slot, kind, role, dismissOnBackdrop = true, className, chi
   if (!mounted) return null;
   const state = m.open ? "open" : "closed";
   return h("dialog", {
-    ref,
+    ref: (el) => { ref.current = el; if (el && el !== host) setHost(el); },
     role,
     "data-slot": slot,
     "data-state": state,
@@ -2632,7 +2633,7 @@ function ModalPanel({ slot, kind, role, dismissOnBackdrop = true, className, chi
       if (out) m.setOpen(false);
     },
     ...props,
-  }, children);
+  }, h(OverlayHostCtx.Provider, { value: host }, children));
 }
 
 const CLOSE_X = "absolute top-4 right-4 inline-flex size-8 items-center justify-center rounded-xs opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4";
