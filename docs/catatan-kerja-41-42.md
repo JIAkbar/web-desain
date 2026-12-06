@@ -68,3 +68,13 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 - BERJALAN: pemeriksa opus giliran 5 (195–199, 06, 37, 64, 39 + sapuan butir 9–10 atas 180–189, 58, 15, 57, 40, 32, 14 + panel wireframe telepon tembus pandang). Port 8852. Tunggu lapor → perbaiki sanggahan (resume agen pembangun masing-masing; revamp = agen sonnet revamp terakhir).
 - Antrean revamp berikutnya: kategori `database` sisa No. 65 SchemaHub, lalu kategori `apidev` (43, 86).
 - Giliran 5 landing baru (200–204) bila kuota < 88%: tulis `docs/giliran5-shadcn.md` dengan kolom Hero + letak Wireframe/tema (wajib terlihat saat diam, karena audit mengklik).
+
+## Pembaruan 9 (7 Des, pemeriksa g5 lapor; konteks sesi ±88%)
+- Kit diperbaiki dan di-commit: panel wireframe opak (`kit.css`, selektor `html[data-wireframe] [data-wf-panel]`), DataTable prop `countText` (kit.js). Diuji: panel bg rgb(255,255,255) di 195/182; audit 197 `gagal = 0`. Brief butir 11.
+- SISA SANGGAHAN g5 (belum dikerjakan, kirim ke agen berikutnya):
+  1. TINGGI 06: hero breadcrumb + judul + 2 tombol; badge di atas judul bagian; bingkai kayu hanya di tepi → agen revamp sonnet (a1c8fcd6…).
+  2. TINGGI kop 198 kembar dengan 195 → agen 198 (ae014130…): kop bentuk baru di luar Peta.
+  3. SEDANG kop butir 7 di 199 (stiker FRAGILE kanan) dan 64 (Wireframe+tema+Tambah tugas kanan); 37 dan 196 mendekati.
+  4. SEDANG retrofit landing lama: 181 (breadcrumb, ToggleGroup pecah), 182/183/189 (merek telepon), 183/185/187 (StatCard pasangan), 188 (breadcrumb, ToggleGroup pecah, merek "PKN"), 58/57/14/40/32 (breadcrumb hero), 57/14 (StatCard pasangan).
+  5. RENDAH: 196 judul menimpa rol film + "ISI PAKET" pecah di 768; 64 label Gantt tertimpa garis; ruang kosong Harga 196/198; penghitung 197 tidak konsisten; klik overlay menutup Dialog formulir tanpa konfirmasi (195, 199).
+- Kuota 78% (get_usage terakhir).

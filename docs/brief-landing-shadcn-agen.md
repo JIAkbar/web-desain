@@ -104,3 +104,11 @@ Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di ko
    - **Gambar gerak hero:** terlihat di layar pertama telepon 412.
    - **Kendali yang harus diklik:** tidak berada di dalam elemen beranimasi (Playwright menolak klik "element is not stable").
    - **Ikon besar di dalam Button atau ToggleGroupItem:** kit memaksa SVG ke `size-4`. Beri SVG besar kelas yang mengandung `size-` (mis. `size-auto`, `size-12`). Untuk `TabsList` yang tingginya bebas, pakai `!h-auto` (temuan 196, 198, 199).
+11. (pemeriksa giliran 5, 7 Des) Jangan diulang:
+   - **Harga:** "klik objek ilustrasi, harga muncul di label objek itu" (196, 197, 198, 199).
+   - **Kop:** kartu kecil kanan atas berisi logo+nav, garis putus-putus, Wireframe/tema di strip bawah (195, 198).
+   - **Nav:** nav bernomor (33, 64, 196, 197).
+   - **Kaki tabel:** "Batalkan pesanan terakhir" + "Cara membaca …" (195, 198, 199).
+   - **Hero:** "judul + panggung + kartu kendali" sudah dipakai 8 kali. Cari susunan lain, misalnya panggung penuh lebar dengan kendali di dalam gambar, atau kendali sebagai bagian ilustrasi.
+   - **Kalimat penghitung DataTable:** sekarang bisa ikut tema lewat prop `countText={({from,to,total,tab}) => "…"}` (kit.js). Jangan lagi menimpa teks lewat MutationObserver atau `font-size:0`.
+

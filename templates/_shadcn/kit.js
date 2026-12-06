@@ -2944,7 +2944,7 @@ function pageList(cur, total) {
  * rows: [{ id, archived?, ... }]  (pakai useDataRows)
  * statusMap + statusKey: peta untuk StatusBadge dan filter status.
  */
-function DataTable({ columns, rows, statusMap, statusKey = "status", rowLabel = (r) => String(r.id), pageSize = 5, loadMs = 800, searchKeys, searchPlaceholder = "Cari…", extraFilter, toolbar, onArchive, onRestore, onDelete, onExport, onOpenRow, itemName = "data", className }) {
+function DataTable({ columns, rows, statusMap, statusKey = "status", rowLabel = (r) => String(r.id), pageSize = 5, loadMs = 800, searchKeys, searchPlaceholder = "Cari…", extraFilter, toolbar, onArchive, onRestore, onDelete, onExport, onOpenRow, itemName = "data", countText, className }) {
   const [tab, setTab] = React.useState("aktif");
   const [q, setQ] = React.useState("");
   const [st, setSt] = React.useState("semua");
@@ -3064,7 +3064,7 @@ function DataTable({ columns, rows, statusMap, statusKey = "status", rowLabel = 
       <//>
     <//>
     <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-sm text-muted-foreground tabular-nums">${visible.length ? `Menampilkan ${startNo + 1}–${startNo + slice.length} dari ${visible.length}` : "0 data"}</p>
+      <p className="text-sm text-muted-foreground tabular-nums">${countText ? countText({ from: visible.length ? startNo + 1 : 0, to: startNo + slice.length, total: visible.length, tab }) : visible.length ? `Menampilkan ${startNo + 1}–${startNo + slice.length} dari ${visible.length}` : "0 data"}</p>
       <${Pagination} className="mx-0 w-auto">
         <${PaginationContent}>
           <${PaginationItem}><${PaginationPrevious} href="#" aria-disabled=${cur <= 1} data-aksi="Ke halaman sebelumnya" onClick=${(e) => { e.preventDefault(); setPage(Math.max(1, cur - 1)); }} /><//>
