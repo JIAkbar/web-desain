@@ -81,12 +81,14 @@ code,kbd,pre,button,input,textarea{font-family:inherit}
 .kisi>*{min-width:0}
 .sel-jam{border-top:1px dashed var(--border);padding:3px}
 .slot{overflow:hidden}
-.kupon{position:relative;display:grid;grid-template-columns:1fr;border:1px solid var(--foreground);border-radius:16px;background:var(--card);overflow:hidden}
-.kupon-stub{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding:1.25rem;border-top:2px dashed var(--foreground);background:var(--accent);transition:translate .5s cubic-bezier(.2,.7,.2,1),rotate .5s cubic-bezier(.2,.7,.2,1)}
-.kupon-stub.robek{translate:6px 8px;rotate:2.5deg}
-.kupon::before,.kupon::after{content:"";display:none;position:absolute;width:20px;height:20px;border-radius:50%;background:var(--background);border:1px solid var(--foreground);z-index:1}
-@media(min-width:640px){.kupon{grid-template-columns:1fr 13rem}.kupon-stub{border-top:0;border-left:2px dashed var(--foreground)}
-.kupon::before,.kupon::after{display:block}.kupon::before{top:-11px;right:calc(13rem - 10px)}.kupon::after{bottom:-11px;right:calc(13rem - 10px)}}
+.stand{position:relative}
+.lembar{position:relative;box-shadow:0 1px 0 var(--border),0 8px 18px -10px color-mix(in oklch,var(--foreground) 35%,transparent)}
+.stand-sandaran{height:14px;margin:-1px -6px 0;border-radius:3px 3px 8px 8px;background:var(--foreground)}
+.stand-kaki{color:var(--foreground)}
+.kartu-cap{border:2px dashed color-mix(in oklch,var(--primary) 55%,transparent);border-radius:20px;background:var(--card);padding:1.4rem}
+.cap-kotak{aspect-ratio:1;display:grid;place-items:center;border:2px dashed var(--border);border-radius:12px;background:var(--background);color:var(--muted-foreground);font-weight:600;font-size:1.1rem;cursor:pointer;transition:scale .25s cubic-bezier(.2,.7,.2,1),background-color .2s}
+.cap-kotak:hover{border-color:var(--primary)}
+.cap-kotak.terisi{border-style:solid;border-color:var(--primary);background:var(--primary);color:var(--primary-foreground);rotate:-6deg;font-size:1.5rem}
 </style>
 <style>html:not([data-ready]) #root{visibility:hidden}</style>
 <script>
@@ -304,15 +306,15 @@ function useNarrow() {
 
 function Kop({ onPesan }) {
   const [open, setOpen] = useState(false);
-  const menu = [["#jadwal", "Jadwal", "Kalender mingguan semua les"], ["#guru", "Guru", "Lima pengajar"], ["#ruang", "Ruang latihan", "Enam ruang dan keterisiannya"], ["#buku", "Map murid", "Sisa paket dan status"], ["#paket", "Kupon paket", "4, 8, atau 12 sesi"], ["#tanya", "Tanya jawab", "Aturan izin dan paket"]];
+  const menu = [["#jadwal", "Jadwal", "Kalender mingguan semua les"], ["#guru", "Guru", "Lima pengajar"], ["#ruang", "Ruang latihan", "Enam ruang dan keterisiannya"], ["#buku", "Daftar murid", "Sisa paket dan status"], ["#paket", "Kartu stempel", "Paket 4, 8, atau 12 sesi"], ["#tanya", "Tanya jawab", "Aturan izin dan paket"]];
   return html`<${React.Fragment}>
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between p-3 sm:p-4">
-      <${Button} size="lg" className="pointer-events-auto h-12 rounded-full px-6 text-base shadow-md" data-aksi="Membuka menu layar penuh" onClick=${() => setOpen(true)}><span aria-hidden="true" className="mr-1 inline-block h-3 w-4 border-y-2 border-current"></span>Menu<//>
-      <${Button} size="lg" variant="outline" className="pointer-events-auto h-12 rounded-full bg-background/90 px-6 text-base shadow-md backdrop-blur max-sm:hidden" data-aksi="Membuka dialog Pesan slot les" onClick=${onPesan}>Pesan slot<//>
+    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
+      <div className="mx-auto grid h-14 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 sm:px-4">
+        <div><${Button} className="rounded-full px-5" data-aksi="Membuka menu layar penuh" onClick=${() => setOpen(true)}><span aria-hidden="true" className="mr-1 inline-block h-2.5 w-4 border-y-2 border-current"></span>Menu<//></div>
+        <a href="#atas" className="disp text-2xl font-medium leading-none tracking-tight sm:text-3xl" data-aksi="Menggulir ke bagian atas halaman">Rumah <em className="text-primary">Nada</em></a>
+        <div className="flex items-center justify-end gap-1"><${WireframeToggle} /><${ThemeToggle} storageKey="187-nada-theme" /></div>
+      </div>
     </header>
-    <div className="fixed right-3 bottom-3 z-40 flex items-center gap-1 rounded-full border bg-background/90 p-1 shadow-md backdrop-blur sm:right-4 sm:bottom-4">
-      <${WireframeToggle} /><${ThemeToggle} storageKey="187-nada-theme" />
-    </div>
     <${Dialog} open=${open} onOpenChange=${setOpen}>
       <${DialogContent} className="m-0 h-dvh max-h-dvh w-screen max-w-none content-center justify-items-stretch rounded-none border-0 bg-background px-6 sm:max-w-none sm:px-16">
         <${DialogHeader}><${DialogTitle} className="disp text-3xl font-medium sm:text-4xl">Rumah <em className="text-primary">Nada</em><//><${DialogDescription}>Kursus musik fiktif. Pilih bagian halaman.<//><//>
@@ -330,7 +332,7 @@ function Kop({ onPesan }) {
               <${NavigationMenuContent}>
                 <ul className="grid w-[260px] gap-1 p-1">
                   <li><${NavigationMenuLink} href="#jadwal" onClick=${() => setOpen(false)} data-aksi="Menutup menu lalu menggulir ke kalender"><span className="block font-medium">Kalender pekan ini</span><//></li>
-                  <li><${NavigationMenuLink} href="#paket" onClick=${() => setOpen(false)} data-aksi="Menutup menu lalu menggulir ke kupon paket"><span className="block font-medium">Kupon paket</span><//></li>
+                  <li><${NavigationMenuLink} href="#paket" onClick=${() => setOpen(false)} data-aksi="Menutup menu lalu menggulir ke kartu stempel"><span className="block font-medium">Kartu stempel</span><//></li>
                 </ul>
               <//>
             <//>
@@ -432,7 +434,7 @@ const FAQ = [
   ["Berapa lama satu sesi les?", "Satu sesi berlangsung 60 menit, mulai tepat pada jam yang tertera di kalender. Datang 10 menit lebih awal untuk menyetel alat."],
   ["Bagaimana bila saya tidak bisa hadir?", "Ajukan izin lewat laci detail slot paling lambat 12 jam sebelumnya. Sesi izin diganti pada slot kosong di pekan yang sama atau pekan berikutnya (aturan contoh)."],
   ["Apakah saya perlu membawa alat sendiri?", "Piano, drum, dan gitar tersedia di studio. Biola boleh dipinjam dengan biaya tambahan Rp 15.000 per sesi (harga contoh)."],
-  ["Bagaimana paket dihitung?", "Paket berlaku untuk 4, 8, atau 12 sesi dan dipakai habis dalam tiga bulan. Sisa sesi terlihat di map murid."],
+  ["Bagaimana paket dihitung?", "Paket berlaku untuk 4, 8, atau 12 sesi dan dipakai habis dalam tiga bulan. Sisa sesi terlihat di daftar murid."],
   ["Apakah halaman ini kursus sungguhan?", "Bukan. Rumah Nada adalah kursus fiktif untuk contoh halaman. Nama, harga, dan angka dikarang."],
 ];
 const PAKET = [
@@ -460,8 +462,8 @@ function App() {
   const [murid, setMurid] = useState(null);
   const [aturan, setAturan] = useState(false);
   const [tahun, setTahun] = useState(false);
-  const [tabAlat, setTabAlat] = useState("piano");
-  const [sobek, setSobek] = useState({});
+  const [kartu, setKartu] = useState(8);
+  const [cap, setCap] = useState(3);
   const [fPaket, setFPaket] = useState("semua");
   const [rentang, setRentang] = useState();
   const [tabRuang, setTabRuang] = useState("melati");
@@ -473,7 +475,7 @@ function App() {
   const hadirPct = lewat ? Math.round(cnt.hadir / lewat * 100) : 0;
   const hari = narrow ? [Math.min(selDay, 6)] : [0, 1, 2, 3, 4, 5, 6];
   const cur = sel ? { ...sel, status: ov[sel.id] ?? sel.status } : null;
-  const extraFilter = useMemo(() => (r) => r.alatKey === tabAlat && (fPaket === "semua" || String(r.paket) === fPaket) && (!rentang?.from || (r.tgl >= rentang.from && r.tgl <= new Date((rentang.to || rentang.from).getTime() + 86399000))), [fPaket, rentang, tabAlat]);
+  const extraFilter = useMemo(() => (r) => (fPaket === "semua" || String(r.paket) === fPaket) && (!rentang?.from || (r.tgl >= rentang.from && r.tgl <= new Date((rentang.to || rentang.from).getTime() + 86399000))), [fPaket, rentang]);
   const ubahStatus = (id, st, pesan) => { setOv((p) => ({ ...p, [id]: st })); toast.success(pesan); };
 
   const kirim = ({ nama, alat, tgl, jam }) => {
@@ -482,7 +484,7 @@ function App() {
     const g = GURU_BY[GURU_ALAT[alat]], d = (tgl.getDay() + 6) % 7;
     setExtra((p) => [...p, { id, d, h: jam, date: tgl, inst: alat, guru: g.id, ruang: ruangFor(g, 0.2), murid: nama.split(" ")[0] + (nama.split(" ")[1] ? " " + nama.split(" ")[1][0] + "." : ""), muridFull: nama, status: "terjadwal", baru: true }]);
     data.add({ id: Date.now(), murid: nama, alatKey: alat, alat: ALAT[alat].nama, guru: g.pendek, paket: 4, sisa: 0, tgl, status: "terjadwal" });
-    setTabAlat(alat); setWs(mon(tgl)); setSelDay((tgl.getDay() + 6) % 7);
+    setWs(mon(tgl)); setSelDay((tgl.getDay() + 6) % 7);
     toast.success(`Slot ${ALAT[alat].nama} ${tglId(tgl)} pukul ${jamId(jam)} dipesan (contoh)`);
     setTimeout(() => gulir("jadwal"), 120);
     return true;
@@ -500,14 +502,15 @@ function App() {
   const lompat = (d) => { if (!d) return; setWs(mon(d)); setSelDay((d.getDay() + 6) % 7); };
   const infoR = RUANG_BY[tabRuang], sesiR = slots.filter((s) => s.ruang === tabRuang && s.status !== "dibatalkan");
   const ketAlat = ALAT[inst];
+  const pk = PAKET.find((p) => p.k === kartu);
 
   return html`<div id="atas" className="pb-16">
     <${Kop} onPesan=${() => setPesanOpen(true)} />
-    <main className="mx-auto flex max-w-7xl flex-col gap-14 px-4 pt-20 pb-6 sm:pb-10">
+    <main className="mx-auto flex max-w-7xl flex-col gap-14 px-4 py-6 sm:py-10">
 
       <section className="grid gap-x-10 gap-y-8 lg:grid-cols-12 lg:items-center">
         <div className="flex min-w-0 flex-col gap-5 lg:col-span-5">
-          <div className="tirai flex flex-wrap items-center gap-2" style=${{ "--i": 1 }}><${Badge} variant="outline" className="disp px-3 text-base">Rumah Nada<//><span className="text-sm text-muted-foreground">Piano, gitar, biola, drum</span></div>
+          <div className="tirai flex flex-wrap items-center gap-2" style=${{ "--i": 1 }}><${Badge} variant="outline">Kursus musik, les mingguan<//><span className="text-sm text-muted-foreground">Piano, gitar, biola, drum</span></div>
           <h1 className="judul tirai" style=${{ "--i": 2 }}>Satu jam, <em>setiap pekan,</em> dengan nada yang tepat.</h1>
           <p className="tirai max-w-md text-lg leading-snug text-muted-foreground" style=${{ "--i": 3 }}>Rumah Nada menaruh seluruh les dalam satu kalender mingguan. Pilih slot, lihat gurunya, dan ubah alat serta tempo di panggung untuk mendengar bentuk gelombangnya dengan mata.</p>
           <div className="tirai flex flex-wrap gap-2" style=${{ "--i": 4 }}>
@@ -668,51 +671,54 @@ function App() {
 
       <section id="buku" className="scroll-mt-20">
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-          <div><h2 className="h2">Map murid per alat</h2><p className="mt-1 text-muted-foreground">Buka map sesuai alat musik, cari nama, saring paket atau tanggal, lalu centang beberapa baris untuk diarsipkan. Semua nama fiktif.</p></div>
+          <div><h2 className="h2">Daftar murid di stand partitur</h2><p className="mt-1 text-muted-foreground">Cari nama, saring paket atau tanggal, lalu centang beberapa baris untuk diarsipkan. Semua nama fiktif.</p></div>
           <${FormMasuk} />
         </div>
-        <${Tabs} value=${tabAlat} onValueChange=${setTabAlat}>
-          <${TabsList} className="h-auto gap-1 rounded-none bg-transparent p-0 pl-3">
-            ${AK.map((k) => html`<${TabsTrigger} key=${k} value=${k} className="h-auto flex-none rounded-b-none rounded-t-lg border border-b-0 border-t-4 bg-secondary px-4 py-2 data-[state=active]:bg-card data-[state=active]:shadow-none" style=${{ borderTopColor: ALAT[k].ink }} data-aksi=${`Membuka map murid ${ALAT[k].nama}`}>${ALAT[k].nama}<//>`)}
-          <//>
-        <//>
-        <div className="-mt-px rounded-xl rounded-tl-none border bg-card p-3 sm:p-5">
-          <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.murid} itemName="murid"
-            searchKeys=${["murid", "guru"]} searchPlaceholder="Cari murid atau guru…" extraFilter=${extraFilter}
-            onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${setMurid}
-            toolbar=${html`<${Select} value=${fPaket} onValueChange=${setFPaket}>
-                <${SelectTrigger} className="w-full sm:w-[150px]" aria-label="Filter paket" data-aksi="Membuka pilihan filter paket"><${SelectValue} /><//>
-                <${SelectContent}><${SelectItem} value="semua">Semua paket<//>${PAKET.map((p) => html`<${SelectItem} key=${p.k} value=${String(p.k)}>${p.k} sesi<//>`)}<//>
-              <//>
-              <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang tanggal" aria-label="Rentang tanggal" className="sm:w-[240px]" />`} />
+        <div className="stand mx-auto max-w-full">
+          <div className="lembar rounded-md border bg-card p-3 sm:p-5">
+            <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.murid} itemName="murid"
+              searchKeys=${["murid", "alat", "guru"]} searchPlaceholder="Cari murid, alat, atau guru…" extraFilter=${extraFilter}
+              onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${setMurid}
+              toolbar=${html`<${Select} value=${fPaket} onValueChange=${setFPaket}>
+                  <${SelectTrigger} className="w-full sm:w-[150px]" aria-label="Filter paket" data-aksi="Membuka pilihan filter paket"><${SelectValue} /><//>
+                  <${SelectContent}><${SelectItem} value="semua">Semua paket<//>${PAKET.map((p) => html`<${SelectItem} key=${p.k} value=${String(p.k)}>${p.k} sesi<//>`)}<//>
+                <//>
+                <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang tanggal" aria-label="Rentang tanggal" className="sm:w-[240px]" />`} />
+          </div>
+          <div className="stand-sandaran" aria-hidden="true"></div>
+          <svg className="stand-kaki mx-auto block" viewBox="0 0 220 120" width="220" height="120" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="5" strokeLinecap="round"><path d="M110 0V82M110 82L30 116M110 82L190 116M110 82V118"/></svg>
         </div>
       </section>
 
       <${Paranada} notes=${[[12, 3], [24, 5], [37, 2], [52, 4], [66, 6], [80, 3]]} />
 
       <section id="paket" className="scroll-mt-20">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-          <div><h2 className="h2">Kupon paket les</h2><p className="mt-1 text-muted-foreground">Sobek bagian kanan kupon untuk menukarnya jadi kode. Semua sesi 60 menit.</p></div>
-          <div className="flex items-center gap-3"><${Switch} id="lunas" checked=${tahun} onCheckedChange=${setTahun} /><${Label} htmlFor="lunas">Bayar lunas di muka<//><${Badge} variant="secondary">${tahun ? "Hemat 10%" : "Per sesi"}<//></div>
-        </div>
-        <div className="grid gap-5">
-          ${PAKET.map((p, i) => { const robek = !!sobek[p.k], kode = `NADA-${p.k}-${Math.floor(1000 + hash(p.k, 7) * 9000)}`, tarif = Math.round(p.harga * (tahun ? 0.9 : 1));
-    return html`<div key=${p.k} className=${cn("kupon", i === 1 && "lg:ml-10", i === 2 && "lg:ml-20")}>
-            <div className="grid gap-2 p-5 sm:p-6">
-              <p className="text-[11px] font-semibold uppercase tracking-[.22em] text-primary">Kupon les · ${p.k} pertemuan</p>
-              <h3 className="disp text-3xl font-medium leading-none">${p.nama}</h3>
-              <p className="text-sm text-muted-foreground">${p.ket}</p>
-              <div className="flex flex-wrap gap-1.5">${p.perks.map((x) => html`<${Badge} key=${x} variant="secondary">${x}<//>`)}</div>
-              <p className="disp text-4xl font-medium tabular-nums">${rp(tarif)}<span className="text-base font-normal text-muted-foreground"> per sesi · total ${rp(tarif * p.k)}</span></p>
+        <div className="grid gap-6 lg:grid-cols-12 lg:items-center">
+          <div className="grid gap-4 lg:col-span-5">
+            <h2 className="h2">Kartu stempel les</h2>
+            <p className="text-muted-foreground">Pilih panjang kartu. Tiap pertemuan dicap satu kotak; ketuk kotak kosong untuk mencoba mencap.</p>
+            <${ToggleGroup} type="single" value=${String(kartu)} onValueChange=${(v) => { if (v) { setKartu(+v); setCap(Math.min(cap, +v)); } }} variant="outline" className="w-full" aria-label="Pilih panjang kartu">
+              ${PAKET.map((p) => html`<${ToggleGroupItem} key=${p.k} value=${String(p.k)} className="flex-1 whitespace-nowrap" data-aksi=${`Memilih kartu ${p.k} sesi`}>${p.k} sesi<//>`)}
+            <//>
+            <div className="flex items-center gap-3"><${Switch} id="lunas" checked=${tahun} onCheckedChange=${setTahun} /><${Label} htmlFor="lunas">Bayar lunas di muka<//><${Badge} variant="secondary">${tahun ? "Hemat 10%" : "Per sesi"}<//></div>
+            <ul className="flex flex-wrap gap-1.5">${pk.perks.map((x) => html`<li key=${x}><${Badge} variant="secondary">${x}<//></li>`)}</ul>
+          </div>
+          <div className="kartu-cap lg:col-span-7">
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <div><p className="text-[11px] font-semibold uppercase tracking-[.22em] text-primary">Kartu les Rumah Nada</p><h3 className="disp text-4xl font-medium leading-none">${pk.nama}</h3></div>
+              <p className="disp text-4xl font-medium tabular-nums">${rp(Math.round(pk.harga * (tahun ? 0.9 : 1)))}<span className="text-base font-normal text-muted-foreground"> per sesi</span></p>
             </div>
-            <div className=${cn("kupon-stub", robek && "robek")}>
-              <p className="disp text-5xl font-medium leading-none tabular-nums">${p.k}</p><p className="text-xs uppercase tracking-widest text-muted-foreground">sesi</p>
-              ${robek ? html`<p className="text-sm font-semibold tabular-nums" aria-live="polite">${kode}</p>
-                <${Button} size="sm" data-aksi=${`Memakai kupon ${p.nama} lalu membuka dialog Pesan slot`} onClick=${() => { toast.success(`Kode ${kode} dipakai (contoh)`); setPesanOpen(true); }}>Pakai kupon<//>
-                <${Button} size="sm" variant="ghost" data-aksi=${`Merekatkan kembali kupon ${p.nama}`} onClick=${() => setSobek({ ...sobek, [p.k]: false })}>Rekatkan<//>`
-      : html`<${Button} size="sm" variant="outline" data-aksi=${`Menyobek kupon ${p.nama} menjadi kode`} onClick=${() => { setSobek({ ...sobek, [p.k]: true }); toast.success(`Kupon ${p.nama} disobek: ${kode}`); }}>Sobek kupon<//>`}
+            <div className="mt-4 grid grid-cols-4 gap-2 sm:grid-cols-6" role="group" aria-label=${`Kotak stempel, ${cap} dari ${kartu} sudah dicap`}>
+              ${Array.from({ length: kartu }, (_, i) => html`<button key=${i} type="button" data-slot="button" className=${cn("cap-kotak", i < cap && "terisi")} aria-label=${`Kotak ${i + 1}${i < cap ? ", sudah dicap" : ", kosong"}`} data-aksi=${i < cap ? `Menghapus cap di kotak ${i + 1}` : `Mencap kotak ${i + 1}`} onClick=${() => setCap(i < cap ? i : i + 1)}>${i < cap ? "♪" : i + 1}</button>`)}
             </div>
-          </div>`; })}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+              <p className="text-sm tabular-nums text-muted-foreground">${cap} dari ${kartu} sesi dicap · total kartu ${rp(Math.round(pk.harga * kartu * (tahun ? 0.9 : 1)))}</p>
+              <div className="flex gap-2">
+                <${Button} size="sm" variant="ghost" data-aksi="Mengosongkan semua cap pada kartu" onClick=${() => setCap(0)}>Kosongkan<//>
+                <${Button} size="sm" data-aksi=${`Memilih kartu ${kartu} sesi lalu membuka dialog Pesan slot`} onClick=${() => { toast.success(`${pk.nama} dipilih (contoh)`); setPesanOpen(true); }}>Pakai kartu ini<//>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
