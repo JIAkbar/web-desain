@@ -30,7 +30,8 @@ Berkas + jumlah baris; teknik + versi + lisensi; anatomi; jumlah jenis komponen;
 
 ## Pelajaran giliran 1 (6 Des 2026)
 - Overlay kit (Popover, Select, DropdownMenu, HoverCard, Tooltip, DatePicker, Combobox) kini dirender ke `<dialog>` yang terbuka (`overlayHost()` di `kit.js`), jadi boleh dipakai di dalam Dialog/Sheet. Uji klik satu tanggal DatePicker di dalam Dialog formulir (`elementFromPoint` mengenai tombol hari).
-- Uji "kendali mengubah gambar": ukur hanya elemen panggung gerak (`locator.screenshot`), dan gambar perubahan sebagai AREA terisi, bukan garis tipis saja.
+- Uji "kendali mengubah gambar": ukur hanya area panggung gerak, dan gambar perubahan sebagai AREA terisi, bukan garis tipis saja. Panggung yang tingginya berubah atau halaman yang menggulir saat fokus: potong area TETAP dalam koordinat dokumen (tangkapan halaman penuh), bukan `locator.screenshot` (koreksi 6 Des, revamp 06).
+- Kategori di entri galeri (`cats` ketiga) wajib salah satu `data-cat` yang sudah ada di sidebar `gallery.html` (mis. `grocery`, `iot`, `bisnis`); jangan mengarang kategori baru.
 - Pemicu Sheet/aksi yang hanya tampil di telepon perlu padanan terlihat di laptop supaya terjangkau audit.
 - Ruang kosong besar di bawah petak grid (bento/majalah) = cacat rupa; isi atau rapatkan.
 - `Combobox`/`DatePicker` di formulir: beri `className="w-full"`.
@@ -74,6 +75,7 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 190 | vertikal tipis kanan, dock bawah telepon | kalkir di meja tukang + penggaris siku | plakat gravir per meter + bahan | CSS @property + motion-path |
 | 191 | tab bar keranjang di bawah (semua ukuran) | kardus berselotip + lembar belanja bercap | harga per item di katalog + ongkir zona | @formkit/drag-and-drop |
 | 192 | papan nama gantung berantai + baris ikon | monitor pantau REC | rak telur 10/30/60 + tag gantung | Canvas2D partikel (rAF) |
+| 06 | jendela penjelajah berkas: Wireframe/tema kiri, alamat berjalur tengah | laci kartu katalog kayu + kartu indeks | pohon folder paket (Radio + Checkbox) | Shuffle.js |
 | 194 | pita kain miring, nav label jahitan | lembar film sablon bertumpuk | tangga jumlah kaos S→XXL | WAAPI + SVG turbulensi |
 Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
 7. (pemeriksa giliran 2) Harga "tabel banding 3 kolom + tombol Pilih per kolom" sudah dipakai 180, 186, 187, 32 — jangan diulang. Kop "logo+nav kiri, Wireframe+tema+tombol kanan" di laptop tetap dilarang walau ada strip di atasnya.
