@@ -182,7 +182,7 @@ function Motor({ warna }) {
   return html`<g>
     <circle className="roda" cx="12" cy="26" r="9" fill="none" stroke="currentColor" strokeWidth="3" />
     <circle className="roda" cx="52" cy="26" r="9" fill="none" stroke="currentColor" strokeWidth="3" />
-    <path className="roda" d="M12 17V35M3 26H21M52 17V35M43 26H61" stroke="currentColor" strokeWidth="1.4" fill="none" />
+    <path className="roda" d="M12 17V35M3 26H21" stroke="currentColor" strokeWidth="1.4" fill="none" /><path className="roda" d="M52 17V35M43 26H61" stroke="currentColor" strokeWidth="1.4" fill="none" />
     <path d="M12 26L24 10H38L52 26M24 10L20 5H29M38 10L44 4H50" fill="none" stroke=${warna} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
     <rect x="22" y="12" width="20" height="9" rx="4" fill=${warna} />
   </g>`;
@@ -272,9 +272,16 @@ function Tahap({ id, no, judul, kicker, Icon, last, children }) {
 const TAHAP = [["datang", "Datang", "Pilih hari dan jam, isi data motor"], ["diagnosa", "Diagnosa", "Montir periksa dan catat temuan"], ["dikerjakan", "Dikerjakan", "Pantau antrean dan status motor"], ["uji", "Uji jalan", "Cek rem, lampu, dan rute uji"], ["diambil", "Diambil", "Nota, paket langganan, tanya jawab"]];
 function Kop({ onBooking }) {
   const [menu, setMenu] = useState(false);
-  return html`<header className="dark sticky top-0 z-40 border-b bg-background/95 text-foreground backdrop-blur">
-    <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-      <a href="#atas" className="flex items-center gap-2" data-aksi="Menggulir ke bagian atas halaman"><${Logo} /><span className="kondensed text-xl">Servis Kilat</span></a>
+  const lompat = (h) => (e) => { e.preventDefault(); setMenu(false); setTimeout(() => goto(h), 350); };
+  return html`<${React.Fragment}><header className="dark sticky top-0 z-40 border-b bg-background/95 text-foreground backdrop-blur">
+    <div className="border-b border-primary/40 bg-card">
+      <div className="mx-auto flex h-10 max-w-6xl items-center gap-3 px-4 text-xs">
+        <span className="flex min-w-0 items-center gap-1.5 truncate text-muted-foreground"><${ClockIcon} className="size-3.5 shrink-0 text-primary" aria-hidden="true" /><span className="truncate">Buka Senin sampai Sabtu 08.00 sampai 17.00<span className="max-md:hidden"> · Telp 0341-000-000 (fiktif)</span></span></span>
+        <div className="ml-auto flex items-center gap-2"><${WireframeToggle} /><${ThemeToggle} storageKey="servis-theme" /></div>
+      </div>
+    </div>
+    <div className="mx-auto flex h-14 max-w-6xl items-center gap-6 px-4">
+      <a href="#atas" className="flex items-center gap-2" data-aksi="Menggulir ke bagian atas halaman"><${Logo} /><span className="kondensed text-2xl">Servis Kilat</span></a>
       <${NavigationMenu} className="max-md:hidden">
         <${NavigationMenuList}>
           <${NavigationMenuItem}>
@@ -285,27 +292,27 @@ function Kop({ onBooking }) {
               </ul>
             <//>
           <//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#paket" data-aksi="Menggulir ke bagian Paket langganan">Paket<//><//>
+          <${NavigationMenuItem}><${NavigationMenuLink} href="#paket" data-aksi="Menggulir ke bagian Tarif servis">Tarif<//><//>
           <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" data-aksi="Menggulir ke bagian Tanya jawab">Tanya jawab<//><//>
         <//>
       <//>
-      <div className="ml-auto flex items-center gap-2">
-        <${WireframeToggle} />
-        <${ThemeToggle} storageKey="servis-theme" />
-        <${Button} size="sm" className="max-sm:hidden" data-aksi="Menggulir ke formulir booking slot" onClick=${onBooking}>Booking slot<//>
-        <${Sheet} open=${menu} onOpenChange=${setMenu}>
-          <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="md:hidden" data-aksi="Membuka menu samping">Menu<//><//>
-          <${SheetContent} side="left">
-            <${SheetHeader}><${SheetTitle}>Servis Kilat<//><${SheetDescription}>Loncat ke tahap servis.<//><//>
-            <nav className="flex flex-col gap-1 px-4 pb-4">
-              ${TAHAP.map(([h, t]) => html`<a key=${h} href=${"#" + h} className="rounded-md px-2 py-2 hover:bg-accent" onClick=${() => setMenu(false)} data-aksi=${`Menggulir ke tahap ${t}`}>${t}</a>`)}
-              <${Button} className="mt-2" data-aksi="Menutup menu dan menggulir ke booking slot" onClick=${() => { setMenu(false); setTimeout(onBooking, 350); }}>Booking slot<//>
-            </nav>
-          <//>
-        <//>
-      </div>
+      <${Button} size="sm" className="ml-auto max-md:hidden" data-aksi="Menggulir ke formulir booking slot" onClick=${onBooking}>Booking slot<//>
     </div>
-  </header>`;
+  </header>
+    <nav aria-label="Pintasan telepon" className="dark fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 gap-2 border-t border-primary/40 bg-background/95 p-2 text-foreground backdrop-blur md:hidden">
+      <${Sheet} open=${menu} onOpenChange=${setMenu}>
+        <${SheetTrigger} asChild><${Button} variant="outline" data-aksi="Membuka menu samping">Menu<//><//>
+        <${SheetContent} side="left">
+          <${SheetHeader}><${SheetTitle}>Servis Kilat<//><${SheetDescription}>Loncat ke tahap servis.<//><//>
+          <div className="flex flex-col gap-1 px-4 pb-4">
+            ${TAHAP.map(([h, t]) => html`<a key=${h} href=${"#" + h} className="rounded-md px-2 py-2 hover:bg-accent" onClick=${lompat(h)} data-aksi=${`Menutup menu dan menggulir ke tahap ${t}`}>${t}</a>`)}
+          </div>
+        <//>
+      <//>
+      <${Button} variant="outline" data-aksi="Menggulir ke tabel antrean hari ini" onClick=${() => goto("dikerjakan")}>Antrean<//>
+      <${Button} data-aksi="Menggulir ke formulir booking slot" onClick=${onBooking}>Booking<//>
+    </nav>
+  <//>`;
 }
 
 // ---------- formulir booking (dalam Dialog) ----------
@@ -441,6 +448,8 @@ function TahapDikerjakan({ data, setDetail, buka }) {
   }, [lay, rentang]);
   const aktif = data.rows.filter((r) => !r.archived);
   const n = (s) => aktif.filter((r) => r.status === s).length;
+  const sedang = aktif.filter((r) => r.status === "dikerjakan");
+  const nanti = aktif.filter((r) => r.status === "diterima").slice(0, 4);
   const kolom = [
     { key: "nopol", header: "Plat", width: "16%", cell: (r) => html`<${Button} variant="ghost" size="sm" className="h-auto px-1 py-0.5 font-semibold tabular-nums" data-aksi="Membuka laci nota servis" onClick=${() => setDetail(r.id)}>${r.nopol}<//>` },
     { key: "motor", header: "Motor", width: "20%", cell: (r) => html`<span className="block truncate">${r.motor}<span className="block truncate text-xs text-muted-foreground">${r.nama}</span></span>` },
@@ -449,10 +458,19 @@ function TahapDikerjakan({ data, setDetail, buka }) {
     { key: "status", header: "Status", width: "28%" },
   ];
   return html`<div className="flex flex-col gap-4">
-    <div className="grid gap-3 sm:grid-cols-3">
-      <${StatCard} label="Motor di antrean" value=${String(aktif.length - n("selesai"))} delta="Belum selesai" Icon=${BikeIcon} />
-      <${StatCard} label="Menunggu suku cadang" value=${String(n("suku_cadang"))} delta="Diurus gudang contoh" Icon=${PackageIcon} />
-      <${StatCard} label="Selesai" value=${String(n("selesai"))} delta="Siap diambil" Icon=${CircleCheckIcon} tone="success" />
+    <div className="dark kisi-bengkel rounded-xl border bg-background p-4 text-foreground">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <p className="kondensed text-2xl">Papan antrean bengkel</p>
+        <p className="text-sm text-muted-foreground tabular-nums">${aktif.length - n("selesai")} motor belum selesai, ${n("suku_cadang")} menunggu suku cadang, ${n("selesai")} siap diambil.</p>
+      </div>
+      <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        ${[0, 1, 2].map((i) => { const r = sedang[i]; return html`<div key=${i} className="min-w-0 rounded-lg border bg-card p-3">
+          <p className="text-xs font-semibold tracking-wide text-primary uppercase">Lajur ${i + 1}</p>
+          <p className="kondensed truncate text-3xl">${r ? r.nopol : "Kosong"}</p>
+          <p className="truncate text-sm text-muted-foreground">${r ? `${r.motor} · ${r.layanan}` : "Siap menerima motor"}</p>
+        </div>`; })}
+      </div>
+      <p className="mt-3 flex flex-wrap items-center gap-2 text-sm"><span className="font-semibold">Giliran berikutnya:</span>${nanti.length ? nanti.map((r) => html`<${Badge} key=${r.id} variant="outline" className="tabular-nums">${r.nopol}<//>`) : html`<span className="text-muted-foreground">belum ada</span>`}</p>
     </div>
     <${DataTable} columns=${kolom} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.nopol} itemName="motor" searchKeys=${["nopol", "nama", "motor", "layanan"]} searchPlaceholder="Cari plat, nama, atau motor…"
       extraFilter=${extra} onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${(r) => setDetail(r.id)}
@@ -503,15 +521,19 @@ function TahapUji() {
   </div>`;
 }
 
-const PAKET = [
-  ["Hemat", 59000, ["2x ganti oli per tahun", "Cek 12 titik gratis", "Diskon suku cadang 5%"], false],
-  ["Rutin", 99000, ["4x servis ringan per tahun", "Antar-jemput gratis", "Diskon suku cadang 10%"], true],
-  ["Lengkap", 159000, ["Servis ringan tanpa batas", "Prioritas lajur ekspres", "Diskon suku cadang 15%"], false],
-];
+const JASA = [["Ganti oli", 35000], ["Servis ringan", 75000], ["Setel rem", 30000], ["Setel CVT atau rantai", 45000], ["Cuci motor", 20000]];
+const PART = [["Oli mesin 0,8 L", 45000], ["Busi", 25000], ["Kampas rem depan", 60000], ["Filter udara", 40000], ["Aki", 320000]];
+const KELAS = { matic: ["Matic", 1], bebek: ["Bebek", 0.9], sport: ["Sport", 1.4] };
 const TESTI = [["Contoh Rudi", "RU", "Antreannya kelihatan jelas. Saya tahu kapan motor boleh diambil tanpa telepon."], ["Contoh Sari", "SA", "Sparepart menunggu pun diberi kabar. Nota rapi dan sesuai estimasi."], ["Contoh Anton", "AN", "Booking jam 09.30, datang, langsung ditangani. Hemat waktu."], ["Contoh Wulan", "WU", "Paket Rutin cocok untuk motor harian. Antar-jemputnya menolong."]];
 const WARNA = ["bg-primary text-primary-foreground", "bg-foreground text-background", "bg-secondary text-secondary-foreground", "bg-accent text-accent-foreground"];
 function TahapDiambil({ ambil }) {
-  const [tahunan, setTahunan] = useState(false);
+  const [kelas, setKelas] = useState("matic");
+  const [jasa, setJasa] = useState([true, false, false, false, false]);
+  const [part, setPart] = useState([true, false, false, false, false]);
+  const [jemput, setJemput] = useState(false);
+  const sumJasa = JASA.reduce((t, [, h], i) => t + (jasa[i] ? h : 0), 0) * KELAS[kelas][1];
+  const sumPart = PART.reduce((t, [, h], i) => t + (part[i] ? h : 0), 0);
+  const total = sumJasa + sumPart + (jemput ? 15000 : 0);
   const [pin, setPin] = useState("");
   return html`<div className="flex flex-col gap-10">
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -540,15 +562,28 @@ function TahapDiambil({ ambil }) {
           <//>
         <//>
       <//>
-      <div className="flex flex-col gap-3" id="paket">
-        <div className="flex flex-wrap items-center gap-3"><h3 className="kondensed text-3xl">Paket langganan<//>
-          <div className="ml-auto flex items-center gap-2"><${Switch} id="th" checked=${tahunan} onCheckedChange=${setTahunan} /><${Label} htmlFor="th">Bayar tahunan<//><${Badge} variant="secondary">${tahunan ? "Hemat 20%" : "Bulanan"}<//></div></div>
-        ${PAKET.map(([nama, h, fit, laris]) => html`<${Card} key=${nama} className=${laris ? "border-primary ring-2 ring-primary" : ""}>
-          <${CardHeader}><${CardTitle}>${nama}<//><${CardDescription} className="tabular-nums">${rp(tahunan ? Math.round((h * 0.8) / 1000) * 1000 : h)} per bulan<//>${laris && html`<${CardAction}><${Badge}>Paling laris<//><//>`}<//>
-          <${CardContent}><ul className="grid gap-1 text-sm">${fit.map((f) => html`<li key=${f} className="flex items-center gap-2"><${CheckIcon} className="size-4 shrink-0" aria-hidden="true" />${f}</li>`)}</ul><//>
-          <${CardFooter}><${Button} variant=${laris ? "default" : "outline"} size="sm" data-aksi=${`Menampilkan kabar memilih paket ${nama}`} onClick=${() => toast.success(`Paket ${nama} dipilih (contoh)`)}>Pilih ${nama}<//><//>
-        <//>`)}
-      </div>
+      <${Card} id="paket" className="scroll-mt-20">
+        <${CardHeader}><${CardTitle} className="kondensed text-3xl">Tarif servis<//><${CardDescription}>Centang jasa dan suku cadang; total ikut berubah.<//><${CardAction}><${Badge} variant="secondary">Estimasi<//><//><//>
+        <${CardContent} className="flex flex-col gap-3">
+          <${Label}>Kelas motor (tarif jasa)<//>
+          <${ToggleGroup} type="single" variant="outline" value=${kelas} onValueChange=${(v) => v && setKelas(v)}>
+            ${Object.entries(KELAS).map(([k, [t]]) => html`<${ToggleGroupItem} key=${k} value=${k} aria-label=${`Kelas ${t}`} data-aksi=${`Memilih tarif kelas ${t}`}>${t}<//>`)}
+          <//>
+          <${Separator} />
+          <p className="text-sm font-semibold">Jasa</p>
+          ${JASA.map(([t, h], i) => html`<div key=${t} className="flex items-center gap-2"><${Checkbox} id=${`j-${i}`} checked=${jasa[i]} onCheckedChange=${(v) => setJasa((p) => p.map((x, k) => (k === i ? v === true : x)))} /><${Label} htmlFor=${`j-${i}`} className="flex-1">${t}<//><span className="text-sm tabular-nums">${rp(h * KELAS[kelas][1])}</span></div>`)}
+          <${Separator} />
+          <p className="text-sm font-semibold">Suku cadang</p>
+          ${PART.map(([t, h], i) => html`<div key=${t} className="flex items-center gap-2"><${Checkbox} id=${`s-${i}`} checked=${part[i]} onCheckedChange=${(v) => setPart((p) => p.map((x, k) => (k === i ? v === true : x)))} /><${Label} htmlFor=${`s-${i}`} className="flex-1">${t}<//><span className="text-sm tabular-nums">${rp(h)}</span></div>`)}
+          <${Separator} />
+          <div className="flex items-center gap-2"><${Switch} id="jemput-tarif" checked=${jemput} onCheckedChange=${setJemput} /><${Label} htmlFor="jemput-tarif" className="flex-1">Antar-jemput<//><span className="text-sm tabular-nums">${rp(15000)}</span></div>
+          <div className="flex items-baseline justify-between rounded-md bg-accent px-3 py-2 text-accent-foreground"><span className="font-semibold">Total estimasi</span><span className="kondensed text-3xl tabular-nums">${rp(total)}</span></div>
+        <//>
+        <${CardFooter} className="flex flex-wrap gap-2">
+          <${Button} data-aksi="Menampilkan kabar estimasi servis dipesan" onClick=${() => toast.success(`Estimasi ${rp(total)} dipesan (contoh)`)}>Pesan servis ini<//>
+          <${Button} variant="outline" data-aksi="Mengosongkan semua centang tarif" onClick=${() => { setJasa(JASA.map(() => false)); setPart(PART.map(() => false)); setJemput(false); }}>Kosongkan<//>
+        <//>
+      <//>
     </div>
     <div className="mx-auto w-full max-w-3xl px-10">
       <h3 className="kondensed mb-4 text-3xl">Kata pelanggan<//>
@@ -610,7 +645,7 @@ function App() {
     return () => io.disconnect();
   }, []);
 
-  return html`<div id="atas">
+  return html`<div id="atas" className="max-md:pb-16">
     <${Kop} onBooking=${() => goto("datang")} />
     <main>
       <section className="dark kisi-bengkel bg-background text-foreground">
