@@ -72,11 +72,15 @@ code,kbd,pre,button,input,textarea{font-family:inherit}
 .serif-i{font-family:"Playfair Display",Georgia,serif;font-style:italic;font-weight:600;line-height:1.08;letter-spacing:-.01em;font-variant-numeric:lining-nums tabular-nums;overflow-wrap:anywhere}
 .serif{font-family:"Playfair Display",Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
 .tulis{font-family:Caveat,"Segoe Script",cursive;font-weight:700;line-height:1.05}
-/* kartu ucapan terselip di kop */
-.kartu-ucapan{position:relative;transform:rotate(-2deg);transform-origin:100% 0;background:var(--card);border:1px solid var(--border);border-radius:6px;box-shadow:0 14px 26px -14px oklch(0.2 0.05 10 / .45)}
-.amplop{position:absolute;right:-10px;top:-9px;width:46%;height:34px;background:var(--primary);border-radius:6px 6px 0 0;transform:rotate(3.5deg);transform-origin:100% 100%;opacity:.92;pointer-events:none}
-.amplop::after{content:"";position:absolute;inset:auto 0 -1px 0;height:14px;background:linear-gradient(180deg,transparent,oklch(0 0 0 / .14))}
-.kartu-ucapan .tepi{border-top:1.5px dashed var(--border)}
+/* kop: ember seng + tangkai-tangkai sebagai nav */
+.kepala{--k1:oklch(0.9 0.06 10);--k2:oklch(0.93 0.09 90);--k3:oklch(0.9 0.05 300);--k4:oklch(0.92 0.06 50);--k5:oklch(0.9 0.06 150)}
+.dark .kepala{--k1:oklch(0.42 0.08 10);--k2:oklch(0.46 0.08 90);--k3:oklch(0.42 0.08 300);--k4:oklch(0.44 0.08 50);--k5:oklch(0.4 0.07 150)}
+@media (max-width:360px){.kepala-bunga{padding:0 .5rem}}
+.kepala-bunga{height:2.25rem;border-radius:9999px;border:1.5px solid var(--foreground);background:var(--kb,var(--k1));color:var(--foreground);padding:0 .8rem;font-size:.85rem;font-weight:600;display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap;box-shadow:0 2px 0 -1px var(--foreground)}
+.kepala-bunga:hover,.kepala-bunga[data-state=open],.kepala-bunga[data-state=on]{background:var(--primary);color:var(--primary-foreground)}
+.tangkai{width:3px;border-radius:2px;background:#3f6b48}
+.dark .tangkai{background:#7fb08a}
+.rak{border-bottom:3px solid var(--foreground);opacity:.85}
 .tulis-tombol{font-family:Caveat,"Segoe Script",cursive;font-weight:700;font-size:1.15rem;line-height:1;border-style:dashed;background:transparent}
 /* panggung buket */
 .panggung{position:relative;border-radius:2rem;background:radial-gradient(120% 90% at 50% 100%,var(--accent) 0,transparent 62%),var(--card);border:1px solid var(--border)}
@@ -384,18 +388,44 @@ function Pot({ lebar, className }) {
 
 // ---------- kop: kartu ucapan terselip ----------
 const NAV = [["rangkai", "Rangkai", "Pilih bunga dan pita"], ["rawat", "Perawatan", "Cara menjaga buket tetap segar"], ["pesanan", "Pesanan", "Lembar koran pesanan hari ini"], ["harga", "Harga", "Tiga pot terakota"]];
+function Ember() {
+  return html`<svg viewBox="0 0 190 124" className="block h-auto w-[6.5rem] min-[400px]:w-[8.5rem] sm:w-[11.5rem]" aria-hidden="true">
+    <defs><linearGradient id="seng" x1="0" x2="1"><stop offset="0" stopColor="#8e9aa6" /><stop offset=".35" stopColor="#dfe5ea" /><stop offset=".6" stopColor="#b3bdc6" /><stop offset="1" stopColor="#7d8995" /></linearGradient></defs>
+    <path d="M32 40 Q95 -6 158 40" fill="none" stroke="#6f7a85" strokeWidth="3.5" strokeLinecap="round" />
+    <path d="M60 36 Q58 14 74 10 Q76 26 66 38 Z M118 34 Q124 12 140 12 Q136 30 124 38 Z M92 34 Q96 8 104 4 Q108 22 100 36 Z" fill="#4f8a58" stroke="#3a6b44" strokeWidth="1" />
+    <path d="M18 40 L172 40 L154 118 Q153 122 148 122 L42 122 Q37 122 36 118 Z" fill="url(#seng)" stroke="#5f6b76" strokeWidth="1.5" strokeLinejoin="round" />
+    <ellipse cx="95" cy="40" rx="77" ry="8" fill="#9aa5b0" stroke="#5f6b76" strokeWidth="1.5" />
+    <path d="M24 66 H166 M30 96 H160" stroke="#5f6b76" strokeWidth="1" opacity=".5" />
+    <text x="95" y="86" textAnchor="middle" fontSize="19" fontStyle="italic" fontWeight="700" style=${{ fontFamily: '"Playfair Display", Georgia, serif', fill: "#1f2b25" }}>Kelopak Pagi</text>
+  </svg>`;
+}
 function Kop({ onPesan }) {
   const [menu, setMenu] = useState(false);
   const lompat = (h) => (e) => { e.preventDefault(); setMenu(false); setTimeout(() => goto(h), 350); };
-  return html`<header id="atas" className="relative z-30 px-4 pt-6 pb-2 lg:absolute lg:inset-x-0 lg:top-0">
-    <div className="mx-auto flex max-w-6xl justify-end pr-2">
-      <div className="relative w-full max-w-[19rem] lg:max-w-[27rem]"><span className="amplop" aria-hidden="true"></span>
-      <div className="kartu-ucapan">
-        <div className="flex items-center gap-2.5 px-3 pt-2.5 pb-2">
-          <${Logo} />
-          <a href="#atas" className="serif-i text-xl leading-none" data-aksi="Menggulir ke bagian atas halaman">Kelopak Pagi</a>
+  const Batang = ({ t, k, children }) => html`<div className="flex flex-col items-center" style=${{ "--kb": `var(--k${k})` }}>${children}<span className="tangkai" style=${{ height: t }} aria-hidden="true"></span></div>`;
+  return html`<header id="atas" className="kepala relative z-30 px-4 pt-4">
+    <div className="mx-auto flex max-w-6xl items-end gap-2 sm:gap-4">
+      <a href="#atas" className="shrink-0" aria-label="Kelopak Pagi, ke atas halaman" data-aksi="Menggulir ke bagian atas halaman"><${Ember} /></a>
+      <div className="rak flex min-w-0 flex-1 items-end gap-2 pb-0 sm:gap-4">
+        <${NavigationMenu} className="max-lg:hidden !max-w-none !flex-none">
+          <${NavigationMenuList} className="items-end gap-4">
+            <${NavigationMenuItem} className="flex flex-col items-center" style=${{ "--kb": "var(--k1)" }}>
+              <${NavigationMenuTrigger} className="kepala-bunga" data-aksi="Membuka menu bertingkat Rangkai dan rawat">Rangkai<//>
+              <${NavigationMenuContent}>
+                <ul className="grid w-[260px] gap-1 p-1">
+                  ${NAV.slice(0, 3).map(([h, t, s]) => html`<li key=${h}><${NavigationMenuLink} href=${"#" + h} data-aksi=${`Menggulir ke bagian ${t}`}><span className="font-medium">${t}</span><span className="block text-xs text-muted-foreground">${s}</span><//></li>`)}
+                </ul>
+              <//>
+              <span className="tangkai" style=${{ height: "34px" }} aria-hidden="true"></span>
+            <//>
+            <${NavigationMenuItem} className="flex flex-col items-center" style=${{ "--kb": "var(--k2)" }}><${NavigationMenuLink} href="#pesanan" className="kepala-bunga" data-aksi="Menggulir ke bagian Pesanan">Pesanan<//><span className="tangkai" style=${{ height: "58px" }} aria-hidden="true"></span><//>
+            <${NavigationMenuItem} className="flex flex-col items-center" style=${{ "--kb": "var(--k3)" }}><${NavigationMenuLink} href="#harga" className="kepala-bunga" data-aksi="Menggulir ke bagian Harga">Harga<//><span className="tangkai" style=${{ height: "22px" }} aria-hidden="true"></span><//>
+            <${NavigationMenuItem} className="flex flex-col items-center" style=${{ "--kb": "var(--k4)" }}><${NavigationMenuLink} href="#tanya" className="kepala-bunga" data-aksi="Menggulir ke bagian Tanya jawab">Tanya<//><span className="tangkai" style=${{ height: "46px" }} aria-hidden="true"></span><//>
+          <//>
+        <//>
+        <div className="lg:hidden"><${Batang} t="40px" k=${5}>
           <${Sheet} open=${menu} onOpenChange=${setMenu}>
-            <${SheetTrigger} asChild><${Button} size="icon-sm" variant="outline" className="ml-auto lg:hidden" aria-label="Buka menu" data-aksi="Membuka menu samping"><${MenuIcon} /><//><//>
+            <${SheetTrigger} asChild><button type="button" className="kepala-bunga lg:hidden" aria-label="Buka menu" data-aksi="Membuka menu samping"><${MenuIcon} className="size-4" /><span className="max-[360px]:sr-only">Menu</span></button><//>
             <${SheetContent} side="right">
               <${SheetHeader}><${SheetTitle}>Kelopak Pagi<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
               <div className="flex flex-col gap-1 px-4 pb-4">
@@ -404,30 +434,13 @@ function Kop({ onPesan }) {
               </div>
             <//>
           <//>
+        <//></div>
+        <div className="max-lg:hidden"><${Batang} t="40px" k=${5}><${Button} className="rounded-full" size="sm" data-aksi="Membuka formulir pesan buket" onClick=${onPesan}>Pesan<//><//></div>
+        <div className="ml-auto flex items-end gap-2 sm:gap-4">
+          <${Batang} t="30px" k=${2}><${WireframeToggle} className="kepala-bunga h-9 rounded-full" /><//>
+          <${Batang} t="52px" k=${3}><${ThemeToggle} storageKey="florist-theme" className="kepala-bunga size-9 !p-0" /><//>
         </div>
-        <${NavigationMenu} className="max-lg:hidden px-2 pb-2">
-          <${NavigationMenuList} className="justify-start gap-0.5">
-            <${NavigationMenuItem}>
-              <${NavigationMenuTrigger} className="h-8 px-2.5 text-sm" data-aksi="Membuka menu bertingkat Rangkai dan rawat">Rangkai<//>
-              <${NavigationMenuContent}>
-                <ul className="grid w-[260px] gap-1 p-1">
-                  ${NAV.slice(0, 3).map(([h, t, s]) => html`<li key=${h}><${NavigationMenuLink} href=${"#" + h} data-aksi=${`Menggulir ke bagian ${t}`}><span className="font-medium">${t}</span><span className="block text-xs text-muted-foreground">${s}</span><//></li>`)}
-                </ul>
-              <//>
-            <//>
-            <${NavigationMenuItem}><${NavigationMenuLink} href="#pesanan" className="h-8 px-2.5 text-sm" data-aksi="Menggulir ke bagian Pesanan">Pesanan<//><//>
-            <${NavigationMenuItem}><${NavigationMenuLink} href="#harga" className="h-8 px-2.5 text-sm" data-aksi="Menggulir ke bagian Harga">Harga<//><//>
-            <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" className="h-8 px-2.5 text-sm" data-aksi="Menggulir ke bagian Tanya jawab">Tanya<//><//>
-            <${NavigationMenuItem}><${Button} size="sm" className="ml-1 h-8" data-aksi="Membuka formulir pesan buket" onClick=${onPesan}>Pesan<//><//>
-          <//>
-        <//>
-        <div className="tepi flex items-center gap-1.5 px-3 py-1.5">
-          <span className="tulis text-lg text-muted-foreground">p.s.</span>
-          <${WireframeToggle} className="tulis-tombol h-7 px-2" />
-          <span className="tulis ml-auto text-lg text-muted-foreground" aria-hidden="true">tema</span>
-          <${ThemeToggle} storageKey="florist-theme" className="size-7" />
-        </div>
-      </div></div>
+      </div>
     </div>
   </header>`;
 }
@@ -567,7 +580,7 @@ function Koran({ data, setDetail, buka, terakhir, hapusTerakhir }) {
     </div>
     <div className="flex flex-col gap-4">
       ${terakhir && html`<${Alert}><${CircleCheckIcon} /><${AlertTitle}>Kabar terbaru: ${terakhir.kode}<//><${AlertDescription}>${terakhir.buket}, antar ${fmt(terakhir.tgl)} ke ${terakhir.kec}. Barisnya sudah tercetak di kolom tabel dengan status Dirangkai.<//><//>`}
-      <${DataTable} columns=${kolom} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.kode} itemName="pesanan" searchKeys=${["kode", "nama", "buket", "kec"]} searchPlaceholder="Cari kode, penerima, atau buket…"
+      <${DataTable} columns=${kolom} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.kode} itemName="pesanan" countText=${({ from, to, total, tab }) => (total ? `Kolom ${from} sampai ${to} dari ${total} pesanan ${tab === "arsip" ? "di arsip koran" : "di lembar hari ini"}` : "Lembar ini masih kosong")} searchKeys=${["kode", "nama", "buket", "kec"]} searchPlaceholder="Cari kode, penerima, atau buket…"
         extraFilter=${extra} onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${(r) => setDetail(r.id)}
         toolbar=${html`<${Combobox} options=${[{ value: "", label: "Semua kecamatan" }, ...KEC]} value=${kec} onValueChange=${(v) => setKec(v || "")} placeholder="Semua kecamatan" aria-label="Filter kecamatan antar" searchPlaceholder="Cari kecamatan…" className="w-full sm:w-[190px]" />
           <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang tanggal antar" aria-label="Rentang tanggal antar" className="w-full sm:w-[230px]" />
@@ -602,7 +615,7 @@ function Harga({ pesan }) {
   const [langganan, setLangganan] = useState(false);
   const total = (p) => { const t = p.harga + TAMBAH.reduce((s, [, h], i) => s + (plus[i] ? h : 0), 0); return langganan ? t * 0.9 : t; };
   const cur = POT.find((p) => p.k === pot);
-  return html`<div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+  return html`<div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
     <div className="grid min-w-0 gap-4">
       <p className="max-w-md text-muted-foreground">Pilih pot, lalu centang tambahan di kertas catatan. Harga di label gantung ikut berubah; potongan langganan dihitung otomatis.</p>
       <div className="slip grid gap-3 p-4">
@@ -613,6 +626,9 @@ function Harga({ pesan }) {
         <${Separator} />
         <div className="flex items-center gap-2.5"><${Switch} id="langganan" checked=${langganan} onCheckedChange=${setLangganan} /><${Label} htmlFor="langganan" className="flex-1">Langganan tiap minggu<//><${Badge} variant="secondary">Potongan 10%<//></div>
       </div>
+      <${Card} className="slip gap-2 py-4"><${CardHeader} className="px-4"><${CardTitle} className="serif-i text-xl">Isi ${cur.nama.toLowerCase()}<//><${CardDescription}>${cur.isi}, dirangkai tegak lalu dikemas kertas kraft.<//><//>
+        <${CardContent} className="grid gap-2 px-4"><div className="flex items-center justify-between text-sm"><span className="text-muted-foreground">Kepadatan rangkaian</span><span className="font-semibold tabular-nums">${{ kecil: 35, sedang: 65, besar: 95 }[cur.k]}%</span></div>
+          <${Progress} value=${{ kecil: 35, sedang: 65, besar: 95 }[cur.k]} aria-label="Kepadatan rangkaian pot terpilih" /><//><//>
     </div>
     <div className="mx-auto flex w-full max-w-[26rem] min-w-0 flex-col items-stretch gap-4">
       <${ToggleGroup} type="single" value=${pot} onValueChange=${(v) => v && setPot(v)} className="flex w-full flex-col items-center gap-0" spacing=${0} aria-label="Pilih ukuran pot">
@@ -664,7 +680,7 @@ function App() {
   return html`<div className="relative">
     <${Kop} onPesan=${() => bukaForm()} />
     <main>
-      <section id="rangkai" className="mx-auto grid max-w-6xl scroll-mt-4 items-start gap-6 px-4 pt-3 pb-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-x-12 lg:pt-12">
+      <section id="rangkai" className="mx-auto grid max-w-6xl scroll-mt-4 items-start gap-6 px-4 pt-3 pb-16 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,1fr)] lg:gap-x-12 lg:pt-8">
         <div className="min-w-0">
           <div className="mekar max-w-md" style=${{ "--i": 0 }}>
             <h1 className="serif-i text-3xl sm:text-4xl">Buket yang tumbuh dari pilihanmu.</h1>
@@ -677,7 +693,7 @@ function App() {
             <p className="tulis -mt-1 text-center text-xl text-primary" aria-live="polite">${tangkai ? `${tangkai} tangkai · pita ${PITA[pita].nama.toLowerCase()}` : "Belum ada tangkai. Centang jenis bunga."}</p>
           </div>
         </div>
-        <div className="min-w-0 lg:pt-40">
+        <div className="min-w-0">
           <${Card}>
             <${CardHeader}><${CardTitle} className="serif-i text-2xl">Meja rangkai<//><${CardDescription}>Perubahan langsung terlihat di buket.<//><//>
             <${CardContent} className="grid gap-5">
