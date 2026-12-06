@@ -217,7 +217,7 @@ const hashFn = () => {
         const out = []; const seenC = new Set();
         document.querySelectorAll("[data-wf-root]").forEach((el) => {
           const r = el.getBoundingClientRect();
-          if (r.width < 24 || r.height < 12 || r.top < 70 || r.bottom > innerHeight - 4 || r.left < 0 || r.right > innerWidth) return;
+          if (r.width < 24 || r.height < 12 || r.top < 70 || r.bottom > innerHeight - 4 || r.left < 0 || r.right > innerWidth - 420) return; // panel kanan ±384 px menutup zona ini sesudah klik pertama
           const x = r.left + r.width / 2, y = r.top + r.height / 2;
           const hit = document.elementFromPoint(x, y);
           if (!hit || hit.closest("[data-wf-toggle],[data-wf-panel]") || !el.contains(hit)) return;

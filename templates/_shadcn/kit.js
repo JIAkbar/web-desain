@@ -1145,10 +1145,17 @@ function DropdownMenu({
 }) {
   return h(DropdownMenuPrimitive.Root, { "data-slot": "dropdown-menu", ...props });
 }
+// Overlay (Popover, Select, DropdownMenu, HoverCard, Tooltip) dirender ke <dialog> modal teratas yang
+// sedang terbuka; kalau ke <body>, ia berada di bawah top layer showModal() dan tidak bisa diklik.
+function overlayHost() {
+  if (typeof document === "undefined") return undefined;
+  const open = document.querySelectorAll("dialog[open]");
+  return open.length ? open[open.length - 1] : undefined;
+}
 function DropdownMenuPortal({
   ...props
 }) {
-  return h(DropdownMenuPrimitive.Portal, { "data-slot": "dropdown-menu-portal", ...props });
+  return h(DropdownMenuPrimitive.Portal, { "data-slot": "dropdown-menu-portal", container: overlayHost(), ...props });
 }
 function DropdownMenuTrigger({
   ...props
@@ -1166,7 +1173,7 @@ function DropdownMenuContent({
   sideOffset = 4,
   ...props
 }) {
-  return h(DropdownMenuPrimitive.Portal, null, h(
+  return h(DropdownMenuPrimitive.Portal, { container: overlayHost() }, h(
     DropdownMenuPrimitive.Content,
     {
       "data-slot": "dropdown-menu-content",
@@ -1364,7 +1371,7 @@ function HoverCardContent({
   sideOffset = 4,
   ...props
 }) {
-  return h(HoverCardPrimitive.Portal, { "data-slot": "hover-card-portal" }, h(
+  return h(HoverCardPrimitive.Portal, { "data-slot": "hover-card-portal", container: overlayHost() }, h(
     HoverCardPrimitive.Content,
     {
       "data-slot": "hover-card-content",
@@ -1686,7 +1693,7 @@ function PopoverContent({
   sideOffset = 4,
   ...props
 }) {
-  return h(PopoverPrimitive.Portal, null, h(
+  return h(PopoverPrimitive.Portal, { container: overlayHost() }, h(
     PopoverPrimitive.Content,
     {
       "data-slot": "popover-content",
@@ -1903,7 +1910,7 @@ function SelectContent({
   align = "center",
   ...props
 }) {
-  return h(SelectPrimitive.Portal, null, h(
+  return h(SelectPrimitive.Portal, { container: overlayHost() }, h(
     SelectPrimitive.Content,
     {
       "data-slot": "select-content",
@@ -2466,7 +2473,7 @@ function TooltipContent({
   children,
   ...props
 }) {
-  return h(TooltipPrimitive.Portal, null, h(
+  return h(TooltipPrimitive.Portal, { container: overlayHost() }, h(
     TooltipPrimitive.Content,
     {
       "data-slot": "tooltip-content",

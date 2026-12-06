@@ -1,0 +1,29 @@
+# Brief agen pembangun landing shadcn/ui (#41, #42)
+
+Repo: `C:\1-Johan\10. Pengembangan\Portoweb\.claude\worktrees\baca-hemat-ffa433` (git worktree). JANGAN commit/push. Hanya buat/sunting berkas landing milikmu + `tools/.shot/<slug>.png` + `thumbnails/<slug>.webp`. JANGAN sunting `gallery.html`, `templates/_shadcn/*`, atau landing lain. Bila kit punya cacat, laporkan (berkas:baris + usul), jangan ubah kit. Laporan berbahasa Indonesia, ≤25 baris.
+
+## Baca dulu
+1. `docs/spek-landing-shadcn.md` seluruhnya (terutama "Isi wajib tiap landing", "Kriteria terima", "Batas kuota dan pola kerja").
+2. `templates/_shadcn/demo.html` — salin pola `<head>` (importmap, skrip Tailwind, `kit.css`, `<style id="merek">`) dan cara `mountPage`. Lalu lihat ekspor `templates/_shadcn/kit.js` (cari `export`) dan `wireframe.js`.
+3. `docs/brief-landing-motion.md` §4–§5 (aturan kerja dan aturan keras yang tetap berlaku).
+
+## Aturan landing
+- SEMUA komponen dari kit shadcn (`kit.js`). Buatan tangan hanya panggung animasi dan bentuk hiasan; sebut di laporan.
+- Palet merek lewat token di `<style id="merek">`: blok `:root` DAN `.dark` menyetel token yang sama (§WEB-260). Jangan menimpa kelas komponen.
+- Isi dan susunan harus BERBEDA dari landing lain (anatomi, gaya, teknik gerak yang ditugaskan). Jangan menyalin susunan `demo.html` mentah; demo hanya kamus komponen.
+- Tiap Button/tautan punya efek nyata dan `data-aksi` berkalimat Indonesia ("Membuka dialog Pesan Rantang"). Elemen yang tidak bisa diklik tidak diberi `data-aksi`.
+- Teknik gerak yang ditugaskan adalah ide visual utama, punya minimal satu kendali shadcn yang mengubah gambarnya, mati saat reduced-motion (gambar diam tetap berubah oleh kendali). Pustaka gerak dimuat esm.sh/jsDelivr dengan versi dikunci; baca LICENSE-nya; bukan OSI = BERHENTI dan lapor. Tanpa three.js/WebGL 3D/GSAP/p5.
+- Nama, harga, angka fiktif; meta description + kaki menyebut "contoh"/"fiktif". Tanpa foto orang; avatar = inisial. Tanpa kata Claude/Anthropic/AI-asisten di isi halaman.
+- `<title>`, meta description, favicon (`/favicon.svg`) seperti landing lain di repo.
+
+## Verifikasi (tempel keluarannya)
+1. Port milikmu (lihat tugas). `netstat -ano | findstr :<port>` dulu; `python -m http.server <port> --bind 127.0.0.1` dari akar repo (latar belakang); matikan di akhir, sebut PID.
+2. `node tools/audit_shadcn.js http://127.0.0.1:<port>/templates/<slug>/<berkas>.html` → `gagal = 0` (NODE_PATH=`C:\Users\Johan\.claude\skills\gstack\node_modules`). Jenis komponen ≥ 28.
+3. `python "C:\1-Johan\10. Pengembangan\AI Skill\00 - Dokumentasi\cek_pola_ai.py" templates/<slug>/<berkas>.html` → `gagal = 0`.
+4. Uji kendali → gambar gerak berubah (selisih piksel >5%, reduced-motion) di 390 dan 1440.
+5. Thumbnail: tangkap 1440x900 ke `tools/.shot/<slug>.png` sesudah `html[data-ready="1"]` + 2,5 dtk, `python tools/buat_thumbnail.py <slug>`, lalu LIHAT webp-nya.
+6. Lihat sendiri tangkapan laptop 1536 dan telepon 412 (normal + wireframe menyala + panel terbuka); jelaskan 2 baris.
+
+## Laporan
+Berkas + jumlah baris; teknik + versi + lisensi; anatomi; jumlah jenis komponen; keluaran langkah 2–4; yang dibuat tangan; masalah tersisa jujur; cacat kit (bila ada); entri galeri siap tempel:
+`{n:<n>, slug:"<slug>", title:"<judul> · shadcn/ui", cats:["shadcn","motion","<kategori domain>"], path:"templates/<slug>/<berkas>.html", tags:[...]}`
