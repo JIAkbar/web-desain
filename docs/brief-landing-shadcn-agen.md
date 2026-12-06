@@ -78,7 +78,7 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 06 | jendela penjelajah berkas: Wireframe/tema kiri, alamat berjalur tengah | laci kartu katalog kayu + kartu indeks | pohon folder paket (Radio + Checkbox) | Shuffle.js |
 | 193 | kapsul kaca setengah lebar kiri atas, melebar saat gulir; Wireframe/tema ikon di dalam kapsul | layar ponsel teknisi (device frame) | batang termometer per layanan | Lenis + offset-path + animation-timeline |
 | 37 | tab editor kode; Wireframe/tema di bilah status bawah | lembar sel + bilah rumus fx | hasil kueri SQL tarif (Radio per baris) | Cytoscape.js |
-| 199 | lakban cokelat + nav spidol; Wireframe/tema di stiker FRAGILE | manifes kraft di balik pintu gulung bak truk | siluet truk dipilih, harga di pelat nomor | tween.js |
+| 199 | stiker FRAGILE (Wireframe/tema) di ujung kiri, lalu lakban + nav spidol | manifes kraft di balik pintu gulung bak truk | siluet truk dipilih, harga di pelat nomor | tween.js |
 | 196 | layar LCD kamera (nav angka) + dua tombol bulat fisik | koper kamera berbusa potong | roda mode P/A/S/M + LCD harga | Splitting.js + CSS custom prop |
 | 195 | hang tag bertali kanan atas; Wireframe/tema di ekor tag | kertas pola cokelat + kapur | kartu kancing (Checkbox) | Zdog |
 | 198 | ember seng + nav berupa tangkai bunga di rak (Wireframe/tema tangkai ujung kanan) | koran pembungkus bunga | tiga pot terakota bertumpuk + label gantung | Snap.svg |

@@ -370,9 +370,9 @@ function Kop({ onPesan }) {
   const [menu, setMenu] = useState(false);
   const lompat = (h) => (e) => { e.preventDefault(); setMenu(false); setTimeout(() => goto(h), 350); };
   const rot = ["-1.5deg", "1deg", "-1deg", "1.5deg"];
-  return html`<header id="atas" className="relative z-30 pt-3 pb-12 sm:pb-6">
+  return html`<header id="atas" className="relative z-30 pt-3 pb-14">
     <div className="lakban">
-      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 pr-28 sm:pr-4">
+      <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2 pl-28">
         <${Logo} />
         <a href="#atas" className="spidol text-2xl leading-none" data-aksi="Menggulir ke bagian atas halaman">Angkut Rapi</a>
         <${NavigationMenu} className="ml-4 max-md:hidden">
@@ -405,18 +405,19 @@ function Kop({ onPesan }) {
         </div>
       </div>
     </div>
-    <div className="absolute top-5 right-3 z-10 sm:right-6 lg:right-[max(1rem,calc((100vw-72rem)/2+1rem))]"><${Stiker} /></div>
+    <div className="absolute top-4 left-3 z-10 lg:left-[max(0.75rem,calc((100vw-72rem)/2+1rem))]"><${Stiker} /></div>
   </header>`;
 }
 
 // ---------- formulir pesan (dalam Dialog) ----------
-function FormPesan({ ruangAwal, trukAwal, onKirim, onBatal }) {
+function FormPesan({ ruangAwal, trukAwal, onKirim, onBatal, onDirty }) {
   const [err, setErr] = useState({});
   const [tgl, setTgl] = useState();
   const [asal, setAsal] = useState("");
   const [truk, setTruk] = useState(trukAwal);
   const [setuju, setSetuju] = useState(false);
   const [asuransi, setAsuransi] = useState(false);
+  useEffect(() => { if (asal || tgl || setuju || asuransi || truk !== trukAwal) onDirty(); }, [asal, tgl, setuju, asuransi, truk]);
   const submit = (e) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -433,7 +434,7 @@ function FormPesan({ ruangAwal, trukAwal, onKirim, onBatal }) {
     onKirim({ nama: `Contoh ${nama}`, asal, tujuan: "Klojen", truk, ruang, tgl, layanan: String(f.get("layanan")), asuransi });
   };
   const Gal = ({ t }) => (t ? html`<p role="alert" className="text-sm text-destructive">${t}</p>` : null);
-  return html`<form onSubmit=${submit} noValidate className="grid gap-3">
+  return html`<form onSubmit=${submit} onInput=${onDirty} noValidate className="grid gap-3">
     <${DialogHeader}><${DialogTitle}>Pesan pindahan<//><${DialogDescription}>Semua isian fiktif; tidak ada data yang dikirim.<//><//>
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="grid gap-1.5"><${Label} htmlFor="p-nama">Nama pemesan<//><${Input} id="p-nama" name="nama" placeholder="Mis. Keluarga Budi" aria-invalid=${!!err.nama} /><${Gal} t=${err.nama} /></div>
@@ -533,8 +534,17 @@ function Manifes({ data, setDetail, buka, terakhir, hapusTerakhir, diam }) {
   return html`<div className="mt-2">
     <div className="drum flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
       <p className="slab text-sm tracking-wide uppercase sm:text-base">Bak belakang · pintu gulung</p>
+      <div className="flex flex-wrap gap-2">
+      <${AlertDialog}>
+        <${AlertDialogTrigger} asChild><${Button} size="sm" variant="secondary" data-aksi="Membuka konfirmasi mengosongkan arsip manifes">Kosongkan arsip<//><//>
+        <${AlertDialogContent}>
+          <${AlertDialogHeader}><${AlertDialogTitle}>Kosongkan arsip manifes?<//><${AlertDialogDescription}>Semua muatan di tab Arsip dihapus permanen dari manifes contoh. Tidak bisa dibatalkan.<//><//>
+          <${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Menutup konfirmasi tanpa menghapus arsip">Tidak jadi<//><${AlertDialogAction} variant="destructive" data-aksi="Menghapus semua muatan di arsip" onClick=${() => { const ids = data.rows.filter((r) => r.archived).map((r) => r.id); data.remove(ids); toast.success(`${ids.length} muatan arsip dihapus permanen`); }}>Kosongkan arsip<//><//>
+        <//>
+      <//>
       <${Button} size="sm" variant="secondary" aria-pressed=${tutup} data-aksi=${tutup ? "Menggulung pintu bak naik untuk menampilkan daftar pindahan" : "Menurunkan pintu gulung bak untuk menutup daftar pindahan"} onClick=${ganti}>
         ${tutup ? html`<${ChevronsUpIcon} />Gulung pintu naik` : html`<${ChevronsDownIcon} />Turunkan pintu`}<//>
+      </div>
     </div>
     <div className="rangka">
       <div ref=${sekat} className="manifes relative overflow-hidden">
@@ -544,7 +554,7 @@ function Manifes({ data, setDetail, buka, terakhir, hapusTerakhir, diam }) {
             <p className="hitung text-sm tabular-nums">${aktif.length - tiba} muatan masih di jalan, ${tiba} sudah tiba di rumah baru.</p>
           </div>
           ${terakhir && html`<${Alert}><${CircleCheckIcon} /><${AlertTitle}>Muatan terakhir: ${terakhir.kode}<//><${AlertDescription}>${terakhir.ruang} ruangan, ${TRUK[terakhir.truk].nama.toLowerCase()}, jadwal ${fmt(terakhir.tgl)}. Barisnya sudah masuk manifes di pos Survei.<//><//>`}
-          <${DataTable} columns=${kolom} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.kode} itemName="muatan" searchKeys=${["kode", "nama", "asal", "tujuan"]} searchPlaceholder="Cari kode, pemesan, atau kecamatan…"
+          <${DataTable} columns=${kolom} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.kode} itemName="muatan" countText=${({ from, to, total, tab }) => (total ? `Muatan ${from} sampai ${to} dari ${total} di ${tab === "arsip" ? "gudang arsip" : "manifes"}` : "Bak masih kosong")} searchKeys=${["kode", "nama", "asal", "tujuan"]} searchPlaceholder="Cari kode, pemesan, atau kecamatan…"
             extraFilter=${extra} onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${(r) => setDetail(r.id)}
             toolbar=${html`<${Select} value=${truk} onValueChange=${setTruk}>
                 <${SelectTrigger} className="w-full sm:w-[160px]" aria-label="Filter jenis truk" data-aksi="Membuka pilihan filter jenis truk"><${SelectValue} /><//>
@@ -553,15 +563,8 @@ function Manifes({ data, setDetail, buka, terakhir, hapusTerakhir, diam }) {
               <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang jadwal" aria-label="Rentang jadwal pindah" className="w-full sm:w-[220px]" />
               <${Button} size="sm" data-aksi="Membuka formulir pesan pindahan" onClick=${buka}><${PlusIcon} />Muatan baru<//>`} />
           <div className="flex flex-wrap gap-2">
-            <${AlertDialog}>
-              <${AlertDialogTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka konfirmasi pembatalan pesanan terakhir">Batalkan pesanan terakhir<//><//>
-              <${AlertDialogContent}>
-                <${AlertDialogHeader}><${AlertDialogTitle}>Batalkan pesanan terakhir?<//><${AlertDialogDescription}>Baris pesanan terakhir dari formulir akan dihapus dari manifes contoh. Tidak bisa dibatalkan.<//><//>
-                <${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Menutup konfirmasi tanpa membatalkan">Tidak jadi<//><${AlertDialogAction} variant="destructive" data-aksi="Menghapus pesanan terakhir dari manifes" onClick=${hapusTerakhir}>Batalkan pesanan<//><//>
-              <//>
-            <//>
             <${Collapsible}>
-              <${CollapsibleTrigger} asChild><${Button} variant="ghost" size="sm" data-aksi="Membuka atau menutup keterangan membaca manifes">Cara membaca manifes<//><//>
+              <${CollapsibleTrigger} asChild><${Button} variant="ghost" size="sm" data-aksi="Membuka atau menutup arti kolom Pos">Arti kolom Pos<//><//>
               <${CollapsibleContent} className="pt-2 text-sm text-muted-foreground">Tiap baris satu muatan. Kolom Pos menunjukkan posisi di lima pos: Survei, Dikemas, Diangkut, Dibongkar, Selesai. Klik kode untuk membuka rincian dan memajukan pos.<//>
             <//>
           </div>
@@ -638,10 +641,12 @@ function App() {
   const [formKey, setFormKey] = useState(0);
   const [ruangAwal, setRuangAwal] = useState(3);
   const [terakhir, setTerakhir] = useState(null);
+  const kotor = useRef(false);
+  const [buang, setBuang] = useState(false);
   const cur = data.rows.find((r) => r.id === detailId);
   const rek = cocokUntuk(ruang);
 
-  const bukaForm = (r) => { setRuangAwal(typeof r === "number" ? r : ruang); setFormKey((k) => k + 1); setFormOpen(true); };
+  const bukaForm = (r) => { kotor.current = false; setRuangAwal(typeof r === "number" ? r : ruang); setFormKey((k) => k + 1); setFormOpen(true); };
   const kirim = (b) => {
     const row = { id: Date.now(), kode: `PR-${2113 + data.rows.length - 13}`, nama: b.nama, asal: b.asal, tujuan: b.tujuan, truk: b.truk, ruang: b.ruang, tgl: b.tgl, tanggal: fmt(b.tgl), status: "survei", archived: false };
     data.add(row); setTerakhir(row); setFormOpen(false);
@@ -691,7 +696,7 @@ function App() {
 
       <section id="harga" className="mx-auto max-w-6xl scroll-mt-4 px-4 pb-16">
         <${Judul} judul="Pilih truk, harga ada di pelat nomor" kecil="Ketuk satu truk. Pelat nomornya berubah menjadi harga tetap untuk jarak dan tambahan yang Anda pilih." />
-        <${Harga} truk=${truk} setTruk=${setTruk} pesan=${() => { setRuangAwal(ruang); setFormKey((k) => k + 1); setFormOpen(true); }} />
+        <${Harga} truk=${truk} setTruk=${setTruk} pesan=${() => { kotor.current = false; setRuangAwal(ruang); setFormKey((k) => k + 1); setFormOpen(true); }} />
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-16">
@@ -741,8 +746,14 @@ function App() {
       <p>Angkut Rapi adalah usaha jasa pindahan fiktif untuk contoh halaman. Semua nama, kode muatan, harga, dan angka bukan data nyata.</p>
     </footer>
 
-    <${Dialog} open=${formOpen} onOpenChange=${setFormOpen}>
-      <${DialogContent} className="sm:max-w-xl"><${FormPesan} key=${formKey} ruangAwal=${ruangAwal} trukAwal=${truk} onKirim=${kirim} onBatal=${() => setFormOpen(false)} /><//>
+    <${Dialog} open=${formOpen} onOpenChange=${(v) => { if (!v && kotor.current) setBuang(true); else setFormOpen(v); }}>
+      <${DialogContent} className="sm:max-w-xl"><${FormPesan} key=${formKey} ruangAwal=${ruangAwal} trukAwal=${truk} onKirim=${kirim} onBatal=${() => setFormOpen(false)} onDirty=${() => { kotor.current = true; }} /><//>
+    <//>
+    <${AlertDialog} open=${buang} onOpenChange=${setBuang}>
+      <${AlertDialogContent}>
+        <${AlertDialogHeader}><${AlertDialogTitle}>Buang isian formulir?<//><${AlertDialogDescription}>Isian yang sudah Anda ketik akan hilang jika formulir ditutup.<//><//>
+        <${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Kembali ke formulir dan melanjutkan mengisi">Lanjut mengisi<//><${AlertDialogAction} variant="destructive" data-aksi="Membuang isian dan menutup formulir" onClick=${() => { kotor.current = false; setFormOpen(false); }}>Buang isian<//><//>
+      <//>
     <//>
     <${Sheet} open=${!!cur} onOpenChange=${(v) => { if (!v) setDetailId(null); }}>
       <${SheetContent}>
