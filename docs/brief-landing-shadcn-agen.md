@@ -66,5 +66,7 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 180* | (diperbarui) | terminal teller + struk | tangga simpanan | motion |
 | 183* | bilah bawah semua ukuran | rak label gantung | paket tunggal | AutoAnimate |
 | 187* | tombol Menu layar penuh | map bertab per alat | kupon sobek | Paper.js |
+| 185* | transparan di atas denah | papan tulis kapur | label tarif per rak (HoverCard) | Konva |
+| 39 | pencarian dulu (Ctrl K), logo tengah | papan tulis kapur (KEMBAR dgn 185) | Tabs komoditas × harga per grade | Matter.js |
 Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
 7. (pemeriksa giliran 2) Harga "tabel banding 3 kolom + tombol Pilih per kolom" sudah dipakai 180, 186, 187, 32 — jangan diulang. Kop "logo+nav kiri, Wireframe+tema+tombol kanan" di laptop tetap dilarang walau ada strip di atasnya.
