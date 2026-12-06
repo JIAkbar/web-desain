@@ -276,9 +276,11 @@ function Bagian({ id, label, judul, i = 0, children }) {
 
 function Kop({ jumlah, onKeranjang }) {
   const [menu, setMenu] = useState(false);
-  return html`<header className="sticky top-0 z-40 border-b-2 border-foreground bg-background/95 backdrop-blur">
-    <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-      <a href="#rak" className="wr-display text-2xl" data-aksi="Menggulir ke bagian atas halaman">WARSA</a>
+  const [turun, setTurun] = useState(false);
+  useEffect(() => { const f = () => setTurun(scrollY > 40); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
+  return html`<header className=${"fixed inset-x-0 top-0 z-40 transition-colors " + (turun ? "border-b-2 border-foreground bg-background/95 backdrop-blur" : "border-b-2 border-transparent bg-transparent")}>
+    <div className=${"mx-auto flex max-w-6xl items-center gap-3 px-4 transition-all " + (turun ? "h-14" : "h-20")}>
+      <a href="#rak" className=${"wr-display transition-all " + (turun ? "text-2xl" : "text-2xl sm:text-4xl")} data-aksi="Menggulir ke bagian atas halaman">WARSA</a>
       <${NavigationMenu} className="ml-3 max-md:hidden">
         <${NavigationMenuList}>
           <${NavigationMenuItem}>
@@ -347,16 +349,18 @@ function KartuProduk({ p, onTambah }) {
   <//>`;
 }
 
-function Club({ nama, harga, tahunan, laris, daftar }) {
+function Tiket({ nama, kode, harga, tahunan, daftar }) {
   const hrg = tahunan ? Math.round((harga * 0.8) / 1000) * 1000 : harga;
-  return html`<${Card} className=${laris ? "border-2 border-primary" : ""}>
-    <${CardHeader}><${CardTitle} className="flex items-center gap-2">${nama}${laris && html`<${Badge}>Paling laris<//>`}<//>
-      <${CardDescription}>${harga ? "Per bulan" : "Selamanya"}, harga fiktif<//><//>
-    <${CardContent} className="flex flex-col gap-3"><p className="wr-display text-4xl tabular-nums">${hrg ? rp(hrg) : "Gratis"}</p>
-      <ul className="grid gap-1 text-sm text-muted-foreground">${(harga >= 99000 ? ["Ongkir gratis tanpa batas", "Akses awal koleksi", "Tukar ukuran gratis"] : harga ? ["Ongkir gratis di atas Rp 300.000", "Akses awal koleksi"] : ["Daftar simpan dan riwayat pesanan"]).map((t) => html`<li key=${t} className="flex gap-2"><${CheckIcon} className="mt-0.5 size-4 shrink-0 text-primary" />${t}</li>`)}</ul>
-    <//>
-    <${CardFooter}><${Button} variant=${laris ? "default" : "outline"} className="w-full" data-aksi=${`Membuka formulir gabung ${nama}`} onClick=${() => daftar(nama)}>Gabung ${nama}<//><//>
-  <//>`;
+  const manfaat = harga >= 99000 ? ["Ongkir gratis tanpa batas", "Akses awal koleksi", "Tukar ukuran gratis"] : harga ? ["Ongkir gratis di atas Rp 300.000", "Akses awal koleksi"] : ["Daftar simpan dan riwayat pesanan"];
+  return html`<div className="relative grid overflow-hidden border-2 border-dashed border-foreground bg-card md:grid-cols-[1fr_auto]">
+    <span className="absolute top-1/2 -left-3 hidden size-6 -translate-y-1/2 rounded-full border-2 border-foreground bg-background md:block" aria-hidden="true"></span>
+    <span className="absolute top-1/2 -right-3 hidden size-6 -translate-y-1/2 rounded-full border-2 border-foreground bg-background md:block" aria-hidden="true"></span>
+    <div className="flex flex-col gap-2 p-5 md:pl-8"><span className="wr-label">Tiket Warsa Club</span><h3 className="wr-display text-3xl">${nama}</h3>
+      <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-muted-foreground">${manfaat.map((t) => html`<li key=${t} className="flex gap-1.5"><${CheckIcon} className="mt-0.5 size-4 shrink-0 text-primary" />${t}</li>`)}</ul></div>
+    <div className="flex flex-col items-start justify-center gap-2 border-t-2 border-dashed border-foreground p-5 md:items-end md:border-t-0 md:border-l-2 md:pr-8">
+      <span className="wr-display text-3xl tabular-nums">${hrg ? rp(hrg) : "Gratis"}</span><span className="text-xs text-muted-foreground tabular-nums">${harga ? (tahunan ? "per bulan, dibayar tahunan" : "per bulan") : "selamanya"} · kode ${kode}</span>
+      <${Button} data-aksi=${`Membuka formulir gabung ${nama}`} onClick=${() => daftar(nama)}>Tukar tiket<//></div>
+  </div>`;
 }
 
 function App() {
@@ -394,7 +398,7 @@ function App() {
   const extra = (r) => (!kotaF || r.kota === kotaF) && (!rentang?.from || (r.tgl >= rentang.from && r.tgl <= (rentang.to || rentang.from)));
   return html`<div id="atas">
     <${Kop} jumlah=${jumlah} onKeranjang=${() => setCartOpen(true)} />
-    <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-8">
+    <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 pt-24 pb-8">
 
       <section id="rak" data-bagian="rak" className="flex scroll-mt-20 flex-col gap-6">
         <div className="wr-masuk flex flex-col gap-5 md:flex-row md:items-end md:justify-between" style=${{ "--i": 0 }}>
@@ -437,31 +441,37 @@ function App() {
       <//>
 
       <${Bagian} id="pesanan" label="Pesanan" judul="Pesanan masuk, hari ini." i=${1}>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <${StatCard} label="Pesanan aktif" value=${String(orders.filter((o) => !o.archived).length)} delta="Di luar arsip" />
-          <${StatCard} label="Dikemas" value=${String(orders.filter((o) => !o.archived && o.status === "dikemas").length)} Icon=${Loader2Icon} tone="info" />
-          <${StatCard} label="Selesai" value=${String(orders.filter((o) => !o.archived && o.status === "selesai").length)} Icon=${CircleCheckIcon} tone="success" />
-        </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="overflow-hidden border-2 border-foreground bg-card" role="group" aria-label="Layar kasir Warsa contoh">
+          <div className="flex flex-wrap items-end justify-between gap-3 bg-foreground px-4 py-3 text-background">
+            <div className="flex flex-col"><span className="text-xs font-semibold tracking-widest uppercase opacity-80">Kasir Warsa, shift pagi</span>
+              <span className="wr-display text-4xl tabular-nums sm:text-5xl" aria-live="polite">${rp(orders.filter((o) => !o.archived && o.status !== "batal").reduce((a, o) => a + o.total, 0))}</span></div>
+            <p className="max-w-xs text-sm tabular-nums opacity-90">${orders.filter((o) => !o.archived).length} pesanan di laci, ${orders.filter((o) => !o.archived && o.status === "dikemas").length} dikemas, ${orders.filter((o) => !o.archived && o.status === "selesai").length} selesai.</p>
+          </div>
+          <div className="flex flex-col gap-3 p-3 sm:p-4">
+            <div className="flex flex-wrap gap-2">
           <${AlertDialog}>
             <${AlertDialogTrigger} asChild><${Button} variant="outline" data-aksi="Membuka konfirmasi atur ulang pesanan contoh">Atur ulang pesanan contoh<//><//>
             <${AlertDialogContent}><${AlertDialogHeader}><${AlertDialogTitle}>Atur ulang pesanan contoh?<//><${AlertDialogDescription}>Tabel kembali ke 10 pesanan awal.<//><//>
               <${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Membatalkan atur ulang pesanan">Batal<//><${AlertDialogAction} data-aksi="Mengembalikan tabel pesanan ke data awal" onClick=${() => { setOrders(SEED); toast.success("Pesanan contoh dikembalikan"); }}>Atur ulang<//><//><//>
           <//>
         </div>
-        <${DataTable} columns=${cols} rows=${orders} statusMap=${STATUS} rowLabel=${(r) => r.no} itemName="pesanan" searchKeys=${["no", "pelanggan", "kota"]} searchPlaceholder="Cari nomor, nama, atau kota…" extraFilter=${extra}
+
+            <${DataTable} columns=${cols} rows=${orders} statusMap=${STATUS} rowLabel=${(r) => r.no} itemName="pesanan" searchKeys=${["no", "pelanggan", "kota"]} searchPlaceholder="Cari nomor, nama, atau kota…" extraFilter=${extra}
           toolbar=${html`<${Combobox} options=${KOTA} value=${kotaF} onValueChange=${setKotaF} placeholder="Semua kota" aria-label="Filter kota" searchPlaceholder="Cari kota…" />
             <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang tanggal" aria-label="Rentang tanggal" />`}
           onArchive=${(ids) => setOrders((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: true } : r)))} onRestore=${(ids) => setOrders((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: false } : r)))}
           onDelete=${(ids) => setOrders((p) => p.filter((r) => !ids.includes(r.id)))} onOpenRow=${setDetail} />
+          </div>
+        </div>
+
       <//>
 
-      <${Bagian} id="club" label="Warsa Club" judul="Ongkir gratis, akses awal." i=${1}>
+      <${Bagian} id="club" label="Warsa Club" judul="Pilih satu tiket." i=${1}>
         <div className="flex flex-wrap items-center gap-3"><${Switch} id="sw-th" checked=${tahunan} onCheckedChange=${setTahunan} /><${Label} htmlFor="sw-th">Tagihan tahunan<//><${Badge} variant="secondary">${tahunan ? "Hemat 20%" : "Bulanan"}<//></div>
-        <div className="grid gap-4 md:grid-cols-3">
-          <${Club} nama="Tamu" harga=${0} tahunan=${tahunan} daftar=${setClub} />
-          <${Club} nama="Anggota" harga=${49000} tahunan=${tahunan} laris daftar=${setClub} />
-          <${Club} nama="Pelanggan Setia" harga=${99000} tahunan=${tahunan} daftar=${setClub} />
+        <div className="flex flex-col gap-4">
+          <${Tiket} nama="Tamu" kode="WRS-TAMU" harga=${0} tahunan=${tahunan} daftar=${setClub} />
+          <${Tiket} nama="Anggota" kode="WRS-ANGGOTA" harga=${49000} tahunan=${tahunan} daftar=${setClub} />
+          <${Tiket} nama="Pelanggan Setia" kode="WRS-SETIA" harga=${99000} tahunan=${tahunan} daftar=${setClub} />
         </div>
       <//>
 

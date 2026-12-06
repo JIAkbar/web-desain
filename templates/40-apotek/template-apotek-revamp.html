@@ -73,6 +73,7 @@ html{scroll-behavior:smooth}
 code,kbd,pre,button,input,textarea,select{font-family:inherit}
 .sp-judul{font-family:"Plus Jakarta Sans",Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.03em;line-height:1.05}
 .sp-label{font-size:.75rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--primary)}
+.sp-struk{-webkit-mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/18px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/18px 51% repeat-x;mask:conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/18px 51% repeat-x,conic-gradient(from 135deg at top,#0000,#000 1deg 89deg,#0000 90deg) top/18px 51% repeat-x}
 .sp-ubah{transition:fill .5s,opacity .5s,scale .35s}
 /* Transisi masuk khas halaman ini: bagian "muncul" seperti tablet keluar dari blister (membesar dari kecil, sedikit naik). fill-mode backwards. */
 @keyframes sp-blister{from{opacity:0;scale:.86;translate:0 22px}to{opacity:1;scale:1;translate:0 0}}
@@ -304,6 +305,10 @@ function App() {
   const harga = (b) => (tahunan ? Math.round((b * 0.8) / 1000) * 1000 : b);
   return html`<div id="atas">
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
+      <div className="bg-primary text-primary-foreground"><div className="mx-auto flex h-10 max-w-6xl items-center gap-3 px-4 text-xs">
+        <span className="truncate">Buka setiap hari 08.00 sampai 21.00. Halaman contoh, bukan nasihat medis.</span>
+        <div className="ml-auto flex items-center gap-1 [&_button]:text-primary-foreground [&_button]:hover:bg-primary-foreground/15 [&_button]:hover:text-primary-foreground"><${WireframeToggle} /><${ThemeToggle} storageKey="sehatprima-morf-theme" /></div>
+      </div></div>
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
         <a href="#cari" className="sp-judul text-xl" data-aksi="Menggulir ke bagian atas halaman">Sehat Prima</a>
         <${NavigationMenu} className="ml-2 max-md:hidden"><${NavigationMenuList}>
@@ -316,7 +321,6 @@ function App() {
           <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" data-aksi="Menggulir ke bagian Tanya jawab">Tanya jawab<//><//>
         <//><//>
         <div className="ml-auto flex items-center gap-2">
-          <${WireframeToggle} /><${ThemeToggle} storageKey="sehatprima-morf-theme" />
           <${Button} size="sm" className="max-sm:hidden" data-aksi="Membuka dialog Pesan obat dari kop halaman" onClick=${() => setPesanBuka(true)}>Pesan obat<//>
           <${Sheet} open=${menu} onOpenChange=${setMenu}>
             <${SheetTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka peta halaman">Peta<//><//>
@@ -374,12 +378,12 @@ function App() {
       <${Bagian} id="resep" label="Resep bertahap" judul="Empat langkah, tanpa antre." i=${1}><${Resep} /><//>
 
       <${Bagian} id="pesanan" label="Pesanan" judul="Pesanan masuk hari ini." i=${1}>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <${StatCard} label="Pesanan aktif" value=${String(orders.filter((r) => !r.archived).length)} delta="Di luar arsip" />
-          <${StatCard} label="Siap diambil" value=${String(orders.filter((r) => !r.archived && r.status === "siap").length)} Icon=${CheckIcon} tone="info" />
-          <${StatCard} label="Selesai" value=${String(orders.filter((r) => !r.archived && r.status === "selesai").length)} Icon=${CircleCheckIcon} tone="success" />
-        </div>
-        <div className="flex flex-wrap gap-2"><${AlertDialog}>
+        <div className="sp-struk mx-auto flex w-full flex-col gap-4 bg-card px-4 py-10 sm:px-8" role="group" aria-label="Struk daftar pesanan contoh">
+          <div className="flex flex-col items-center gap-1 text-center"><span className="sp-judul text-2xl">SEHAT PRIMA</span><span className="text-xs tracking-widest text-muted-foreground uppercase">Struk pesanan hari ini (contoh)</span></div>
+          <div className="flex flex-col gap-1 border-y-2 border-dashed py-3 text-sm tabular-nums" aria-live="polite">
+            ${[["Pesanan aktif", orders.filter((r) => !r.archived).length], ["Siap diambil", orders.filter((r) => !r.archived).filter((r) => r.status === "siap").length], ["Selesai", orders.filter((r) => !r.archived).filter((r) => r.status === "selesai").length]].map(([l, n]) => html`<div key=${l} className="flex items-baseline gap-2"><span>${l}</span><span className="flex-1 border-b border-dotted border-muted-foreground" aria-hidden="true"></span><span className="font-semibold">${n}</span></div>`)}
+          </div>
+          <div className="flex flex-wrap gap-2"><${AlertDialog}>
           <${AlertDialogTrigger} asChild><${Button} variant="outline" data-aksi="Membuka konfirmasi atur ulang pesanan contoh">Atur ulang contoh<//><//>
           <${AlertDialogContent}><${AlertDialogHeader}><${AlertDialogTitle}>Atur ulang pesanan contoh?<//><${AlertDialogDescription}>Tabel kembali ke 10 pesanan awal.<//><//>
             <${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Membatalkan atur ulang pesanan">Batal<//><${AlertDialogAction} data-aksi="Mengembalikan tabel pesanan ke data awal" onClick=${() => { setOrders(SEED); toast.success("Pesanan contoh dikembalikan"); }}>Atur ulang<//><//><//>
@@ -389,17 +393,19 @@ function App() {
             <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang ambil" aria-label="Rentang tanggal ambil" />`}
           onArchive=${(ids) => setOrders((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: true } : r)))} onRestore=${(ids) => setOrders((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: false } : r)))}
           onDelete=${(ids) => setOrders((p) => p.filter((r) => !ids.includes(r.id)))} onOpenRow=${setDetail} />
+          <p className="border-t-2 border-dashed pt-3 text-center text-xs text-muted-foreground">Terima kasih. Struk contoh, tidak untuk ditebus.</p>
+        </div>
       <//>
 
       <${Bagian} id="antar" label="Layanan antar" judul="Pilih ritme antar." i=${1}>
         <div className="flex flex-wrap items-center gap-3"><${Switch} id="sw-th" checked=${tahunan} onCheckedChange=${setTahunan} /><${Label} htmlFor="sw-th">Bayar tahunan<//><${Badge} variant="secondary">${tahunan ? "Hemat 20%" : "Bulanan"}<//></div>
-        <${RadioGroup} value=${paket} onValueChange=${(v) => { setPaket(v); toast.message("Paket antar dipilih (contoh)"); }} className="grid gap-3 md:grid-cols-3" aria-label="Paket antar">
-          ${PAKET.map(([k, n, t, b]) => html`<label key=${k} htmlFor=${"pk" + k} className=${"flex cursor-pointer flex-col gap-2 rounded-2xl border-2 p-4 " + (paket === k ? "border-primary bg-accent" : "border-border bg-card")}>
-            <span className="flex items-center justify-between gap-2"><span className="sp-judul text-xl">${n}</span><${RadioGroupItem} value=${k} id=${"pk" + k} /></span>
-            ${k === "rutin" && html`<${Badge} className="w-fit">Paling laris<//>`}
-            <span className="text-sm text-muted-foreground">${t}</span>
-            <span className="sp-judul text-2xl tabular-nums">${rp(harga(b))}<span className="text-sm font-normal text-muted-foreground"> / bulan</span></span>
-          </label>`)}
+        <${Accordion} type="single" collapsible defaultValue="rutin" className="border-2 border-foreground bg-card px-4">
+          ${PAKET.map(([k, n, t, b], i) => html`<${AccordionItem} key=${k} value=${k}>
+            <${AccordionTrigger}><span className="flex min-w-0 flex-1 items-baseline gap-3"><span className="sp-label shrink-0 max-sm:hidden">Tingkat ${i + 1}</span><span className="sp-judul truncate text-lg sm:text-xl">${n}</span></span><span className="sp-judul mr-1 shrink-0 text-sm tabular-nums sm:mr-2 sm:text-lg">${rp(harga(b))}</span><//>
+            <${AccordionContent} className="flex flex-col gap-3"><p className="text-muted-foreground">${t}. Harga per bulan, fiktif.</p>
+              <${Progress} value=${Math.round(((i + 1) / PAKET.length) * 100)} aria-label=${`Cakupan antar tingkat ${i + 1}`} className="h-2" />
+              <div><${Button} size="sm" variant=${paket === k ? "default" : "outline"} data-aksi=${`Memilih tingkat antar ${n}`} onClick=${() => { setPaket(k); toast.success(`Tingkat ${n} dipilih (contoh)`); }}>Pilih tingkat ini<//></div><//>
+          <//>`)}
         <//>
       <//>
 

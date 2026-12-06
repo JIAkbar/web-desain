@@ -361,33 +361,28 @@ function Kop({ onMenu, menu }) {
     <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
       <a href="#alur" className="cb-serif text-xl" data-aksi="Menggulir ke bagian atas halaman">LaunchKit</a>
       <${Badge} variant="outline" className="max-sm:hidden">Cetak biru<//>
-      <${NavigationMenu} className="ml-2 max-md:hidden">
-        <${NavigationMenuList}>
-          <${NavigationMenuItem}>
-            <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Dokumen">Dokumen<//>
-            <${NavigationMenuContent}>
-              <ul className="grid w-[240px] gap-1 p-1">
-                <li><${NavigationMenuLink} href="#alur" data-aksi="Menggulir ke bagian Alur kerja">Alur kerja<//></li>
-                <li><${NavigationMenuLink} href="#fitur" data-aksi="Menggulir ke bagian Fitur">Fitur<//></li>
-                <li><${NavigationMenuLink} href="#coba" data-aksi="Menggulir ke bagian Coba langsung">Coba langsung<//></li>
-              </ul>
-            <//>
-          <//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#harga" data-aksi="Menggulir ke bagian Harga">Harga<//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" data-aksi="Menggulir ke bagian Tanya jawab">Tanya jawab<//><//>
-        <//>
-      <//>
       <div className="ml-auto flex items-center gap-2">
         <${WireframeToggle} />
         <${ThemeToggle} storageKey="launchkit-cetakbiru-theme" />
-        <${MintaAkses} label="Minta akses" size="sm" className="max-sm:hidden" />
         <${Sheet} open=${menu} onOpenChange=${onMenu}>
-          <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="md:hidden" data-aksi="Membuka menu samping">Menu<//><//>
-          <${SheetContent} side="left">
-            <${SheetHeader}><${SheetTitle}>Isi dokumen<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-            <nav className="flex flex-col gap-1 px-4 pb-4">
-              ${BAGIAN.map(([h, t], i) => html`<a key=${h} href=${"#" + h} onClick=${() => onMenu(false)} className="flex gap-3 rounded-sm px-2 py-2 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}><span className="cb-nomor w-6">${i + 1}</span>${t}</a>`)}
-            </nav>
+          <${SheetTrigger} asChild><${Button} size="sm" data-aksi="Membuka menu layar penuh">Menu<//><//>
+          <${SheetContent} side="top" className="h-dvh max-h-none overflow-y-auto">
+            <${SheetHeader}><${SheetTitle} className="cb-serif text-2xl">LaunchKit<//><${SheetDescription}>Isi dokumen. Ketuk satu bagian untuk melompat.<//><//>
+            <div className="mx-auto grid w-full max-w-5xl gap-8 px-6 pb-10 md:grid-cols-[2fr_1fr]">
+              <nav className="flex flex-col" aria-label="Isi dokumen">
+                ${BAGIAN.map(([h, t], i) => html`<a key=${h} href=${"#" + h} onClick=${() => onMenu(false)} className="cb-serif flex items-baseline gap-4 border-b py-3 text-3xl hover:text-primary sm:text-5xl" data-aksi=${`Menggulir ke bagian ${t}`}><span className="cb-nomor w-8">${i + 1}</span>${t}</a>`)}
+              </nav>
+              <div className="flex flex-col gap-4">
+                <${NavigationMenu} className="justify-start"><${NavigationMenuList}>
+                  <${NavigationMenuItem}><${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Pintasan">Pintasan<//>
+                    <${NavigationMenuContent}><ul className="grid w-[220px] gap-1 p-1">
+                      <li><${NavigationMenuLink} href="#coba" onClick=${() => onMenu(false)} data-aksi="Menggulir ke jendela aplikasi contoh">Jendela aplikasi<//></li>
+                      <li><${NavigationMenuLink} href="#harga" onClick=${() => onMenu(false)} data-aksi="Menggulir ke tabel paket">Tabel paket<//></li></ul><//><//>
+                <//><//>
+                <${MintaAkses} label="Minta akses awal" />
+                <p className="text-sm text-muted-foreground">Halaman contoh. Semua nama, angka, dan harga fiktif.</p>
+              </div>
+            </div>
           <//>
         <//>
       </div>
@@ -516,12 +511,13 @@ function App() {
 
         <${Bagian} id="coba" no="3" judul="Coba langsung" i=${1}>
           <p className="max-w-prose text-muted-foreground">Tabel di bawah hidup: cari, saring proyek dan tanggal, centang beberapa baris lalu arsipkan, buka detail di laci, atau tambah tugas baru.</p>
-          <div className="grid gap-3 sm:grid-cols-3">
-            <${StatCard} label="Tugas aktif" value=${String(aktifRows.length)} delta="Di luar arsip" />
-            <${StatCard} label="Dikerjakan" value=${String(aktifRows.filter((r) => r.status === "dikerjakan").length)} Icon=${Loader2Icon} tone="info" />
-            <${StatCard} label="Tertahan" value=${String(aktifRows.filter((r) => r.status === "tertahan").length)} Icon=${TriangleAlertIcon} tone="warning" />
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="overflow-hidden rounded-md border-2 border-foreground bg-card shadow-[6px_6px_0_var(--border)]" role="group" aria-label="Jendela aplikasi LaunchKit contoh">
+            <div className="flex items-center gap-2 border-b-2 border-foreground bg-muted px-3 py-2">
+              <span className="size-3 rounded-full bg-destructive" aria-hidden="true"></span><span className="size-3 rounded-full bg-accent" aria-hidden="true"></span><span className="size-3 rounded-full bg-primary" aria-hidden="true"></span>
+              <span className="mx-auto truncate text-sm font-medium">LaunchKit: Papan tugas (contoh)</span>
+            </div>
+            <div className="flex flex-col gap-3 p-3 sm:p-4">
+              <div className="flex flex-wrap items-center gap-2">
             <${TugasBaru} onTambah=${tambah} />
             <${AlertDialog}>
               <${AlertDialogTrigger} asChild><${Button} variant="outline" data-aksi="Membuka konfirmasi atur ulang data contoh">Atur ulang contoh<//><//>
@@ -529,11 +525,18 @@ function App() {
                 <${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Membatalkan atur ulang data contoh">Batal<//><${AlertDialogAction} data-aksi="Mengembalikan tabel ke data awal" onClick=${() => { setRows(SEED); toast.success("Data contoh dikembalikan"); }}>Atur ulang<//><//><//>
             <//>
           </div>
-          <${DataTable} columns=${cols} rows=${rows} statusMap=${STATUS} rowLabel=${(r) => r.nama} itemName="tugas" searchKeys=${["nama", "proyek", "pj"]} searchPlaceholder="Cari tugas, proyek, atau orang…"
+
+              <${DataTable} columns=${cols} rows=${rows} statusMap=${STATUS} rowLabel=${(r) => r.nama} itemName="tugas" searchKeys=${["nama", "proyek", "pj"]} searchPlaceholder="Cari tugas, proyek, atau orang…"
             extraFilter=${extra}
             toolbar=${html`<${Combobox} options=${PROYEK} value=${proyek} onValueChange=${setProyek} placeholder="Semua proyek" aria-label="Filter proyek" searchPlaceholder="Cari proyek…" />
               <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang tenggat" aria-label="Rentang tenggat" />`}
             onArchive=${(ids) => ubah(ids, { archived: true })} onRestore=${(ids) => ubah(ids, { archived: false })} onDelete=${(ids) => setRows((p) => p.filter((r) => !ids.includes(r.id)))} onOpenRow=${setDetail} />
+            </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t-2 border-foreground bg-muted px-3 py-1.5 text-xs text-muted-foreground tabular-nums" aria-live="polite">
+              <span>${aktifRows.length} tugas</span><span>${aktifRows.filter((r) => r.status === "dikerjakan").length} dikerjakan</span><span>${aktifRows.filter((r) => r.status === "tertahan").length} tertahan</span><span className="ml-auto">Tersimpan di memori halaman</span>
+            </div>
+          </div>
+
         <//>
 
         <${Bagian} id="harga" no="4" judul="Lampiran A: tabel paket" i=${1}>

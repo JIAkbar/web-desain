@@ -294,12 +294,10 @@ function App() {
   const [detail, setDetail] = useState(null);
   const [layF, setLayF] = useState("");
   const [rentang, setRentang] = useState();
-  const [lama, setLama] = useState("3");
-  const [pilih, setPilih] = useState("sprint");
   const [menu, setMenu] = useState(false);
-  const diskon = { 1: 1, 3: 0.9, 6: 0.8 }[lama];
-  const TARIF = [["kilat", "Audit Kilat", "Satu minggu, satu laporan prioritas.", 7500000], ["sprint", "Sprint Mitra", "Empat minggu, satu perubahan nyata di proses Anda.", 24000000], ["mitra", "Pendamping Tetap", "Bulanan, tim kami jadi bagian dari tim Anda.", 18000000]];
-  const harga = (b) => Math.round((b * diskon) / 1000) * 1000;
+  const [item, setItem] = useState([false, true, false, false, false, false]);
+  const KATALOG = [["Audit proses satu hari", "Wawancara tim dan catatan alur.", 4500000], ["Sketsa kusut ke rapi", "Dua putaran sketsa bersama tim.", 7500000], ["Dasbor ringkasan", "Satu layar angka kunci mingguan.", 12000000], ["Pelatihan tim dua sesi", "Praktik langsung dengan data Anda.", 5000000], ["Pendampingan sebulan", "Tanya jawab mingguan, lewat daring.", 9000000], ["Laporan hasil", "Hitung ulang waktu dan biaya.", 3000000]];
+  const terpilih = KATALOG.filter((_, i) => item[i]), totalItem = terpilih.reduce((a, x) => a + x[2], 0);
   const cols = [
     { key: "klien", header: "Klien", width: "28%", cell: (r) => html`<${Button} variant="link" className="h-auto max-w-full justify-start p-0 text-left" data-aksi="Membuka laci detail permintaan" onClick=${() => setDetail(r)}><span className="truncate">${r.klien}</span><//>` },
     { key: "layanan", header: "Layanan", width: "20%" },
@@ -309,8 +307,8 @@ function App() {
   ];
   const extra = (r) => (!layF || r.layanan === layF) && (!rentang?.from || (r.tgl >= rentang.from && r.tgl <= (rentang.to || rentang.from)));
   return html`<div id="atas">
-    <header className="sticky top-0 z-40 border-b-2 border-foreground bg-background/95 backdrop-blur">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
+    <header className="sticky top-0 z-40 px-3 pt-3">
+      <div className="mx-auto flex h-12 max-w-4xl items-center gap-2 rounded-full border-2 border-foreground bg-background/90 px-4 shadow-md backdrop-blur">
         <a href="#sketsa" className="kp-judul text-2xl" data-aksi="Menggulir ke bagian atas halaman">KonsulPro</a>
         <${NavigationMenu} className="ml-2 max-md:hidden"><${NavigationMenuList}>
           <${NavigationMenuItem}><${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Layanan">Layanan<//>
@@ -323,7 +321,7 @@ function App() {
         <//><//>
         <div className="ml-auto flex items-center gap-2">
           <${WireframeToggle} /><${ThemeToggle} storageKey="konsulpro-sketsa-theme" />
-          <${Konsultasi} label="Minta konsultasi" size="sm" className="max-sm:hidden" />
+          <${Konsultasi} label="Minta konsultasi" size="sm" className="max-sm:hidden rounded-full" />
           <${Sheet} open=${menu} onOpenChange=${setMenu}>
             <${SheetTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka peta halaman">Peta<//><//>
             <${SheetContent} side="left"><${SheetHeader}><${SheetTitle}>Peta halaman<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
@@ -374,11 +372,10 @@ function App() {
       <//>
 
       <${Bagian} id="coba" label="Coba langsung" judul="Daftar permintaan konsultasi." i=${1}>
-        <div className="grid gap-3 sm:grid-cols-3">
-          <${StatCard} label="Permintaan aktif" value=${String(rows.filter((r) => !r.archived).length)} delta="Di luar arsip" />
-          <${StatCard} label="Proposal berjalan" value=${String(rows.filter((r) => !r.archived && r.status === "proposal").length)} Icon=${ArrowRight} tone="info" />
-          <${StatCard} label="Disepakati" value=${String(rows.filter((r) => !r.archived && r.status === "menang").length)} Icon=${CircleCheckIcon} tone="success" />
-        </div>
+        <div className="relative mt-9" role="group" aria-label="Map permintaan konsultasi contoh">
+          <div className="absolute -top-9 left-5 rounded-t-lg border-2 border-b-0 border-foreground bg-accent px-4 py-1.5 text-sm font-semibold text-accent-foreground">Map: permintaan konsultasi</div>
+          <div className="flex flex-col gap-3 rounded-r-lg rounded-b-lg border-2 border-foreground bg-card p-3 sm:p-4">
+            <div className="flex flex-wrap items-center gap-2 text-sm" aria-live="polite"><${Badge} variant="secondary" className="tabular-nums">${rows.filter((r) => !r.archived).length} lembar di map<//><${Badge} variant="outline" className="tabular-nums">${rows.filter((r) => !r.archived && r.status === "proposal").length} proposal<//><${Badge} variant="outline" className="tabular-nums">${rows.filter((r) => !r.archived && r.status === "menang").length} disepakati<//></div>
         <div className="flex flex-wrap gap-2"><${AlertDialog}>
           <${AlertDialogTrigger} asChild><${Button} variant="outline" data-aksi="Membuka konfirmasi atur ulang permintaan contoh">Atur ulang contoh<//><//>
           <${AlertDialogContent}><${AlertDialogHeader}><${AlertDialogTitle}>Atur ulang daftar contoh?<//><${AlertDialogDescription}>Tabel kembali ke 10 permintaan awal.<//><//>
@@ -389,21 +386,24 @@ function App() {
             <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang rapat" aria-label="Rentang rapat" />`}
           onArchive=${(ids) => setRows((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: true } : r)))} onRestore=${(ids) => setRows((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: false } : r)))}
           onDelete=${(ids) => setRows((p) => p.filter((r) => !ids.includes(r.id)))} onOpenRow=${setDetail} />
+          </div>
+        </div>
       <//>
 
-      <${Bagian} id="tarif" label="Tarif" judul="Tiga cara bekerja sama." i=${1}>
-        <div className="flex flex-wrap items-center gap-3"><${Label}>Lama kontrak<//>
-          <${ToggleGroup} type="single" variant="outline" value=${lama} onValueChange=${(v) => v && setLama(v)}>
-            <${ToggleGroupItem} value="1" aria-label="Satu bulan" data-aksi="Memilih kontrak satu bulan">1 bulan<//><${ToggleGroupItem} value="3" aria-label="Tiga bulan" data-aksi="Memilih kontrak tiga bulan">3 bulan<//><${ToggleGroupItem} value="6" aria-label="Enam bulan" data-aksi="Memilih kontrak enam bulan">6 bulan<//>
-          <//><${Badge} variant="secondary">${diskon < 1 ? `Hemat ${Math.round((1 - diskon) * 100)}%` : "Harga normal"}<//></div>
-        <div className="flex flex-col border-2 border-foreground">
-          ${TARIF.map(([k, n, t, b], i) => html`<div key=${k} className=${"grid items-center gap-3 p-4 md:grid-cols-[1fr_auto_auto] " + (i ? "border-t-2 border-foreground " : "") + (pilih === k ? "bg-accent" : "bg-card")}>
-            <div className="flex flex-col gap-1"><div className="flex flex-wrap items-center gap-2"><span className="kp-judul text-2xl">${n}</span>${k === "sprint" && html`<${Badge}>Paling laris<//>`}</div><p className="text-sm text-muted-foreground">${t}</p></div>
-            <p className="kp-judul text-3xl tabular-nums">${rp(harga(b))}</p>
-            <${Button} variant=${pilih === k ? "default" : "outline"} data-aksi=${`Memilih paket ${n}`} onClick=${() => { setPilih(k); toast.success(`${n} dipilih (contoh)`); }}>${pilih === k ? "Dipilih" : "Pilih"}<//>
+      <${Bagian} id="tarif" label="Tarif per item" judul="Katalog jasa, pilih yang perlu." i=${1}>
+        <div className="flex flex-col border-2 border-foreground bg-card">
+          ${KATALOG.map(([n, t, h], i) => html`<div key=${n} className=${"flex items-center gap-3 p-4 " + (i ? "border-t border-dashed border-foreground " : "") + (item[i] ? "bg-accent text-accent-foreground" : "")}>
+            <${Checkbox} id=${"it" + i} checked=${item[i]} onCheckedChange=${(v) => setItem((a) => a.map((x, k) => (k === i ? v === true : x)))} data-aksi=${`Menambah atau melepas ${n} dari pilihan`} />
+            <${Label} htmlFor=${"it" + i} className="flex min-w-0 flex-1 flex-col items-start gap-0.5"><span className="kp-judul text-xl">${n}</span><span className="text-sm font-normal opacity-80">${t}</span><//>
+            <span className="kp-judul shrink-0 text-xl tabular-nums">${rp(h)}</span>
           </div>`)}
+          <div className="flex flex-wrap items-center gap-3 border-t-2 border-foreground bg-secondary p-4">
+            <span className="text-sm" aria-live="polite">${terpilih.length} item dipilih</span><span className="kp-judul ml-auto text-2xl tabular-nums">${rp(totalItem)}</span>
+            <${Button} variant="outline" data-aksi="Mengosongkan semua item yang dipilih" onClick=${() => { setItem(KATALOG.map(() => false)); toast.message("Pilihan dikosongkan"); }}>Kosongkan<//>
+            <${Konsultasi} label="Minta penawaran" />
+          </div>
         </div>
-        <p className="text-sm text-muted-foreground" aria-live="polite">Pilihan Anda: <strong className="text-foreground">${TARIF.find((x) => x[0] === pilih)[1]}</strong>, ${lama} bulan. Harga fiktif.</p>
+        <p className="text-sm text-muted-foreground">Harga per item fiktif. Penawaran sungguhan tidak dikirim.</p>
       <//>
 
       <${Bagian} id="ulasan" label="Ulasan klien" judul="Kata mereka." i=${1}>
