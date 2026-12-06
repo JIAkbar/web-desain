@@ -24,3 +24,9 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 - Masih berjalan: 180 putaran ke-2 (kop buku tabungan + tabel banding), 186, 187 (perapian), 188 (bangun), revamp 32 instansi.
 - Sisa seragam yang belum diputuskan: harga kalkulator+nota di 182/184/185/189; bingkai buku berjilid 180/183/184/185 → minta pemeriksa giliran 2 menilai.
 - Berikutnya: pemeriksa opus giliran 2 (180–189 + revamp 57/40/32), lalu revamp agen merapikan 58/15/57/40 menurut anti-seragam; giliran 3 (190–194) bila kuota < 88%.
+
+## Pembaruan 2 (6 Des, konteks 80%, kuota 75%)
+- Pemeriksa g2: bug kit tuntas 11/11; label wireframe menembus kop → diperbaiki `topBar()` (d88ad32); thumbnail 183/185/186/189 diambil ulang (skrip scratchpad/thumb/shot.js).
+- Putaran 3 berjalan (resume agen lama): 187 (menu layar penuh, map tab alat, kupon), 185 (kop transparan, papan kapur, tarif per rak), 180 (layar teller, langganan bertingkat), 183 (bilah bawah laptop, label gantung).
+- Revamp #42: 58/15/57/40 dirapikan (26ce444), 32 (80e7b17); agen revamp BARU sedang 14 klinik (port 8830).
+- Sesudah putaran 3: giliran 3 (190–194) dengan "Peta bentuk terpakai" di brief; pemeriksa g3.
