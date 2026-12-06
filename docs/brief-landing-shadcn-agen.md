@@ -62,5 +62,9 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 15 | transparan di atas panggung | layar kasir | tiket bertumpuk | Konva |
 | 57 | kapsul melayang | map berlabel tab | katalog tarif per item | Rough.js |
 | 40 | dua tingkat strip hijau | struk bergerigi | Accordion bertingkat | flubber |
+| 14 | pita penunjuk arah bernomor | papan jepit (clipboard) | daftar Radio + kartu anggota | Popmotion |
+| 180* | (diperbarui) | terminal teller + struk | tangga simpanan | motion |
+| 183* | bilah bawah semua ukuran | rak label gantung | paket tunggal | AutoAnimate |
+| 187* | tombol Menu layar penuh | map bertab per alat | kupon sobek | Paper.js |
 Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
 7. (pemeriksa giliran 2) Harga "tabel banding 3 kolom + tombol Pilih per kolom" sudah dipakai 180, 186, 187, 32 — jangan diulang. Kop "logo+nav kiri, Wireframe+tema+tombol kanan" di laptop tetap dilarang walau ada strip di atasnya.
