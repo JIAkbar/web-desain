@@ -81,6 +81,7 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 199 | lakban cokelat + nav spidol; Wireframe/tema di stiker FRAGILE | manifes kraft di balik pintu gulung bak truk | siluet truk dipilih, harga di pelat nomor | tween.js |
 | 196 | layar LCD kamera (nav angka) + dua tombol bulat fisik | koper kamera berbusa potong | roda mode P/A/S/M + LCD harga | Splitting.js + CSS custom prop |
 | 195 | hang tag bertali kanan atas; Wireframe/tema di ekor tag | kertas pola cokelat + kapur | kartu kancing (Checkbox) | Zdog |
+| 198 | kartu ucapan miring kanan atas; Wireframe/tema tulisan tangan di kartu | koran pembungkus bunga | tiga pot terakota bertumpuk + label gantung | Snap.svg |
 | 194 | pita kain miring, nav label jahitan | lembar film sablon bertumpuk | tangga jumlah kaos S→XXL | WAAPI + SVG turbulensi |
 Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
 7. (pemeriksa giliran 2) Harga "tabel banding 3 kolom + tombol Pilih per kolom" sudah dipakai 180, 186, 187, 32 — jangan diulang. Kop "logo+nav kiri, Wireframe+tema+tombol kanan" di laptop tetap dilarang walau ada strip di atasnya.
@@ -98,3 +99,4 @@ Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di ko
    - **ToggleGroup atau pilihan lebih dari 5 item:** grid rata (`spacing=1`, `w-full` per item) atau satu baris yang bisa digulir mendatar. Jangan `flex-wrap` yang meninggalkan satu item sendirian dengan tepi terputus.
    - **Gambar gerak hero:** terlihat di layar pertama telepon 412.
    - **Kendali yang harus diklik:** tidak berada di dalam elemen beranimasi (Playwright menolak klik "element is not stable").
+   - **Ikon besar di dalam Button atau ToggleGroupItem:** kit memaksa SVG ke `size-4`. Beri SVG besar kelas yang mengandung `size-` (mis. `size-auto`, `size-12`). Untuk `TabsList` yang tingginya bebas, pakai `!h-auto` (temuan 196, 198, 199).
