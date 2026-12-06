@@ -48,3 +48,9 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 - 33 + 41 commit 4930340; 194 commit aa734e1 (perbaikan urutan hero telepon dikirim balik ke agen a94443ce, belum commit).
 - Agen revamp = a922c501 (resume lewat SendMessage). Sedang: No. 6 dokumen (kategori database) → `template-dokumen-revamp.html`, port 8830.
 - 190–193 masih membangun. Sesudahnya pemeriksa opus g4 (190–194 + 39, 14, 41, 33).
+
+## Pembaruan 6 (7 Des, kuota 77%, konteks sesi 59%)
+- Giliran 3 (190–194) selesai + perbaikan pemeriksa g4: 190/33 ad2d9f9, 191 8297e4a, 192 c70aa4f, 193 be196cd, 194 1535bae. Kit Slider aria-label + brief butir 9 d1e6e50. Papan #62.
+- Berjalan: 33 sisa (ToggleGroup pecah, nama sekolah telepon, panel kosong) di agen 190; revamp agen (a922c501): 06 perbaikan telepon → 37 database.
+- Giliran 4 DIKIRIM (5 sonnet): 195–199, spek `docs/giliran4-shadcn.md` (kolom Hero + letak Wireframe/tema), port 8871–8875.
+- Antre untuk revamp agen: ruang kosong 39 dan 41, label skala 39 ditutup biji (sanggahan g4 no. 7–8).
