@@ -37,3 +37,9 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 - Catatan untuk pemeriksa g3: 187 map bertab mirip 57; 187 kop tanpa logo, tombol Menu melayang bisa menutup judul di telepon; 180 teller mirip layar kasir 15; 183 uji peta + dialog belum diulang; 40 struk bergerigi mirip 184.
 - Berikutnya: commit 185 → pemeriksa opus g3 (180, 183, 185, 187, 14, 39) → giliran 3 (190–194) dari "Peta bentuk terpakai". Kuota 75% (get_usage), batas 88%.
 - Mode Johan: "lanjut terus"; hasil tiap agen ditampilkan di devtools (tab 1 laptop, tab 3 telepon, server 8790).
+
+## Pembaruan 4 (6 Des, konteks 89%, kuota 76%)
+- Pemeriksa g3 selesai; wireframe semua bilah fixed/sticky (1a66f9c); 185 sentuh (4aee466); 187 putaran 4 (0a1f4b5).
+- Giliran 3 DIKIRIM: 190–194, bentuk ditetapkan di `docs/giliran3-shadcn.md` (port 8861–8865). Tunggu lapor → galeri (cats ["shadcn","motion",<domain>]) → devtools → commit.
+- Revamp #42 agen kedua: 39 ganti bingkai kapur → 14 kop → 41 portaldesa (port 8830).
+- Sesudah giliran 3: pemeriksa opus g4 (190–194 + 39, 14, 41).
