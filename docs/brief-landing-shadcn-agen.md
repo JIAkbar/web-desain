@@ -89,3 +89,8 @@ Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di ko
    - **Wireframe/tema:** baki melayang di kiri bawah (14, 33, 39). Tombol ini tinggal di dalam bentuk kop sendiri.
    - **Isi bingkai demo data:** ikut tema, termasuk latar, fon, dan kalimat penghitung bertema ("7 dari 24 kandang tercatat"). Jangan hanya tepinya yang bertekstur sementara isinya kartu putih yang sama.
    - **Bilah tetap (atas/bawah):** tidak boleh menutupi kendali atau teks. Sembunyikan bilah saat gulir turun, atau beri `padding` setinggi bilah. Ukur dengan tangkapan layar, karena bilah `pointer-events-none` lolos dari uji `elementFromPoint`.
+10. (devtools 6–7 Des, temuan 06/33/193) Berlaku juga untuk revamp:
+   - **Nama merek:** tampil di kop telepon 412. Versi pendek boleh, ikon saja tidak.
+   - **ToggleGroup atau pilihan lebih dari 5 item:** grid rata (`spacing=1`, `w-full` per item) atau satu baris yang bisa digulir mendatar. Jangan `flex-wrap` yang meninggalkan satu item sendirian dengan tepi terputus.
+   - **Gambar gerak hero:** terlihat di layar pertama telepon 412.
+   - **Kendali yang harus diklik:** tidak berada di dalam elemen beranimasi (Playwright menolak klik "element is not stable").
