@@ -71,6 +71,7 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 14* | rambu bernomor tengah, Wireframe/tema di baki melayang | papan jepit | daftar Radio + kartu anggota | Popmotion |
 | 41 | tanpa bilah: tag logo + gugus tombol melayang | papan pengumuman gabus berpaku | daftar periksa persyaratan | Lenis + parallax |
 | 33 | penggaris cm/mm, nav tengah | lembar jawaban ujian | batang bertumpuk biaya | anime.js |
+| 190 | vertikal tipis kanan, dock bawah telepon | kalkir di meja tukang + penggaris siku | plakat gravir per meter + bahan | CSS @property + motion-path |
 | 194 | pita kain miring, nav label jahitan | lembar film sablon bertumpuk | tangga jumlah kaos S→XXL | WAAPI + SVG turbulensi |
 Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
 7. (pemeriksa giliran 2) Harga "tabel banding 3 kolom + tombol Pilih per kolom" sudah dipakai 180, 186, 187, 32 — jangan diulang. Kop "logo+nav kiri, Wireframe+tema+tombol kanan" di laptop tetap dilarang walau ada strip di atasnya.
