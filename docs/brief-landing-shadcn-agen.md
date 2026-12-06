@@ -63,3 +63,4 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 57 | kapsul melayang | map berlabel tab | katalog tarif per item | Rough.js |
 | 40 | dua tingkat strip hijau | struk bergerigi | Accordion bertingkat | flubber |
 Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
+7. (pemeriksa giliran 2) Harga "tabel banding 3 kolom + tombol Pilih per kolom" sudah dipakai 180, 186, 187, 32 — jangan diulang. Kop "logo+nav kiri, Wireframe+tema+tombol kanan" di laptop tetap dilarang walau ada strip di atasnya.

@@ -160,20 +160,35 @@ function scan() {
   media.forEach((el) => { if (!S.media.has(el)) { const b = document.createElement("div"); b.className = "wf-media"; S.layer.insertBefore(b, S.layer.firstChild); S.media.set(el, b); } });
   place();
 }
+// Tepi bawah kop lengket/tetap di atas layar: label & kotak media elemen yang sudah tergulir ke balik kop
+// disembunyikan, supaya tidak menimpa kop (lapisan label z-index-nya di atas semua).
+function topBar() {
+  let y = 0;
+  document.querySelectorAll("header, [data-wf-top]").forEach((h) => {
+    const cs = getComputedStyle(h);
+    if (cs.position !== "sticky" && cs.position !== "fixed") return;
+    const r = h.getBoundingClientRect();
+    if (r.top <= 1 && r.height < innerHeight / 2 && r.width > innerWidth / 2) y = Math.max(y, r.bottom);
+  });
+  return y;
+}
 function place() {
   if (!S.on) return;
-  const W = innerWidth, H = innerHeight;
+  const W = innerWidth, H = innerHeight, T = topBar();
+  const inBar = (el) => !!el.closest("header, [data-wf-top]");
   S.targets.forEach((chip, el) => {
     const r = el.getBoundingClientRect();
-    const vis = r.width > 2 && r.height > 2 && r.bottom > 0 && r.right > 0 && r.top < H && r.left < W;
+    const top = inBar(el) ? 0 : T;
+    const vis = r.width > 2 && r.height > 2 && r.bottom > top && r.right > 0 && r.top < H && r.left < W && (inBar(el) || r.top >= T - 2);
     chip.style.display = vis ? "" : "none";
     if (vis) chip.style.transform = `translate(${Math.max(r.left, 0)}px,${Math.max(r.top, 0)}px)`;
   });
   S.media.forEach((box, el) => {
     const r = el.getBoundingClientRect();
-    const vis = r.width > 2 && r.height > 2 && r.bottom > 0 && r.right > 0 && r.top < H && r.left < W;
+    const vis = r.width > 2 && r.height > 2 && r.bottom > (inBar(el) ? 0 : T) && r.right > 0 && r.top < H && r.left < W;
     box.style.display = vis ? "" : "none";
-    if (vis) { box.style.transform = `translate(${r.left}px,${r.top}px)`; box.style.width = r.width + "px"; box.style.height = r.height + "px"; }
+    const y0 = inBar(el) ? r.top : Math.max(r.top, T); // dipotong di tepi bawah kop
+    if (vis) { box.style.transform = `translate(${r.left}px,${y0}px)`; box.style.width = r.width + "px"; box.style.height = (r.bottom - y0) + "px"; }
   });
 }
 let raf = 0;
