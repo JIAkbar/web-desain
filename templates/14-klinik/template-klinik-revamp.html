@@ -342,6 +342,8 @@ const TIER = [
 ];
 
 function App() {
+  const [lebar, setLebar] = useState(() => matchMedia("(min-width: 640px)").matches);
+  useEffect(() => { const m = matchMedia("(min-width: 640px)"), f = () => setLebar(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const [rows, setRows] = useState(SEED);
   const [detail, setDetail] = useState(null);
   const [lihat, setLihat] = useState("umum");
@@ -368,12 +370,12 @@ function App() {
   const poliAktif = POLI.find((p) => p.k === lihat) || POLI[0];
   return html`<div id="atas">
     <header className="sticky top-0 z-40 border-b-4 border-[var(--rambu-garis)] bg-[var(--rambu)] text-[var(--rambu-fg)]">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3">
-        <a href="#denah" className="flex shrink-0 items-center gap-2" data-aksi="Menggulir ke bagian atas halaman">
+      <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3">
+        <a href="#denah" className="flex shrink-0 items-center gap-2 justify-self-start" data-aksi="Menggulir ke bagian atas halaman">
           <span className="grid size-9 place-items-center rounded-md bg-white text-[var(--rambu)]"><svg viewBox="0 0 24 24" className="size-6" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/></svg></span>
           <span className="kl-judul text-lg leading-[1.05]">Lentera<br />Sehat</span>
         </a>
-        <${NavigationMenu} className="ml-3 max-lg:hidden"><${NavigationMenuList} className="gap-1.5">
+        <${NavigationMenu} className="justify-self-center max-lg:hidden"><${NavigationMenuList} className="gap-1.5">
           <${NavigationMenuItem}><${NavigationMenuTrigger} className="gap-2 text-foreground" data-aksi="Membuka menu bertingkat Layanan"><span className="grid size-5 place-items-center rounded-sm bg-primary text-[11px] font-bold text-primary-foreground">1</span>Layanan<//>
             <${NavigationMenuContent}><ul className="grid w-[260px] gap-1 p-1">
               <li><${NavigationMenuLink} href="#denah" data-aksi="Menggulir ke bagian Denah">Denah ruang tunggu<//></li>
@@ -383,8 +385,8 @@ function App() {
           <${NavigationMenuItem}><${NavigationMenuLink} href="#kartu" className="flex-row items-center gap-2 bg-background text-foreground" data-aksi="Menggulir ke bagian Kartu keluarga"><span className="grid size-5 place-items-center rounded-sm bg-primary text-[11px] font-bold text-primary-foreground">3</span>Kartu keluarga<//><//>
           <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" className="flex-row items-center gap-2 bg-background text-foreground" data-aksi="Menggulir ke bagian Tanya jawab"><span className="grid size-5 place-items-center rounded-sm bg-primary text-[11px] font-bold text-primary-foreground">4</span>Tanya jawab<//><//>
         <//><//>
-        <div className="ml-auto flex items-center gap-2">
-          <div className="flex items-center gap-1 rounded-md bg-background p-0.5 text-foreground"><${WireframeToggle} /><${ThemeToggle} storageKey="lentera-klinik-theme" /></div>
+        <div className="col-start-3 flex items-center justify-self-end gap-2">
+          ${!lebar && html`<div className="flex items-center gap-1 rounded-md bg-background p-0.5 text-foreground"><${WireframeToggle} /><${ThemeToggle} storageKey="lentera-klinik-theme" /></div>`}
           <${Janji} onTambah=${tambah} label="Buat janji" size="sm" className="max-sm:hidden bg-[var(--rambu-garis)] text-black hover:bg-[var(--rambu-garis)]/90" />
           <${Sheet} open=${menu} onOpenChange=${setMenu}>
             <${SheetTrigger} asChild><${Button} variant="secondary" size="sm" data-aksi="Membuka papan penunjuk menu">Menu<//><//>
@@ -394,6 +396,7 @@ function App() {
         </div>
       </div>
     </header>
+    ${lebar && html`<div className="fixed bottom-3 left-3 z-40 flex items-center gap-1 rounded-xl border bg-card p-1 shadow-lg"><${WireframeToggle} /><${ThemeToggle} storageKey="lentera-klinik-theme" /></div>`}
 
     <main className="mx-auto flex max-w-6xl flex-col gap-20 px-4 py-8">
       <section id="denah" data-bagian="denah" className="kl-masuk grid scroll-mt-24 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" style=${{ "--i": 0 }}>

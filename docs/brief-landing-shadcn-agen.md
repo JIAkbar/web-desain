@@ -67,7 +67,9 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 183* | bilah bawah semua ukuran | rak label gantung | paket tunggal | AutoAnimate |
 | 187* | tombol Menu layar penuh | map bertab per alat | kupon sobek | Paper.js |
 | 185* | transparan di atas denah | papan tulis kapur | label tarif per rak (HoverCard) | Konva |
-| 39 | pencarian dulu (Ctrl K), logo tengah | papan tulis kapur (KEMBAR dgn 185) | Tabs komoditas × harga per grade | Matter.js |
+| 39 | pencarian dulu (Ctrl K), logo tengah | karung goni + label stensil | Tabs komoditas × harga per grade | Matter.js |
+| 14* | rambu bernomor tengah, Wireframe/tema di baki melayang | papan jepit | daftar Radio + kartu anggota | Popmotion |
+| 41 | tanpa bilah: tag logo + gugus tombol melayang | papan pengumuman gabus berpaku | daftar periksa persyaratan | Lenis + parallax |
 Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
 7. (pemeriksa giliran 2) Harga "tabel banding 3 kolom + tombol Pilih per kolom" sudah dipakai 180, 186, 187, 32 — jangan diulang. Kop "logo+nav kiri, Wireframe+tema+tombol kanan" di laptop tetap dilarang walau ada strip di atasnya.
 8. (pemeriksa giliran 3) Jangan diulang: struk bergerigi (40, 180, 184), tiket/kupon bertumpuk bersobekan (15, 187), map berlabel tab (57, 187), papan tulis kapur (185, 39). Tombol/pil melayang tidak boleh menutupi teks atau tombol lain di telepon saat digulir.
