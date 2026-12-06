@@ -80,7 +80,29 @@ html:not([data-ready]) #root{visibility:hidden}
 .rail>*{scroll-snap-align:start}
 .rail:focus-visible{outline:2px solid var(--ring);outline-offset:3px;border-radius:var(--radius)}
 .kontur{background-image:repeating-radial-gradient(circle at 85% 0%,transparent 0 22px,color-mix(in oklab,var(--border) 60%,transparent) 22px 23px)}
-.buku-jilid{background-image:radial-gradient(circle at 12px 10px,var(--background) 0 5px,transparent 6px);background-size:44px 20px;background-repeat:repeat-x}
+/* rak label gantung: batang kayu di kiri, tiap baris seperti label bertali berlubang */
+#riwayat [data-slot=table-container]{position:relative}
+@media (min-width:640px){
+  #riwayat [data-slot=table-container]{padding-left:30px}
+  #riwayat [data-slot=table-container]::before{content:"";position:absolute;left:4px;top:0;bottom:0;width:10px;border-radius:6px;background:linear-gradient(90deg,oklch(.5 .07 60),oklch(.66 .07 65))}
+  #riwayat table{border-collapse:separate;border-spacing:0 6px}
+  #riwayat tbody tr{border:0}
+  #riwayat tbody td{background:var(--card);border-block:1px solid var(--border)}
+  #riwayat tbody td:first-child{position:relative;border-left:1px solid var(--border);border-radius:20px 0 0 20px}
+  #riwayat tbody td:last-child{border-right:1px solid var(--border);border-radius:0 8px 8px 0}
+  #riwayat tbody tr:hover td{background:var(--muted)}
+  #riwayat tbody tr[data-selected] td{background:var(--accent)}
+  #riwayat tbody td:first-child::before{content:"";position:absolute;left:-16px;top:50%;width:16px;border-top:2px solid var(--muted-foreground)}
+  #riwayat tbody td:first-child::after{content:"";position:absolute;left:5px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;border:2px solid var(--muted-foreground);background:var(--background)}
+  #riwayat thead tr td,#riwayat thead th{background:transparent}
+}
+@media (max-width:639px){
+  #riwayat [data-slot=table-container]{padding-top:14px}
+  #riwayat [data-slot=table-container]::before{content:"";position:absolute;left:0;right:0;top:0;height:10px;border-radius:6px;background:linear-gradient(180deg,oklch(.66 .07 65),oklch(.5 .07 60))}
+  #riwayat tbody tr{position:relative;margin-top:18px}
+  #riwayat tbody tr::before{content:"";position:absolute;left:28px;top:-18px;height:18px;border-left:2px solid var(--muted-foreground)}
+  #riwayat tbody tr::after{content:"";position:absolute;right:14px;top:-8px;width:0}
+}
 </style>
 <script>
   setTimeout(function(){ if(!document.documentElement.dataset.ready && !document.querySelector('[data-kit-gagal]')){
@@ -210,51 +232,44 @@ function Judul({ id, kicker, judul, sub, children }) {
 }
 
 // ---------- Kop ----------
-const NAV = [["peta", "Peta jalur"], ["katalog", "Katalog alat"], ["coba", "Buku pinjam pos"], ["harga", "Tarif dan paket"], ["faq", "Tanya jawab"]];
+const NAV = [["peta", "Peta jalur"], ["katalog", "Katalog alat"], ["coba", "Rak label pos"], ["harga", "Tarif dan paket"], ["faq", "Tanya jawab"]];
 function Kop({ onPinjam, jumlah }) {
   const [menu, setMenu] = useState(false);
-  return html`<header className="sticky top-0 z-40 bg-background">
-    <div className="bg-primary text-primary-foreground">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-1 text-xs">
-        <span className="flex items-center gap-1.5 truncate"><${MapPin} className="size-3.5 shrink-0" aria-hidden="true" />Pos layanan: gudang contoh, buka 08.00 sampai 17.00</span>
-        <span className="max-sm:hidden whitespace-nowrap">Telat ${rp(DENDA)} per alat per hari</span>
-      </div>
-    </div>
-    <div className="border-b">
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">
-        <a href="#atas" className="flex items-center gap-2 text-xl font-extrabold whitespace-nowrap" style=${{ fontFamily: "var(--font-head)" }} data-aksi="Menggulir ke bagian atas halaman">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"><${Tent} className="size-5" aria-hidden="true" /></span>Tenda Pinjam
-        </a>
-        <${NavigationMenu} className="max-md:hidden">
-          <${NavigationMenuList}>
-            <${NavigationMenuItem}>
-              <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Layanan">Layanan<//>
-              <${NavigationMenuContent}>
-                <ul className="grid w-[300px] gap-1 p-1">
-                  <li><${NavigationMenuLink} href="#peta" data-aksi="Menggulir ke peta jalur dan hitung biaya">Peta jalur dan hitung biaya<//></li>
-                  <li><${NavigationMenuLink} href="#katalog" data-aksi="Menggulir ke katalog alat yang bisa digeser">Katalog alat<//></li>
-                  <li><${NavigationMenuLink} href="#coba" data-aksi="Menggulir ke buku pinjam pos">Buku pinjam pos dan denda<//></li>
-                </ul>
-              <//>
-            <//>
-            <${NavigationMenuItem}><${NavigationMenuLink} href="#harga" data-aksi="Menggulir ke tarif dan paket">Tarif<//><//>
-            <${NavigationMenuItem}><${NavigationMenuLink} href="#faq" data-aksi="Menggulir ke tanya jawab">Tanya jawab<//><//>
-          <//>
+  const ATAS = "group-data-[viewport=false]/navigation-menu:top-auto group-data-[viewport=false]/navigation-menu:bottom-full group-data-[viewport=false]/navigation-menu:mt-0 group-data-[viewport=false]/navigation-menu:mb-3";
+  return html`<header className="fixed inset-x-0 bottom-0 z-40 border-t bg-background" aria-label="Bilah navigasi bawah">
+    <div className="mx-auto flex h-16 max-w-6xl items-center gap-2 px-3 sm:gap-4 sm:px-4">
+      <${Sheet} open=${menu} onOpenChange=${setMenu}>
+        <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="md:hidden" data-aksi="Membuka menu samping">Menu<//><//>
+        <${SheetContent} side="left">
+          <${SheetHeader}><${SheetTitle}>Menu<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
+          <nav className="flex flex-col gap-1 px-4 pb-4">
+            ${NAV.map(([h, t]) => html`<a key=${h} href=${"#" + h} onClick=${() => setMenu(false)} className="rounded-md px-2 py-2.5 hover:bg-accent" data-aksi=${`Menutup menu dan menggulir ke bagian ${t}`}>${t}</a>`)}
+          </nav>
         <//>
-        <div className="flex items-center gap-2 max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-40 max-md:justify-around max-md:border-t max-md:bg-background max-md:p-2 md:ml-auto" data-bilah-bawah>
-          <${Sheet} open=${menu} onOpenChange=${setMenu}>
-            <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="md:hidden" data-aksi="Membuka menu samping">Menu<//><//>
-            <${SheetContent} side="left">
-              <${SheetHeader}><${SheetTitle}>Menu<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-              <nav className="flex flex-col gap-1 px-4 pb-4">
-                ${NAV.map(([h, t]) => html`<a key=${h} href=${"#" + h} onClick=${() => setMenu(false)} className="rounded-md px-2 py-2.5 hover:bg-accent" data-aksi=${`Menutup menu dan menggulir ke bagian ${t}`}>${t}</a>`)}
-              </nav>
+      <//>
+      <a href="#atas" className="flex items-center gap-2 text-xl font-extrabold whitespace-nowrap max-md:hidden" style=${{ fontFamily: "var(--font-head)" }} data-aksi="Menggulir ke bagian atas halaman">
+        <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"><${Tent} className="size-5" aria-hidden="true" /></span>Tenda Pinjam
+      </a>
+      <${NavigationMenu} viewport=${false} className="max-md:hidden">
+        <${NavigationMenuList}>
+          <${NavigationMenuItem}>
+            <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Layanan ke arah atas">Layanan<//>
+            <${NavigationMenuContent} className=${ATAS}>
+              <ul className="grid w-[300px] gap-1 p-1">
+                <li><${NavigationMenuLink} href="#peta" data-aksi="Menggulir ke peta jalur dan hitung biaya">Peta jalur dan hitung biaya<//></li>
+                <li><${NavigationMenuLink} href="#katalog" data-aksi="Menggulir ke katalog alat yang bisa digeser">Katalog alat<//></li>
+                <li><${NavigationMenuLink} href="#coba" data-aksi="Menggulir ke rak label pos">Rak label pos dan denda<//></li>
+              </ul>
             <//>
           <//>
-          <${WireframeToggle} />
-          <${ThemeToggle} storageKey="kemah-theme" />
-          <${Button} size="sm" className="whitespace-nowrap" data-aksi="Membuka dialog formulir peminjaman alat" onClick=${onPinjam}>Pinjam${jumlah ? html` (${jumlah})` : ""}<//>
-        </div>
+          <${NavigationMenuItem}><${NavigationMenuLink} href="#harga" data-aksi="Menggulir ke tarif dan paket">Tarif<//><//>
+          <${NavigationMenuItem}><${NavigationMenuLink} href="#faq" data-aksi="Menggulir ke tanya jawab">Tanya jawab<//><//>
+        <//>
+      <//>
+      <div className="ml-auto flex items-center gap-2 max-md:w-full max-md:justify-around">
+        <${WireframeToggle} />
+        <${ThemeToggle} storageKey="kemah-theme" />
+        <${Button} size="sm" className="whitespace-nowrap" data-aksi="Membuka dialog formulir peminjaman alat" onClick=${onPinjam}>Pinjam${jumlah ? html` (${jumlah})` : ""}<//>
       </div>
     </div>
   </header>`;
@@ -430,9 +445,9 @@ function App() {
   const nAlat = Math.max(1, Math.floor((typeof innerWidth === "number" ? Math.min(innerWidth, 1152) : 1000) / 280));
   const akhirHal = Math.min(tampil.length, a + nAlat);
 
-  return html`<div id="atas" className="pb-24 md:pb-16">
+  return html`<div id="atas" className="pb-28">
     <${Kop} onPinjam=${() => setFormOpen(true)} jumlah=${cart.length} />
-    <main className="mx-auto flex max-w-6xl flex-col gap-20 px-4 pt-10">
+    <main className="mx-auto flex max-w-6xl flex-col gap-20 px-4 pt-12">
 
       <section className="grid grid-cols-[minmax(0,1fr)] items-center gap-8 lg:grid-cols-[1fr_1.05fr]">
         <div className="kit-enter flex flex-col gap-5" style=${{ "--i": 0 }}>
@@ -596,22 +611,22 @@ function App() {
       </section>
 
       <section id="coba" className="flex scroll-mt-20 flex-col gap-6">
-        <${Judul} kicker="Catatan pos" judul="Buku pinjam di pos" sub="Catatan petugas yang hidup: cari nama, saring per alat dan tanggal, arsipkan halaman lama, lalu hapus permanen dari tab Arsip. Pengajuan dari formulir ikut tercatat.">
+        <${Judul} kicker="Catatan pos" judul="Rak label di pos" sub="Tiap alat yang keluar digantung sebagai label di rak. Cari nama, saring per alat dan tanggal, arsipkan label lama, lalu hapus permanen dari tab Arsip. Pengajuan dari formulir ikut menggantung.">
           <${Button} data-aksi="Membuka dialog formulir peminjaman alat" onClick=${() => setFormOpen(true)}><${PlusIcon} />Pinjam baru<//>
         <//>
-        <div className="buku overflow-hidden rounded-xl border bg-card">
-          <div className="buku-jilid flex flex-wrap items-center justify-between gap-2 border-b bg-secondary px-5 pt-6 pb-3">
-            <p className="text-xl font-bold" style=${{ fontFamily: "var(--font-head)" }}>Buku pinjam · Pos Pinus</p>
-            <${Badge} variant="outline">Halaman 12, Desember 2026 (contoh)<//>
+        <div className="rak rounded-xl border bg-card">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-5 py-3">
+            <p className="text-xl font-bold" style=${{ fontFamily: "var(--font-head)" }}>Rak label · Pos Pinus</p>
+            <${Badge} variant="outline">Tiap alat bergantung pada satu label (contoh)<//>
           </div>
           <div className="grid gap-4 p-4 lg:grid-cols-[15rem_minmax(0,1fr)]">
             <aside className="flex flex-col gap-3" aria-label="Catatan petugas pos">
-              <p className="text-sm text-muted-foreground">Petugas mencatat ${keluar} alat keluar dari pos, ${telat} di antaranya belum kembali.</p>
-              <${StatCard} label="Alat sedang keluar" value=${keluar} delta="Dari buku di samping" Icon=${Backpack} />
+              <p className="text-sm text-muted-foreground">Di rak ini ${keluar} label sedang tergantung di luar pos, ${telat} di antaranya sudah lewat jatuh tempo.</p>
+              <${StatCard} label="Label di luar pos" value=${keluar} delta="Alat sedang keluar" Icon=${Backpack} />
               <${StatCard} label="Denda berjalan" value=${rp(dendaTotal)} delta=${`${telat} alat telat`} Icon=${Clock} tone="danger" />
             </aside>
-            <div id="riwayat" className="min-w-0 border-l-2 border-destructive/30 pl-4">
-              <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.peminjam} itemName="catatan" searchKeys=${["peminjam", "alat"]} searchPlaceholder="Cari nama peminjam atau alat…"
+            <div id="riwayat" className="min-w-0">
+              <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.peminjam} itemName="label" searchKeys=${["peminjam", "alat"]} searchPlaceholder="Cari nama peminjam atau alat…"
                 extraFilter=${extra} onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${setDetailBaris}
                 toolbar=${html`<${Combobox} options=${optAlat} value=${alatFilter} onValueChange=${setAlatFilter} placeholder="Semua alat" aria-label="Filter alat" searchPlaceholder="Cari alat…" />
                   <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Tanggal pinjam" aria-label="Rentang tanggal pinjam" />`} />
