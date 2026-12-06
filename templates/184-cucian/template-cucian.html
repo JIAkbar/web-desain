@@ -81,6 +81,12 @@ code,kbd,pre,button,input,textarea{font-family:inherit}
 .garis-cetak{animation:cetak-garis .9s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}
 @keyframes cetak-naik{from{opacity:0;translate:0 18px}to{opacity:1;translate:0 0}}
 @keyframes cetak-garis{from{scale:0 1}to{scale:1 1}}
+
+.buku{position:relative;border:1px solid var(--foreground);border-left:0;background-color:var(--card);background-image:repeating-linear-gradient(transparent 0 31px,color-mix(in oklab,var(--primary) 18%,transparent) 31px 32px);padding:1.25rem 1rem 1.25rem 3.4rem}
+.buku::before{content:"";position:absolute;inset:0 auto 0 0;width:2.6rem;background:var(--secondary);border-right:2px solid var(--primary);border-left:1px solid var(--foreground);background-image:radial-gradient(circle at 50% 50%,var(--background) 0 .42rem,transparent .47rem);background-size:100% 4.5rem;background-position:0 1.2rem}
+.buku [data-slot=table-container],.buku [data-slot=table]{background:transparent}
+.struk{background:var(--card);border:1px solid var(--foreground);padding:1.25rem;font-variant-numeric:tabular-nums;mask:radial-gradient(circle .45rem at 50% 100%,transparent 98%,#000) bottom/1.1rem 51% repeat-x,linear-gradient(#000 0 0) top/100% 50% no-repeat}
+.struk hr{border:0;border-top:2px dashed var(--border);margin:.75rem 0}
 </style>
 <style>html:not([data-ready]) #root{visibility:hidden}</style>
 <script>
@@ -113,7 +119,7 @@ const {
   NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger,
   PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatCard, StatusBadge, Switch,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, ToggleGroup, ToggleGroupItem,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
   CircleCheckIcon, TriangleAlertIcon, CircleIcon, Loader2Icon, ArrowRight, InboxIcon, CalendarIcon, PlusIcon, ChevronDownIcon, DownloadIcon,
 } = K;
@@ -241,10 +247,27 @@ function Boks({ id, label, children, className }) {
 
 function Kop({ onPesan, setLay }) {
   const menu = [["#rubrik", "Rubrik layanan"], ["#lacak", "Lacak nota"], ["#harga", "Harga"], ["#tanya", "Tanya jawab"]];
-  return html`<header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
-    <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-      <a href="#atas" className="serif text-xl font-semibold tracking-tight" data-aksi="Menggulir ke bagian atas halaman">Cucian <em className="text-primary">Wangi</em></a>
-      <${NavigationMenu} className="max-md:hidden">
+  const [menuOpen, setMenuOpen] = useState(false);
+  return html`<header className="border-b-4 border-double border-foreground bg-background">
+    <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 pt-3 text-[11px] font-medium uppercase tracking-[.18em]">
+      <span className="max-sm:hidden">Edisi Desember 2026 · No. 184</span><span className="sm:hidden">No. 184</span>
+      <div className="flex items-center gap-2 normal-case tracking-normal">
+        <${WireframeToggle} />
+        <${ThemeToggle} storageKey="184-cucian-theme" />
+        <${Sheet} open=${menuOpen} onOpenChange=${setMenuOpen}>
+          <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="md:hidden" data-aksi="Membuka menu samping">Menu<//><//>
+          <${SheetContent} side="left">
+            <${SheetHeader}><${SheetTitle}>Cucian Wangi<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
+            <nav className="flex flex-col gap-1 px-4 pb-4">
+              ${menu.map(([h, t]) => html`<a key=${h} href=${h} onClick=${() => setMenuOpen(false)} className="rounded-md px-2 py-2 hover:bg-accent" data-aksi=${`Menutup menu dan menggulir ke bagian ${t}`}>${t}</a>`)}
+            </nav>
+          <//>
+        <//>
+      </div>
+    </div>
+    <a href="#atas" className="serif block pb-2 text-center text-5xl font-semibold tracking-tight sm:text-6xl" data-aksi="Menggulir ke bagian atas halaman">Cucian <em className="text-primary">Wangi</em></a>
+    <div className="mx-auto flex max-w-6xl items-center justify-center gap-3 border-t border-foreground px-4 py-1.5 max-md:hidden">
+      <${NavigationMenu}>
         <${NavigationMenuList}>
           <${NavigationMenuItem}>
             <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Layanan">Layanan<//>
@@ -258,21 +281,8 @@ function Kop({ onPesan, setLay }) {
           ${menu.slice(1).map(([h, t]) => html`<${NavigationMenuItem} key=${h}><${NavigationMenuLink} href=${h} data-aksi=${`Menggulir ke bagian ${t}`}>${t}<//><//>`)}
         <//>
       <//>
-      <div className="ml-auto flex items-center gap-2">
-        <${WireframeToggle} />
-        <${ThemeToggle} storageKey="184-cucian-theme" />
-        <${Tooltip}><${TooltipTrigger} asChild><${Button} size="sm" className="max-sm:hidden whitespace-nowrap" data-aksi="Membuka dialog Pesan jemput" onClick=${onPesan}>Pesan jemput<//><//>
-          <${TooltipContent}>Jemput gratis mulai 5 kg<//><//>
-        <${Sheet}>
-          <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="md:hidden" data-aksi="Membuka menu samping">Menu<//><//>
-          <${SheetContent} side="left">
-            <${SheetHeader}><${SheetTitle}>Cucian Wangi<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-            <nav className="flex flex-col gap-1 px-4 pb-4">
-              ${menu.map(([h, t]) => html`<a key=${h} href=${h} className="rounded-md px-2 py-2 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`)}
-            </nav>
-          <//>
-        <//>
-      </div>
+      <${Tooltip}><${TooltipTrigger} asChild><${Button} size="sm" className="whitespace-nowrap" data-aksi="Membuka dialog Pesan jemput" onClick=${onPesan}>Pesan jemput<//><//>
+        <${TooltipContent}>Jemput gratis mulai 5 kg<//><//>
     </div>
   </header>`;
 }
@@ -382,6 +392,7 @@ const RUBRIK = {
   setrika: ["Uap, bukan panas berlebih", ["Setrika uap dipakai untuk kemeja, seragam, dan kain katun. Kain halus seperti sutra disetrika dari sisi dalam pada suhu rendah.", "Hasilnya digantung atau dilipat sesuai pilihan Anda, lalu dimasukkan ke plastik tipis sebelum diantar."]],
   antar: ["Dari pintu ke pintu", ["Kurir menjemput pada jam pilihan Anda dan mengantar kembali begitu status nota berubah menjadi Siap diambil. Notifikasi masuk tiap kali status berganti.", "Bila Anda tidak di rumah, titip ke satpam atau tetangga yang Anda tulis di catatan pesanan."]],
 };
+const TAMBAH = [["wangi", "Pewangi melati", 1000, false], ["eks", "Antar ekspres", 10000, true], ["plastik", "Lipat dan plastik", 2000, false]];
 const gulir = (id) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 
 function App() {
@@ -391,6 +402,11 @@ function App() {
   const [pesanOpen, setPesanOpen] = useState(false);
   const [detail, setDetail] = useState(null);
   const [lang, setLang] = useState(false);
+  const [hKg, setHKg] = useState(8);
+  const [hLay, setHLay] = useState("cs");
+  const [tambah, setTambah] = useState({});
+  const baris = [[`${LAY[hLay].nama} ${hKg} kg x ${rp(LAY[hLay].harga)}`, Math.max(3, hKg) * LAY[hLay].harga], ...TAMBAH.filter(([k]) => tambah[k]).map(([k, t, h, tetap]) => [t, tetap ? h : h * hKg])];
+  const sub = baris.reduce((a, [, v]) => a + v, 0), potong = lang ? Math.round(sub * 0.15) : 0, totalH = sub - potong;
   const [buka, setBuka] = useState(false);
   const [fLay, setFLay] = useState("semua");
   const [rentang, setRentang] = useState();
@@ -418,10 +434,7 @@ function App() {
     <main className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-6 sm:py-8">
 
       <div className="flex flex-col gap-10">
-        <div className="garis-cetak flex items-center justify-between gap-3 border-y border-foreground py-1.5 text-[11px] font-medium uppercase tracking-[.18em]">
-          <span>Cucian Wangi</span><span className="max-sm:hidden">Edisi Desember 2026 · No. 184</span><span>Contoh fiktif</span>
-        </div>
-        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12">
+        <div className="grid gap-x-10 gap-y-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr]">
           <div className="flex min-w-0 flex-col gap-5 lg:col-span-7">
             <div className="cetak flex flex-wrap items-center gap-2" style=${{ "--i": 1 }}>
               <${Badge} variant="outline">Rubrik rumah tangga<//><span className="text-sm text-muted-foreground">Laundry kiloan, jemput dan antar</span>
@@ -521,24 +534,26 @@ function App() {
         <//>
       </section>
 
-      <${Boks} id="lacak" label="Boks · Lacak nota">
-        <div className="mb-4 grid gap-3 lg:grid-cols-12 lg:items-end">
-          <div className="lg:col-span-8">
-            <h2 className="serif text-3xl font-semibold tracking-tight">Posisi cucian Anda, tahap demi tahap</h2>
-            <p className="mt-1 text-muted-foreground">Cari nota, saring menurut layanan dan tanggal, lalu pilih beberapa baris untuk diarsipkan atau diekspor.</p>
+      <section id="lacak" className="relative scroll-mt-20">
+        <div className="buku">
+          <div className="mb-4 grid gap-3 lg:grid-cols-12 lg:items-end">
+            <div className="lg:col-span-8">
+              <p className="text-[11px] font-semibold uppercase tracking-[.2em] text-primary">Buku nota harian · halaman 12</p>
+              <h2 className="serif text-3xl font-semibold tracking-tight">Posisi cucian Anda, tahap demi tahap</h2>
+              <p className="mt-1 text-muted-foreground">${data.rows.filter((r) => !r.archived).length} nota tercatat di buku ini. Cari, saring menurut layanan dan tanggal, lalu coret (arsipkan) atau ekspor beberapa baris sekaligus. Semua isi buku ini fiktif.</p>
+            </div>
+            <div className="flex gap-2 lg:col-span-4 lg:justify-end"><${FormMasuk} /></div>
           </div>
-          <div className="flex gap-2 lg:col-span-4 lg:justify-end"><${FormMasuk} /></div>
+          <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.nota} itemName="nota"
+            searchKeys=${["nota", "pelanggan", "layanan"]} searchPlaceholder="Cari nota atau nama…" extraFilter=${extraFilter}
+            onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${setDetail}
+            toolbar=${html`<${Select} value=${fLay} onValueChange=${setFLay}>
+                <${SelectTrigger} className="w-full sm:w-[170px]" aria-label="Filter layanan" data-aksi="Membuka pilihan filter layanan"><${SelectValue} /><//>
+                <${SelectContent}><${SelectItem} value="semua">Semua layanan<//>${LK.map((k) => html`<${SelectItem} key=${k} value=${k}>${LAY[k].nama}<//>`)}<//>
+              <//>
+              <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang tanggal" aria-label="Rentang tanggal" className="sm:w-[240px]" />`} />
         </div>
-        <${Alert} className="mb-4"><${CircleIcon} /><${AlertTitle}>Data contoh<//><${AlertDescription}>Nota, nama, dan tarif di tabel ini fiktif. Menambah pesanan lewat formulir akan menambah baris baru.<//><//>
-        <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.nota} itemName="nota"
-          searchKeys=${["nota", "pelanggan", "layanan"]} searchPlaceholder="Cari nota atau nama…" extraFilter=${extraFilter}
-          onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${setDetail}
-          toolbar=${html`<${Select} value=${fLay} onValueChange=${setFLay}>
-              <${SelectTrigger} className="w-full sm:w-[170px]" aria-label="Filter layanan" data-aksi="Membuka pilihan filter layanan"><${SelectValue} /><//>
-              <${SelectContent}><${SelectItem} value="semua">Semua layanan<//>${LK.map((k) => html`<${SelectItem} key=${k} value=${k}>${LAY[k].nama}<//>`)}<//>
-            <//>
-            <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang tanggal" aria-label="Rentang tanggal" className="sm:w-[240px]" />`} />
-      <//>
+      </section>
 
       <${Boks} id="pesan" label="Boks · Pesan cepat">
         <div className="grid gap-6 lg:grid-cols-12">
@@ -571,21 +586,39 @@ function App() {
       <//>
 
       <section id="harga" className="scroll-mt-20">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-3 border-b border-foreground pb-2">
-          <h2 className="serif text-3xl font-semibold tracking-tight">Harga per kilogram</h2>
-          <div className="flex items-center gap-3"><${Switch} id="lang" checked=${lang} onCheckedChange=${setLang} /><${Label} htmlFor="lang">Langganan bulanan<//><${Badge} variant="secondary">${lang ? "Hemat 15%" : "Kiloan"}<//></div>
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
-          ${LK.map((k, i) => html`<${Card} key=${k} className=${cn("relative", k === "cs" && "border-primary")}>
-            <${CardHeader}><${CardTitle} className="serif text-2xl">${LAY[k].nama}<//><${CardDescription}>${LAY[k].ket}<//>
-              ${k === "cs" && html`<${CardAction}><${Badge}>Paling laris<//><//>`}<//>
-            <${CardContent} className="grid gap-3">
-              <p className="serif text-4xl font-semibold tabular-nums">${rp(Math.round(LAY[k].harga * (lang ? 0.85 : 1)))}<span className="text-base font-normal text-muted-foreground"> / kg</span></p>
-              <${Separator} />
-              <ul className="grid gap-1 text-sm text-muted-foreground"><li>Selesai ${LAY[k].jam} jam untuk 1 sampai 5 kg</li><li>Minimal tagihan 3 kg</li><li>${i === 2 ? "Antar gratis 5 kg ke atas" : "Jemput dan antar gratis 5 kg ke atas"}</li></ul>
+        <h2 className="serif mb-5 border-b border-foreground pb-2 text-3xl font-semibold tracking-tight">Tarif per kilogram dan struk hitung</h2>
+        <div className="grid gap-8 lg:grid-cols-12">
+          <div className="grid content-start gap-5 lg:col-span-7">
+            <${Table}>
+              <${TableHeader}><${TableRow}><${TableHead}>Layanan<//><${TableHead}>Per kg<//><${TableHead} className="max-sm:hidden">Selesai<//><//><//>
+              <${TableBody}>${LK.map((k) => html`<${TableRow} key=${k}><${TableCell} className="font-medium">${LAY[k].nama}<//><${TableCell} className="tabular-nums">${rp(LAY[k].harga)}<//><${TableCell} className="tabular-nums max-sm:hidden">${LAY[k].jam} jam<//><//>`)}<//>
             <//>
-            <${CardFooter}><${Button} className="w-full" variant=${k === "cs" ? "default" : "outline"} data-aksi=${`Memilih layanan ${LAY[k].nama} dan menggulir ke mesin`} onClick=${() => pilihPaket(k)}>Pilih ${LAY[k].nama}<//><//>
-          <//>`)}
+            <div className="grid gap-4 rounded-lg border bg-card p-4">
+              <div className="grid gap-2">
+                <div className="flex items-center justify-between text-sm"><${Label}>Berat untuk dihitung<//><span className="font-semibold tabular-nums">${hKg} kg</span></div>
+                <${Slider} value=${[hKg]} onValueChange=${(v) => setHKg(v[0])} min=${1} max=${30} step=${1} aria-label="Berat untuk kalkulator harga" />
+              </div>
+              <${RadioGroup} value=${hLay} onValueChange=${setHLay} className="flex flex-wrap gap-x-5 gap-y-2" aria-label="Layanan kalkulator">
+                ${LK.map((k) => html`<div key=${k} className="flex items-center gap-2"><${RadioGroupItem} value=${k} id=${"h-" + k} /><${Label} htmlFor=${"h-" + k}>${LAY[k].nama}<//></div>`)}
+              <//>
+              <div className="grid gap-2 sm:grid-cols-3">
+                ${TAMBAH.map(([k, t]) => html`<div key=${k} className="flex items-center gap-2"><${Checkbox} id=${"t-" + k} checked=${!!tambah[k]} onCheckedChange=${(v) => setTambah((p) => ({ ...p, [k]: v === true }))} /><${Label} htmlFor=${"t-" + k} className="text-sm">${t}<//></div>`)}
+              </div>
+              <div className="flex items-center gap-3"><${Switch} id="lang" checked=${lang} onCheckedChange=${setLang} /><${Label} htmlFor="lang">Langganan bulanan, potongan 15%<//></div>
+            </div>
+          </div>
+          <div className="lg:col-span-5">
+            <div className="struk" role="group" aria-label="Struk perhitungan harga">
+              <p className="serif text-center text-xl font-semibold">CUCIAN WANGI</p>
+              <p className="text-center text-xs text-muted-foreground">Struk hitung contoh · bukan tagihan</p>
+              <hr />
+              ${baris.map(([t, v]) => html`<div key=${t} className="flex justify-between gap-3 text-sm"><span>${t}</span><span>${rp(v)}</span></div>`)}
+              <hr />
+              ${lang && html`<div className="flex justify-between gap-3 text-sm"><span>Potongan langganan 15%</span><span>- ${rp(potong)}</span></div>`}
+              <div className="mt-1 flex items-baseline justify-between gap-3"><span className="font-semibold">TOTAL</span><span className="serif text-3xl font-semibold">${rp(totalH)}</span></div>
+              <${Button} className="mt-4 w-full" data-aksi="Memakai hitungan ini di mesin cuci dan menggulir ke atas" onClick=${() => { setKg(hKg); pilihPaket(hLay); }}>Pakai hitungan ini di mesin<//>
+            </div>
+          </div>
         </div>
       </section>
 
