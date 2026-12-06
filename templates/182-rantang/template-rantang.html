@@ -134,7 +134,7 @@ const {
   HoverCard, HoverCardContent, HoverCardTrigger, Input, Label,
   NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger,
   PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea,
-  Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatCard, StatusBadge, Switch,
+  Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatusBadge, Switch,
   Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
   CheckIcon, InfoIcon, PlusIcon, ChevronDownIcon,
@@ -256,37 +256,42 @@ function Logo() {
   return html`<svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden="true"><rect x="5" y="19" width="22" height="7" rx="3.5" fill="#C2562B"/><rect x="6" y="11" width="20" height="7" rx="3.5" fill="#6F9442"/><rect x="7" y="4" width="18" height="6" rx="3" fill="#E0A53A"/><path d="M4 10v14M28 10v14" stroke="#5A3A26" strokeWidth="2" strokeLinecap="round"/></svg>`;
 }
 function Kop({ onPesan }) {
-  return html`<header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur">
-    <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-4 sm:gap-3">
-      <a href="#atas" className="flex items-center gap-2 font-semibold" data-aksi="Menggulir ke bagian atas halaman"><${Logo} /><span className="f-display text-lg whitespace-nowrap">Rantang Ibu</span></a>
-      <${NavigationMenu} className="ml-2 max-lg:hidden">
-        <${NavigationMenuList}>
-          <${NavigationMenuItem}>
-            <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Layanan">Layanan<//>
-            <${NavigationMenuContent}>
-              <ul className="grid w-[300px] gap-1 p-1">
-                ${NAV.slice(0, 3).map(([h, t]) => html`<li key=${h}><${NavigationMenuLink} href=${"#" + h} data-aksi=${`Menggulir ke bagian ${t}`}>${t}<//></li>`)}
-              </ul>
+  const [menu, setMenu] = useState(false);
+  const tutup = () => setMenu(false);
+  return html`<header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
+    <div className="bg-primary px-4 py-1 text-center text-xs text-primary-foreground">Pesan sebelum pukul 20.00, rantang tiba besok siang. Dapur libur Minggu.</div>
+    <div className="mx-auto grid h-16 max-w-7xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-4">
+      <div className="flex items-center gap-1">
+        <${NavigationMenu} className="max-lg:hidden">
+          <${NavigationMenuList}>
+            <${NavigationMenuItem}>
+              <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Layanan">Layanan<//>
+              <${NavigationMenuContent}>
+                <ul className="grid w-[300px] gap-1 p-1">
+                  ${NAV.slice(0, 3).map(([h, t]) => html`<li key=${h}><${NavigationMenuLink} href=${"#" + h} data-aksi=${`Menggulir ke bagian ${t}`}>${t}<//></li>`)}
+                </ul>
+              <//>
             <//>
+            <${NavigationMenuItem}><${NavigationMenuLink} href="#harga" data-aksi="Menggulir ke bagian Harga">Nota harga<//><//>
           <//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#harga" data-aksi="Menggulir ke bagian Harga">Harga<//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#cerita" data-aksi="Menggulir ke bagian Cerita pelanggan">Cerita<//><//>
         <//>
-      <//>
-      <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-        <${WireframeToggle} />
-        <${ThemeToggle} storageKey="rantang-theme" />
-        <${Button} size="sm" className="max-sm:hidden" data-aksi="Membuka dialog Pesan Rantang" onClick=${() => onPesan()}>Pesan rantang<//>
-        <${Sheet}>
+        <${Sheet} open=${menu} onOpenChange=${setMenu}>
           <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="lg:hidden" data-aksi="Membuka laci menu navigasi">Menu<//><//>
           <${SheetContent} side="left">
             <${SheetHeader}><${SheetTitle}>Rantang Ibu<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
             <nav className="flex flex-col gap-1 px-4 pb-4">
-              ${NAV.map(([h, t]) => html`<a key=${h} href=${"#" + h} className="rounded-lg px-3 py-2.5 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`)}
-              <${Button} className="mt-2" data-aksi="Membuka dialog Pesan Rantang" onClick=${() => onPesan()}>Pesan rantang<//>
+              ${NAV.map(([h, t]) => html`<a key=${h} href=${"#" + h} onClick=${tutup} className="rounded-lg px-3 py-2.5 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`)}
+              <${Button} className="mt-2" data-aksi="Membuka dialog Pesan Rantang" onClick=${() => { tutup(); onPesan(); }}>Pesan rantang<//>
             </nav>
           <//>
         <//>
+      </div>
+      <a href="#atas" className="flex items-center gap-2 font-semibold" data-aksi="Menggulir ke bagian atas halaman"><${Logo} /><span className="f-display text-xl whitespace-nowrap max-sm:hidden">Rantang Ibu</span></a>
+      <div className="flex items-center justify-end gap-1.5 sm:gap-2">
+        <${NavigationMenu} className="max-lg:hidden"><${NavigationMenuList}><${NavigationMenuItem}><${NavigationMenuLink} href="#cerita" data-aksi="Menggulir ke bagian Cerita pelanggan">Cerita<//><//><//><//>
+        <${WireframeToggle} />
+        <${ThemeToggle} storageKey="rantang-theme" />
+        <${Button} size="sm" className="max-sm:hidden" data-aksi="Membuka dialog Pesan Rantang" onClick=${() => onPesan()}>Pesan rantang<//>
       </div>
     </div>
   </header>`;
@@ -366,6 +371,9 @@ function App() {
   const [otomatis, setOtomatis] = useState(true);
   const [sebulan, setSebulan] = useState(false);
   const [syarat, setSyarat] = useState(false);
+  const [kHari, setKHari] = useState([12]);
+  const [xLauk, setXLauk] = useState(false);
+  const [xTeh, setXTeh] = useState(false);
 
   const d = HARI.find((x) => x.k === hari);
   const P = PORSI[porsi];
@@ -402,6 +410,11 @@ function App() {
   ];
   const extra = (r) => (!area || r.areaKey === area) && (!rentang?.from || (r.date >= rentang.from && r.date <= (rentang.to || rentang.from)));
   const nHari = hariLang.length;
+  const nota = (() => {
+    const dasar = unit(porsi) * kHari[0], tambah = (xLauk ? 6000 : 0) * kHari[0] + (xTeh ? 3000 : 0) * kHari[0];
+    const pct = kHari[0] >= 24 ? 10 : kHari[0] >= 12 ? 5 : 0, diskon = Math.round(((dasar + tambah) * pct) / 100);
+    return { dasar, pct, diskon, total: dasar + tambah - diskon };
+  })();
   const totalLang = nHari * perHari[0] * unit(porsi) * (sebulan ? 0.9 : 1);
 
   return html`<div id="atas" className="pb-16">
@@ -438,7 +451,7 @@ function App() {
           <${CardDescription}>Ganti hari, rantang berganti isi. Ganti porsi, jumlah susunnya ikut berubah.<//>
           <${CardAction}><${Badge} className="whitespace-nowrap">${P.n} susun<//><//>
         <//>
-        <${CardContent} className="flex flex-col gap-4">
+        <${CardContent} className="flex flex-col gap-4 lg:flex-1">
           <${Tabs} value=${hari} onValueChange=${gantiHari}>
             <${TabsList} className="w-full">
               ${HARI.map((x) => html`<${TabsTrigger} key=${x.k} value=${x.k} aria-label=${x.nama} className="flex-1 px-1" data-aksi=${`Menampilkan menu hari ${x.nama}`}><span className="sm:hidden">${x.s}</span><span className="max-sm:hidden">${x.nama}</span><//>`)}
@@ -468,8 +481,11 @@ function App() {
               <${Slider} id="pedas" value=${[pedas]} onValueChange=${(v) => setPedas(v[0])} min=${0} max=${3} step=${1} aria-label="Tingkat pedas" />
               <p className="text-xs text-muted-foreground">Cabai di atas rantang ikut bertambah.</p></div>
           </div>
+          <ol className="grid gap-2 rounded-2xl bg-muted p-4 text-sm sm:grid-cols-3" aria-label="Jadwal rantang hari ini">
+            ${[["04.30", "Mulai masak", "Bahan dari pasar subuh"], ["09.30", "Dikemas rapat", "Rantang disusun dan dikunci"], ["10.30", "Kurir berangkat", "Tiba sampai 12.00"]].map(([j, t, k]) => html`<li key=${j}><span className="f-display text-xl font-bold text-primary tabular-nums">${j}</span><span className="block font-semibold">${t}</span><span className="block text-xs text-muted-foreground">${k}</span></li>`)}
+          </ol>
         <//>
-        <${CardFooter} className="flex flex-wrap gap-2">
+        <${CardFooter} className="mt-auto flex flex-wrap gap-2">
           <${Button} data-aksi="Membuka dialog Pesan Rantang dengan porsi terpilih" onClick=${() => bukaPesan(porsi)}>Pesan ${P.label.toLowerCase()} ${d.nama}<//>
           <${Button} variant="outline" data-aksi="Menampilkan kabar menu disalin" onClick=${() => toast.success(`Menu hari ${d.nama} disalin (contoh)`)}>Bagikan menu<//>
         <//>
@@ -488,9 +504,6 @@ function App() {
         <//>
       <//>
 
-      <${StatCard} label="Rantang terkirim bulan ini" value="31.560" delta="Angka contoh, naik 8%" Icon=${Truck} className="tile-r tile md:col-span-2 lg:col-span-4" />
-      <${StatCard} label="Tepat waktu" value="97%" delta="Target dapur 95%" Icon=${Clock} tone="success" className="tile-r tile md:col-span-2 lg:col-span-4" />
-      <${StatCard} label="Menu berbeda per bulan" value="42" delta="Berganti tiap hari" Icon=${Utensils} className="tile-r tile md:col-span-2 lg:col-span-4" />
 
       <${Bagian} id="langganan" className="tile-r md:col-span-6 lg:col-span-5">
         <${CardHeader}><${CardTitle} className="f-display text-xl">Kalender langganan<//><${CardDescription}>Ketuk tanggal untuk menambah atau mencabut antar. Minggu libur.<//><//>
@@ -547,12 +560,19 @@ function App() {
         <//>
       <//>
 
-      <${Bagian} id="pesanan" className="tile-r md:col-span-6 lg:col-span-12">
-        <${CardHeader}><${CardTitle} className="f-display text-2xl">Pesanan harian<//><${CardDescription}>Cari, saring area dan tanggal, centang beberapa baris untuk arsip massal. Data contoh, bisa dicoba.<//>
-          <${CardAction}><${Button} data-aksi="Membuka dialog Pesan Rantang" onClick=${() => bukaPesan()}><${PlusIcon} />Pesanan baru<//><//>
+      <${Bagian} id="pesanan" className="tile-r border-2 border-dashed border-primary/40 bg-accent/40 md:col-span-6 lg:col-span-12">
+        <${CardHeader} className="border-b border-dashed border-primary/40 pb-4">
+          <p className="f-display text-xs font-semibold tracking-[.2em] text-primary uppercase">Lembar pesanan dapur</p>
+          <${CardTitle} className="f-display text-2xl">Catatan rantang hari ini<//>
+          <${CardDescription}>Ditulis tangan oleh dapur tiap pagi. Cari, saring area dan tanggal, centang baris untuk arsip massal. Data contoh.<//>
+          <${CardAction}><${Button} data-aksi="Membuka dialog Pesan Rantang" onClick=${() => bukaPesan()}><${PlusIcon} />Tulis pesanan<//><//>
         <//>
-        <${CardContent}>
-          <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.pemesan} itemName="pesanan" searchPlaceholder="Cari pemesan, area, tanggal"
+        <${CardContent} className="flex flex-col gap-4">
+          <ul className="flex flex-wrap gap-2" aria-label="Hitungan rantang menurut status">
+            ${Object.entries(STATUS).map(([k, st]) => html`<li key=${k} className="flex items-center gap-2 rounded-full border border-dashed border-primary/40 bg-card px-3 py-1 text-sm"><${st.Icon} className="size-4 text-primary" aria-hidden="true" /><span>${st.label}</span><span className="font-bold tabular-nums">${data.rows.filter((r) => !r.archived && r.status === k).length}</span></li>`)}
+            <li className="px-1 py-1 text-sm text-muted-foreground">rantang tercatat, ${data.rows.filter((r) => !r.archived).length} baris aktif</li>
+          </ul>
+          <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.pemesan} itemName="catatan" searchPlaceholder="Cari pemesan, area, tanggal"
             extraFilter=${extra}
             toolbar=${html`<${Combobox} options=${AREA} value=${area} onValueChange=${setArea} placeholder="Semua area" aria-label="Filter area antar" searchPlaceholder="Cari area" />
               <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Semua tanggal" aria-label="Rentang tanggal antar" />`}
@@ -561,25 +581,35 @@ function App() {
       <//>
 
       <${Bagian} id="harga" className="tile-r bg-secondary md:col-span-6 lg:col-span-12">
-        <${CardHeader}><${CardTitle} className="f-display text-2xl">Harga rantang<//><${CardDescription} className="text-secondary-foreground/80">Harga per rantang, belum termasuk ongkos kirim di luar area. Angka fiktif.<//>
-          <${CardAction} className="flex items-center gap-2"><${Switch} id="sebulan-b" checked=${sebulan} onCheckedChange=${setSebulan} /><${Label} htmlFor="sebulan-b" className="whitespace-nowrap">Sebulan penuh<//><//>
-        <//>
-        <${CardContent} className="grid gap-4 md:grid-cols-3">
-          ${Object.entries(PORSI).map(([k, p]) => {
-    const satu = unit(k), paket = sebulan ? Math.round(satu * 24 * 0.9) : satu * 6, laris = k === "sedang";
-    return html`<${Card} key=${k} className=${cn("gap-3 py-5", laris && "ring-2 ring-primary")}>
-              <${CardHeader}><${CardTitle} className="f-display text-xl">${k === "kecil" ? "Ngirit" : k === "sedang" ? "Rumahan" : "Keluarga"}<//><${CardDescription}>Porsi ${p.label.toLowerCase()}, ${p.n} susun<//>
-                ${laris && html`<${CardAction}><${Badge} className="whitespace-nowrap">Paling laris<//><//>`}<//>
-              <${CardContent} className="flex flex-col gap-3">
-                <p className="f-display text-3xl font-bold tabular-nums">${rp(satu)}<span className="font-sans text-sm font-medium text-muted-foreground"> / rantang</span></p>
-                <${Separator} />
-                <ul className="flex flex-col gap-1.5 text-sm">
-                  ${[`${sebulan ? "24 hari" : "6 hari"} antar: ${rp(paket)}`, `${p.n} susun, ${p.idx.length} jenis lauk dan nasi`, "Antar pukul 10.30 sampai 12.00"].map((t) => html`<li key=${t} className="flex items-start gap-2"><${CheckIcon} className="mt-0.5 size-4 shrink-0 text-primary" /><span>${t}</span></li>`)}
-                </ul>
-              <//>
-              <${CardFooter}><${Button} className="w-full" variant=${laris ? "default" : "outline"} data-aksi=${`Membuka dialog Pesan Rantang dengan paket ${p.label}`} onClick=${() => bukaPesan(k)}>Pilih paket ${p.label.toLowerCase()}<//><//>
-            <//>`;
-  })}
+        <${CardHeader}><${CardTitle} className="f-display text-2xl">Hitung sendiri, jadi nota<//><${CardDescription} className="text-secondary-foreground/80">Atur porsi dan jumlah hari, nota di kanan ikut berubah. Harga fiktif.<//><//>
+        <${CardContent} className="grid gap-6 lg:grid-cols-2">
+          <div className="flex flex-col gap-5">
+            <div className="grid gap-2"><${Label}>Porsi<//>
+              <${ToggleGroup} type="single" variant="outline" value=${porsi} onValueChange=${(v) => (v ? setPorsi(v) : toast.info(`Porsi tetap ${P.label}`))} aria-label="Porsi pada kalkulator">
+                ${Object.entries(PORSI).map(([k, p]) => html`<${ToggleGroupItem} key=${k} value=${k} className="px-4" data-aksi=${`Memilih porsi ${p.label} di kalkulator`}>${p.label}<//>`)}
+              <//></div>
+            <div className="grid gap-2"><${Label} htmlFor="k-hari">Jumlah hari antar: <strong className="tabular-nums">${kHari[0]}</strong><//>
+              <${Slider} id="k-hari" value=${kHari} onValueChange=${setKHari} min=${1} max=${24} step=${1} aria-label="Jumlah hari antar" />
+              <p className="text-xs text-secondary-foreground/80">12 hari lebih: diskon 5%. 24 hari: diskon 10%.</p></div>
+            <div className="grid gap-2">
+              <div className="flex items-center gap-2"><${Checkbox} id="x-lauk" checked=${xLauk} onCheckedChange=${(v) => setXLauk(v === true)} /><${Label} htmlFor="x-lauk">Lauk tambahan, Rp 6.000 per hari<//></div>
+              <div className="flex items-center gap-2"><${Checkbox} id="x-teh" checked=${xTeh} onCheckedChange=${(v) => setXTeh(v === true)} /><${Label} htmlFor="x-teh">Es teh botol, Rp 3.000 per hari<//></div>
+            </div>
+          </div>
+          <div className="rounded-2xl border-2 border-dashed border-secondary-foreground/40 bg-card p-5 text-card-foreground" role="group" aria-label="Nota perkiraan harga">
+            <p className="f-display text-center text-lg font-bold">NOTA RANTANG IBU</p>
+            <p className="mb-3 text-center text-xs text-muted-foreground">Contoh, bukan tagihan</p>
+            <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-1.5 text-sm tabular-nums">
+              <dt>Rantang ${P.label.toLowerCase()} x ${kHari[0]} hari</dt><dd className="text-right">${rp(nota.dasar)}</dd>
+              ${xLauk && html`<dt>Lauk tambahan x ${kHari[0]}</dt><dd className="text-right">${rp(6000 * kHari[0])}</dd>`}
+              ${xTeh && html`<dt>Es teh x ${kHari[0]}</dt><dd className="text-right">${rp(3000 * kHari[0])}</dd>`}
+              <dt className="text-muted-foreground">Diskon ${nota.pct}%</dt><dd className="text-right text-muted-foreground">- ${rp(nota.diskon)}</dd>
+            </dl>
+            <${Separator} className="my-3" />
+            <p className="flex items-baseline justify-between"><span className="font-semibold">Total</span><span className="f-display text-3xl font-bold tabular-nums">${rp(nota.total)}</span></p>
+            <p className="text-right text-xs text-muted-foreground tabular-nums">${rp(Math.round(nota.total / kHari[0]))} per hari</p>
+            <${Button} className="mt-4 w-full" data-aksi="Membuka dialog Pesan Rantang dengan porsi dari kalkulator" onClick=${() => bukaPesan(porsi)}>Pesan paket ini<//>
+          </div>
         <//>
       <//>
 
