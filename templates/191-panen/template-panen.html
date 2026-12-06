@@ -87,6 +87,8 @@ html:not([data-ready]) #root{visibility:hidden}
 .kardus-teks{color:var(--kardus-teks)}
 .lembar{position:relative;background:var(--card);border:1px solid var(--border);border-radius:.9rem;box-shadow:0 10px 22px -14px rgb(0 0 0/.35)}
 .cap-tanggal{position:absolute;top:-14px;right:12px;background:var(--card);rotate:7deg;border:2.5px solid var(--merah-cap);color:var(--merah-cap);border-radius:.7rem;padding:.2rem .6rem;text-align:center;line-height:1.1;font-weight:800;letter-spacing:.06em;pointer-events:none}
+.dock-gerak{transition:translate .3s ease}.dock-sembunyi{translate:0 110%}
+@media (prefers-reduced-motion:reduce){.dock-gerak{transition:none}}
 .sedang-diseret{opacity:.9;scale:1.04;box-shadow:0 12px 24px -10px rgb(0 0 0/.45)}
 .tempat-kosong{opacity:.4}
 .kena-sorot{outline:3px dashed var(--primary);outline-offset:3px}
@@ -286,11 +288,11 @@ function TabBtn({ aktif, onGo, id, Ikn, label, aksi, onClick, extra }) {
     <${Ikn} className="size-5" aria-hidden="true" />${label}${extra}<//>`;
 }
 const TAB = "relative h-auto min-w-0 flex-1 flex-col gap-0.5 rounded-xl px-1 py-1.5 text-[11px] leading-tight font-bold whitespace-nowrap sm:text-xs";
-function Dock({ aktif, onGo, jml, onKeranjang, onLainnya, onKategori, kabar }) {
+function Dock({ aktif, onGo, jml, onKeranjang, onLainnya, onKategori, kabar, sembunyi }) {
   const lencana = jml > 0 && html`<${Badge} className="absolute -top-0.5 right-1 h-4 min-w-4 justify-center rounded-full px-1 text-[10px] tabular-nums">${jml}<//>`;
-  return html`<nav aria-label="Navigasi utama" className="pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center md:hidden">
-    <div className="anyam-tipis pointer-events-auto relative w-full max-w-3xl rounded-t-3xl border border-b-0 bg-background pt-1.5 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-18px_rgb(0_0_0/.5)] backdrop-blur">
-      <svg aria-hidden="true" viewBox="0 0 112 28" className="pointer-events-none absolute -top-[26px] left-1/2 h-7 w-28 -translate-x-1/2"><path d="M6 28C6 -4 106 -4 106 28" fill="none" stroke="var(--primary)" strokeWidth="5" strokeLinecap="round" /></svg>
+  return html`<nav aria-label="Navigasi utama" className=${cn("dock-gerak pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center md:hidden", sembunyi && "dock-sembunyi")}>
+    <div className="anyam-tipis pointer-events-auto relative w-full max-w-3xl rounded-t-3xl border border-b-0 bg-background pt-5 pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_30px_-18px_rgb(0_0_0/.5)] backdrop-blur">
+      <svg aria-hidden="true" viewBox="0 0 112 28" className="pointer-events-none absolute top-2 left-1/2 h-3.5 w-14 -translate-x-1/2"><path d="M6 28C6 -4 106 -4 106 28" fill="none" stroke="var(--primary)" strokeWidth="5" strokeLinecap="round" /></svg>
       <span className="sr-only" role="status">${kabar}</span>
       <div className="flex items-stretch gap-1 px-2 py-1.5">
         <${TabBtn} aktif=${aktif} onGo=${onGo} id="roda" Ikn=${Sprout} label="Roda" aksi="Menggulir ke roda musim panen" />
@@ -303,11 +305,11 @@ function Dock({ aktif, onGo, jml, onKeranjang, onLainnya, onKategori, kabar }) {
   </nav>`;
 }
 
-function DockLaptop({ aktif, onGo, jml, onKeranjang, onKategori }) {
+function DockLaptop({ aktif, onGo, jml, onKeranjang, onKategori, sembunyi }) {
   const lencana = jml > 0 && html`<${Badge} className="absolute -top-0.5 right-2 h-4 min-w-4 justify-center rounded-full px-1 text-[10px] tabular-nums">${jml}<//>`;
-  return html`<div className="max-md:hidden pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4">
-    <div className="anyam-tipis pointer-events-auto relative flex w-full max-w-3xl items-stretch gap-1 rounded-t-3xl border border-b-0 bg-background px-3 pt-3 pb-2 shadow-[0_-10px_30px_-18px_rgb(0_0_0/.5)] backdrop-blur">
-      <svg aria-hidden="true" viewBox="0 0 112 28" className="pointer-events-none absolute -top-[26px] left-1/2 h-7 w-28 -translate-x-1/2"><path d="M6 28C6 -4 106 -4 106 28" fill="none" stroke="var(--primary)" strokeWidth="5" strokeLinecap="round" /></svg>
+  return html`<div className=${cn("dock-gerak max-md:hidden pointer-events-none fixed inset-x-0 bottom-0 z-40 flex justify-center px-4", sembunyi && "dock-sembunyi")}>
+    <div data-dock className="anyam-tipis pointer-events-auto relative flex w-full max-w-3xl items-stretch gap-1 rounded-t-3xl border border-b-0 bg-background px-3 pt-5 pb-2 shadow-[0_-10px_30px_-18px_rgb(0_0_0/.5)] backdrop-blur">
+      <svg aria-hidden="true" viewBox="0 0 112 28" className="pointer-events-none absolute top-2 left-1/2 h-3.5 w-14 -translate-x-1/2"><path d="M6 28C6 -4 106 -4 106 28" fill="none" stroke="var(--primary)" strokeWidth="5" strokeLinecap="round" /></svg>
       <${TabBtn} aktif=${aktif} onGo=${onGo} id="roda" Ikn=${Sprout} label="Roda" aksi="Menggulir ke roda musim panen" />
       <${NavigationMenu} viewport=${false} className="max-w-none flex-1 [&>div]:w-full">
         <${NavigationMenuList} className="w-full">
@@ -424,6 +426,14 @@ function App() {
   const [desaF, setDesaF] = useState("");
   const [rentang, setRentang] = useState();
   const [syarat, setSyarat] = useState(false);
+  const [sembunyi, setSembunyi] = useState(false);
+  useEffect(() => {
+    let y0 = scrollY;
+    const onScroll = () => { const y = scrollY; if (y < 80 || y < y0 - 6) setSembunyi(false); else if (y > y0 + 6) setSembunyi(true); y0 = y; };
+    const onFokus = (e) => { if (e.target.closest?.("nav[aria-label='Navigasi utama'], [data-dock]")) setSembunyi(false); };
+    addEventListener("scroll", onScroll, { passive: true }); addEventListener("focusin", onFokus);
+    return () => { removeEventListener("scroll", onScroll); removeEventListener("focusin", onFokus); };
+  }, []);
 
   const cfgDnd = { group: "petik", dragIgnore: "button", longPress: true, longPressDuration: 260, draggingClass: "sedang-diseret", dragPlaceholderClass: "tempat-kosong", dropZoneClass: "kena-sorot", dropZoneParentClass: "kena-sorot", synthDraggingClass: "sedang-diseret", synthDragPlaceholderClass: "tempat-kosong", synthDropZoneClass: "kena-sorot", synthDropZoneParentClass: "kena-sorot" };
   const cfgP = { ...cfgDnd, name: "petak", sortable: false }, cfgK = { ...cfgDnd, name: "keranjang", sortable: true };
@@ -505,7 +515,7 @@ function App() {
   const kuartal = String(Math.ceil(m / 3));
   const idxDetail = detail ? URUT.indexOf(detail.status) : 0;
 
-  return html`<div id="atas" className="pb-36">
+  return html`<div id="atas" className="pb-40">
     <main className="mx-auto flex w-full max-w-[1320px] flex-col gap-14 px-3 pt-5 sm:gap-20 sm:px-5 sm:pt-8">
 
       <section id="roda" className="flex scroll-mt-4 flex-col gap-5">
@@ -533,7 +543,7 @@ function App() {
         </div>
 
         <div id="panggung" data-panggung className="kit-enter grid grid-cols-[minmax(0,1fr)] items-start gap-4 lg:grid-cols-[minmax(250px,1fr)_minmax(0,1.5fr)_minmax(250px,1fr)]" style=${{ "--i": 2 }}>
-          <div className="order-2 lg:order-1">
+          <div className="order-3 lg:order-none lg:col-start-1 lg:row-start-1">
             <${Card} className="gap-3 py-4">
               <${CardHeader} className="px-4"><${CardTitle} className="text-xl">Petak siap petik<//><${CardDescription}>Seret sayur ke keranjang. Di layar sentuh, tahan sebentar lalu geser. Atau tekan Petik.<//><//>
               <${CardContent} className="px-4">
@@ -548,8 +558,10 @@ function App() {
             <//>
           </div>
 
-          <div className="order-1 flex flex-col gap-3 lg:order-2">
+          <div className="order-1 lg:order-none lg:col-start-2 lg:row-span-2 lg:row-start-1">
             <${Roda} m=${m} keys=${keys} onPick=${setM} />
+          </div>
+          <div className="order-2 lg:order-none lg:col-start-1 lg:row-start-2">
             <${Card} className="gap-3 py-4">
               <${CardContent} className="flex flex-col gap-3 px-4">
                 <div className="flex items-center justify-between gap-3"><${Label} htmlFor="s-bulan">Bulan panen<//><span className="text-sm font-extrabold tabular-nums">${BULAN_PJG[m - 1]}</span></div>
@@ -563,8 +575,7 @@ function App() {
               <//>
             <//>
           </div>
-
-          <div className="order-3">
+          <div className="order-4 lg:order-none lg:col-start-3 lg:row-start-1">
             <${Card} className="relative gap-3 overflow-visible py-4">
               <${CardHeader} className="px-4"><${CardTitle} className="text-xl">Keranjang panen<//><${CardDescription} className="tabular-nums">${ker.length} jenis · ${rp(total)}<//>
                 <${CardAction}>
@@ -744,8 +755,8 @@ function App() {
       <p className="text-sm text-muted-foreground">Halaman contoh. Petani, nama pelanggan, harga, kode pesanan, dan angka di sini fiktif dan tidak mewakili toko atau kebun mana pun.</p>
     </footer>
 
-    <${Dock} aktif=${aktif} onGo=${onGo} jml=${ker.length} onKeranjang=${() => setLaci(true)} onLainnya=${() => setLainnya(true)} kabar=${kabar} />
-    <${DockLaptop} aktif=${aktif} onGo=${onGo} jml=${ker.length} onKeranjang=${() => setLaci(true)} onKategori=${(k) => { setKat(k); setTimeout(() => gulir("katalog"), 40); }} />
+    <${Dock} aktif=${aktif} onGo=${onGo} jml=${ker.length} onKeranjang=${() => setLaci(true)} onLainnya=${() => setLainnya(true)} kabar=${kabar} sembunyi=${sembunyi} />
+    <${DockLaptop} aktif=${aktif} onGo=${onGo} jml=${ker.length} onKeranjang=${() => setLaci(true)} onKategori=${(k) => { setKat(k); setTimeout(() => gulir("katalog"), 40); }} sembunyi=${sembunyi} />
 
     <${Sheet} open=${laci} onOpenChange=${setLaci}>
       <${SheetContent} side="right" className="w-[22rem] max-w-[100vw] overflow-y-auto">
