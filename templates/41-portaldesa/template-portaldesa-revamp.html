@@ -311,6 +311,12 @@ function App() {
   const [warga, setWarga] = useState("warga");
   const [cek, setCek] = useState({});
   const [kabar, setKabar] = useState("semua");
+  const [sembunyi, setSembunyi] = useState(false);
+  useEffect(() => {
+    let y0 = scrollY;
+    const f = () => { const y = scrollY; setSembunyi(y > 160 && y > y0); y0 = y; };
+    addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f);
+  }, []);
   useEffect(() => {
     if (reduce()) return;
     const lenis = new Lenis({ autoRaf: true, anchors: true, prevent: (nd) => !!nd.closest?.("dialog,[data-slot=sheet-content],[cmdk-list],[data-radix-popper-content-wrapper],[role=listbox]") });
@@ -328,7 +334,7 @@ function App() {
   const daftarKabar = KABAR.filter((k) => kabar === "semua" || k[0] === kabar);
   const MenuLink = ({ h, t }) => html`<a href=${"#" + h} onClick=${() => setMenu(false)} className="rounded-sm px-2 py-2.5 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`;
   return html`<div id="atas">
-    <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between gap-2 p-3 max-sm:items-center max-sm:border-b max-sm:bg-background/95 max-sm:backdrop-blur">
+    <div onFocusCapture=${() => setSembunyi(false)} className=${"pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between gap-2 p-3 transition-transform duration-300 motion-reduce:transition-none max-sm:items-center max-sm:border-b max-sm:bg-background/95 max-sm:backdrop-blur " + (sembunyi ? "sm:-translate-y-24" : "")}>
     <a href="#atas" className="pointer-events-auto flex items-center gap-2 rounded-xl border-2 border-foreground bg-card py-1.5 pr-4 pl-2 shadow-lg" data-aksi="Menggulir ke bagian atas halaman">
       <span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground"><svg viewBox="0 0 24 24" className="size-6" aria-hidden="true"><path d="M3 12 12 4l9 8h-3v8h-4v-5h-4v5H6v-8z" fill="currentColor"/></svg></span>
       <span className="dv-judul text-base leading-tight">Desa Sumber<br />Contoh</span>
