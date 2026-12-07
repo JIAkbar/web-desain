@@ -29,7 +29,7 @@ export const TAILWIND_BLOCK = `
 @custom-variant dark (&:is(.dark *));
 /* Peran radius (#53): kartu = --radius-xl (Card, StatCard), kontrol = --radius-md (Button, Input, Toggle, Select).
    Landing menyetelnya terpisah lewat @theme inline { --radius-md: 8px; --radius-xl: 12px; }, bukan menimpa kelas kit. */
-/* Warna StatusBadge (#53): token --status-<nada>-bg/-fg/-border; bawaan dibungkus :where() agar :root/.dark landing selalu menang. */
+/* Warna StatusBadge (#53): token --status-<nada>-bg/-fg/-border; bawaan dibungkus :where() agar :root/.dark landing selalu menang; setel :root DAN .dark bersama, karena :root landing juga mengalahkan :where(.dark). */
 :where(:root) {
   --status-success-bg: var(--color-emerald-50); --status-success-fg: var(--color-emerald-800); --status-success-border: var(--color-emerald-300);
   --status-warning-bg: var(--color-amber-50); --status-warning-fg: var(--color-amber-900); --status-warning-border: var(--color-amber-300);
