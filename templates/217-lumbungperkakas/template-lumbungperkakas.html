@@ -7,7 +7,7 @@
 <meta name="description" content="Lumbung Perkakas: contoh halaman perpustakaan alat warga. Pilih kategori alat untuk melihat rak dan rute di denah gudang, lalu geser lama pinjam. Semua nama, harga, dan angka fiktif.">
 <meta name="theme-color" content="#278458">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<!-- Libraries: React 19.2.9 (MIT) · htm 3.1.1 (Apache-2.0) · radix-ui 1.8.2 · tailwind-merge 3.7.3 · clsx 2.1.1 · sonner 2.0.8 · cmdk 1.1.1 · react-day-picker 9.14.0 · embla-carousel-react 8.6.0 (semua MIT) · class-variance-authority 0.7.1 (Apache-2.0) · lucide-react 1.88.0 (ISC) · @tailwindcss/browser 4.3.5 (MIT) · fon Inter dan Nunito (SIL OFL 1.1) · kode komponen shadcn/ui (MIT). Denah gudang digambar tangan: SVG + CSS, tanpa pustaka gerak. -->
+<!-- Libraries: React 19.2.9 (MIT) · htm 3.1.1 (Apache-2.0) · radix-ui 1.8.2 · tailwind-merge 3.7.3 · clsx 2.1.1 · sonner 2.0.8 · cmdk 1.1.1 · react-day-picker 9.14.0 · embla-carousel-react 8.6.0 · recharts 3.8.0 · vaul 1.1.2 · input-otp 1.4.2 · react-resizable-panels 4.27.1 · @shadcn/react 0.3.1 (semua MIT) · class-variance-authority 0.7.1 (Apache-2.0) · lucide-react 1.88.0 (ISC) · @tailwindcss/browser 4.3.5 (MIT) · fon Inter dan Nunito (SIL OFL 1.1) · kode komponen shadcn/ui (MIT). Denah gudang digambar tangan: SVG + CSS, tanpa pustaka gerak. -->
 <script type="importmap">
 { "imports": {
   "react": "https://esm.sh/react@19.2.9",
@@ -24,7 +24,13 @@
   "cmdk": "https://esm.sh/cmdk@1.1.1?external=react,react-dom",
   "react-day-picker": "https://esm.sh/react-day-picker@9.14.0?external=react",
   "react-day-picker/locale": "https://esm.sh/react-day-picker@9.14.0/locale?external=react",
-  "embla-carousel-react": "https://esm.sh/embla-carousel-react@8.6.0?external=react"
+  "embla-carousel-react": "https://esm.sh/embla-carousel-react@8.6.0?external=react",
+  "recharts": "https://esm.sh/recharts@3.8.0?external=react,react-dom",
+  "vaul": "https://esm.sh/vaul@1.1.2?external=react,react-dom",
+  "input-otp": "https://esm.sh/input-otp@1.4.2?external=react,react-dom",
+  "react-resizable-panels": "https://esm.sh/react-resizable-panels@4.27.1?external=react,react-dom",
+  "@shadcn/react/message-scroller": "https://esm.sh/@shadcn/react@0.3.1/message-scroller?external=react,react-dom",
+  "@shadcn/react/questionnaire": "https://esm.sh/@shadcn/react@0.3.1/questionnaire?external=react,react-dom"
 } }
 </script>
 <link rel="preconnect" href="https://esm.sh" crossorigin>
@@ -124,6 +130,13 @@ main .grid>*{min-width:0}
 .denah .rute{fill:none;stroke:var(--primary);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;stroke-dashoffset:0;animation:gambar-rute .9s ease-out both}
 .denah .titik{fill:var(--primary);stroke:var(--card);stroke-width:3;offset-distance:100%;animation:jalan 3.2s ease-in-out .9s infinite}
 .denah .tujuan{fill:var(--card);stroke:var(--primary);stroke-width:3}
+/* #54: radius 8 px tombol tidak boleh membulatkan sambungan Button Group; kartu Item 12 px; isian grup dan menubar 8 px */
+[data-slot=button-group]>[data-slot=button]:not(:first-child){border-top-left-radius:0;border-bottom-left-radius:0}
+[data-slot=button-group]>[data-slot=button]:not(:last-child){border-top-right-radius:0;border-bottom-right-radius:0}
+[data-slot=item]{border-radius:12px;box-shadow:none}
+/* kit-ai.js memakai font-mono di kunci pintas Questionnaire; aturan 08 melarang fon bernol bertitik, jadi diganti fon halaman */
+[data-slot=questionnaire-choice-shortcut]{font-family:inherit;font-variant-numeric:tabular-nums}
+[data-slot=input-group],[data-slot=native-select],[data-slot=menubar]{border-radius:8px;box-shadow:none}
 </style>
 <style>html:not([data-ready]) #root{visibility:hidden}</style>
 <script>
@@ -139,6 +152,8 @@ main .grid>*{min-width:0}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
+import * as P from "../_shadcn/kit-plus.js";
+import * as AI from "../_shadcn/kit-ai.js";
 const { React, html, toast, mountPage, useDataRows, cn } = K;
 const { useState, useMemo } = React;
 const {
@@ -155,8 +170,35 @@ const {
   Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, Slider, StatCard, StatusBadge, Switch,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
-  CircleCheckIcon, TriangleAlertIcon, OctagonXIcon, InfoIcon, PlusIcon, ChevronDownIcon, CheckIcon, CalendarIcon, ArrowRight, FrameIcon,
+  CircleCheckIcon, TriangleAlertIcon, OctagonXIcon, InfoIcon, PlusIcon, ChevronDownIcon, CheckIcon, CalendarIcon, ArrowRight, FrameIcon, SearchIcon,
 } = K;
+const {
+  Recharts, AspectRatio, ButtonGroup, ButtonGroupText,
+  ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent,
+  CodeBlock, CodeBlockHeader, CodeBlockTitle, CodeBlockActions, CodeBlockCopyButton, CodeBlockContent, CodeBlockFooter,
+  ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuLabel, ContextMenuSeparator,
+  DirectionProvider, Drawer, DrawerContent, DrawerHeader, DrawerFooter, DrawerTitle, DrawerDescription, DrawerClose,
+  Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet,
+  InputGroup, InputGroupAddon, InputGroupInput, InputGroupText,
+  InputOTP, InputOTPGroup, InputOTPSlot, InputOTPSeparator,
+  Item, ItemActions, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle, ItemSeparator,
+  Kbd, KbdGroup,
+  Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem, MenubarSeparator, MenubarShortcut, MenubarCheckboxItem, MenubarRadioGroup, MenubarRadioItem, MenubarLabel, MenubarSub, MenubarSubTrigger, MenubarSubContent,
+  NativeSelect, NativeSelectOption,
+  ResizableHandle, ResizablePanel, ResizablePanelGroup,
+  Sidebar, SidebarContent, SidebarFooter, SidebarGroup, SidebarGroupAction, SidebarGroupContent, SidebarGroupLabel, SidebarHeader, SidebarInput, SidebarInset, SidebarMenu, SidebarMenuBadge, SidebarMenuButton, SidebarMenuItem, SidebarMenuSkeleton, SidebarMenuSub, SidebarMenuSubButton, SidebarMenuSubItem, SidebarProvider, SidebarRail, SidebarSeparator, SidebarTrigger,
+  Spinner, Typography, TypographyBlockquote, TypographyH4, TypographyInlineCode, TypographyList, TypographyMuted, TypographyP, TypographyTable,
+} = P;
+const { BarChart, Bar, XAxis, CartesianGrid } = Recharts;
+const {
+  Attachment, AttachmentGroup, AttachmentMedia, AttachmentContent, AttachmentTitle, AttachmentDescription, AttachmentTrigger,
+  Bubble, BubbleContent, BubbleGroup,
+  Marker, MarkerContent, MarkerIcon,
+  Message, MessageAvatar, MessageContent, MessageFooter, MessageGroup, MessageHeader,
+  MessageScroller, MessageScrollerButton, MessageScrollerContent, MessageScrollerItem, MessageScrollerProvider, MessageScrollerViewport,
+  Questionnaire, QuestionnaireActions, QuestionnaireChoice, QuestionnaireChoiceDescription, QuestionnaireChoices, QuestionnaireDescription, QuestionnaireError, QuestionnaireInput, QuestionnaireItem, QuestionnaireNext, QuestionnairePrevious, QuestionnaireProgress, QuestionnaireSkip, QuestionnaireSubmit, QuestionnaireTitle,
+  Trace, TraceCollapsible, TraceCollapsibleContent, TraceCollapsibleTrigger, TraceDescription, TraceIcon, TraceLine, TraceTitle,
+} = AI;
 
 /* ---------- data ---------- */
 const W = 140, H = 80;
@@ -226,6 +268,50 @@ const rp = (n) => "Rp " + n.toLocaleString("id-ID");
 const GUDANG = new Date(2026, 11, 12);
 const tambahHari = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
 
+/* ---------- #54: ikon sebaris, ilustrasi, hook ---------- */
+const h = React.createElement;
+const sv = { viewBox: "0 0 24 24", width: 24, height: 24, fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true };
+const ik = (...d) => (p) => h("svg", { ...sv, ...p }, d.map((x, i) => h("path", { key: i, d: x })));
+const GrafikIcon = ik("M3 3v18h18", "M7 15v-4", "M12 15V7", "M17 15v-6");
+const DenahIcon = ik("M9 3 3 6v15l6-3 6 3 6-3V3l-6 3z", "M9 3v15", "M15 6v15");
+const DaftarIcon = ik("M8 6h13", "M8 12h13", "M8 18h13", "M3 6h.01", "M3 12h.01", "M3 18h.01");
+const KunciIcon = ik("M21 2 11.6 11.4", "M15.5 7.5 19 11l3-3-3.5-3.5", "M7.5 22a5.5 5.5 0 1 0 0-11 5.5 5.5 0 0 0 0 11z");
+const KirimIcon = ik("m22 2-7 20-4-9-9-4z", "M22 2 11 13");
+const BerkasIcon = ik("M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z", "M14 2v6h6");
+const CekIcon = ik("M20 6 9 17l-5-5");
+const KotakIcon = ik("M21 8 12 3 3 8v8l9 5 9-5z", "M3 8l9 5 9-5", "M12 13v8");
+const KunciPasIcon = ik("M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z");
+const OrangIcon = ik("M20 21a8 8 0 0 0-16 0", "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z");
+const JamIcon = ik("M12 6v6l4 2", "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z");
+
+function useTelepon(q = "(max-width: 767px)") {
+  const [m, setM] = useState(() => typeof matchMedia !== "undefined" && matchMedia(q).matches);
+  React.useEffect(() => {
+    const mq = matchMedia(q); const on = () => setM(mq.matches);
+    on(); mq.addEventListener("change", on);
+    return () => mq.removeEventListener("change", on);
+  }, [q]);
+  return m;
+}
+
+/* Ilustrasi alat: gambar vektor buatan sendiri, mengikuti token tema (bukan foto). Tiap bagian: [tag, atribut, terisi?]. */
+const GAMBAR = {
+  listrik: [["rect", { x: 30, y: 26, width: 78, height: 28, rx: 8 }, 1], ["rect", { x: 108, y: 34, width: 14, height: 12, rx: 2 }], ["path", { d: "M122 40h26" }], ["path", { d: "M50 54v26h24V54" }]],
+  kayu: [["path", { d: "M20 58 128 36v16L20 76z" }, 1], ["rect", { x: 128, y: 30, width: 16, height: 28, rx: 4 }], ["path", { d: "M32 74l6-5 6 4 6-5 6 4 6-5 6 4 6-5 6 4" }]],
+  cat: [["rect", { x: 28, y: 20, width: 88, height: 24, rx: 6 }, 1], ["path", { d: "M116 32h14v22H80v12" }], ["rect", { x: 72, y: 66, width: 16, height: 18, rx: 3 }]],
+  tangga: [["path", { d: "M54 8 42 84" }], ["path", { d: "M106 8l12 76" }], ["path", { d: "M51 26h58" }], ["path", { d: "M48 44h64" }], ["path", { d: "M45 62h70" }]],
+  tenda: [["path", { d: "M80 14 138 78H22z" }, 1], ["path", { d: "M80 14 66 78M80 14l14 64" }], ["path", { d: "M10 80h140" }]],
+  kebun: [["path", { d: "M112 8 60 72" }], ["path", { d: "M36 70l38 10-8-22z" }, 1], ["path", { d: "M10 84h140" }]],
+};
+function Ilustrasi({ rak }) {
+  const bag = GAMBAR[rak] || GAMBAR.listrik;
+  const nama = (RAK.find((r) => r.id === rak) || RAK[0]).nama;
+  return h("svg", { viewBox: "0 0 160 90", role: "img", "aria-label": `Ilustrasi buatan: ${nama}`, className: "size-full bg-muted", fill: "none", strokeWidth: 3, strokeLinecap: "round", strokeLinejoin: "round", style: { stroke: "var(--foreground)" } },
+    bag.map(([t, a, f], i) => h(t, { key: i, ...a, style: { fill: f ? "var(--primary)" : "none" } })));
+}
+const detailPinjam = (r) => ({ judul: r.alat, deskripsi: `Dipinjam ${r.nama}, RT ${r.rt}`, baris: [["Rak", r.rak], ["Pinjam", fmt(r.pinjam)], ["Jatuh tempo", fmt(r.tempo)]], status: r.status });
+const rakDariHuruf = (hr) => (RAK.find((r) => r.huruf === hr) || RAK[0]).id;
+
 /* ---------- potongan halaman ---------- */
 function Seksi({ id, pita, children }) {
   return html`<section id=${id} className=${cn("scroll-mt-16", pita && "bg-muted")}>
@@ -246,19 +332,19 @@ function Kop() {
   return html`<${SiteHeader} brand="Lumbung Perkakas" sub="Perpustakaan alat warga" themeKey="lumbungperkakas-theme"
     logo=${html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 21V10l9-6 9 6v11" /><path d="M8 21v-7h8v7" /><path d="M8 17.5h8" /></svg>`}
     nav=${[
-      { label: "Gudang", items: [{ label: "Denah dan rak", href: "#atas" }, { label: "Isi katalog", href: "#katalog" }, { label: "Cara meminjam", href: "#cara" }] },
+      { label: "Gudang", items: [{ label: "Denah dan rak", href: "#atas" }, { label: "Isi katalog", href: "#katalog" }, { label: "Cara meminjam", href: "#cara" }, { label: "Dasbor pengurus", href: "#dasbor" }] },
       { label: "Buku pinjam", href: "#coba" },
       { label: "Iuran", href: "#iuran" },
-      { label: "Tanya jawab", href: "#faq" },
+      { label: "Tanya jawab", items: [{ label: "Pertanyaan umum", href: "#faq" }, { label: "Tanya pengurus", href: "#tanya" }] },
     ]}
     cta=${{ label: "Jadi anggota", href: "#iuran", aksi: "Menggulir ke bagian Iuran anggota" }} />`;
 }
 
 /* ---------- denah gudang (panggung gerak) ---------- */
-function Denah({ kat, setKat, rute }) {
+function Denah({ kat, setKat, rute, className }) {
   const on = RAK.find((r) => r.id === kat);
   const j = jalur(on);
-  return html`<svg className="denah block h-auto w-full" viewBox="0 0 520 420" role="img" aria-label=${`Denah gudang: rak ${on.huruf}, ${on.nama}, di sisi ${on.sisi}. ${rute ? "Garis hijau menunjukkan rute dari pintu." : ""}`}>
+  return html`<svg className=${cn("denah", className || "block h-auto w-full")} viewBox="0 0 520 420" role="img" aria-label=${`Denah gudang: rak ${on.huruf}, ${on.nama}, di sisi ${on.sisi}. ${rute ? "Garis hijau menunjukkan rute dari pintu." : ""}`}>
     <rect className="lantai" x="8" y="8" width="504" height="404" rx="14" />
     <g key=${"zona-" + on.y}><rect className="zona" x="16" y=${on.y} width="488" height=${H} rx="6" /></g>
     <rect className="pintu" x="230" y="406" width="60" height="12" />
@@ -338,7 +424,16 @@ function Hero({ kat, setKat }) {
 }
 
 /* ---------- katalog ---------- */
-function Katalog({ setKat, bukaDetail }) {
+function Katalog({ kat, setKat, bukaDetail }) {
+  React.useEffect(() => {
+    const on = (e) => {
+      const a = document.activeElement;
+      if (e.key !== "/" || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test(a?.tagName) || a?.isContentEditable) return;
+      e.preventDefault(); document.getElementById("cari-alat")?.focus();
+    };
+    addEventListener("keydown", on);
+    return () => removeEventListener("keydown", on);
+  }, []);
   return html`<${Seksi} id="katalog" pita>
     <${Kepala} judul="Apa saja yang ada di rak" teks="Tiga kelompok yang paling sering keluar dari gudang. Arahkan kursor ke nama alat untuk melihat kondisinya, klik untuk membuka rincian." />
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -378,16 +473,23 @@ function Katalog({ setKat, bukaDetail }) {
       <//>
       <div className="grid content-start gap-6">
         <${Card} className="gap-3 py-5">
-          <${CardHeader}><${CardTitle} className="text-lg">Cari alat cepat<//><${CardDescription}>Pilih alat, denah di atas menyorot rak-nya.<//><//>
+          <${CardHeader}><${CardTitle} className="text-lg">Cari alat cepat<//><${CardDescription}>Pilih alat, denah di atas menyorot rak-nya.<span className="hidden md:inline"> Tekan <${Kbd}>/<//> untuk mencari.</span><//><//>
           <${CardContent}>
             <${Command} className="rounded-lg border">
-              <${CommandInput} placeholder="Ketik nama alat" />
+              <${CommandInput} id="cari-alat" placeholder="Ketik nama alat" />
               <${CommandList} className="max-h-48"><${CommandEmpty}>Alat itu belum ada di gudang<//>
                 <${CommandGroup} heading="Sering dicari">
                   ${CARI.map(([n, k]) => html`<${CommandItem} key=${n} data-aksi=${`Menyorot rak ${n} di denah`} onSelect=${() => { setKat(k); toast.message(`Rak ${RAK.find((r) => r.id === k).huruf} menyala di denah`); document.getElementById("atas")?.scrollIntoView({ behavior: "smooth" }); }}>${n}<//>`)}
                 <//>
               <//>
             <//>
+          <//>
+        <//>
+        <${Card} className="gap-3 py-5">
+          <${CardHeader}><${CardTitle} className="text-lg">Alat pekan ini<//><${CardDescription}>Gambar mengikuti rak yang menyala di denah.<//><//>
+          <${CardContent} className="grid gap-3">
+            <${AspectRatio} ratio=${2} className="overflow-hidden rounded-lg border"><${Ilustrasi} rak=${kat} /><//>
+            <p className="text-sm text-muted-foreground">Gambar buatan untuk contoh, bukan foto alat sungguhan.</p>
           <//>
         <//>
         <${Alert}><${InfoIcon} /><${AlertTitle}>Mata bor dan kabel ikut dipinjamkan<//><${AlertDescription}>Hitung mata bor sebelum dan sesudah. Yang hilang diganti, harganya tertempel di tutup kotak.<//><//>
@@ -404,7 +506,7 @@ const LANGKAH = [
   ["Kembalikan bersih", "Relawan memeriksa bersama Anda di meja kembali, lalu mencoret baris di buku pinjam.", "Maksimal 10 menit"],
 ];
 function Cara() {
-  const [buka, setBuka] = useState(false);
+  const [buka, setBuka] = useState(true);
   return html`<${Seksi} id="cara">
     <${Kepala} judul="Satu pinjaman, empat langkah" teks="Semua alat dicatat di buku yang sama, jadi siapa pun bisa melihat siapa memegang apa." />
     <div className="grid gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
@@ -435,14 +537,20 @@ function Cara() {
             <${CollapsibleTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka atau menutup ketentuan terlambat dan rusak">${buka ? "Tutup" : "Baca"}<${ChevronDownIcon} /><//><//>
           </div>
           <${CollapsibleContent} className="pt-3">
-            <${ScrollArea} className="h-36 rounded-md border">
-              <div className="grid gap-2 p-3 text-sm text-muted-foreground">
-                <p>Denda terlambat Rp 2.000 per alat per hari, berhenti dihitung pada hari ke-5.</p>
-                <p>Kerusakan wajar karena pemakaian tidak dikenai biaya.</p>
-                <p>Kerusakan karena salah pakai diganti sebesar harga suku cadang, boleh dicicil dua kali.</p>
-                <p>Alat hilang diganti dengan alat setara atau dibeli sesuai harga di daftar.</p>
-                <p>Uang denda dipakai membeli mata bor dan kabel pengganti.</p>
-              </div>
+            <${ScrollArea} className="h-56 rounded-md border">
+              <${Typography} className="p-3 text-sm">
+                <${TypographyH4} className="text-base">Terlambat<//>
+                <${TypographyP} className="leading-6 [&:not(:first-child)]:mt-1">Denda Rp 2.000 per alat per hari. Uang denda dipakai membeli <${TypographyInlineCode}>mata bor<//> dan kabel pengganti.<//>
+                <${TypographyH4} className="mt-4 text-base">Rusak atau hilang<//>
+                <${TypographyList} className="my-1 ml-5 [&>li]:mt-1">
+                  <li>Kerusakan wajar karena pemakaian tidak dikenai biaya.</li>
+                  <li>Kerusakan karena salah pakai diganti sebesar harga suku cadang, boleh dicicil dua kali.</li>
+                  <li>Alat hilang diganti dengan alat setara atau dibeli sesuai harga di daftar.</li>
+                <//>
+                <${TypographyTable} className="my-3" head=${["Kelompok", "Denda per hari", "Berhenti pada"]} rows=${[["Alat listrik", "Rp 2.000", "Hari ke-5"], ["Tangga dan perancah", "Rp 2.000", "Hari ke-5"], ["Tenda dan kebun", "Rp 2.000", "Hari ke-5"]]} />
+                <${TypographyBlockquote} className="mt-2">Alat yang kembali bersih memperpendek antrean pinjam.<//>
+                <${TypographyMuted} className="mt-2">Berlaku sejak 1 November 2026 (contoh).<//>
+              <//>
             <//>
           <//>
         <//>
@@ -458,56 +566,65 @@ function FormPinjam({ open, setOpen, alatAwal, onSubmit }) {
   const [tgl, setTgl] = useState();
   const [rt, setRt] = useState("02");
   const [hari, setHari] = useState("3");
+  const [simpan, setSimpan] = useState(false);
   React.useEffect(() => { if (open) setAlat(alatAwal || ""); }, [open]);
   const kirim = (e) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const nama = String(f.get("nama") || "").trim();
+    const wa = String(f.get("wa") || "").replace(/\D/g, "");
     const er = {};
     if (nama.length < 3) er.nama = "Nama minimal 3 huruf.";
+    if (wa && wa.length < 9) er.wa = "Nomor WhatsApp minimal 9 angka.";
     if (!alat) er.alat = "Pilih satu alat.";
     if (String(f.get("kode") || "").length < 4) er.kode = "Kode anggota minimal 4 karakter.";
     if (!f.get("setuju")) er.setuju = "Centang dulu bila Anda sudah membaca ketentuan.";
     setErr(er);
     if (Object.keys(er).length) return;
     const mulai = tgl || GUDANG;
-    onSubmit({ nama, alat, rt, rak: RAK_ALAT[alat] || "A", pinjam: iso(mulai), tempo: iso(tambahHari(mulai, +hari)) });
-    setOpen(false); setErr({}); setTgl(undefined); setAlat("");
+    const isi = { nama, alat, rt, rak: RAK_ALAT[alat] || "A", pinjam: iso(mulai), tempo: iso(tambahHari(mulai, +hari)) };
+    setSimpan(true);
+    setTimeout(() => { onSubmit(isi); setSimpan(false); setOpen(false); setErr({}); setTgl(undefined); setAlat(""); }, 700);
   };
   return html`<${Dialog} open=${open} onOpenChange=${(v) => { setOpen(v); if (!v) setErr({}); }}>
     <${DialogContent} className="sm:max-w-xl">
       <form onSubmit=${kirim} noValidate className="grid gap-4">
         <${DialogHeader}><${DialogTitle}>Catat peminjaman<//><${DialogDescription}>Isian contoh. Tidak ada data yang dikirim ke mana pun.<//><//>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="grid gap-2"><${Label} htmlFor="f-nama">Nama peminjam<//>
-            <${Input} id="f-nama" name="nama" placeholder="Nama lengkap" aria-invalid=${!!err.nama} />
-            ${err.nama && html`<p role="alert" className="text-sm text-destructive">${err.nama}</p>`}</div>
-          <div className="grid gap-2"><${Label}>Wilayah<//>
-            <${Select} value=${rt} onValueChange=${setRt}><${SelectTrigger} className="w-full" aria-label="Wilayah RT" data-aksi="Membuka pilihan RT"><${SelectValue} /><//>
-              <${SelectContent}>${["01", "02", "03", "04"].map((x) => html`<${SelectItem} key=${x} value=${x}>RT ${x}<//>`)}<//>
-            <//></div>
-        </div>
-        <div className="grid gap-2"><${Label}>Alat yang dipinjam<//>
-          <${Combobox} options=${ALAT} value=${alat} onValueChange=${setAlat} placeholder="Pilih alat" aria-label="Alat" className="w-full sm:w-full" />
-          ${err.alat && html`<p role="alert" className="text-sm text-destructive">${err.alat}</p>`}</div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div className="grid gap-2"><${Label}>Tanggal ambil<//><${DatePicker} value=${tgl} onChange=${setTgl} aria-label="Tanggal ambil" placeholder="Pilih tanggal" className="w-full sm:w-full" /></div>
-          <div className="grid gap-2"><${Label} htmlFor="f-kode">Kode anggota<//><${PasswordInput} id="f-kode" name="kode" aria-invalid=${!!err.kode} />
-            ${err.kode && html`<p role="alert" className="text-sm text-destructive">${err.kode}</p>`}</div>
-        </div>
-        <div className="grid gap-2"><${Label}>Lama pinjam<//>
-          <${RadioGroup} value=${hari} onValueChange=${setHari} className="flex flex-wrap gap-4">
-            ${[["1", "1 hari"], ["3", "3 hari"], ["7", "7 hari"]].map(([v, t]) => html`<div key=${v} className="flex items-center gap-2"><${RadioGroupItem} value=${v} id=${"hr-" + v} /><${Label} htmlFor=${"hr-" + v}>${t}<//></div>`)}
-          <//></div>
-        <div className="grid gap-2"><${Label} htmlFor="f-cat">Catatan untuk relawan<//><${Textarea} id="f-cat" name="cat" rows="2" placeholder="Misalnya: butuh mata bor 8 mm" /></div>
-        <div className="grid gap-2">
-          <div className="flex items-center gap-2"><${Checkbox} id="f-setuju" name="setuju" /><${Label} htmlFor="f-setuju">Saya sudah membaca ketentuan terlambat dan rusak<//></div>
-          ${err.setuju && html`<p role="alert" className="text-sm text-destructive">${err.setuju}</p>`}
-          <div className="flex items-center gap-2"><${Switch} id="f-ingat" /><${Label} htmlFor="f-ingat">Kirim pengingat sehari sebelum jatuh tempo<//></div>
-        </div>
+        <${FieldGroup} className="gap-3 sm:gap-4 [&_[data-slot=field]]:gap-2">
+          <div className="grid grid-cols-2 gap-4">
+            <${Field} className="col-span-2 sm:col-span-1" data-invalid=${!!err.nama}><${FieldLabel} htmlFor="f-nama">Nama peminjam<//>
+              <${Input} id="f-nama" name="nama" placeholder="Nama lengkap" aria-invalid=${!!err.nama} />
+              ${err.nama && html`<${FieldError}>${err.nama}<//>`}<//>
+            <${Field} className="col-span-1"><${FieldLabel} htmlFor="f-rt">Wilayah<//>
+              <${Select} value=${rt} onValueChange=${setRt}><${SelectTrigger} id="f-rt" className="w-full" aria-label="Wilayah RT" data-aksi="Membuka pilihan RT"><${SelectValue} /><//>
+                <${SelectContent}>${["01", "02", "03", "04"].map((x) => html`<${SelectItem} key=${x} value=${x}>RT ${x}<//>`)}<//>
+              <//><//>
+            <${Field} className="col-span-1 sm:col-span-2" data-invalid=${!!err.wa}><${FieldLabel} htmlFor="f-wa">WhatsApp<//>
+              <${InputGroup}><${InputGroupAddon}><${InputGroupText}>+62<//><//><${InputGroupInput} id="f-wa" name="wa" inputMode="tel" placeholder="812 0000 0000" aria-label="Nomor WhatsApp, opsional" aria-invalid=${!!err.wa} /><//>
+              ${err.wa && html`<${FieldError}>${err.wa}<//>`}<//>
+          </div>
+          <${Field} data-invalid=${!!err.alat}><${FieldLabel}>Alat yang dipinjam<//>
+            <${Combobox} options=${ALAT} value=${alat} onValueChange=${setAlat} placeholder="Pilih alat" aria-label="Alat" className="w-full sm:w-full" />
+            ${err.alat && html`<${FieldError}>${err.alat}<//>`}<//>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <${Field}><${FieldLabel}>Tanggal ambil<//><${DatePicker} value=${tgl} onChange=${setTgl} aria-label="Tanggal ambil" placeholder="Pilih tanggal" className="w-full sm:w-full" /><//>
+            <${Field} data-invalid=${!!err.kode}><${FieldLabel} htmlFor="f-kode">Kode anggota<//><${PasswordInput} id="f-kode" name="kode" aria-invalid=${!!err.kode} />
+              ${err.kode && html`<${FieldError}>${err.kode}<//>`}<//>
+          </div>
+          <${FieldSet} className="gap-2"><${FieldLegend} variant="label" className="mb-0">Lama pinjam<//>
+            <${RadioGroup} value=${hari} onValueChange=${setHari} className="flex flex-wrap gap-4">
+              ${[["1", "1 hari"], ["3", "3 hari"], ["7", "7 hari"]].map(([v, t]) => html`<div key=${v} className="flex items-center gap-2"><${RadioGroupItem} value=${v} id=${"hr-" + v} /><${Label} htmlFor=${"hr-" + v}>${t}<//></div>`)}
+            <//><//>
+          <${Field}><${FieldLabel} htmlFor="f-cat">Catatan untuk relawan<//>
+            <${Textarea} id="f-cat" name="cat" rows="2" maxLength="120" placeholder="Misalnya: butuh mata bor 8 mm" /><//>
+          <${Field} orientation="horizontal" data-invalid=${!!err.setuju}><${Checkbox} id="f-setuju" name="setuju" />
+            <${FieldContent}><${FieldLabel} htmlFor="f-setuju">Saya sudah membaca ketentuan terlambat dan rusak<//>
+              ${err.setuju && html`<${FieldError}>${err.setuju}<//>`}<//><//>
+          <${Field} orientation="horizontal"><${Switch} id="f-ingat" /><${FieldLabel} htmlFor="f-ingat">Kirim pengingat sehari sebelum jatuh tempo<//><//>
+        <//>
         <${DialogFooter}>
           <${Button} type="button" variant="outline" data-aksi="Membatalkan dan menutup formulir peminjaman" onClick=${() => setOpen(false)}>Batal<//>
-          <${Button} type="submit" data-aksi="Mengirim formulir dan menambah baris ke buku pinjam">Simpan<//>
+          <${Button} type="submit" disabled=${simpan} data-aksi="Mengirim formulir dan menambah baris ke buku pinjam">${simpan && html`<${Spinner} />`}${simpan ? "Menyimpan" : "Simpan"}<//>
         <//>
       </form>
     <//>
@@ -561,7 +678,7 @@ const PAKET = [
 ];
 function Iuran() {
   const [thn, setThn] = useState(false);
-  return html`<${Seksi} id="iuran">
+  return html`<${Seksi} id="iuran" pita>
     <${Kepala} judul="Iuran anggota" teks="Iuran dipakai membeli suku cadang dan mengganti alat yang aus. Tidak ada keuntungan yang dibagi."
       kanan=${html`<div className="flex items-center gap-3"><${Label} htmlFor="s-thn">Bulanan<//><${Switch} id="s-thn" checked=${thn} onCheckedChange=${setThn} /><${Label} htmlFor="s-thn">Tahunan<//><${Badge} variant="secondary">Hemat 2 bulan<//></div>`} />
     <div className="grid gap-6 md:grid-cols-3">
@@ -592,7 +709,7 @@ const TESTI = [
 ];
 function Testimoni() {
   const warna = ["bg-primary text-primary-foreground", "bg-secondary", "bg-accent", "bg-muted"];
-  return html`<${Seksi} id="testimoni" pita>
+  return html`<${Seksi} id="testimoni">
     <${Kepala} judul="Kata anggota" teks="Cerita contoh dari anggota fiktif. Nama dan kutipan dibuat untuk halaman ini." />
     <${Carousel} opts=${{ align: "start" }} className="mx-11">
       <${CarouselContent}>
@@ -622,7 +739,7 @@ const TANYA = [
   ["Siapa yang merawat alat?", "Dua relawan memeriksa, mengasah, dan mengisi pelumas tiap Selasa malam. Hasilnya ditulis di kartu yang digantung di rak."],
 ];
 function Faq() {
-  return html`<${Seksi} id="faq">
+  return html`<${Seksi} id="faq" pita>
     <div className="grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
       <div><h2 className="text-3xl md:text-4xl">Pertanyaan yang sering muncul di meja pinjam</h2><p className="mt-3 text-muted-foreground">Jawaban singkat dari relawan. Yang belum ada di sini bisa ditanyakan langsung saat gudang buka.</p></div>
       <${Accordion} type="single" collapsible defaultValue="t0">
@@ -677,51 +794,541 @@ function Kaki() {
         <p className="max-w-2xl text-sm text-muted-foreground">Lumbung Perkakas adalah merek fiktif untuk contoh desain. Nama, alamat, harga, dan angka di halaman ini tidak merujuk ke gudang atau orang yang sungguh ada.</p>
       </div>
       <nav aria-label="Tautan kaki" className="flex flex-wrap gap-x-5 gap-y-2 text-sm md:justify-end">
-        ${[["Katalog", "#katalog"], ["Cara meminjam", "#cara"], ["Iuran", "#iuran"], ["Tanya jawab", "#faq"]].map(([t, h]) => html`<a key=${t} href=${h} className="rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" data-aksi=${`Menuju ${t}`}>${t}</a>`)}
+        ${[["Katalog", "#katalog"], ["Cara meminjam", "#cara"], ["Dasbor", "#dasbor"], ["Iuran", "#iuran"], ["Tanya jawab", "#faq"], ["Tanya pengurus", "#tanya"]].map(([t, h]) => html`<a key=${t} href=${h} className="rounded-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline" data-aksi=${`Menuju ${t}`}>${t}</a>`)}
       </nav>
     </div>
   </footer>`;
 }
 
+/* ---------- rincian alat: Sheet di laptop, Drawer di telepon ---------- */
+const JAM = ["08.00", "09.00", "10.00", "11.00"];
+// pengecualian aturan 27: komponen resmi Native Select, hanya dipakai di Drawer telepon (pemilih bawaan telepon besar dan mudah disentuh)
+function IsiRincian({ d, native }) {
+  const rak = RAK.find((r) => r.huruf === d.baris.find((b) => b[0] === "Rak")?.[1]);
+  const [jam, setJam] = useState(JAM[0]);
+  return html`<div className="grid gap-3 px-4 text-sm">
+    <${AspectRatio} ratio=${16 / 9} className="overflow-hidden rounded-lg border"><${Ilustrasi} rak=${rak?.id} /><//>
+    <p className="text-xs text-muted-foreground">Gambar buatan untuk contoh, bukan foto alat.</p>
+    ${d.status && html`<div><${StatusBadge} status=${d.status} map=${STATUS} /></div>`}
+    <dl className="grid gap-2">${d.baris.map(([k, v]) => html`<div key=${k} className="flex justify-between gap-4 border-b pb-2"><dt className="text-muted-foreground">${k}</dt><dd className="angka font-medium">${v}</dd></div>`)}</dl>
+    ${d.catatan && html`<p className="text-muted-foreground">${d.catatan}</p>`}
+    <${Field}>
+      <${FieldLabel} htmlFor="jam-ambil">Jam ambil<//>
+      ${native
+        ? html`<${NativeSelect} id="jam-ambil" value=${jam} onChange=${(e) => setJam(e.target.value)}>${JAM.map((j) => html`<${NativeSelectOption} key=${j} value=${j}>${j}<//>`)}<//>`
+        : html`<${Select} value=${jam} onValueChange=${setJam}>
+            <${SelectTrigger} id="jam-ambil" className="w-full" aria-label="Jam ambil" data-aksi="Membuka pilihan jam ambil"><${SelectValue} /><//>
+            <${SelectContent}>${JAM.map((j) => html`<${SelectItem} key=${j} value=${j}>${j}<//>`)}<//>
+          <//>`}
+      <${FieldDescription}>Gudang buka 08.00 sampai 12.00.<//>
+    <//>
+  </div>`;
+}
+
+/* ---------- ekspor inventaris: Code Block ---------- */
+const KODE_INVENTARIS = `{
+  "gudang": "Lumbung Perkakas RW 05",
+  "diekspor": "2026-12-12",
+  "alat": [
+    { "kode": "A-014", "nama": "Bor tangan 13 mm", "rak": "A", "stok": 8, "lama_hari": 3, "jaminan": "KTP" },
+    { "kode": "D-003", "nama": "Tangga lipat 4 m", "rak": "D", "stok": 6, "lama_hari": 7, "jaminan": "KTP" },
+    { "kode": "E-021", "nama": "Terpal 4 x 6 m", "rak": "E", "stok": 14, "lama_hari": 5, "jaminan": "Tanpa" }
+  ]
+}`;
+function DialogEkspor({ open, setOpen }) {
+  return html`<${Dialog} open=${open} onOpenChange=${setOpen}>
+    <${DialogContent} className="sm:max-w-2xl">
+      <${DialogHeader}><${DialogTitle}>Ekspor inventaris<//><${DialogDescription}>Format berkas yang dibaca program kasir gudang. Isi contoh, tiga dari 214 alat.<//><//>
+      <${CodeBlock}>
+        <${CodeBlockHeader}><${CodeBlockTitle}>inventaris-2026-12-12.json<//><${CodeBlockActions}><${CodeBlockCopyButton} value=${KODE_INVENTARIS} /><//><//>
+        <${CodeBlockContent} lineNumbers wrap>${KODE_INVENTARIS}<//>
+        <${CodeBlockFooter}>3 dari 214 alat (contoh)<//>
+      <//>
+      <${DialogFooter}><${Button} variant="outline" data-aksi="Menutup dialog ekspor inventaris" onClick=${() => setOpen(false)}>Tutup<//><//>
+    <//>
+  <//>`;
+}
+
+/* ---------- dasbor pengurus ---------- */
+const HALAMAN = [["ringkasan", "Ringkasan", GrafikIcon], ["denah", "Denah dan rak", DenahIcon], ["pinjaman", "Pinjaman aktif", DaftarIcon], ["serah", "Serah terima", KunciIcon]];
+const PINJAM_BULAN = [
+  { bulan: "Jul", listrik: 18, tangga: 9, kebun: 6 }, { bulan: "Agu", listrik: 22, tangga: 12, kebun: 7 }, { bulan: "Sep", listrik: 25, tangga: 15, kebun: 9 },
+  { bulan: "Okt", listrik: 21, tangga: 11, kebun: 12 }, { bulan: "Nov", listrik: 27, tangga: 16, kebun: 10 }, { bulan: "Des", listrik: 14, tangga: 10, kebun: 5 },
+];
+const CFG_PINJAM = { listrik: { label: "Bor dan kayu", color: "var(--chart-1)" }, tangga: { label: "Tangga dan tenda", color: "var(--chart-2)" }, kebun: { label: "Kebun dan cat", color: "var(--chart-3)" } };
+
+function Ringkasan({ tumpuk }) {
+  const [periode, setPeriode] = useState("6");
+  const d = PINJAM_BULAN.slice(periode === "3" ? 3 : 0);
+  const total = d.reduce((a, r) => a + r.listrik + r.tangga + r.kebun, 0);
+  return html`<div className="grid gap-4">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+      <div><h3 className="text-lg">Pinjaman per kategori alat</h3><p className="text-sm text-muted-foreground angka">${total} pinjaman dalam ${periode} bulan terakhir (contoh)</p></div>
+      <${ButtonGroup} aria-label="Periode grafik">
+        ${[["3", "3 bulan"], ["6", "6 bulan"]].map(([v, t]) => html`<${Button} key=${v} size="sm" variant=${periode === v ? "secondary" : "outline"} aria-pressed=${periode === v} data-aksi=${`Menampilkan pinjaman ${t} terakhir`} onClick=${() => setPeriode(v)}>${t}<//>`)}
+      <//>
+    </div>
+    <${ChartContainer} config=${CFG_PINJAM} className="aspect-auto h-[250px] w-full">
+      <${BarChart} accessibilityLayer data=${d}>
+        <${CartesianGrid} vertical=${false} />
+        <${XAxis} dataKey="bulan" tickLine=${false} axisLine=${false} tickMargin=${8} />
+        <${ChartTooltip} content=${html`<${ChartTooltipContent} />`} />
+        <${ChartLegend} content=${html`<${ChartLegendContent} />`} />
+        ${Object.keys(CFG_PINJAM).map((k) => html`<${Bar} key=${k} dataKey=${k} fill=${`var(--color-${k})`} stackId=${tumpuk ? "a" : undefined} radius=${tumpuk ? 0 : 4} />`)}
+      <//>
+    <//>
+  </div>`;
+}
+
+function HalDenah({ kat, setKat, bukaForm }) {
+  const sempit = useTelepon("(max-width: 639px)");
+  const on = RAK.find((r) => r.id === kat);
+  const tersedia = on.n - on.pinjam;
+  return html`<div className="h-[460px] overflow-hidden rounded-lg border">
+    <${ResizablePanelGroup} key=${sempit ? "v" : "h"} orientation=${sempit ? "vertical" : "horizontal"}>
+      <${ResizablePanel} defaultSize="55%" minSize="30%"><div className="h-full p-2"><${Denah} kat=${kat} setKat=${setKat} rute=${true} className="block size-full" /><//><//>
+      <${ResizableHandle} withHandle aria-label="Geser pembagi denah dan rincian rak" />
+      <${ResizablePanel} defaultSize="45%" minSize="25%">
+        <div className="grid h-full content-start gap-3 overflow-auto p-4">
+          <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg">Rak ${on.huruf}, ${on.nama}</h3><${Badge} variant="outline">Sisi ${on.sisi}<//></div>
+          <p className="text-sm text-muted-foreground angka">Tersedia ${tersedia} dari ${on.n} alat</p>
+          <${ItemGroup} className="rounded-lg border">
+            ${on.isi.map((x, i) => html`<${React.Fragment} key=${x}>
+              ${i > 0 && html`<${ItemSeparator} />`}
+              <${Item} size="sm">
+                <${ItemMedia} variant="icon"><${FrameIcon} /><//>
+                <${ItemContent}><${ItemTitle}>${x}<//><//>
+                <${ItemActions}><${Button} size="sm" variant="outline" data-aksi=${`Membuka formulir peminjaman ${x}`} onClick=${() => bukaForm(ALAT.some((a) => a.value === x) ? x : "")}>Pinjam<//><//>
+              <//>
+            <//>`)}
+          <//>
+        </div>
+      <//>
+    <//>
+  </div>`;
+}
+
+function HalPinjaman({ rows, saring, setSaring, bukaDetail, bukaDenah, tandaiSelesai, arsip }) {
+  const [q, setQ] = useState("");
+  const [urut, setUrut] = useState("tempo");
+  const aktif = rows.filter((r) => ["dipinjam", "terlambat", "dipesan"].includes(r.status));
+  const sar = aktif
+    .filter((r) => (saring === "terlambat" ? r.status === "terlambat" : saring === "pekan" ? r.status === "dipinjam" && r.tempo <= "2026-12-15" : true))
+    .filter((r) => `${r.alat} ${r.nama}`.toLowerCase().includes(q.trim().toLowerCase()))
+    .sort((a, b) => (urut === "tempo" ? a.tempo.localeCompare(b.tempo) : a.nama.localeCompare(b.nama)));
+  const tampil = sar.slice(0, 6);
+  return html`<div className="grid gap-4">
+    <div className="flex flex-wrap items-center gap-3">
+      <${InputGroup} className="min-w-0 basis-full sm:basis-auto sm:flex-1 sm:max-w-xs">
+        <${InputGroupAddon}><${SearchIcon} /><//>
+        <${InputGroupInput} value=${q} onChange=${(e) => setQ(e.target.value)} placeholder="Cari alat atau peminjam" aria-label="Cari pinjaman aktif" />
+        <${InputGroupAddon} align="inline-end"><${InputGroupText} className="angka whitespace-nowrap">${sar.length} pinjaman<//><//>
+      <//>
+      <${ButtonGroup} aria-label="Urutkan pinjaman">
+        <${ButtonGroupText}>Urutkan<//>
+        ${[["tempo", "Jatuh tempo"], ["nama", "Peminjam"]].map(([v, t]) => html`<${Button} key=${v} size="sm" variant=${urut === v ? "secondary" : "outline"} aria-pressed=${urut === v} data-aksi=${`Mengurutkan pinjaman menurut ${t}`} onClick=${() => setUrut(v)}>${t}<//>`)}
+      <//>
+      ${saring !== "semua" && html`<${Button} size="sm" variant="ghost" data-aksi="Menghapus saringan dari panel samping" onClick=${() => setSaring("semua")}>Hapus saringan<//>`}
+    </div>
+    <p className="text-sm text-muted-foreground">Klik kanan, atau tekan lama di telepon, pada baris untuk aksi cepat.</p>
+    ${tampil.length
+      ? html`<${ItemGroup} className="gap-2">
+        ${tampil.map((r) => html`<${ContextMenu} key=${r.id}>
+          <${ContextMenuTrigger} className="block">
+            <${Item} variant="outline" size="sm">
+              <${ItemMedia} variant="icon"><span className="font-[Nunito] font-extrabold">${r.rak}</span><//>
+              <${ItemContent}>
+                <${ItemTitle} className="flex-wrap">${r.alat}<${StatusBadge} status=${r.status} map=${STATUS} /><//>
+                <${ItemDescription}>${r.nama}, RT ${r.rt}. Jatuh tempo <span className="angka">${fmt(r.tempo)}</span><//>
+              <//>
+              <${ItemActions}><${Button} size="sm" variant="outline" data-aksi=${`Membuka rincian pinjaman ${r.alat}`} onClick=${() => bukaDetail(detailPinjam(r))}>Rincian<//><//>
+            <//>
+          <//>
+          <${ContextMenuContent} className="w-60">
+            <${ContextMenuLabel}>${r.alat}<//>
+            <${ContextMenuItem} onSelect=${() => bukaDetail(detailPinjam(r))}>Lihat rincian<//>
+            <${ContextMenuItem} onSelect=${() => bukaDenah(rakDariHuruf(r.rak))}>Tampilkan di denah<//>
+            <${ContextMenuItem} onSelect=${() => toast.success(`${r.alat} diperpanjang 3 hari (contoh)`)}>Perpanjang 3 hari<//>
+            <${ContextMenuSeparator} />
+            <${ContextMenuItem} onSelect=${() => { tandaiSelesai(r.id); toast.success(`${r.alat} ditandai sudah kembali`); }}>Tandai sudah kembali<//>
+            <${ContextMenuItem} onSelect=${() => { arsip(r.id); toast(`Pinjaman ${r.alat} dipindah ke arsip`); }}>Arsipkan<//>
+          <//>
+        <//>`)}
+      <//>`
+      : html`<${EmptyState} title="Tidak ada pinjaman" description="Tidak ada baris yang cocok dengan saringan dan kata kunci tadi." />`}
+  </div>`;
+}
+
+function HalSerah() {
+  const [kode, setKode] = useState("");
+  const [cek, setCek] = useState("diam");
+  const periksa = (e) => {
+    e.preventDefault();
+    if (kode.length < 6) { setCek("salah"); return; }
+    setCek("proses");
+    setTimeout(() => {
+      if (kode === "482913") { setCek("benar"); toast.success("Kode cocok: Bor tangan 13 mm diserahkan ke Bu Ratna (contoh)"); } else setCek("salah");
+    }, 900);
+  };
+  return html`<form onSubmit=${periksa} noValidate className="max-w-md">
+    <${FieldSet} className="gap-4">
+      <div>
+        <${FieldLegend} className="mb-1">Kode ambil alat<//>
+        <${FieldDescription}>Peminjam menerima kode 6 angka lewat pesan. Untuk mencoba, ketik <${Kbd}>482913<//>.<//>
+      </div>
+      <${Field} data-invalid=${cek === "salah"}>
+        <${FieldLabel} htmlFor="kode-ambil">Kode dari peminjam<//>
+        <${InputOTP} id="kode-ambil" maxLength=${6} pattern=${P.REGEXP_ONLY_DIGITS} value=${kode} onChange=${(v) => { setKode(v); if (cek !== "proses") setCek("diam"); }} aria-label="Kode ambil 6 angka">
+          <${InputOTPGroup}><${InputOTPSlot} index=${0} /><${InputOTPSlot} index=${1} /><${InputOTPSlot} index=${2} /><//>
+          <${InputOTPSeparator} />
+          <${InputOTPGroup}><${InputOTPSlot} index=${3} /><${InputOTPSlot} index=${4} /><${InputOTPSlot} index=${5} /><//>
+        <//>
+        ${cek === "salah" && html`<${FieldError}>Kode belum cocok. Periksa enam angkanya.<//>`}
+        ${cek === "benar" && html`<${FieldDescription} className="flex items-center gap-1.5 text-foreground"><${CheckIcon} className="size-4 text-primary" aria-hidden="true" />Kode cocok, alat siap diserahkan.<//>`}
+      <//>
+      <${Field} orientation="horizontal">
+        <${Button} type="submit" disabled=${cek === "proses"} data-aksi="Memeriksa kode ambil alat">${cek === "proses" && html`<${Spinner} />`}${cek === "proses" ? "Memeriksa" : "Periksa kode"}<//>
+        <${Button} type="button" variant="outline" data-aksi="Mengosongkan isian kode ambil" onClick=${() => { setKode(""); setCek("diam"); }}>Kosongkan<//>
+      <//>
+    <//>
+  </form>`;
+}
+
+// Menyimpan kendali panel samping supaya pilihan menu di telepon (panel berupa Sheet) menutupnya.
+function PegangPanel({ panel }) { panel.current = P.useSidebar(); return null; }
+function BilahDasbor({ hal, setHal, tumpuk, setTumpuk, bukaForm, bukaEkspor }) {
+  const { toggleSidebar } = P.useSidebar();
+  return html`<header className="flex h-12 shrink-0 items-center gap-2 border-b px-3">
+    <${SidebarTrigger} />
+    <${Menubar} className="h-8 shadow-none">
+      <${MenubarMenu}><${MenubarTrigger} data-aksi="Membuka menu Berkas dasbor">Berkas<//>
+        <${MenubarContent}>
+          <${MenubarItem} onSelect=${() => bukaForm("")}>Catat peminjaman<//>
+          <${MenubarSub}><${MenubarSubTrigger}>Ekspor<//>
+            <${MenubarSubContent}>
+              <${MenubarItem} onSelect=${bukaEkspor}>Inventaris (JSON)<//>
+              <${MenubarItem} onSelect=${() => toast.success("Buku pinjam Excel disiapkan (contoh)")}>Buku pinjam (Excel)<//>
+            <//>
+          <//>
+          <${MenubarSeparator} />
+          <${MenubarItem} onSelect=${() => toast("Buku pinjam dikirim ke printer gudang (contoh)")}>Cetak buku pinjam<//>
+        <//>
+      <//>
+      <${MenubarMenu}><${MenubarTrigger} data-aksi="Membuka menu Tampilan dasbor">Tampilan<//>
+        <${MenubarContent}>
+          <${MenubarItem} onSelect=${toggleSidebar}>Ciutkan panel samping<${MenubarShortcut}>Ctrl+B<//><//>
+          <${MenubarCheckboxItem} checked=${tumpuk} onCheckedChange=${setTumpuk}>Tumpuk batang grafik<//>
+          <${MenubarSeparator} />
+          <${MenubarRadioGroup} value=${hal} onValueChange=${setHal}>
+            <${MenubarLabel} inset>Halaman<//>
+            ${HALAMAN.map(([k, t]) => html`<${MenubarRadioItem} key=${k} value=${k}>${t}<//>`)}
+          <//>
+        <//>
+      <//>
+      <${MenubarMenu}><${MenubarTrigger} data-aksi="Membuka menu Bantuan dasbor">Bantuan<//>
+        <${MenubarContent}>
+          <${MenubarItem} onSelect=${() => toast("Pintasan: Ctrl+B menciutkan panel, / mencari alat di katalog (contoh)")}>Pintasan papan ketik<//>
+          <${MenubarItem} onSelect=${() => toast("Dasbor contoh versi 1.0, semua angka fiktif")}>Tentang dasbor<//>
+        <//>
+      <//>
+    <//>
+    <span className="ml-auto hidden items-center gap-1.5 text-xs text-muted-foreground md:flex">Ciutkan panel <${KbdGroup}><${Kbd}>Ctrl<//><${Kbd}>B<//><//></span>
+  </header>`;
+}
+
+function Dasbor({ data, kat, setKat, bukaDetail, bukaForm, bukaEkspor }) {
+  const [hal, setHal] = useState("ringkasan");
+  const [cari, setCari] = useState("");
+  const [muat, setMuat] = useState(true);
+  const [tumpuk, setTumpuk] = useState(true);
+  const [saring, setSaring] = useState("semua");
+  const [selesai, setSelesai] = useState([]);
+  React.useEffect(() => { const t = setTimeout(() => setMuat(false), 1400); return () => clearTimeout(t); }, []);
+  const rows = data.rows.filter((r) => !r.archived).map((r) => (selesai.includes(r.id) ? { ...r, status: "kembali" } : r));
+  const aktif = rows.filter((r) => ["dipinjam", "terlambat", "dipesan"].includes(r.status));
+  const telat = rows.filter((r) => r.status === "terlambat");
+  const pekan = rows.filter((r) => r.status === "dipinjam" && r.tempo <= "2026-12-15");
+  const menu = HALAMAN.filter(([, t]) => t.toLowerCase().includes(cari.trim().toLowerCase()));
+  const panel = React.useRef(null);
+  const tutupPanel = () => { if (panel.current?.isMobile) panel.current.setOpenMobile(false); };
+  const pilih = (k, s = "semua") => { setHal(k); setSaring(s); tutupPanel(); };
+  const bukaDenah = (rakId) => { setKat(rakId); setHal("denah"); };
+  const sub = (s, teks, n) => html`<${SidebarMenuSubItem}><${SidebarMenuSubButton} href="#dasbor" isActive=${hal === "pinjaman" && saring === s} onClick=${(e) => { e.preventDefault(); pilih("pinjaman", s); }}><span>${teks} (${n})</span><//><//>`;
+  return html`<${Seksi} id="dasbor">
+    <${Kepala} judul="Dasbor pengurus gudang" teks="Contoh dasbor relawan di meja pinjam. Pilih halaman di panel samping, buka menu di atas, atau klik kanan baris pinjaman. Semua angka fiktif." />
+    <div className="relative h-[620px] overflow-hidden rounded-xl border bg-background">
+      <${SidebarProvider} className="h-full min-h-0">
+        <${PegangPanel} panel=${panel} />
+        <${Sidebar} className="absolute h-full" collapsible="icon">
+          <${SidebarHeader}><${SidebarMenu}><${SidebarMenuItem}>
+            <${SidebarMenuButton} size="lg" tooltip="Gudang RW 05" data-aksi="Menampilkan kabar nama gudang" onClick=${() => toast("Gudang RW 05, buka Selasa dan Sabtu (contoh)")}>
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground"><${FrameIcon} className="size-4" /></span>
+              <span className="grid min-w-0 text-left leading-tight"><span className="truncate font-semibold">Gudang RW 05</span><span className="truncate text-xs text-muted-foreground">Dasbor pengurus</span></span>
+            <//>
+          <//><//><//>
+          <${SidebarContent}>
+            <${SidebarGroup}>
+              <${SidebarGroupLabel}>Pantau<//>
+              <${SidebarGroupAction} aria-label="Catat peminjaman baru" data-aksi="Membuka dialog Catat peminjaman dari panel samping" onClick=${() => { tutupPanel(); bukaForm(""); }}><${PlusIcon} /><//>
+              <${SidebarGroupContent}><${SidebarMenu}>
+                ${menu.map(([k, t, Ic]) => html`<${SidebarMenuItem} key=${k}>
+                  <${SidebarMenuButton} isActive=${hal === k} tooltip=${t} data-aksi=${`Membuka halaman ${t} di dasbor`} onClick=${() => pilih(k)}><${Ic} /><span>${t}</span><//>
+                  ${k === "pinjaman" && html`<${SidebarMenuBadge}>${aktif.length}<//>`}
+                  ${k === "pinjaman" && html`<${SidebarMenuSub}>${muat
+                    ? [0, 1].map((i) => html`<${SidebarMenuSubItem} key=${i}><${SidebarMenuSkeleton} /><//>`)
+                    : html`<${React.Fragment}>${sub("terlambat", "Terlambat", telat.length)}${sub("pekan", "Jatuh tempo pekan ini", pekan.length)}<//>`}<//>`}
+                <//>`)}
+                ${!menu.length && html`<li className="px-2 py-1.5 text-sm text-muted-foreground">Menu tidak ditemukan</li>`}
+              <//><//>
+            <//>
+            <${SidebarSeparator} />
+            <${SidebarGroup}><${SidebarGroupLabel}>Cari menu<//><${SidebarGroupContent}><${SidebarInput} value=${cari} onChange=${(e) => setCari(e.target.value)} placeholder="Cari menu" aria-label="Cari menu dasbor" /><//><//>
+          <//>
+          <${SidebarFooter}><${SidebarMenu}><${SidebarMenuItem}>
+            <${SidebarMenuButton} tooltip="Bantuan pengurus" data-aksi="Menampilkan kabar bantuan pengurus" onClick=${() => toast("Bantuan pengurus dibuka (contoh)")}><${InfoIcon} /><span>Bantuan pengurus</span><//>
+          <//><//><//>
+          <${SidebarRail} />
+        <//>
+        <${SidebarInset} role="region" aria-label="Dasbor pengurus gudang" className="min-w-0 overflow-hidden">
+          <${BilahDasbor} hal=${hal} setHal=${(k) => pilih(k)} tumpuk=${tumpuk} setTumpuk=${setTumpuk} bukaForm=${bukaForm} bukaEkspor=${bukaEkspor} />
+          <div className="min-h-0 flex-1 overflow-auto p-4">
+            ${hal === "ringkasan" && html`<${Ringkasan} tumpuk=${tumpuk} />`}
+            ${hal === "denah" && html`<${HalDenah} kat=${kat} setKat=${setKat} bukaForm=${bukaForm} />`}
+            ${hal === "pinjaman" && html`<${HalPinjaman} rows=${rows} saring=${saring} setSaring=${setSaring} bukaDetail=${bukaDetail} bukaDenah=${bukaDenah}
+              tandaiSelesai=${(id) => setSelesai((s) => [...s, id])} arsip=${(id) => data.archive([id])} />`}
+            ${hal === "serah" && html`<${HalSerah} />`}
+          </div>
+        <//>
+      <//>
+    </div>
+  <//>`;
+}
+
+/* ---------- tanya pengurus: asisten layanan contoh ---------- */
+const GAMBAR_RETAK = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 80 80"><rect width="80" height="80" fill="#f1ede7"/><circle cx="40" cy="40" r="26" fill="#cfc8bd" stroke="#615d59" stroke-width="3"/><circle cx="40" cy="40" r="6" fill="#f1ede7" stroke="#615d59" stroke-width="3"/><path d="M40 40 58 26l-6 14 10 8" fill="none" stroke="#a61f15" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>');
+const AWAL_CHAT = [
+  { id: "c0", sep: "Sabtu, 12 Desember (contoh)" },
+  { id: "c1", dari: "asisten", teks: "Selamat pagi. Saya asisten layanan contoh Lumbung Perkakas. Ada yang bisa dibantu soal peminjaman?", jam: "08.01" },
+  { id: "c2", dari: "warga", teks: "Cakram gerinda yang saya pinjam kemarin retak waktu dipakai. Ini gambarnya.", jam: "08.03", lampiran: true },
+  { id: "c3", marker: "Pengurus gudang bergabung" },
+  { id: "c4", dari: "asisten", teks: "Terima kasih sudah melapor. Retak karena pemakaian wajar tidak dikenai biaya, dan pengurus mencatatnya di buku pinjam.", jam: "08.04", trace: true },
+];
+const BALAS = ["Dicatat. Pengurus akan membalas sebelum gudang tutup pukul 12.00 (contoh).", "Alat yang sedang dirawat belum bisa dipinjam. Cek rak di denah untuk stok terbaru (contoh)."];
+
+function Lampiran() {
+  return html`<${AttachmentGroup} aria-label="Berkas terlampir">
+    <${Attachment} orientation="vertical">
+      <${AttachmentMedia} variant="image"><img src=${GAMBAR_RETAK} alt="Gambar ilustrasi cakram gerinda yang retak (contoh)" /><//>
+      <${AttachmentContent}><${AttachmentTitle}>cakram-retak.svg<//><${AttachmentDescription}>Gambar contoh, 1 KB<//><//>
+      <${AttachmentTrigger} aria-label="Buka cakram-retak.svg" data-aksi="Membuka pratinjau gambar cakram retak contoh" onClick=${() => toast("Pratinjau gambar contoh dibuka")} />
+    <//>
+  <//>`;
+}
+function JejakJawaban() {
+  const [buka, setBuka] = useState(false);
+  return html`<${Trace}>
+    <${TraceLine}><${TraceIcon}><${CekIcon} /><//><${TraceTitle}>Membaca ketentuan kerusakan alat<//><${TraceDescription}>0,3 dtk<//><//>
+    <${TraceLine}><${TraceIcon}><${SearchIcon} /><//><${TraceTitle}>Mencocokkan dengan buku pinjam<//><${TraceDescription}>0,5 dtk<//><//>
+    <${TraceCollapsible} open=${buka} onOpenChange=${setBuka}>
+      <${TraceCollapsibleTrigger} data-aksi=${buka ? "Menutup rincian pencocokan" : "Membuka rincian pencocokan"}>
+        <${TraceLine}><${TraceTitle}>Rincian pencocokan<//><${TraceDescription}>2 temuan<//><//>
+      <//>
+      <${TraceCollapsibleContent}><p>Gerinda tangan 4 inci dipinjam Mbak Sinta, RT 01, sejak 1 Des 2026. Ketentuan: kerusakan karena pemakaian wajar tidak dikenai biaya.</p><//>
+    <//>
+    <${TraceLine}><${TraceIcon}><${CekIcon} /><//><${TraceTitle}>Catatan untuk pengurus disiapkan<//><//>
+  <//>`;
+}
+function Chat() {
+  const [pesan, setPesan] = useState(AWAL_CHAT);
+  const [teks, setTeks] = useState("");
+  const [kosong, setKosong] = useState(false);
+  const kirim = (e) => {
+    e.preventDefault();
+    const t = teks.trim();
+    if (!t) { setKosong(true); return; }
+    const n = Date.now();
+    setKosong(false);
+    setPesan((p) => [...p, { id: "w" + n, dari: "warga", teks: t, jam: "08.06" }]);
+    setTeks("");
+    setTimeout(() => setPesan((p) => [...p, { id: "a" + n, dari: "asisten", teks: BALAS[p.length % BALAS.length], jam: "08.06" }]), 600);
+  };
+  return html`<${Card} className="gap-0 py-0">
+    <${CardHeader} className="border-b py-4"><${CardTitle} className="text-lg">Percakapan dengan asisten layanan<//><${CardDescription}>Contoh percakapan. Tidak ada pesan yang dikirim ke pengurus sungguhan.<//><//>
+    <div className="relative h-[440px]">
+      <${MessageScrollerProvider} autoScroll>
+        <${MessageScroller}>
+          <${MessageScrollerViewport} className="px-4 pt-4" tabIndex=${0} aria-label="Riwayat percakapan">
+            <${MessageScrollerContent} className="gap-6 pb-6">
+              ${pesan.map((m, i) => m.marker
+                ? html`<${MessageScrollerItem} key=${m.id} messageId=${m.id}><${Marker}><${MarkerIcon}><${OrangIcon} /><//><${MarkerContent}>${m.marker}<//><//><//>`
+                : m.sep
+                ? html`<${MessageScrollerItem} key=${m.id} messageId=${m.id}><${Marker} variant="separator"><${MarkerContent}>${m.sep}<//><//><//>`
+                : html`<${MessageScrollerItem} key=${m.id} messageId=${m.id} scrollAnchor=${i === pesan.length - 1}>
+                  <${MessageGroup}><${Message} align=${m.dari === "warga" ? "end" : "start"}>
+                    <${MessageAvatar}><${Avatar} className="size-8"><${AvatarFallback}>${m.dari === "warga" ? "SW" : "AL"}<//><//><//>
+                    <${MessageContent}>
+                      <${MessageHeader}>${m.dari === "warga" ? "Warga contoh" : "Asisten layanan contoh"}<//>
+                      <${BubbleGroup}>
+                        <${Bubble} variant=${m.dari === "warga" ? "default" : "muted"} align=${m.dari === "warga" ? "end" : "start"}><${BubbleContent}>${m.teks}<//><//>
+                      <//>
+                      ${m.lampiran && html`<${Lampiran} />`}
+                      ${m.trace && html`<${JejakJawaban} />`}
+                      <${MessageFooter}>${m.jam}<//>
+                    <//>
+                  <//><//>
+                <//>`)}
+            <//>
+          <//>
+          <${MessageScrollerButton} data-aksi="Menggulir ke pesan terbaru" />
+        <//>
+      <//>
+    </div>
+    <form onSubmit=${kirim} noValidate className="grid gap-2 border-t p-3">
+      <div className="flex gap-2">
+        <${Input} value=${teks} onChange=${(e) => { setTeks(e.target.value); setKosong(false); }} placeholder="Tulis pertanyaan Anda" aria-label="Pertanyaan untuk pengurus" aria-invalid=${kosong} />
+        <${Button} type="submit" data-aksi="Mengirim pertanyaan ke asisten layanan contoh"><${KirimIcon} className="size-4" />Kirim<//>
+      </div>
+      ${kosong && html`<p role="alert" className="text-sm text-destructive">Tulis pertanyaannya dulu.</p>`}
+    </form>
+  <//>`;
+}
+
+const SURVEI = [
+  { name: "alat", required: true, choices: [{ value: "las" }, { value: "keramik" }, { value: "pompa" }] },
+  { name: "sering", required: true, choices: [{ value: "bulan" }, { value: "tahun" }, { value: "sekali" }] },
+  { name: "siapa", required: false, choices: [{ value: "keluarga" }, { value: "rt" }, { value: "panitia" }] },
+];
+function Survei() {
+  const kirim = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget);
+    toast.success(`Jawaban survei tersimpan (contoh): ${f.get("alat") ?? "-"}`);
+  };
+  return html`<${Questionnaire} className="w-full" defaultItem="alat" items=${SURVEI} shortcuts="letters" onSubmit=${kirim}>
+    <${QuestionnaireProgress} />
+    <${QuestionnaireItem} name="alat" required>
+      <${QuestionnaireTitle}>Alat apa yang paling Anda butuhkan?<//>
+      <${QuestionnaireDescription}>Pilih satu, atau tulis alat lain.<//>
+      <${QuestionnaireChoices}>
+        <${QuestionnaireChoice} value="las"><span className="font-medium">Mesin las mini</span><${QuestionnaireChoiceDescription}>Untuk pagar dan kanopi.<//><//>
+        <${QuestionnaireChoice} value="keramik"><span className="font-medium">Pemotong keramik</span><${QuestionnaireChoiceDescription}>Untuk renovasi lantai.<//><//>
+        <${QuestionnaireChoice} value="pompa"><span className="font-medium">Pompa air portabel</span><${QuestionnaireChoiceDescription}>Untuk sumur dan genangan.<//><//>
+        <${QuestionnaireInput} aria-label="Alat lain" placeholder="Tulis alat lain" />
+      <//>
+      <${QuestionnaireError} />
+    <//>
+    <${QuestionnaireItem} name="sering" required>
+      <${QuestionnaireTitle}>Seberapa sering Anda memakainya?<//>
+      <${QuestionnaireChoices}>
+        <${QuestionnaireChoice} value="bulan">Sebulan sekali<//>
+        <${QuestionnaireChoice} value="tahun">Beberapa kali setahun<//>
+        <${QuestionnaireChoice} value="sekali">Sekali setahun<//>
+      <//>
+      <${QuestionnaireError} />
+    <//>
+    <${QuestionnaireItem} name="siapa" multiple>
+      <${QuestionnaireTitle}>Siapa saja yang biasa memakainya?<//>
+      <${QuestionnaireDescription}>Pilih semua yang sesuai, atau lewati.<//>
+      <${QuestionnaireChoices}>
+        <${QuestionnaireChoice} value="keluarga">Keluarga sendiri<//>
+        <${QuestionnaireChoice} value="rt">Warga satu RT<//>
+        <${QuestionnaireChoice} value="panitia">Panitia acara<//>
+      <//>
+      <${QuestionnaireError}>Pilih satu jawaban atau lewati pertanyaan ini.<//>
+    <//>
+    <${QuestionnaireActions}>
+      <${QuestionnairePrevious} data-aksi="Kembali ke pertanyaan survei sebelumnya" />
+      <${QuestionnaireSkip} data-aksi="Melewati pertanyaan survei ini" />
+      <${QuestionnaireNext} data-aksi="Lanjut ke pertanyaan survei berikutnya" />
+      <${QuestionnaireSubmit} data-aksi="Mengirim jawaban survei contoh">Kirim jawaban<//>
+    <//>
+  <//>`;
+}
+function RiwayatAlat() {
+  const [buka, setBuka] = useState(false);
+  return html`<${Trace}>
+    <${TraceLine}><${TraceIcon}><${KotakIcon} /><//><${TraceTitle}>Masuk gudang, diberi kode D-003<//><${TraceDescription}>3 Mar 2026<//><//>
+    <${TraceLine}><${TraceIcon}><${OrangIcon} /><//><${TraceTitle}>Dipinjam Bu Ratna, RT 02<//><${TraceDescription}>14 sampai 21 Mar<//><//>
+    <${TraceCollapsible} open=${buka} onOpenChange=${setBuka}>
+      <${TraceCollapsibleTrigger} data-aksi=${buka ? "Menutup rincian perawatan tangga" : "Membuka rincian perawatan tangga"}>
+        <${TraceLine}><${TraceIcon}><${KunciPasIcon} /><//><${TraceTitle}>Dirawat, dua kaki karet diganti<//><${TraceDescription}>2 Des 2026<//><//>
+      <//>
+      <${TraceCollapsibleContent}><p>Relawan memasang dua kaki karet baru dan menguji beban 120 kg. Hasil uji ditulis di kartu yang digantung di rak D.</p><//>
+    <//>
+    <${TraceLine} status="running"><${TraceIcon}><${JamIcon} /><//><${TraceTitle}>Sedang dipinjam Pak Daryo, RT 03<//><${TraceDescription}>5 sampai 12 Des<//><//>
+    <${TraceLine} status="pending"><${TraceIcon}><${CalendarIcon} /><//><${TraceTitle}>Menunggu kembali, lalu bisa dipesan<//><//>
+  <//>`;
+}
+function Tanya() {
+  return html`<${Seksi} id="tanya">
+    <${Kepala} judul="Tanya pengurus" teks="Asisten layanan contoh menjawab jam buka, stok, dan ketentuan. Hal yang belum terjawab diteruskan ke pengurus gudang. Percakapan, survei, dan riwayat di sini fiktif." />
+    <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <${Chat} />
+      <div className="grid content-start gap-6">
+        <${Card} className="gap-3 py-5">
+          <${CardHeader}><${CardTitle} className="text-lg">Survei kebutuhan alat<//><${CardDescription}>Tiga pertanyaan singkat, dipakai pengurus menentukan alat berikutnya.<//><//>
+          <${CardContent}><${Survei} /><//>
+        <//>
+        <${Card} className="gap-3 py-5">
+          <${CardHeader}><${CardTitle} className="text-lg">Riwayat Tangga lipat 4 m<//><${CardDescription}>Perjalanan satu alat sejak masuk gudang.<//><//>
+          <${CardContent}><${RiwayatAlat} /><//>
+        <//>
+      </div>
+    </div>
+  <//>`;
+}
+
 /* ---------- aplikasi ---------- */
 function App() {
   const data = useDataRows(SEED);
+  const telepon = useTelepon();
   const [kat, setKat] = useState("listrik");
   const [detail, setDetail] = useState(null);
   const [form, setForm] = useState({ open: false, alat: "" });
+  const [ekspor, setEkspor] = useState(false);
   const bukaForm = (alat) => setForm({ open: true, alat });
   const tambah = (b) => {
     data.add({ id: Date.now(), alat: b.alat, nama: b.nama, rt: b.rt, rak: b.rak, pinjam: b.pinjam, tempo: b.tempo, status: "dipesan" });
     toast.success("Peminjaman dicatat di buku (contoh)");
   };
-  return html`<div id="atas">
+  const tutup = (v) => { if (!v) setDetail(null); };
+  const keForm = () => { const a = detail.alat; setDetail(null); bukaForm(ALAT.some((x) => x.value === a) ? a : ""); };
+  const tombolForm = detail?.alat && html`<${Button} data-aksi="Menutup laci dan membuka formulir peminjaman alat ini" onClick=${keForm}>Catat peminjaman alat ini<//>`;
+  return html`<${DirectionProvider} direction="ltr"><div id="atas">
     <${Kop} />
     <main>
       <${Hero} kat=${kat} setKat=${setKat} />
-      <${Katalog} setKat=${setKat} bukaDetail=${setDetail} />
+      <${Katalog} kat=${kat} setKat=${setKat} bukaDetail=${setDetail} />
       <${Cara} />
       <${Coba} data=${data} bukaDetail=${setDetail} bukaForm=${bukaForm} />
+      <${Dasbor} data=${data} kat=${kat} setKat=${setKat} bukaDetail=${setDetail} bukaForm=${bukaForm} bukaEkspor=${() => setEkspor(true)} />
       <${Iuran} />
       <${Testimoni} />
       <${Faq} />
+      <${Tanya} />
       <${Ajakan} />
     </main>
     <${Kaki} />
     <${FormPinjam} open=${form.open} setOpen=${(v) => setForm((f) => ({ ...f, open: v }))} alatAwal=${form.alat} onSubmit=${tambah} />
-    <${Sheet} open=${!!detail} onOpenChange=${(v) => { if (!v) setDetail(null); }}>
-      <${SheetContent}>
-        <${SheetHeader}><${SheetTitle}>${detail?.judul}<//><${SheetDescription}>${detail?.deskripsi}<//><//>
-        ${detail && html`<div className="grid gap-3 px-4 text-sm">
-          ${detail.status && html`<div><${StatusBadge} status=${detail.status} map=${STATUS} /></div>`}
-          <dl className="grid gap-2">${detail.baris.map(([k, v]) => html`<div key=${k} className="flex justify-between gap-4 border-b pb-2"><dt className="text-muted-foreground">${k}</dt><dd className="angka font-medium">${v}</dd></div>`)}</dl>
-          ${detail.catatan && html`<p className="text-muted-foreground">${detail.catatan}</p>`}
-        </div>`}
-        <${SheetFooter}>
-          ${detail?.alat && html`<${Button} data-aksi="Menutup laci dan membuka formulir peminjaman alat ini" onClick=${() => { const a = detail.alat; setDetail(null); bukaForm(ALAT.some((x) => x.value === a) ? a : ""); }}>Catat peminjaman alat ini<//>`}
+    <${DialogEkspor} open=${ekspor} setOpen=${setEkspor} />
+    ${telepon
+      ? html`<${Drawer} open=${!!detail} onOpenChange=${tutup}>
+        <${DrawerContent}>
+          <div className="mx-auto w-full max-w-sm">
+            <${DrawerHeader}><${DrawerTitle}>${detail?.judul}<//><${DrawerDescription}>${detail?.deskripsi}<//><//>
+            <div className="max-h-[52dvh] overflow-y-auto pb-2">${detail && html`<${IsiRincian} key=${detail.judul} d=${detail} native />`}</div>
+            <${DrawerFooter}>${tombolForm}<${DrawerClose} asChild><${Button} variant="outline" data-aksi="Menutup laci rincian alat">Tutup<//><//><//>
+          </div>
         <//>
-      <//>
-    <//>
-  </div>`;
+      <//>`
+      : html`<${Sheet} open=${!!detail} onOpenChange=${tutup}>
+        <${SheetContent}>
+          <${SheetHeader}><${SheetTitle}>${detail?.judul}<//><${SheetDescription}>${detail?.deskripsi}<//><//>
+          ${detail && html`<${IsiRincian} key=${detail.judul} d=${detail} />`}
+          <${SheetFooter}>${tombolForm}<//>
+        <//>
+      <//>`}
+  </div><//>`;
 }
 
 mountPage("lumbungperkakas", App);

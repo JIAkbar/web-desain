@@ -17,6 +17,11 @@ Versi dikunci persis di importmap `demo.html`. Lisensi dibaca dari berkas LICENS
 | cmdk | 1.1.1 | MIT | jsDelivr `cmdk@1.1.1/LICENSE.md` |
 | react-day-picker | 9.14.0 | MIT | jsDelivr `react-day-picker@9.14.0/LICENSE` |
 | embla-carousel-react | 8.6.0 | MIT | tidak ada di paket npm; bidang `license` package.json = MIT, berkas LICENSE di repo asal `davidjerleke/embla-carousel` = MIT |
+| recharts (kit-plus.js, #54) | 3.8.0 | MIT | berkas `LICENSE` di paket npm |
+| vaul (kit-plus.js, #54) | 1.1.2 | MIT | tidak ada LICENSE di paket npm; bidang `license` package.json = MIT; repo asal belum dicek |
+| input-otp (kit-plus.js, #54) | 1.4.2 | MIT | tidak ada LICENSE di paket npm; bidang `license` package.json = MIT; repo asal belum dicek |
+| react-resizable-panels (kit-plus.js, #54) | 4.27.1 | MIT | tidak ada LICENSE di paket npm; bidang `license` package.json = MIT; repo asal belum dicek |
+| @shadcn/react (kit-ai.js, #54) | 0.3.1 | MIT | `package.json` + `npm view` |
 | Kode komponen shadcn/ui (new-york v4) | `main`, diambil 6 Des 2026 | MIT, hak cipta shadcn | `github.com/shadcn-ui/ui` `LICENSE.md` |
 | Fon Inter (Google Fonts) | 400..700 | SIL OFL 1.1 | halaman fon di fonts.google.com |
 

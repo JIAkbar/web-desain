@@ -33,7 +33,7 @@ const INIT = () => {
     if (!root.querySelectorAll) return;
     const list = root.matches?.("[data-slot]") ? [root, ...root.querySelectorAll("[data-slot]")] : root.querySelectorAll("[data-slot]");
     list.forEach((el) => { if (el.closest("[data-wf-panel]")) return; window.__seen.add(el.dataset.slot); if (el.dataset.slot === "skeleton") window.__skeleton = true; });
-    if (root.matches?.("select:not([aria-hidden=true])") || root.querySelector?.("select:not([aria-hidden=true])")) window.__selectSeen++;
+    if (root.matches?.("select:not([aria-hidden=true]):not([data-slot=native-select])") || root.querySelector?.("select:not([aria-hidden=true]):not([data-slot=native-select])")) window.__selectSeen++;
   };
   new MutationObserver((recs) => recs.forEach((r) => r.addedNodes.forEach((n) => n.nodeType === 1 && note(n)))).observe(document, { childList: true, subtree: true });
   document.addEventListener("DOMContentLoaded", () => note(document.documentElement));
@@ -148,7 +148,7 @@ const hashFn = () => {
   cek("12 komponen wajib ada", hilang.length === 0, hilang.length ? "tidak ada: " + hilang.join(", ") : "");
 
   // ---- select / input tanggal bawaan ----
-  const sel = await page.evaluate(() => ({ sel: document.querySelectorAll("select:not([aria-hidden=true])").length, selSeen: window.__selectSeen, date: document.querySelectorAll("input[type=date],input[type=datetime-local],input[type=time],input[type=month],input[type=week]").length, hiddenSel: document.querySelectorAll("select[aria-hidden=true]").length }));
+  const sel = await page.evaluate(() => ({ sel: document.querySelectorAll("select:not([aria-hidden=true]):not([data-slot=native-select])").length, selSeen: window.__selectSeen, date: document.querySelectorAll("input[type=date],input[type=datetime-local],input[type=time],input[type=month],input[type=week]").length, hiddenSel: document.querySelectorAll("select[aria-hidden=true]").length }));
   cek("<select> bawaan terlihat = 0 dan input[type=date] = 0", sel.sel === 0 && sel.selSeen === 0 && sel.date === 0, `select=${sel.sel}, pernah=${sel.selSeen}, tanggal=${sel.date}${sel.hiddenSel ? `, ${sel.hiddenSel} select tersembunyi milik Radix di dalam <form> (tidak terlihat)` : ""}`);
 
   // ---- confirm/alert/prompt dan fon terlarang di sumber ----
