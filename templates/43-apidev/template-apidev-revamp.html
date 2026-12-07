@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FluxAPI Contoh: gateway API dengan osiloskop lalu lintas (halaman contoh)</title>
+<meta name="description" content="Halaman contoh FluxAPI, gateway API fiktif. Osiloskop yang memotong lonjakan permintaan, layar terminal amber untuk log, dan kenop kuota bulanan. Semua nama, angka, dan harga fiktif.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Libraries: React 19.2.9 (MIT) · htm 3.1.1 (Apache-2.0) · radix-ui 1.8.2 · tailwind-merge 3.7.3 · clsx 2.1.1 · sonner 2.0.8 · cmdk 1.1.1 · react-day-picker 9.14.0 · embla-carousel-react 8.6.0 (semua MIT) · class-variance-authority 0.7.1 (Apache-2.0) · lucide-react 1.88.0 (ISC) · @tailwindcss/browser 4.3.5 (MIT) · CountUp.js 2.10.1 (MIT) · fon Oxanium, Barlow, Courier Prime (SIL OFL 1.1) · kode komponen shadcn/ui (MIT) -->
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@19.2.9",
+  "react/jsx-runtime": "https://esm.sh/react@19.2.9/jsx-runtime",
+  "react-dom": "https://esm.sh/react-dom@19.2.9?external=react",
+  "react-dom/client": "https://esm.sh/react-dom@19.2.9/client?external=react",
+  "htm": "https://esm.sh/htm@3.1.1",
+  "clsx": "https://esm.sh/clsx@2.1.1",
+  "tailwind-merge": "https://esm.sh/tailwind-merge@3.7.3",
+  "class-variance-authority": "https://esm.sh/class-variance-authority@0.7.1",
+  "radix-ui": "https://esm.sh/radix-ui@1.8.2?external=react,react-dom",
+  "lucide-react": "https://esm.sh/lucide-react@1.88.0?external=react&exports=ArchiveIcon,ArchiveRestoreIcon,MinusIcon,ArrowLeft,ArrowRight,CalendarIcon,CheckIcon,ChevronDownIcon,ChevronLeftIcon,ChevronRight,ChevronRightIcon,ChevronUpIcon,ChevronsUpDownIcon,CircleCheckIcon,CircleIcon,DownloadIcon,ExternalLinkIcon,EyeIcon,EyeOffIcon,FrameIcon,InboxIcon,InfoIcon,Loader2Icon,MoonIcon,MoreHorizontal,MoreHorizontalIcon,OctagonXIcon,PlusIcon,SearchIcon,SunIcon,Trash2Icon,TriangleAlertIcon,XIcon",
+  "sonner": "https://esm.sh/sonner@2.0.8?external=react,react-dom",
+  "cmdk": "https://esm.sh/cmdk@1.1.1?external=react,react-dom",
+  "react-day-picker": "https://esm.sh/react-day-picker@9.14.0?external=react",
+  "react-day-picker/locale": "https://esm.sh/react-day-picker@9.14.0/locale?external=react",
+  "embla-carousel-react": "https://esm.sh/embla-carousel-react@8.6.0?external=react",
+  "countup.js": "https://esm.sh/countup.js@2.10.1"
+} }
+</script>
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Courier+Prime:wght@400;700&family=Oxanium:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+  (function(){var t;try{t=localStorage.getItem('apidev-revamp-theme')}catch(e){}
+  var c=document.documentElement.classList;c.remove('light','dark');c.add(t==='dark'?'dark':'light');})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<link rel="stylesheet" href="../_shadcn/kit.css">
+<!-- Palet merek "abu panel, hijau fosfor, amber". Dua blok menyetel token yang sama (WEB-260). -->
+<style id="merek">
+:root{
+  --background:#e4e7e4;--foreground:#101a15;--card:#f3f5f2;--card-foreground:#101a15;
+  --popover:#ffffff;--popover-foreground:#101a15;
+  --primary:#0a6a3a;--primary-foreground:#ffffff;
+  --secondary:#d1d7d2;--secondary-foreground:#101a15;
+  --muted:#dbe0dc;--muted-foreground:#46534b;
+  --accent:#fbe3a6;--accent-foreground:#2b1d00;
+  --destructive:#b42318;--border:#adb7b0;--input:#76857b;--ring:#0a6a3a;
+  --chart-1:#0a6a3a;--chart-2:#a15c00;--chart-3:#1d4ed8;--chart-4:#b42318;--chart-5:#6d28d9;
+  --sidebar:#dbe0dc;--sidebar-foreground:#101a15;--sidebar-primary:#0a6a3a;--sidebar-primary-foreground:#ffffff;
+  --sidebar-accent:#fbe3a6;--sidebar-accent-foreground:#2b1d00;--sidebar-border:#adb7b0;--sidebar-ring:#0a6a3a;
+  --radius:0.5rem;--fosfor:#39ff88;--amber:#ffb000;--layar:#04140a;
+}
+.dark{
+  --background:#0a0e0c;--foreground:#dfeee4;--card:#121a15;--card-foreground:#dfeee4;
+  --popover:#121a15;--popover-foreground:#dfeee4;
+  --primary:#43ff8e;--primary-foreground:#04200f;
+  --secondary:#1b2620;--secondary-foreground:#dfeee4;
+  --muted:#17211b;--muted-foreground:#9db2a5;
+  --accent:#3a2a05;--accent-foreground:#ffc247;
+  --destructive:#ff7b6b;--border:rgba(223,238,228,.2);--input:rgba(223,238,228,.38);--ring:#43ff8e;
+  --chart-1:#43ff8e;--chart-2:#ffc247;--chart-3:#93c5fd;--chart-4:#ff7b6b;--chart-5:#c4b5fd;
+  --sidebar:#121a15;--sidebar-foreground:#dfeee4;--sidebar-primary:#43ff8e;--sidebar-primary-foreground:#04200f;
+  --sidebar-accent:#3a2a05;--sidebar-accent-foreground:#ffc247;--sidebar-border:rgba(223,238,228,.2);--sidebar-ring:#43ff8e;
+  --radius:0.5rem;--fosfor:#39ff88;--amber:#ffb000;--layar:#04140a;
+}
+</style>
+<style>
+html:not([data-ready]) #root{visibility:hidden}
+html{scroll-behavior:smooth}
+body{font-family:"Barlow",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+code,kbd,pre,button,input,textarea,select{font-family:inherit}
+.fx-judul{font-family:"Oxanium","Barlow",sans-serif;font-weight:600;letter-spacing:.01em}
+/* Panel logam: rak server dan bezel osiloskop. Selalu gelap, di kedua tema. */
+.fx-logam{background-color:#262c29;background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.18));color:#dfeee4;border:1px solid #4a544e;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.28)}
+.fx-sekrup{width:.7rem;height:.7rem;border-radius:9999px;flex:none;background:radial-gradient(circle at 35% 30%,#9aa59e,#3b433f 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
+.fx-sekrup::after{content:"";display:block;height:2px;margin-top:calc(50% - 1px);background:#1b201d;rotate:-35deg}
+/* Kop rak 1U */
+.fx-kop{transition:translate .25s ease}
+.fx-kop[data-sembunyi]{translate:0 -110%}
+.fx-kop:focus-within{translate:0 0}
+.fx-soket{display:block;width:1.6rem;height:.8rem;border:1.5px solid #8b968f;border-radius:2px;background:repeating-linear-gradient(90deg,#c9a24a 0 2px,#0c100e 2px 4px) bottom/100% 35% no-repeat,#0c100e}
+.fx-led{display:block;width:.4rem;height:.4rem;border-radius:9999px;background:#164a2a;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
+.fx-port:hover .fx-led,.fx-port:focus-visible .fx-led,.fx-port[data-active] .fx-led{background:var(--fosfor);box-shadow:0 0 6px var(--fosfor)}
+@keyframes fx-kedip{50%{opacity:.25}}
+.fx-port:hover .fx-led,.fx-port:focus-visible .fx-led{animation:fx-kedip .5s steps(2) 3}
+/* Sakelar tuas: ikon menjadi bola tuas yang naik atau turun */
+.fx-tuas{position:relative;width:2.1rem;height:2.6rem;padding:0;border-radius:.4rem;background:linear-gradient(#323a36,#171c19);border:1px solid #5d6a62;color:#dfeee4;overflow:hidden}
+.fx-tuas:hover{background:linear-gradient(#3b443f,#1d2320);color:#fff}
+.fx-tuas::before{content:"";position:absolute;left:50%;top:.35rem;bottom:.35rem;width:3px;translate:-50% 0;border-radius:2px;background:#090b0a}
+.fx-tuas svg{position:relative;z-index:1;border-radius:9999px;background:#59655e;padding:2px;box-sizing:content-box;transition:translate .2s ease}
+.fx-tuas[data-state=off] svg,html.light .fx-tuas-tema svg{translate:0 .55rem}
+.fx-tuas[data-state=on] svg,html.dark .fx-tuas-tema svg{translate:0 -.55rem}
+.fx-tuas[data-state=on] svg{background:var(--amber);color:#1a1100}
+/* Bezel osiloskop */
+.fx-scope{background:var(--layar);border:2px solid #0b0f0d;box-shadow:inset 0 0 40px rgba(0,0,0,.7),inset 0 0 0 1px rgba(57,255,136,.18);color:var(--fosfor);font-family:"Courier Prime",monospace}
+.fx-lcd{background:#06140c;border:1px solid #1f4a30;box-shadow:inset 0 0 14px rgba(0,0,0,.6);font-family:"Courier Prime",monospace}
+/* Layar terminal amber */
+.fx-layar{--background:#150e03;--foreground:#ffc247;--card:#1c1304;--card-foreground:#ffc247;--popover:#1c1304;--popover-foreground:#ffc247;--primary:#ffb000;--primary-foreground:#1a1100;--secondary:#2a1d06;--secondary-foreground:#ffc247;--muted:#241906;--muted-foreground:#dca13a;--accent:#3a2808;--accent-foreground:#ffd27a;--destructive:#ff7b6b;--border:rgba(255,176,0,.38);--input:rgba(255,176,0,.5);--ring:#ffb000;
+  position:relative;isolation:isolate;overflow:hidden;background-color:#150e03;color:#ffc247;font-family:"Courier Prime","Courier New",monospace;text-shadow:0 0 5px rgba(255,176,0,.3);border-radius:1.4rem/1.1rem;border:10px solid #2c322f;outline:1px solid #090c0a;box-shadow:inset 0 0 70px rgba(0,0,0,.75),0 10px 30px rgba(0,0,0,.35)}
+.fx-layar::after{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;background:repeating-linear-gradient(transparent 0 2px,rgba(0,0,0,.16) 2px 3px),linear-gradient(transparent 0,rgba(255,176,0,.05) 50%,transparent 100%) 0 -40%/100% 40% no-repeat;animation:fx-pindai 7s linear infinite}
+@keyframes fx-pindai{to{background-position:0 0,0 160%}}
+.fx-layar [data-slot=status-badge]{background:transparent;text-shadow:none;font-weight:700}
+.fx-layar [data-slot=status-badge][data-variant=success]{color:#7dffa8;border-color:#7dffa8}
+.fx-layar [data-slot=status-badge][data-variant=warning]{color:#ffd27a;border-color:#ffd27a}
+.fx-layar [data-slot=status-badge][data-variant=danger]{color:#ff8f80;border-color:#ff8f80}
+.fx-layar [data-slot=status-badge][data-variant=accent]{color:#8fe3ff;border-color:#8fe3ff}
+.fx-layar [data-slot=table-row][data-state=selected]{background:rgba(255,176,0,.14)}
+.fx-kursor::after{content:"";display:inline-block;width:.6em;height:1em;margin-left:.2em;vertical-align:-.12em;background:currentColor;animation:fx-kedip 1s steps(2) infinite}
+/* Kenop kuota */
+.fx-kenop{background:conic-gradient(from 20deg,#4b5650,#1a201d,#5c6861,#1a201d,#4b5650);border:3px solid #0b0f0d;box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 0 0 5px #222925;color:#dfeee4}
+.fx-kenop:hover{background-color:transparent;filter:brightness(1.12)}
+.fx-putar{transition:rotate .5s cubic-bezier(.3,1.4,.5,1)}
+.fx-jarum{transition:transform .5s cubic-bezier(.3,1.4,.5,1)}
+/* Judul bagian: garis berskala seperti penggaris osiloskop */
+.fx-skala{flex:1;min-width:1.5rem;height:.9rem;margin-bottom:.9rem;align-self:flex-end;border-bottom:2px solid var(--primary);background:repeating-linear-gradient(90deg,var(--primary) 0 1.5px,transparent 1.5px 12px) bottom/100% 55% no-repeat}
+@keyframes fx-nyala{from{opacity:0;clip-path:inset(46% 0 46% 0);filter:brightness(2.2)}60%{opacity:1;clip-path:inset(0 0 0 0)}to{opacity:1;clip-path:inset(0);filter:none}}
+.fx-masuk{animation:fx-nyala .6s ease-out backwards;animation-delay:calc(var(--i,0)*90ms)}
+@media (prefers-reduced-motion:reduce){
+  .fx-masuk{animation:none}
+  .fx-layar::after{animation:none}
+  .fx-port:hover .fx-led,.fx-port:focus-visible .fx-led{animation:none}
+  .fx-kursor::after{animation:none}
+  .fx-kop,.fx-putar,.fx-jarum,.fx-tuas svg{transition:none}
+}
+.fx-strip::-webkit-scrollbar{display:none}.fx-strip{scrollbar-width:none}
+</style>
+<script>
+  setTimeout(function(){ if(!document.documentElement.dataset.ready && !document.querySelector('[data-kit-gagal]')){
+    var p=document.createElement('p');p.setAttribute('role','alert');p.setAttribute('data-kit-gagal','');
+    p.textContent='Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.';
+    p.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111;font:16px/1.5 system-ui,sans-serif';
+    document.body.appendChild(p);} },25000);
+</script>
+</head>
+<body>
+<div id="root"></div>
+<noscript>Halaman ini membutuhkan JavaScript.</noscript>
+<script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
+import * as K from "../_shadcn/kit.js";
+import { WireframeToggle } from "../_shadcn/wireframe.js";
+import { CountUp } from "countup.js";
+const { React, html, toast, mountPage } = K;
+const { useState, useEffect, useRef, useId } = React;
+const {
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+  Avatar, AvatarFallback, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
+  Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle,
+  Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, Checkbox, Collapsible, CollapsibleContent, CollapsibleTrigger,
+  Combobox, DataTable, DatePicker,
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+  HoverCard, HoverCardContent, HoverCardTrigger, Input, Label,
+  NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger,
+  Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatusBadge, Switch,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, ToggleGroup, ToggleGroupItem,
+  Tooltip, TooltipContent, TooltipTrigger,
+  CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, MinusIcon, ChevronDownIcon, ArrowRight,
+} = K;
+
+const rp = (n) => "Rp " + Math.round(n).toLocaleString("id-ID");
+const reduce = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const inisial = (s) => s.split(" ").map((x) => x[0]).join("").slice(0, 2).toUpperCase();
+const goto = (id) => document.getElementById(id)?.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" });
+const useWide = () => {
+  const [w, setW] = useState(() => matchMedia("(min-width:768px)").matches);
+  useEffect(() => { const m = matchMedia("(min-width:768px)"), f = () => setW(m.matches); m.addEventListener("change", f); f(); return () => m.removeEventListener("change", f); }, []);
+  return w;
+};
+
+/* ---------- Data contoh: 240 baris log permintaan ---------- */
+const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const waktuStr = (d) => `${d.getDate()} ${BULAN[d.getMonth()]} ${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}`;
+const METODE = ["GET", "POST", "PUT", "DELETE"];
+const JALUR = ["/v1/pesanan", "/v1/pelanggan", "/v1/produk", "/v1/stok", "/v1/faktur", "/v1/webhook", "/v1/token"];
+const KUNCI = [["fx_uji_toko", "Toko Daring"], ["fx_uji_kurir", "Aplikasi Kurir"], ["fx_uji_gudang", "Sinkron Gudang"], ["fx_uji_lapor", "Laporan Mingguan"], ["fx_uji_seluler", "Aplikasi Seluler"], ["fx_uji_mitra", "Mitra Reseller"]];
+const STATUS = {
+  sukses: { label: "Sukses 2xx", tone: "success", Icon: CircleCheckIcon },
+  klien: { label: "Ditolak 4xx", tone: "warning", Icon: TriangleAlertIcon },
+  server: { label: "Galat 5xx", tone: "danger", Icon: OctagonXIcon },
+  dibatasi: { label: "Dibatasi 429", tone: "accent", Icon: MinusIcon },
+};
+const KODE = { sukses: [200, 200, 201], klien: [401, 404, 422], server: [500, 503], dibatasi: [429] };
+let seed = 20261206;
+const acak = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+const LOG = Array.from({ length: 240 }, (_, i) => {
+  const r = acak(), s = r < 0.7 ? "sukses" : r < 0.84 ? "klien" : r < 0.93 ? "dibatasi" : "server";
+  const k = KUNCI[Math.floor(acak() * KUNCI.length)], tgl = new Date(2026, 11, 6, 14, 2 - i * 37);
+  const m = METODE[Math.floor(acak() * 3.4)], kodes = KODE[s];
+  return { id: i + 1, metode: m, jalur: JALUR[Math.floor(acak() * JALUR.length)], kunci: k[0], kunciNama: k[1], kode: kodes[Math.floor(acak() * kodes.length)],
+    ms: Math.round((s === "server" ? 480 : 24) + acak() * (s === "server" ? 900 : 260)), status: s, tgl, waktu: waktuStr(tgl) };
+});
+const OPS_KUNCI = KUNCI.map(([v, l]) => ({ value: v, label: `${l} (${v})` }));
+const OPS_JALUR = JALUR.map((j) => ({ value: j, label: j }));
+const NAV = [["gelombang", "Gelombang"], ["fitur", "Fitur"], ["log", "Log"], ["kuota", "Kuota"], ["tanya", "Tanya"]];
+
+const Logo = () => html`<svg viewBox="0 0 28 28" className="size-7" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="4" fill="#04140a" stroke="currentColor" strokeWidth="1.8"/><path d="M3 15h5l2-8 4 15 3-11 2 4h6" fill="none" stroke="#39ff88" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"/></svg>`;
+
+/* ---------- Hero: osiloskop (Canvas2D sendiri) + slider batas laju + angka CountUp ---------- */
+const SPAN = 8, YMAX = 240;
+const gelombang = (t) => 92 + 34 * Math.sin(t * 0.8) + 20 * Math.sin(t * 2.1 + 1.3) + 11 * Math.sin(t * 4.7 + 0.4) + 51 * Math.max(0, Math.sin(t * 0.37)) ** 6;
+const denyut = (t, ps) => ps.reduce((a, p) => a + 95 * Math.exp(-(((t - p) / 0.22) ** 2)), 0);
+
+function Osiloskop() {
+  const cvs = useRef(null), wrap = useRef(null), lolosEl = useRef(null), tahanEl = useRef(null);
+  const [limit, setLimit] = useState([120]), [beku, setBeku] = useState(false);
+  const [uji, setUji] = useState({ n: 0, teks: "Belum ada permintaan uji. Tekan tombolnya." });
+  const S = useRef({ limit: 120, ps: [], t0: 0, size: { w: 0, h: 0, dpr: 1 }, cu: {}, lastCu: 0, draw: null, still: reduce() });
+  useEffect(() => {
+    const s = S.current, c = cvs.current, ctx = c.getContext("2d");
+    s.t0 = performance.now();
+    const dur = reduce() ? 0 : 0.5, opt = { duration: dur, separator: ".", useEasing: true };
+    s.cu = { a: new CountUp(lolosEl.current, 0, opt), b: new CountUp(tahanEl.current, 0, opt) };
+    s.cu.a.start(); s.cu.b.start();
+    const simT = (now) => (s.still ? 5.1 : s.holdAt != null ? s.holdAt : (now - s.t0) / 1000 + 3);
+    s.simT = simT;
+    const ukur = () => {
+      const r = wrap.current.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+      s.size = { w: r.width, h: r.height, dpr }; c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr);
+    };
+    const draw = (now) => {
+      const { w, h, dpr } = s.size; if (!w) return;
+      const L = s.limit, T = simT(now), pad = 10;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+      const Y = (v) => h - pad - (v / YMAX) * (h - pad * 2);
+      ctx.lineWidth = 1; ctx.strokeStyle = "rgba(57,255,136,.16)"; ctx.beginPath();
+      for (let i = 0; i <= 10; i++) { const x = Math.round((i * w) / 10) + 0.5; ctx.moveTo(x, 0); ctx.lineTo(x, h); }
+      for (let j = 0; j <= 8; j++) { const y = Math.round((j * h) / 8) + 0.5; ctx.moveTo(0, y); ctx.lineTo(w, y); }
+      ctx.stroke(); ctx.strokeStyle = "rgba(57,255,136,.34)"; ctx.beginPath(); ctx.moveTo(0, h / 2 + 0.5); ctx.lineTo(w, h / 2 + 0.5); ctx.moveTo(w / 2 + 0.5, 0); ctx.lineTo(w / 2 + 0.5, h); ctx.stroke();
+      const N = Math.max(40, Math.ceil(w / 3)), cw = w / N, yl = Y(L);
+      let sumOk = 0, sumCut = 0; const pts = [];
+      for (let k = 0; k <= N; k++) { const v = gelombang(T - SPAN * (1 - k / N)) + denyut(T - SPAN * (1 - k / N), s.ps); pts.push(v); sumOk += Math.min(v, L); sumCut += Math.max(v - L, 0); }
+      ctx.fillStyle = "rgba(255,176,0,.2)";
+      pts.forEach((v, k) => { if (v > L) ctx.fillRect(k * cw, Y(v), cw + 1, yl - Y(v)); });
+      ctx.lineJoin = "round"; ctx.lineWidth = 1; ctx.strokeStyle = "rgba(57,255,136,.3)"; ctx.beginPath();
+      pts.forEach((v, k) => (k ? ctx.lineTo(k * cw, Y(v)) : ctx.moveTo(0, Y(v)))); ctx.stroke();
+      ctx.save(); ctx.shadowColor = "#39ff88"; ctx.shadowBlur = 9; ctx.lineWidth = 2.4; ctx.strokeStyle = "#7dffae"; ctx.beginPath();
+      pts.forEach((v, k) => (k ? ctx.lineTo(k * cw, Y(Math.min(v, L))) : ctx.moveTo(0, Y(Math.min(v, L))))); ctx.stroke(); ctx.restore();
+      ctx.setLineDash([7, 5]); ctx.lineWidth = 1.6; ctx.strokeStyle = "#ffb000"; ctx.beginPath(); ctx.moveTo(0, yl); ctx.lineTo(w, yl); ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = '700 12px "Courier Prime",monospace'; ctx.fillStyle = "#ffb000"; ctx.textAlign = "right"; ctx.fillText(`BATAS ${L}/dtk`, w - 8, Math.max(14, yl - 6));
+      if (!s.lastCu || now - s.lastCu > 450 || s.still) { s.lastCu = now; s.cu.a.update(Math.round(sumOk / (N + 1))); s.cu.b.update(Math.round(sumCut / (N + 1))); }
+    };
+    s.draw = () => draw(performance.now());
+    ukur();
+    const ro = new ResizeObserver(() => { ukur(); s.draw(); }); ro.observe(wrap.current);
+    let raf = 0;
+    if (s.still) s.draw(); else { const tick = (n) => { draw(n); raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); }
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, []);
+  const bekukan = (v) => { const s = S.current, now = performance.now(); setBeku(v); if (v) s.holdAt = s.simT(now); else { if (s.holdAt != null) s.t0 = now - (s.holdAt - 3) * 1000; s.holdAt = null; } if (s.still) s.draw(); };
+  const ubahBatas = (v) => { setLimit(v); S.current.limit = v[0]; if (S.current.still) { S.current.lastCu = 0; S.current.draw(); } };
+  const kirim = () => {
+    const s = S.current, n = uji.n + 1, now = performance.now(), T = s.simT(now);
+    const p = s.still ? T - 0.7 - 1.05 * ((n - 1) % 6) : T; s.ps.push(p); if (s.ps.length > 8) s.ps.shift();
+    const v = Math.round(gelombang(p) + denyut(p, s.ps)), L = s.limit;
+    setUji({ n, teks: `Uji ke-${n}: puncak ${v} permintaan per detik, ${v > L ? `${v - L} ditahan dan dijawab 429` : "semuanya lolos"}.` });
+    if (s.still) { s.lastCu = 0; s.draw(); }
+  };
+  return html`<section id="gelombang" data-bagian="gelombang" className="scroll-mt-4">
+    <div className="fx-logam fx-masuk rounded-xl p-2.5 md:p-4">
+      <div className="grid gap-2 px-1 pb-3 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:items-end md:gap-8">
+        <h1 className="fx-judul text-[1.6rem] leading-[1.1] md:text-[2.8rem]">Lihat batas laju memotong lonjakan sebelum klien menerima 429.</h1>
+        <p className="text-sm text-[#b9cdc0] max-md:hidden">Gelombang hijau adalah permintaan per detik yang masuk. Garis amber adalah batas laju kuncimu. Yang melewati garis ditahan, yang di bawahnya diteruskan ke servermu.</p>
+      </div>
+      <div ref=${wrap} className="fx-scope relative h-[clamp(200px,30dvh,440px)] overflow-hidden rounded-lg md:h-[clamp(300px,45dvh,470px)]">
+        <canvas ref=${cvs} data-panggung="osiloskop" role="img" aria-label="Grafik permintaan per detik selama 8 detik terakhir. Garis amber menandai batas laju, puncak di atasnya terpotong." className="block h-full w-full"></canvas>
+        <span aria-hidden="true" className="pointer-events-none absolute top-2 left-3 text-xs tracking-wider">CH1 · permintaan/dtk · 8 dtk</span>
+      </div>
+      <div className="mt-3 grid gap-3 md:grid-cols-[minmax(0,1.4fr)_auto_minmax(0,1fr)] md:items-center md:gap-5">
+        <div className="grid gap-2 px-1">
+          <div className="flex items-center justify-between text-sm"><${Label} className="fx-judul tracking-wider uppercase">Batas laju<//><span className="fx-lcd rounded px-2 py-0.5 text-base font-bold tabular-nums text-[#ffb000]">${limit[0]} /dtk</span></div>
+          <${Slider} value=${limit} min=${40} max=${220} step=${5} aria-label="Batas laju permintaan per detik" onValueChange=${ubahBatas} />
+          <div className="flex items-center gap-2 text-sm"><${Switch} id="fx-beku" checked=${beku} onCheckedChange=${bekukan} /><${Label} htmlFor="fx-beku">Bekukan layar (HOLD)<//></div>
+        </div>
+        <${Button} size="lg" className="w-full md:w-auto" data-aksi="Mengirim satu permintaan uji dan menambah denyut pada gelombang" onClick=${kirim}>Kirim permintaan uji<//>
+        <div className="fx-lcd grid grid-cols-2 gap-2 rounded-md px-3 py-2">
+          <div><p className="text-[11px] tracking-wider uppercase text-[#9fd8b4]">Lolos /dtk</p><p className="text-2xl leading-none font-bold tabular-nums text-[#7dffae]"><span ref=${lolosEl}>0</span></p></div>
+          <div><p className="text-[11px] tracking-wider uppercase text-[#ffcf70]">Ditahan /dtk</p><p className="text-2xl leading-none font-bold tabular-nums text-[#ffb000]"><span ref=${tahanEl}>0</span></p></div>
+        </div>
+      </div>
+      <p aria-live="polite" className="fx-lcd mt-3 rounded-md px-3 py-1.5 text-sm text-[#9fd8b4]">${uji.teks}</p>
+    </div>
+  </section>`;
+}
+
+/* ---------- Kop: panel rak server 1U ---------- */
+function Kop({ sembunyi, wide }) {
+  const [menu, setMenu] = useState(false);
+  const port = "fx-port relative flex flex-col items-center gap-1 rounded-md px-3 py-1.5 text-[#dfeee4] hover:bg-white/10 focus-visible:bg-white/10";
+  const tuas = html`<div className="flex items-end gap-2">
+      <div className="flex flex-col items-center gap-0.5"><${WireframeToggle} className="fx-tuas [&_span]:sr-only" /><span aria-hidden="true" className="fx-judul text-[9px] tracking-widest text-[#9fb2a6]">MODE</span></div>
+      <div className="flex flex-col items-center gap-0.5"><${ThemeToggle} storageKey="apidev-revamp-theme" className="fx-tuas fx-tuas-tema hover:text-white" /><span aria-hidden="true" className="fx-judul text-[9px] tracking-widest text-[#9fb2a6]">TEMA</span></div>
+    </div>`;
+  return html`<header className="fx-kop dark sticky top-0 z-40 px-2 pt-2 md:px-4" data-sembunyi=${sembunyi ? "" : undefined}>
+    <div className="fx-logam mx-auto flex max-w-6xl items-center gap-3 rounded-md px-2 py-1.5 md:gap-4 md:px-3">
+      <span className="fx-sekrup max-sm:hidden" aria-hidden="true"></span>
+      <a href="#atas" className="flex items-center gap-2 text-primary" data-aksi="Menggulir ke bagian atas halaman"><${Logo} /><span className="fx-judul text-xl text-[#dfeee4]">FluxAPI</span><span className="fx-judul rounded-sm border border-[#5d6a62] px-1 text-[10px] tracking-widest text-[#9fb2a6] max-sm:hidden">FX-1U</span></a>
+      ${wide ? html`<${NavigationMenu} className="mx-auto">
+        <${NavigationMenuList} className="gap-1">
+          <${NavigationMenuItem}><${NavigationMenuLink} href="#gelombang" className=${port} data-aksi="Menggulir ke bagian Gelombang"><span className="fx-led"></span><span className="fx-soket"></span><span className="fx-judul text-[11px] tracking-wider uppercase">Gelombang</span><//><//>
+          <${NavigationMenuItem}>
+            <${NavigationMenuTrigger} className="fx-port h-auto flex-col gap-1 bg-transparent px-3 py-1.5 text-[#dfeee4] hover:bg-white/10 focus:bg-white/10 data-[state=open]:bg-white/10" data-aksi="Membuka menu bertingkat Fitur"><span className="fx-led"></span><span className="fx-soket"></span><span className="fx-judul text-[11px] tracking-wider uppercase">Fitur</span><//>
+            <${NavigationMenuContent}>
+              <ul className="grid w-[280px] gap-1 p-1">
+                <li><${NavigationMenuLink} href="#fitur" data-aksi="Menggulir ke modul Kunci API"><span className="font-medium">Kunci API</span><span className="block text-xs text-muted-foreground">Satu kunci per aplikasi, bisa dimatikan</span><//></li>
+                <li><${NavigationMenuLink} href="#fitur" data-aksi="Menggulir ke modul Batas laju"><span className="font-medium">Batas laju</span><span className="block text-xs text-muted-foreground">Pemakaian harian tiap kunci</span><//></li>
+                <li><${NavigationMenuLink} href="#log" data-aksi="Menggulir ke layar log permintaan"><span className="font-medium">Log permintaan</span><span className="block text-xs text-muted-foreground">Cari, saring, dan arsipkan baris</span><//></li>
+              </ul>
+            <//>
+          <//>
+          <${NavigationMenuItem}><${NavigationMenuLink} href="#log" className=${port} data-aksi="Menggulir ke bagian Log"><span className="fx-led"></span><span className="fx-soket"></span><span className="fx-judul text-[11px] tracking-wider uppercase">Log</span><//><//>
+          <${NavigationMenuItem}><${NavigationMenuLink} href="#kuota" className=${port} data-aksi="Menggulir ke bagian Kuota"><span className="fx-led"></span><span className="fx-soket"></span><span className="fx-judul text-[11px] tracking-wider uppercase">Kuota</span><//><//>
+          <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" className=${port} data-aksi="Menggulir ke bagian Tanya"><span className="fx-led"></span><span className="fx-soket"></span><span className="fx-judul text-[11px] tracking-wider uppercase">Tanya</span><//><//>
+        <//>
+      <//>` : html`<div className="ml-auto"><${Sheet} open=${menu} onOpenChange=${setMenu}>
+          <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="border-[#5d6a62] bg-transparent text-[#dfeee4] hover:bg-white/10" data-aksi="Membuka menu port bagian halaman">Menu<//><//>
+          <${SheetContent} side="left">
+            <${SheetHeader}><${SheetTitle}>FluxAPI<//><${SheetDescription}>Pilih port untuk loncat ke bagian halaman.<//><//>
+            <div className="flex flex-col gap-1 px-4 pb-4">${NAV.map(([id, t]) => html`<a key=${id} href=${"#" + id} className="rounded-md px-2 py-2 hover:bg-accent" data-aksi=${`Menutup menu dan menggulir ke bagian ${t}`} onClick=${(e) => { e.preventDefault(); setMenu(false); setTimeout(() => goto(id), 350); }}>${t}</a>`)}</div>
+          <//>
+        <//></div>`}
+      ${wide ? html`<div className="ml-auto md:ml-0">${tuas}</div>` : tuas}
+      <span className="fx-sekrup max-sm:hidden" aria-hidden="true"></span>
+    </div>
+  </header>`;
+}
+
+function Judul({ i = 0, children }) {
+  return html`<header className="fx-masuk flex items-end gap-4" style=${{ "--i": i }}><h2 className="fx-judul text-3xl leading-none md:text-5xl">${children}</h2><span className="fx-skala" aria-hidden="true"></span></header>`;
+}
+
+/* ---------- Fitur: tiga modul rak ---------- */
+const MODUL = [
+  ["fx_uji_toko", "Toko Daring", true, "12 Nov 2026"], ["fx_uji_kurir", "Aplikasi Kurir", true, "19 Nov 2026"], ["fx_uji_mitra", "Mitra Reseller", false, "27 Nov 2026"],
+];
+const PAKAI = [["Toko Daring", 82400, 100000], ["Aplikasi Kurir", 41300, 50000], ["Sinkron Gudang", 9100, 25000]];
+function Fitur() {
+  const [aktif, setAktif] = useState(() => Object.fromEntries(MODUL.map((m) => [m[0], m[2]])));
+  const ledTab = "flex-col gap-1 py-2 h-auto";
+  return html`<section id="fitur" data-bagian="fitur" className="flex scroll-mt-20 flex-col gap-6">
+    <${Judul} i=${1}>Isi rak<//>
+    <p className="max-w-2xl text-muted-foreground">Kunci, batas laju, dan log. Klik tab untuk melihat contoh isinya. Semua nama kunci dan angka pemakaian di bawah fiktif.</p>
+    <${Tabs} defaultValue="kunci">
+      <${TabsList} className="!h-auto w-full max-w-xl">
+        <${TabsTrigger} value="kunci" className=${ledTab} data-aksi="Menampilkan modul Kunci API"><span className="fx-led !bg-[#39ff88]"></span>Kunci API<//>
+        <${TabsTrigger} value="batas" className=${ledTab} data-aksi="Menampilkan modul Batas laju"><span className="fx-led !bg-[#ffb000]"></span>Batas laju<//>
+        <${TabsTrigger} value="log" className=${ledTab} data-aksi="Menampilkan modul Log"><span className="fx-led !bg-[#8fe3ff]"></span>Log<//>
+      <//>
+      <${TabsContent} value="kunci" className="mt-4">
+        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          <div className="grid content-start gap-3"><h3 className="fx-judul text-2xl">Satu kunci untuk satu aplikasi</h3><p className="text-muted-foreground">Kunci uji berawalan <code className="font-bold">fx_uji_</code> dan hanya diterima di lingkungan percobaan. Mematikan kunci langsung menolak semua permintaannya, tanpa mengubah kode aplikasi.</p>
+            <${Collapsible}><${CollapsibleTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka atau menutup catatan tentang kunci contoh">Tentang kunci contoh<${ChevronDownIcon} /><//><//>
+              <${CollapsibleContent} className="pt-3 text-sm text-muted-foreground">Nilai kunci di halaman ini dikarang dan tidak membuka akses ke apa pun.<//><//></div>
+          <${Table}>
+            <${TableHeader}><${TableRow}><${TableHead}>Aplikasi<//><${TableHead}>Kunci<//><${TableHead} className="text-right">Aktif<//><//><//>
+            <${TableBody}>${MODUL.map(([k, n, , tgl]) => html`<${TableRow} key=${k}>
+              <${TableCell} className="font-medium">${n}<//>
+              <${TableCell}><${HoverCard}><${HoverCardTrigger} asChild><span tabIndex="0" className="cursor-help font-semibold underline decoration-dotted">${k.slice(0, 7)}…${k.slice(-3)}</span><//><${HoverCardContent} className="text-sm">Dibuat ${tgl}. Kunci lengkap ${k} (fiktif).<//><//><//>
+              <${TableCell} className="text-right"><${Switch} checked=${aktif[k]} aria-label=${`Kunci ${n} aktif`} onCheckedChange=${(v) => { setAktif((p) => ({ ...p, [k]: v })); toast(`Kunci ${n} ${v ? "dinyalakan" : "dimatikan"} (contoh)`); }} /><//>
+            <//>`)}<//>
+          <//>
+        </div>
+      <//>
+      <${TabsContent} value="batas" className="mt-4">
+        <div className="grid gap-6 md:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+          <div className="grid content-start gap-3"><h3 className="fx-judul text-2xl">Pemakaian harian tiap kunci</h3><p className="text-muted-foreground">Kunci Toko Daring sudah memakai 90.000 dari 100.000 permintaan hari ini, jadi pemiliknya menerima surel peringatan. Pada 100 persen, permintaan berikutnya dijawab 429.</p>
+            <${Alert}><${InfoIcon} /><${AlertTitle}>Batas hanya berlaku per kunci<//><${AlertDescription}>Dua aplikasi dengan kunci berbeda tidak saling mengurangi jatahnya.<//><//></div>
+          <div className="grid gap-4">${PAKAI.map(([n, a, b]) => html`<div key=${n} className="grid gap-1.5"><div className="flex justify-between text-sm"><span className="font-medium">${n}</span><span className="tabular-nums text-muted-foreground">${a.toLocaleString("id-ID")} dari ${b.toLocaleString("id-ID")}</span></div><${Progress} value=${Math.round((a / b) * 100)} aria-label=${`Pemakaian ${n}`} /></div>`)}</div>
+        </div>
+      <//>
+      <${TabsContent} value="log" className="mt-4">
+        <div className="grid max-w-2xl gap-3"><h3 className="fx-judul text-2xl">Satu permintaan, satu baris</h3><p className="text-muted-foreground">Metode, jalur, kunci, kode, dan lama jawab tercatat. Baris yang sudah dibaca bisa diarsipkan, lalu dihapus permanen hanya dari Arsip.</p>
+          <div><${Button} data-aksi="Menggulir ke layar log permintaan" onClick=${() => goto("log")}>Buka layar log<${ArrowRight} /><//></div></div>
+      <//>
+    <//>
+  </section>`;
+}
+
+/* ---------- Log: layar terminal amber + DataTable ---------- */
+function Tambah({ open, setOpen, onTambah }) {
+  const uid = useId();
+  const [err, setErr] = useState({});
+  const [metode, setMetode] = useState("GET"), [jalur, setJalur] = useState(""), [kunci, setKunci] = useState(""), [tgl, setTgl] = useState(), [hasil, setHasil] = useState("sukses"), [rid, setRid] = useState(true);
+  const tutup = (v) => { setOpen(v); if (!v) { setErr({}); setJalur(""); setKunci(""); setTgl(undefined); setHasil("sukses"); setMetode("GET"); } };
+  const kirim = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget), er = {};
+    if (!jalur) er.jalur = "Pilih jalurnya.";
+    if (!kunci) er.kunci = "Pilih kunci yang dipakai.";
+    if (!tgl) er.tgl = "Pilih tanggal permintaan.";
+    if (!f.get("setuju")) er.setuju = "Centang dulu bahwa ini data contoh.";
+    setErr(er);
+    if (Object.keys(er).length) return;
+    const d = new Date(tgl); d.setHours(9, 30, 0, 0);
+    const k = KUNCI.find((x) => x[0] === kunci), kodes = KODE[hasil];
+    onTambah({ id: Date.now(), metode, jalur, kunci, kunciNama: k[1], kode: kodes[0], ms: 42, status: hasil, tgl: d, waktu: waktuStr(d) });
+    toast.success(`Permintaan ${metode} ${jalur} tercatat di log contoh. Tidak ada server yang dihubungi.`);
+    tutup(false);
+  };
+  const g = (t) => t && html`<p role="alert" className="text-sm text-destructive">${t}</p>`;
+  return html`<${Dialog} open=${open} onOpenChange=${tutup}>
+    <${DialogContent}>
+      <form onSubmit=${kirim} noValidate className="grid gap-3">
+        <${DialogHeader}><${DialogTitle}>Catat permintaan uji<//><${DialogDescription}>Formulir contoh. Isian fiktif, tidak ada server yang dihubungi.<//><//>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-1.5"><${Label}>Metode<//>
+            <${Select} value=${metode} onValueChange=${setMetode}><${SelectTrigger} className="w-full" aria-label="Metode" data-aksi="Membuka pilihan metode HTTP"><${SelectValue} /><//>
+              <${SelectContent}>${METODE.map((x) => html`<${SelectItem} key=${x} value=${x}>${x}<//>`)}<//><//></div>
+          <div className="grid gap-1.5"><${Label}>Jalur<//><${Combobox} options=${OPS_JALUR} value=${jalur} onValueChange=${setJalur} placeholder="Pilih jalur" aria-label="Jalur" searchPlaceholder="Cari jalur…" className="w-full" />${g(err.jalur)}</div>
+        </div>
+        <div className="grid gap-1.5"><${Label}>Kunci API<//><${Combobox} options=${OPS_KUNCI} value=${kunci} onValueChange=${setKunci} placeholder="Pilih kunci" aria-label="Kunci API" searchPlaceholder="Cari kunci…" className="w-full" />${g(err.kunci)}</div>
+        <div className="grid gap-1.5"><${Label}>Tanggal<//><${DatePicker} value=${tgl} onChange=${setTgl} placeholder="Pilih tanggal" aria-label="Tanggal permintaan" className="w-full" />${g(err.tgl)}</div>
+        <div className="grid gap-1.5"><${Label}>Hasil<//>
+          <${RadioGroup} value=${hasil} onValueChange=${setHasil} className="flex flex-wrap gap-4" aria-label="Hasil permintaan">${Object.entries(STATUS).map(([k, s]) => html`<div key=${k} className="flex items-center gap-1.5"><${RadioGroupItem} value=${k} id=${uid + k} /><${Label} htmlFor=${uid + k}>${s.label}<//></div>`)}<//></div>
+        <div className="grid gap-1.5"><${Label} htmlFor=${uid + "c"}>Catatan<//><${Textarea} id=${uid + "c"} name="catatan" rows="2" placeholder="mis. dipanggil dari skrip impor malam" /></div>
+        <div className="flex items-center gap-2"><${Switch} id=${uid + "s"} checked=${rid} onCheckedChange=${setRid} /><${Label} htmlFor=${uid + "s"}>Sertakan header X-Request-Id<//></div>
+        <div className="grid gap-1"><div className="flex items-center gap-2"><${Checkbox} id=${uid + "z"} name="setuju" /><${Label} htmlFor=${uid + "z"}>Saya paham ini data contoh<//></div>${g(err.setuju)}</div>
+        <${DialogFooter}><${Button} type="button" variant="outline" data-aksi="Membatalkan dan menutup formulir permintaan" onClick=${() => tutup(false)}>Batal<//><${Button} type="submit" data-aksi="Mengirim permintaan contoh dan menambah baris ke log">Catat permintaan<//><//>
+      </form>
+    <//>
+  <//>`;
+}
+
+function LayarLog({ onBuka, rows, setRows }) {
+  const [detail, setDetail] = useState(null), [legenda, setLegenda] = useState(false);
+  const [kunciF, setKunciF] = useState(""), [metF, setMetF] = useState("semua"), [rentang, setRentang] = useState();
+  const extra = (r) => (!kunciF || r.kunci === kunciF) && (metF === "semua" || r.metode === metF)
+    && (!rentang?.from || (r.tgl >= rentang.from && r.tgl <= new Date(new Date(rentang.to || rentang.from).setHours(23, 59, 59))));
+  const cols = [
+    { key: "jalur", header: "Permintaan", width: "34%", cell: (r) => html`<${Button} variant="link" className="h-auto max-w-full justify-start p-0 text-left" data-aksi="Membuka laci rincian permintaan" onClick=${() => setDetail(r)}><span className="truncate"><b>${r.metode}</b> ${r.jalur}</span><//>` },
+    { key: "kunciNama", header: "Kunci", width: "18%" },
+    { key: "kode", header: "Kode", width: "10%" },
+    { key: "waktu", header: "Waktu", width: "17%" },
+    { key: "status", header: "Status", width: "21%" },
+  ];
+  return html`<section id="log" data-bagian="log" className="flex scroll-mt-20 flex-col gap-6">
+    <${Judul} i=${1}>Layar log permintaan<//>
+    <div className="flex flex-wrap items-center gap-2">
+      <${Button} data-aksi="Membuka dialog Catat permintaan uji" onClick=${onBuka}>Catat permintaan uji<//>
+      <${Button} variant="outline" data-aksi="Membuka laci legenda kode status" onClick=${() => setLegenda(true)}>Legenda<//>
+      <${AlertDialog}><${AlertDialogTrigger} asChild><${Button} variant="outline" data-aksi="Membuka konfirmasi kosongkan layar log">Kosongkan layar<//><//>
+        <${AlertDialogContent}><${AlertDialogHeader}><${AlertDialogTitle}>Kosongkan layar log?<//><${AlertDialogDescription}>Log kembali ke 240 permintaan awal.<//><//>
+          <${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Membatalkan pengosongan layar">Batal<//><${AlertDialogAction} data-aksi="Mengembalikan log ke data awal" onClick=${() => { setRows(LOG); toast.success("Log dikembalikan ke 240 permintaan awal"); }}>Kosongkan<//><//><//>
+      <//>
+    </div>
+    <div className="fx-layar p-3 sm:p-5">
+      <p className="fx-kursor mb-3 text-sm">fluxterm> tail --kunci semua --hari 6 Des</p>
+      <${DataTable} columns=${cols} rows=${rows} statusMap=${STATUS} rowLabel=${(r) => `${r.metode} ${r.jalur} #${r.id}`} itemName="permintaan" pageSize=${10} searchKeys=${["metode", "jalur", "kunciNama", "kode"]} searchPlaceholder="Cari jalur, kunci, atau kode…" extraFilter=${extra}
+        countText=${({ from, to, total, tab }) => (total ? `baris ${from}–${to} dari ${total} permintaan${tab === "arsip" ? " (arsip)" : ""}` : "0 baris, layar kosong")}
+        toolbar=${html`<${Combobox} options=${OPS_KUNCI} value=${kunciF} onValueChange=${setKunciF} placeholder="Semua kunci" aria-label="Filter kunci" searchPlaceholder="Cari kunci…" />
+          <${Select} value=${metF} onValueChange=${setMetF}><${SelectTrigger} className="w-full sm:w-[150px]" aria-label="Filter metode" data-aksi="Membuka pilihan filter metode"><${SelectValue} /><//>
+            <${SelectContent}><${SelectItem} value="semua">Semua metode<//>${METODE.map((x) => html`<${SelectItem} key=${x} value=${x}>${x}<//>`)}<//><//>
+          <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang tanggal" aria-label="Rentang tanggal permintaan" />`}
+        onArchive=${(ids) => setRows((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: true } : r)))} onRestore=${(ids) => setRows((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: false } : r)))}
+        onDelete=${(ids) => setRows((p) => p.filter((r) => !ids.includes(r.id)))} onOpenRow=${setDetail} />
+    </div>
+    <${Sheet} open=${legenda} onOpenChange=${setLegenda}>
+      <${SheetContent}><${SheetHeader}><${SheetTitle}>Legenda kode status<//><${SheetDescription}>Cara membaca kolom Status di layar log.<//><//>
+        <div className="grid gap-3 px-4 text-sm">${Object.entries(STATUS).map(([k, x]) => html`<div key=${k} className="flex items-center gap-3"><${StatusBadge} status=${k} map=${STATUS} /><span className="text-muted-foreground">${{ sukses: "Diteruskan ke server, jawaban 200 atau 201.", klien: "Ditolak karena kunci atau isi permintaan salah (401, 404, 422).", server: "Server contoh gagal menjawab (500, 503).", dibatasi: "Melewati batas laju kunci, dijawab 429." }[k]}</span></div>`)}
+          <${Button} variant="outline" data-aksi="Menutup laci legenda" onClick=${() => setLegenda(false)}>Tutup<//></div>
+      <//>
+    <//>
+    <${Sheet} open=${!!detail} onOpenChange=${(v) => { if (!v) setDetail(null); }}>
+      <${SheetContent}><${SheetHeader}><${SheetTitle}>${detail?.metode} ${detail?.jalur}<//><${SheetDescription}>Rincian permintaan contoh.<//><//>
+        ${detail && html`<div className="grid gap-3 px-4 text-sm"><p>Kunci: <strong>${detail.kunciNama}</strong> (${detail.kunci})</p><p className="tabular-nums">Kode jawaban: ${detail.kode}</p><p className="tabular-nums">Lama jawab: ${detail.ms} ms</p><p>Waktu: ${detail.waktu}</p><${StatusBadge} status=${detail.status} map=${STATUS} /><${Separator} />
+          <p className="text-muted-foreground">${detail.status === "dibatasi" ? "Permintaan ini melewati batas laju kuncinya dan dijawab 429 tanpa menyentuh server." : "Permintaan diteruskan ke server contoh dan jawabannya dicatat apa adanya."}</p>
+          <div className="flex gap-2"><${Button} data-aksi="Menyalin nomor permintaan dan menampilkan kabar" onClick=${() => toast.success(`Nomor permintaan #${detail.id} disalin (contoh)`)}>Salin nomor<//>
+            <${Button} variant="outline" data-aksi="Menutup laci rincian permintaan" onClick=${() => setDetail(null)}>Tutup<//></div></div>`}
+      <//>
+    <//>
+  </section>`;
+}
+
+/* ---------- Kuota: kenop putar + layar VU meter ---------- */
+const TIER = [
+  { l: "10 rb", kuota: 10000, h: 0, kunci: "2", burst: "10 /dtk", retensi: "3 hari", dukung: "Komunitas" },
+  { l: "100 rb", kuota: 100000, h: 79000, kunci: "5", burst: "30 /dtk", retensi: "7 hari", dukung: "Surel, dua hari kerja" },
+  { l: "1 jt", kuota: 1000000, h: 349000, kunci: "15", burst: "120 /dtk", retensi: "14 hari", dukung: "Surel, satu hari kerja" },
+  { l: "10 jt", kuota: 10000000, h: 1490000, kunci: "40", burst: "500 /dtk", retensi: "30 hari", dukung: "Obrolan 08.00–17.00 WIB" },
+  { l: "100 jt", kuota: 100000000, h: 6900000, kunci: "100", burst: "2.000 /dtk", retensi: "30 hari", dukung: "Nomor jaga khusus" },
+];
+function Kuota() {
+  const [i, setI] = useState(2), [thn, setThn] = useState(false), [log90, setLog90] = useState(false);
+  const hargaEl = useRef(null), cu = useRef(null);
+  const t = TIER[i], deg = -120 + i * 60;
+  const harga = Math.round(((t.h + (log90 ? 99000 : 0)) * (thn ? 10 / 12 : 1)) / 1000) * 1000;
+  useEffect(() => {
+    if (!cu.current) { cu.current = new CountUp(hargaEl.current, harga, { prefix: "Rp ", separator: ".", duration: reduce() ? 0 : 0.7, startVal: 0 }); cu.current.start(); }
+    else cu.current.update(harga);
+  }, [harga]);
+  const R = 42;
+  return html`<section id="kuota" data-bagian="kuota" className="flex scroll-mt-20 flex-col gap-6">
+    <${Judul} i=${1}>Putar kenop, kuota berganti<//>
+    <p className="max-w-2xl text-muted-foreground">Kuota habis, layanan tetap jalan. Permintaan berikutnya dijawab 429 sampai bulan baru atau kenop dinaikkan.</p>
+    <div className="fx-logam fx-masuk mx-auto grid w-full max-w-3xl gap-4 rounded-xl p-3 md:p-6">
+      <div className="fx-lcd grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] items-center gap-3 rounded-md p-3 sm:grid-cols-[11rem_minmax(0,1fr)] sm:gap-5">
+        <svg viewBox="0 0 160 100" className="w-full" role="img" aria-label=${`Jarum VU meter pada kuota ${t.l} permintaan`}>
+          <path d="M16 88A70 70 0 0 1 144 88" fill="none" stroke="#1f4a30" strokeWidth="10"/>
+          <path d="M16 88A70 70 0 0 1 112 22" fill="none" stroke="#39ff88" strokeWidth="3"/><path d="M112 22A70 70 0 0 1 144 88" fill="none" stroke="#ffb000" strokeWidth="3"/>
+          ${[0, 1, 2, 3, 4].map((n) => html`<line key=${n} x1="80" y1="92" x2="80" y2="26" stroke="#9fd8b4" strokeWidth="1.5" style=${{ transformOrigin: "80px 92px", transform: `rotate(${-45 + n * 22.5}deg)` }} opacity=".35"/>`)}
+          <g className="fx-jarum" style=${{ transformOrigin: "80px 92px", transform: `rotate(${-45 + i * 22.5}deg)` }}><line x1="80" y1="92" x2="80" y2="24" stroke="#ff5a4a" strokeWidth="2.5" strokeLinecap="round"/></g>
+          <circle cx="80" cy="92" r="6" fill="#dfeee4"/>
+        </svg>
+        <div className="min-w-0"><p className="text-[11px] tracking-wider uppercase text-[#9fd8b4]">Per bulan${thn ? ", dibayar tahunan" : ""}</p>
+          <p className="text-3xl leading-tight font-bold tabular-nums text-[#7dffae] sm:text-4xl" aria-hidden="true"><span ref=${hargaEl}>Rp 0</span></p>
+          <p className="sr-only" aria-live="polite">Harga ${rp(harga)} per bulan untuk kuota ${t.kuota.toLocaleString("id-ID")} permintaan</p>
+          <p className="mt-1 text-sm text-[#9fd8b4] tabular-nums">${t.kuota.toLocaleString("id-ID")} permintaan</p></div>
+      </div>
+      <div className="relative mx-auto -mb-10 aspect-square w-full max-w-[19rem]">
+        <${ToggleGroup} type="single" variant="outline" spacing=${1} value=${String(i)} onValueChange=${(v) => v !== "" && v != null && setI(+v)} className="!block !w-full absolute inset-0" aria-label="Kuota permintaan per bulan">
+          ${TIER.map((x, n) => { const a = ((-120 + n * 60) * Math.PI) / 180; return html`<${ToggleGroupItem} key=${n} value=${String(n)} aria-label=${`Kuota ${x.l} permintaan per bulan`} data-aksi=${`Memutar kenop ke kuota ${x.l} permintaan`}
+            className="!absolute h-9 min-w-[3.4rem] -translate-x-1/2 -translate-y-1/2 border-[#5d6a62] bg-[#171c19] px-2 text-xs text-[#dfeee4] hover:bg-[#2a312d] hover:text-white data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:text-primary-foreground" style=${{ left: `${50 + R * Math.sin(a)}%`, top: `${50 - R * Math.cos(a)}%` }}>${x.l}<//>`; })}
+        <//>
+        <${Tooltip}><${TooltipTrigger} asChild>
+          <${Button} variant="ghost" className="fx-kenop absolute top-1/2 left-1/2 size-32 -translate-x-1/2 -translate-y-1/2 rounded-full p-0 hover:text-white sm:size-36" aria-label="Putar kenop ke kuota berikutnya" data-aksi="Memutar kenop ke kuota berikutnya" onClick=${() => setI((i + 1) % TIER.length)}>
+            <span aria-hidden="true" className="fx-putar absolute inset-0" style=${{ rotate: `${deg}deg` }}><span className="absolute top-2 left-1/2 h-9 w-1.5 -translate-x-1/2 rounded bg-primary"></span></span><span className="sr-only">Putar kenop</span>
+          <//><//>
+          <${TooltipContent}>Klik untuk pindah ke kuota berikutnya<//><//>
+      </div>
+      <div className="grid gap-3 border-t border-white/10 pt-4 sm:grid-cols-2 sm:items-center">
+        <div className="grid gap-2.5 text-sm">
+          <div className="flex items-center gap-2"><${Checkbox} id="fx-log90" checked=${log90} onCheckedChange=${(v) => setLog90(v === true)} /><${Label} htmlFor="fx-log90">Simpan log 90 hari (+Rp 99.000)<//></div>
+          <div className="flex items-center gap-2"><${Switch} id="fx-thn" checked=${thn} onCheckedChange=${setThn} /><${Label} htmlFor="fx-thn">Bayar tahunan, dua bulan gratis<//></div>
+        </div>
+        <${Button} size="lg" className="w-full" data-aksi=${`Menampilkan kabar kuota ${t.l} dipilih`} onClick=${() => toast.success(`Kuota ${t.l} permintaan (${rp(harga)} per bulan) dipilih. Contoh, tanpa pembayaran.`)}>Pilih kuota ${t.l}<${ArrowRight} /><//>
+      </div>
+    </div>
+    <div className="mx-auto w-full max-w-3xl"><${Table}>
+      <${TableHeader}><${TableRow}><${TableHead}>Ikut di kuota ${t.l}<//><${TableHead} className="text-right">Nilai<//><//><//>
+      <${TableBody}>${[["Kunci API aktif", t.kunci], ["Lonjakan sesaat", t.burst], ["Retensi log", log90 ? "90 hari" : t.retensi], ["Dukungan", t.dukung]].map(([a, b]) => html`<${TableRow} key=${a}><${TableCell}>${a}<//><${TableCell} className="text-right font-semibold tabular-nums">${b}<//><//>`)}<//>
+    <//><p className="mt-2 text-sm text-muted-foreground">Harga fiktif. Tidak ada pembayaran yang diproses.</p></div>
+  </section>`;
+}
+
+const SARAN = [
+  ["Bayu Santoso", "Insinyur backend, toko daring (fiktif)", "Siaran promo jam 20.00 dulu menjatuhkan layanan stok. Sesudah batas 120 per detik dipasang, lonjakannya antre dan galat 500 hilang dari log."],
+  ["Wulan Kartika", "Pengembang aplikasi kurir (fiktif)", "Log menunjukkan kunci uji kami terpakai di produksi dalam dua menit. Kunci itu saya matikan dari rak tanpa menyentuh kode."],
+  ["Hendra Gunawan", "Kepala teknologi reseller (fiktif)", "Kuota 10 juta cukup untuk musim ramai. Tagihannya bisa saya hitung di kepala sebelum bulan berakhir."],
+];
+
+function App() {
+  const wide = useWide();
+  const [buka, setBuka] = useState(false);
+  const [rows, setRows] = useState(LOG);
+  const [sembunyi, setSembunyi] = useState(false);
+  useEffect(() => {
+    let y = scrollY;
+    const f = () => { const n = scrollY; if (n <= 160 || n < y - 4) setSembunyi(false); else if (n > y + 4) setSembunyi(true); y = n; };
+    addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f);
+  }, []);
+  return html`<div id="atas">
+    <${Kop} sembunyi=${sembunyi} wide=${wide} />
+    <${Tambah} open=${buka} setOpen=${setBuka} onTambah=${(r) => setRows((p) => [r, ...p])} />
+    <main className="mx-auto flex max-w-6xl flex-col gap-20 px-3 pt-4 pb-16 md:px-4 md:pt-6">
+      <${Osiloskop} />
+      <${Fitur} />
+      <${LayarLog} rows=${rows} setRows=${setRows} onBuka=${() => setBuka(true)} />
+      <${Kuota} />
+
+      <section id="suara" data-bagian="suara" className="flex scroll-mt-20 flex-col gap-6">
+        <${Judul} i=${1}>Catatan jaga malam<//>
+        <div className="px-12"><${Carousel} className="mx-auto w-full max-w-xl" opts=${{ loop: true }}><${CarouselContent}>
+          ${SARAN.map(([n, p, q], k) => html`<${CarouselItem} key=${n}><${Card}><${CardContent} className="flex flex-col gap-4 px-8 pt-6 sm:px-14"><p className="fx-judul text-xl leading-snug font-medium">"${q}"</p>
+            <div className="flex items-center gap-3"><${Avatar}><${AvatarFallback} className=${["bg-primary text-primary-foreground", "bg-secondary text-secondary-foreground", "bg-accent text-accent-foreground"][k]}>${inisial(n)}<//><//><div className="text-sm"><p className="font-medium">${n}</p><p className="text-muted-foreground">${p}</p></div></div><//><//><//>`)}
+        <//><${CarouselPrevious} /><${CarouselNext} /><//></div>
+      </section>
+
+      <section id="tanya" data-bagian="tanya" className="flex scroll-mt-20 flex-col gap-6">
+        <${Judul} i=${1}>Tanya jawab<//>
+        <${Accordion} type="single" collapsible defaultValue="q1">
+          <${AccordionItem} value="q1"><${AccordionTrigger}>Apakah osiloskop membaca lalu lintas sungguhan?<//><${AccordionContent}>Tidak. Gelombang dihitung dari rumus di halaman ini. Slider hanya menggeser garis batas pada gambar itu.<//><//>
+          <${AccordionItem} value="q2"><${AccordionTrigger}>Apa yang terjadi pada permintaan di atas batas?<//><${AccordionContent}>Pada contoh ini permintaan itu ditahan, dijawab 429, dan tercatat berstatus Dibatasi di layar log.<//><//>
+          <${AccordionItem} value="q3"><${AccordionTrigger}>Bisakah kuota dinaikkan di tengah bulan?<//><${AccordionContent}>Bisa. Putar kenop ke kuota yang lebih besar; selisih harganya dihitung per hari (aturan fiktif).<//><//>
+          <${AccordionItem} value="q4"><${AccordionTrigger}>Apakah FluxAPI produk sungguhan?<//><${AccordionContent}>Bukan. Ini halaman contoh dengan nama, kunci, angka, dan harga fiktif.<//><//>
+        <//>
+        <${Alert}><${InfoIcon} /><${AlertTitle}>Halaman contoh<//><${AlertDescription}>Tidak ada server yang dihubungi dan tidak ada pembayaran yang diproses di halaman ini.<//><//>
+        <${Card} className="border-2 border-primary"><${CardHeader}><${CardTitle} className="fx-judul text-3xl">Pasang gateway di depan API pertamamu<//><${CardDescription}>Pilih satu cara untuk lanjut.<//><//>
+          <${CardFooter} className="flex flex-wrap gap-2"><${Button} data-aksi="Membuka dialog Catat permintaan uji" onClick=${() => setBuka(true)}>Catat permintaan pertama<//>
+            <${DropdownMenu}><${DropdownMenuTrigger} asChild><${Button} variant="outline" data-aksi="Membuka menu Unduh contoh konfigurasi">Unduh konfigurasi<${ChevronDownIcon} /><//><//>
+              <${DropdownMenuContent}><${DropdownMenuLabel}>Pilih format<//><${DropdownMenuSeparator} />
+                <${DropdownMenuItem} data-aksi="Menampilkan kabar konfigurasi YAML diunduh" onSelect=${() => toast("Konfigurasi YAML diunduh (contoh, tanpa berkas)")}>YAML<//>
+                <${DropdownMenuItem} data-aksi="Menampilkan kabar konfigurasi JSON diunduh" onSelect=${() => toast("Konfigurasi JSON diunduh (contoh, tanpa berkas)")}>JSON<//><//><//>
+            <${Popover}><${PopoverTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka popover jam dukungan">Jam dukungan<//><//><${PopoverContent} className="text-sm"><p className="font-medium">Senin sampai Jumat</p><p className="text-muted-foreground">08.00–17.00 WIB (fiktif).</p><//><//>
+          <//><//>
+      </section>
+
+      <footer className="flex flex-col gap-3 text-sm text-muted-foreground"><${Separator} />
+        <${Breadcrumb}><${BreadcrumbList}><${BreadcrumbItem}><${BreadcrumbLink} href="#atas" data-aksi="Menggulir ke bagian atas halaman">Beranda<//><//><${BreadcrumbSeparator} /><${BreadcrumbItem}><${BreadcrumbPage}>Tanya jawab<//><//><//><//>
+        <p>Halaman contoh. FluxAPI fiktif; semua nama, kunci, angka, dan harga di sini contoh.</p></footer>
+    </main>
+  </div>`;
+}
+
+mountPage("apidev-revamp", App);
+</script>
+</body>
+</html>
