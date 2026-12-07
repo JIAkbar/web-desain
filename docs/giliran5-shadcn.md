@@ -1,0 +1,26 @@
+# Giliran 5 landing shadcn/ui (#41) + revamp 43 (#42): bentuk ditetapkan sesi utama (7 Des 2026)
+
+Asal: Johan, 7 Des 2026: "kerjakan sampai 90% kuota weekly yaa, kirim 3 agent buat landing baru, dan 1 agent revamp landing yang sudah ada di perbaiki dan landing baru tanpa AI Slop yaa, perbaiki dan kerjakan".
+
+Semua bentuk di bawah belum ada di "Peta bentuk terpakai" (`docs/brief-landing-shadcn-agen.md`). Agen tidak memilih bentuk sendiri. Versi pustaka dicek per versi dari `package.json`/LICENSE di jsDelivr; bukan OSI, atau copyleft (GPL/LGPL/AGPL) = BERHENTI dan lapor. Typed.js 3.x adalah contoh pustaka yang berganti lisensi ke GPL.
+
+| Slug | Port | Tema fiktif | Hero (layar pertama) | Kop + letak tombol mode komponen/tema | Bingkai demo data | Harga | Teknik gerak (lisensi) | Gaya | Kategori galeri |
+|---|---|---|---|---|---|---|---|---|---|
+| `200-roti` | 8877 | Toko roti pesan-dulu "Ragi Pagi" (pesanan, jadwal panggang, status Dipesan/Diuleni/Dipanggang/Siap/Diambil) | rak pendingin adonan berpintu kaca: Slider "jam ambil" menggeser jarum jam dinding oven, dan roti di rak mengembang sesuai lama fermentasi | papan kapur kecil berdiri miring (sandwich board) di kiri atas berisi logo + nav tulisan kapur; tombol mode komponen/tema = dua magnet bulat di papan | loyang besar berlapis kertas roti (bercak minyak), DataTable di atas kertas | timbangan dapur digital: ToggleGroup berat 250 g / 500 g / 1 kg, harga tampil di layar timbangan | Atropos 2 (MIT) untuk rak berkedalaman saat digerakkan kursor | cokelat kerak + krem tepung, serif humanis | `kuliner` |
+| `201-akuarium` | 8878 | Toko ikan hias + jasa rawat akuarium "Arus Tenang" (jadwal kuras, stok ikan, status Dijadwalkan/Dikuras/Diuji air/Selesai) | akuarium panjang tampak depan: Slider suhu dan pH mengubah warna air dan gerak ikan; strip uji air menunjukkan warna sesuai pH | label harga gantung bertali di bibir akuarium berisi nav; tombol mode komponen/tema = dua gelembung udara di pipa aerator | lembar log perawatan berlaminasi yang ditempel di kaca (tetes air di sudut), DataTable di dalamnya | tiga ukuran kantong plastik ikan berisi air (S/M/L), harga di karet pengikat | Granim.js 2 (MIT) untuk gradien air | biru toska + oranye ikan, sans bulat | `petcare` |
+| `202-rentalgame` | 8879 | Rental konsol per jam "Main Sejam" (bilik, jam sewa, status Kosong/Dipakai/Habis waktu/Dibersihkan) | denah bilik dari atas: tiap bilik punya lampu status; ToggleGroup jam (1/2/3 jam) menyalakan penghitung mundur di bilik terpilih | stik konsol besar di atas: tombol arah = nav, tombol A/B = tombol mode komponen/tema | kertas thermal panjang tergulung dari printer kasir (bukan struk bergerigi: gulungan utuh dengan inti kertas terlihat), DataTable di atasnya | kartu member berlubang di sisi (punch card), tiap lubang = 1 jam, harga paket tercetak di kartu | Muuri 0.9 (MIT) untuk menyusun ulang bilik | ungu gelap neon redup, display kotak tebal | `gaming` |
+
+## Revamp 43 (agen revamp, berkas baru `templates/43-apidev/template-apidev-revamp.html`, port 8880)
+
+| Bagian | Bentuk |
+|---|---|
+| Tema fiktif | Platform API "FluxAPI": kunci API, batas laju, log permintaan, status 2xx/4xx/5xx/Dibatasi |
+| Hero | **osiloskop**: layar hijau menampilkan gelombang lalu lintas permintaan per detik; Slider batas laju memotong puncak gelombang secara langsung; tombol Kirim permintaan uji menambah satu denyut |
+| Kop + tombol mode komponen/tema | **panel rak server 1U** di atas: nav berupa port berlabel, LED berkedip saat disorot; tombol mode komponen/tema = dua sakelar tuas kecil di ujung rak |
+| Bingkai demo data | **layar terminal fosfor amber dengan garis pindai**, DataTable log permintaan di dalamnya, kalimat penghitung bertema (`countText`, mis. "baris 1–10 dari 240 permintaan") |
+| Harga | **kenop putar volume** (Slider melingkar atau ToggleGroup bergaya kenop) memilih kuota permintaan per bulan; harga tampil di layar kecil VU meter |
+| Teknik gerak (lisensi) | Canvas2D sendiri untuk gelombang (tanpa pustaka), plus CountUp.js 2 (MIT) untuk angka |
+| Gaya | hijau fosfor + amber di atas abu panel, fon teks + `tabular-nums` |
+| Kategori galeri | `["shadcn","motion","apidev"]`, entri `n:43` diarahkan ke revamp, thumbnail `thumbnails/43-apidev-revamp.webp` |
+
+Aturan wajib semua agen: brief butir 1–12 seluruhnya (butir 12 = tanpa AI slop: teks dan rupa).
