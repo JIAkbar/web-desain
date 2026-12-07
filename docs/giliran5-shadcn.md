@@ -24,3 +24,9 @@ Semua bentuk di bawah belum ada di "Peta bentuk terpakai" (`docs/brief-landing-s
 | Kategori galeri | `["shadcn","motion","apidev"]`, entri `n:43` diarahkan ke revamp, thumbnail `thumbnails/43-apidev-revamp.webp` |
 
 Aturan wajib semua agen: brief butir 1–12 seluruhnya (butir 12 = tanpa AI slop: teks dan rupa).
+
+## Tambahan giliran 5 (7 Des 2026, slot agen 200 kosong)
+
+| Slug | Port | Tema fiktif | Hero (layar pertama) | Kop + letak tombol mode komponen/tema | Bingkai demo data | Harga | Teknik gerak (lisensi) | Gaya | Kategori galeri |
+|---|---|---|---|---|---|---|---|---|---|
+| `203-sewatenda` | 8881 | Sewa tenda dan kursi hajatan "Teduh Hajat" (pesanan, jadwal pasang/bongkar, status Dipesan/Dimuat/Dipasang/Dibongkar/Selesai) | tenda terpal tampak samping: Slider jumlah tamu menambah barisan kursi lipat di bawah tenda, dan tenda melebar satu tiang tiap 50 tamu | tali bendera segitiga (bunting) melintang di atas, tiap bendera satu menu; tombol mode komponen/tema = dua pasak tenda di ujung tali | surat jalan karbon rangkap tiga (putih, merah muda, kuning) yang sedikit tergeser bertumpuk, DataTable di lembar paling atas | tumpukan kursi plastik dengan tinggi berbeda (50/100/200 kursi), klik tumpukan = paket, harga di stiker sandaran kursi teratas | Shifty 3.0.9 (MIT) untuk tween kursi dan tiang | hijau terpal + merah bata, sans kondensasi | `event` |
