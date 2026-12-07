@@ -2903,6 +2903,68 @@ function ThemeToggle({ storageKey = "theme", className }) {
     dark ? h(SunIcon, null) : h(MoonIcon, null));
 }
 
+// ---------- SiteHeader (#49 A, 7 Des 2026) ----------
+// Kop baku semua landing: pola RakPintar/SMKN 8. Beda antar landing hanya lewat token tema, bukan bentuk.
+// shortcut: WireframeToggle dimuat lazy (wireframe.js mengimpor kit.js, jadi tidak bisa diimpor statis); sampai terpasang tombolnya belum ada.
+function SiteHeader({ brand, sub, logo, nav = [], cta, extra, themeKey = "theme", className }) {
+  const [hidden, setHidden] = React.useState(false);
+  const [WF, setWF] = React.useState(null);
+  const [hash, setHash] = React.useState(() => location.hash);
+  React.useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => { const y = window.scrollY; if (y > last && y > 80) setHidden(true); else if (y < last) setHidden(false); last = y; };
+    const onHash = () => setHash(location.hash);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("hashchange", onHash);
+    import("./wireframe.js").then((m) => setWF(() => m.WireframeToggle));
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("hashchange", onHash); };
+  }, []);
+  const cur = (href) => (href && href === hash ? "page" : undefined);
+  const ctaBtn = (extraCls, wrap) => {
+    if (!cta) return null;
+    const kids = [cta.icon && h(cta.icon, { key: "i", "aria-hidden": true }), cta.label];
+    const props = { className: extraCls, "data-aksi": cta.aksi || `Membuka ${cta.label}` };
+    const btn = cta.href
+      ? h(Button, { asChild: true, ...props }, h("a", { href: cta.href }, ...kids))
+      : h(Button, { ...props, onClick: cta.onClick }, ...kids);
+    return wrap ? h(SheetClose, { asChild: true }, btn) : btn;
+  };
+  const link = "rounded-md px-3 py-2 text-sm hover:bg-accent aria-[current=page]:bg-accent aria-[current=page]:font-medium";
+  return h("header", {
+    "data-slot": "site-header",
+    className: cn("sticky top-0 z-40 h-16 border-b bg-background/90 backdrop-blur transition-transform duration-200", hidden && "-translate-y-full", className),
+    onFocusCapture: () => setHidden(false),
+  },
+    h("div", { className: "mx-auto flex h-16 max-w-6xl items-center gap-4 px-4" },
+      h("a", { href: "#", className: "flex min-w-0 items-center gap-2 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", "data-aksi": "Menggulir ke bagian atas halaman" },
+        logo && h("span", { className: "flex shrink-0 items-center text-primary [&>svg]:size-7" }, logo),
+        h("span", { className: "flex min-w-0 flex-col leading-tight" },
+          h("span", { className: "truncate font-semibold" }, brand),
+          sub && h("span", { className: "hidden truncate text-xs text-muted-foreground lg:block" }, sub))),
+      h(NavigationMenu, { className: "max-md:hidden", "aria-label": "Menu utama" },
+        h(NavigationMenuList, null, nav.map((n) => h(NavigationMenuItem, { key: n.label },
+          n.items
+            ? [h(NavigationMenuTrigger, { key: "t", "data-aksi": `Membuka submenu ${n.label}` }, n.label),
+               h(NavigationMenuContent, { key: "c" }, h("ul", { className: "grid w-[260px] gap-1 p-1" }, n.items.map((s) => h("li", { key: s.label },
+                 h(NavigationMenuLink, { href: s.href, "aria-current": cur(s.href), "data-aksi": `Menuju ${s.label}` }, s.label)))))]
+            : h(NavigationMenuLink, { href: n.href, className: navigationMenuTriggerStyle(), "aria-current": cur(n.href), "data-aksi": `Menuju ${n.label}` }, n.label))))),
+      h("div", { className: "ml-auto flex items-center gap-2" },
+        extra,
+        WF && h(WF, { className: "h-9 w-9 min-w-9 px-0 [&>span]:sr-only" }),
+        h(ThemeToggle, { storageKey: themeKey }),
+        ctaBtn("max-md:hidden"),
+        h(Sheet, null,
+          h(SheetTrigger, { asChild: true }, h(Button, { variant: "outline", size: "icon", className: "md:hidden", "aria-label": "Buka menu", "data-aksi": "Membuka menu samping" },
+            h("svg", { viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 2, strokeLinecap: "round", "aria-hidden": true }, h("path", { d: "M4 6h16M4 12h16M4 18h16" })))),
+          h(SheetContent, { side: "right" },
+            h(SheetHeader, null, h(SheetTitle, null, brand), h(SheetDescription, null, sub || "Menu utama")),
+            h("nav", { "aria-label": "Menu utama", className: "flex flex-col gap-1 px-4" }, nav.map((n) => n.items
+              ? h("div", { key: n.label, className: "flex flex-col gap-1" }, h("span", { className: "px-3 pt-2 text-xs font-medium text-muted-foreground" }, n.label),
+                  n.items.map((s) => h(SheetClose, { key: s.label, asChild: true }, h("a", { href: s.href, className: link, "aria-current": cur(s.href), "data-aksi": `Menuju ${s.label}` }, s.label))))
+              : h(SheetClose, { key: n.label, asChild: true }, h("a", { href: n.href, className: link, "aria-current": cur(n.href), "data-aksi": `Menuju ${n.label}` }, n.label)))),
+            cta && h(SheetFooter, null, ctaBtn("w-full", true)))))));
+}
+
 // ---------- EmptyState & StatCard ----------
 function EmptyState({ Icon = InboxIcon, title, description, action, className }) {
   return h("div", { "data-slot": "empty-state", className: cn("flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed p-8 text-center", className) },
@@ -3117,7 +3179,7 @@ export async function mountPage(slug, App, opts = {}) {
   }
 }
 
-export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage, Badge, badgeVariants, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, buttonVariants, Calendar, CalendarDayButton, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, Checkbox, Collapsible, CollapsibleContent, CollapsibleTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, HoverCard, HoverCardContent, HoverCardTrigger, Input, Label, NavigationMenu, NavigationMenuContent, NavigationMenuIndicator, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, NavigationMenuViewport, navigationMenuTriggerStyle, Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious, Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Skeleton, Slider, Switch, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants, Textarea, Toggle, toggleVariants, ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, Dialog, DialogTrigger, DialogClose, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription, AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogFooter, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel, Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription, Toaster, Combobox, DatePicker, StatusBadge, PasswordInput, ThemeToggle, EmptyState, StatCard, DataTable, ChevronDownIcon, ChevronRight, MoreHorizontal, ChevronLeftIcon, ChevronRightIcon, ArrowLeft, ArrowRight, CheckIcon, SearchIcon, CircleIcon, MoreHorizontalIcon, ChevronUpIcon, XIcon, CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, ChevronsUpDownIcon, CalendarIcon, EyeIcon, EyeOffIcon, SunIcon, MoonIcon, InboxIcon, ArchiveIcon, ArchiveRestoreIcon, Trash2Icon, DownloadIcon, FrameIcon, ExternalLinkIcon, PlusIcon, MinusIcon };
+export { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle, Avatar, AvatarBadge, AvatarFallback, AvatarGroup, AvatarGroupCount, AvatarImage, Badge, badgeVariants, Breadcrumb, BreadcrumbEllipsis, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator, Button, buttonVariants, Calendar, CalendarDayButton, Card, CardAction, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, Checkbox, Collapsible, CollapsibleContent, CollapsibleTrigger, Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut, DropdownMenu, DropdownMenuCheckboxItem, DropdownMenuContent, DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuPortal, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuSeparator, DropdownMenuShortcut, DropdownMenuSub, DropdownMenuSubContent, DropdownMenuSubTrigger, DropdownMenuTrigger, HoverCard, HoverCardContent, HoverCardTrigger, Input, Label, NavigationMenu, NavigationMenuContent, NavigationMenuIndicator, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger, NavigationMenuViewport, navigationMenuTriggerStyle, Pagination, PaginationContent, PaginationEllipsis, PaginationItem, PaginationLink, PaginationNext, PaginationPrevious, Popover, PopoverAnchor, PopoverContent, PopoverDescription, PopoverHeader, PopoverTitle, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, ScrollBar, Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectScrollDownButton, SelectScrollUpButton, SelectSeparator, SelectTrigger, SelectValue, Separator, Skeleton, Slider, Switch, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, tabsListVariants, Textarea, Toggle, toggleVariants, ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipProvider, TooltipTrigger, Dialog, DialogTrigger, DialogClose, DialogContent, DialogHeader, DialogFooter, DialogTitle, DialogDescription, AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogFooter, AlertDialogTitle, AlertDialogDescription, AlertDialogAction, AlertDialogCancel, Sheet, SheetTrigger, SheetClose, SheetContent, SheetHeader, SheetFooter, SheetTitle, SheetDescription, Toaster, Combobox, DatePicker, StatusBadge, PasswordInput, ThemeToggle, SiteHeader, EmptyState, StatCard, DataTable, ChevronDownIcon, ChevronRight, MoreHorizontal, ChevronLeftIcon, ChevronRightIcon, ArrowLeft, ArrowRight, CheckIcon, SearchIcon, CircleIcon, MoreHorizontalIcon, ChevronUpIcon, XIcon, CircleCheckIcon, InfoIcon, Loader2Icon, OctagonXIcon, TriangleAlertIcon, ChevronsUpDownIcon, CalendarIcon, EyeIcon, EyeOffIcon, SunIcon, MoonIcon, InboxIcon, ArchiveIcon, ArchiveRestoreIcon, Trash2Icon, DownloadIcon, FrameIcon, ExternalLinkIcon, PlusIcon, MinusIcon };
 
 export const SLOT_NAMES = {
  "accordion": "Accordion",
@@ -3293,6 +3355,7 @@ export const SLOT_NAMES = {
  "data-table-toolbar": "DataTable › DataTableToolbar",
  "data-table-bulkbar": "DataTable › DataTableBulkbar",
  "theme-toggle": "ThemeToggle",
+ "site-header": "SiteHeader",
  "empty-state": "EmptyState",
  "stat-card": "StatCard",
  "wireframe-toggle": "WireframeToggle"
