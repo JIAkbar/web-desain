@@ -2,7 +2,7 @@
  * Kit shadcn/ui (gaya new-york v4) untuk landing Portoweb. Tanpa build: React 19 + htm lewat importmap.
  * Sumber komponen: https://github.com/shadcn-ui/ui (MIT) apps/v4/registry/new-york-v4/ui, diterjemahkan ke JS (kelas Tailwind dan data-slot dipertahankan).
  * Penyimpangan sengaja (aturan 27): Dialog, AlertDialog, Sheet = <dialog> asli; Combobox dan DatePicker ditambah; kata Inggris diganti Indonesia;
- * Carousel: tombol di dalam tepi; Popover/Dropdown/Select/Tooltip/HoverCard diberi collisionPadding 8. Versi dan lisensi paket: LISENSI.md.
+ * Carousel: bantalan tepi 48 px dan tombol di dalamnya, jadi tombol tidak menimpa slide (#53); Popover/Dropdown/Select/Tooltip/HoverCard diberi collisionPadding 8. Versi dan lisensi paket: LISENSI.md.
  * Dibangun oleh skrip penerjemah dari berkas sumber; sunting langsung di sini bila perlu.
  */
 import * as React from "react";
@@ -27,6 +27,23 @@ export function cn(...inputs) { return twMerge(clsx(inputs)); }
 
 export const TAILWIND_BLOCK = `
 @custom-variant dark (&:is(.dark *));
+/* Peran radius (#53): kartu = --radius-xl (Card, StatCard), kontrol = --radius-md (Button, Input, Toggle, Select).
+   Landing menyetelnya terpisah lewat @theme inline { --radius-md: 8px; --radius-xl: 12px; }, bukan menimpa kelas kit. */
+/* Warna StatusBadge (#53): token --status-<nada>-bg/-fg/-border; landing menimpanya di :root dan .dark. */
+:root {
+  --status-success-bg: var(--color-emerald-50); --status-success-fg: var(--color-emerald-800); --status-success-border: var(--color-emerald-300);
+  --status-warning-bg: var(--color-amber-50); --status-warning-fg: var(--color-amber-900); --status-warning-border: var(--color-amber-300);
+  --status-danger-bg: var(--color-red-50); --status-danger-fg: var(--color-red-800); --status-danger-border: var(--color-red-300);
+  --status-info-bg: var(--color-sky-50); --status-info-fg: var(--color-sky-900); --status-info-border: var(--color-sky-300);
+  --status-accent-bg: var(--color-violet-50); --status-accent-fg: var(--color-violet-800); --status-accent-border: var(--color-violet-300);
+}
+.dark {
+  --status-success-bg: color-mix(in oklab, var(--color-emerald-500) 15%, transparent); --status-success-fg: var(--color-emerald-300); --status-success-border: color-mix(in oklab, var(--color-emerald-500) 40%, transparent);
+  --status-warning-bg: color-mix(in oklab, var(--color-amber-500) 15%, transparent); --status-warning-fg: var(--color-amber-300); --status-warning-border: color-mix(in oklab, var(--color-amber-500) 40%, transparent);
+  --status-danger-bg: color-mix(in oklab, var(--color-red-500) 15%, transparent); --status-danger-fg: var(--color-red-300); --status-danger-border: color-mix(in oklab, var(--color-red-500) 40%, transparent);
+  --status-info-bg: color-mix(in oklab, var(--color-sky-500) 15%, transparent); --status-info-fg: var(--color-sky-300); --status-info-border: color-mix(in oklab, var(--color-sky-500) 40%, transparent);
+  --status-accent-bg: color-mix(in oklab, var(--color-violet-500) 15%, transparent); --status-accent-fg: var(--color-violet-300); --status-accent-border: color-mix(in oklab, var(--color-violet-500) 40%, transparent);
+}
 @theme inline {
   --font-sans: "Inter", ui-sans-serif, system-ui, "Segoe UI", Roboto, Arial, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
@@ -679,7 +696,7 @@ function Card({ className, ...props }) {
     {
       "data-slot": "card",
       className: cn(
-        "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground shadow-sm",
+        "flex flex-col gap-6 rounded-xl border bg-card py-6 text-card-foreground",
         className
       ),
       ...props
@@ -834,7 +851,7 @@ function Carousel({
       "div",
       {
         onKeyDownCapture: handleKeyDown,
-        className: cn("relative", className),
+        className: cn("relative", (orientation || "horizontal") === "horizontal" && "px-12", className),
         role: "region",
         "aria-roledescription": "carousel",
         "data-slot": "carousel",
@@ -899,7 +916,7 @@ function CarouselPrevious({
       size,
       className: cn(
         "absolute size-8 rounded-full",
-        orientation === "horizontal" ? "top-1/2 left-2 -translate-y-1/2" : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
+        orientation === "horizontal" ? "top-1/2 left-1 -translate-y-1/2" : "-top-12 left-1/2 -translate-x-1/2 rotate-90",
         className
       ),
       disabled: !canScrollPrev,
@@ -926,7 +943,7 @@ function CarouselNext({
       size,
       className: cn(
         "absolute size-8 rounded-full",
-        orientation === "horizontal" ? "top-1/2 right-2 -translate-y-1/2" : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
+        orientation === "horizontal" ? "top-1/2 right-1 -translate-y-1/2" : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
         className
       ),
       disabled: !canScrollNext,
@@ -2831,14 +2848,9 @@ function DatePicker({ value, onChange, mode = "single", placeholder = "Pilih tan
 }
 
 // ---------- StatusBadge: warna + ikon + teks dari satu peta ----------
-const TONES = {
-  success: "border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-300",
-  warning: "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-300",
-  danger: "border-red-300 bg-red-50 text-red-800 dark:border-red-500/40 dark:bg-red-500/15 dark:text-red-300",
-  info: "border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-300",
-  accent: "border-violet-300 bg-violet-50 text-violet-800 dark:border-violet-500/40 dark:bg-violet-500/15 dark:text-violet-300",
-  neutral: "border-border bg-secondary text-secondary-foreground",
-};
+const TONES = Object.fromEntries(["success", "warning", "danger", "info", "accent"].map((k) => [k,
+  `border-[var(--status-${k}-border)] bg-[var(--status-${k}-bg)] text-[var(--status-${k}-fg)]`]));
+TONES.neutral = "border-border bg-secondary text-secondary-foreground";
 /** map: { kunci: { label, tone, Icon } }. Status berbeda di satu halaman wajib beda ikon. */
 function StatusBadge({ status, map, className, ...props }) {
   const s = map?.[status] || { label: String(status), tone: "neutral", Icon: CircleIcon };
@@ -2906,7 +2918,7 @@ function ThemeToggle({ storageKey = "theme", className }) {
 // ---------- SiteHeader (#49 A, 7 Des 2026) ----------
 // Kop baku semua landing: pola RakPintar/SMKN 8. Beda antar landing hanya lewat token tema, bukan bentuk.
 // shortcut: WireframeToggle dimuat lazy (wireframe.js mengimpor kit.js, jadi tidak bisa diimpor statis); sampai terpasang tombolnya belum ada.
-function SiteHeader({ brand, sub, logo, nav = [], cta, extra, themeKey = "theme", className }) {
+function SiteHeader({ brand, sub, logo, nav = [], cta, extra, themeKey = "theme", width = "max-w-6xl", className }) {
   const [hidden, setHidden] = React.useState(false);
   const [WF, setWF] = React.useState(null);
   const [hash, setHash] = React.useState(() => location.hash);
@@ -2935,7 +2947,7 @@ function SiteHeader({ brand, sub, logo, nav = [], cta, extra, themeKey = "theme"
     className: cn("sticky top-0 z-40 h-16 border-b bg-background/90 backdrop-blur transition-transform duration-200", hidden && "-translate-y-full", className),
     onFocusCapture: () => setHidden(false),
   },
-    h("div", { className: "mx-auto flex h-16 max-w-6xl items-center gap-4 px-4" },
+    h("div", { className: cn("mx-auto flex h-16 items-center gap-4 px-4", width) },
       h("a", { href: "#", className: "flex min-w-0 items-center gap-2 rounded-md outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50", "data-aksi": "Menggulir ke bagian atas halaman" },
         logo && h("span", { className: "flex shrink-0 items-center text-primary [&>svg]:size-7" }, logo),
         h("span", { className: "flex min-w-0 flex-col leading-tight" },
@@ -2974,7 +2986,7 @@ function EmptyState({ Icon = InboxIcon, title, description, action, className })
     action);
 }
 function StatCard({ label, value, delta, Icon, tone = "neutral", className }) {
-  return h("div", { "data-slot": "stat-card", "data-variant": tone, className: cn("flex flex-col gap-2 rounded-xl border bg-card p-4 text-card-foreground shadow-sm", className) },
+  return h("div", { "data-slot": "stat-card", "data-variant": tone, className: cn("flex flex-col gap-2 rounded-xl border bg-card p-4 text-card-foreground", className) },
     h("div", { className: "flex items-center justify-between gap-2 text-sm text-muted-foreground" }, h("span", null, label), Icon && h(Icon, { className: "size-4", "aria-hidden": true })),
     h("div", { className: "text-2xl font-semibold tabular-nums" }, value),
     delta && h("div", { className: "text-xs text-muted-foreground" }, delta));

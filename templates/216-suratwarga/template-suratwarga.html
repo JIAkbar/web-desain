@@ -685,7 +685,7 @@ function Testimoni() {
             <//>
           <//>`)}
         <//>
-        <${CarouselPrevious} className="-left-11" /><${CarouselNext} className="-right-11" />
+        <${CarouselPrevious} /><${CarouselNext} />
       <//>
     </div>
   <//>`;
@@ -1043,10 +1043,13 @@ function Percakapan() {
   const [pesan, setPesan] = useState(PESAN_AWAL);
   const [teks, setTeks] = useState("");
   const [menjawab, setMenjawab] = useState(false);
+  const [galat, setGalat] = useState("");
   const kirim = (e) => {
     e.preventDefault();
     const t = teks.trim();
-    if (!t || menjawab) return;
+    if (!t) { setGalat("Tulis pertanyaan dulu sebelum mengirim."); return; }
+    if (menjawab) { setGalat("Tunggu jawaban sebelumnya selesai. Teks Anda tetap tersimpan di isian."); return; }
+    setGalat("");
     const n = Date.now();
     setPesan((p) => [...p, { id: "w" + n, dari: "warga", nama: "Warga contoh", teks: t, jam: "08.05" }]);
     setTeks(""); setMenjawab(true);
@@ -1085,10 +1088,12 @@ function Percakapan() {
     </div>
     <form onSubmit=${kirim} className="border-t p-3">
       <${InputGroup}>
-        <${InputGroupInput} value=${teks} onChange=${(e) => setTeks(e.target.value)} placeholder="Tulis pertanyaan Anda" aria-label="Pertanyaan untuk petugas" />
+        <${InputGroupInput} value=${teks} onChange=${(e) => { setTeks(e.target.value); if (galat) setGalat(""); }} placeholder="Tulis pertanyaan Anda" aria-label="Pertanyaan untuk petugas" aria-invalid=${galat ? true : undefined} aria-describedby=${galat ? "tanya-galat" : undefined} />
         <${InputGroupAddon} align="inline-end"><${InputGroupButton} type="submit" variant="default" size="sm" disabled=${menjawab} data-aksi="Mengirim pertanyaan ke petugas contoh">${menjawab ? html`<${Spinner} />` : html`<${SendSvg} />`}${menjawab ? "Menjawab" : "Kirim"}<//><//>
       <//>
-      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">Tekan <${Kbd}>Enter<//> untuk mengirim.</p>
+      ${galat
+        ? html`<p id="tanya-galat" role="alert" className="mt-2 text-xs text-destructive">${galat}</p>`
+        : html`<p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">Tekan <${Kbd}>Enter<//> untuk mengirim.</p>`}
     </form>
   <//>`;
 }

@@ -339,7 +339,7 @@ export function WireframeToggle({ className }) {
     return () => window.removeEventListener("wf-change", f);
   }, []);
   const next = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
-  return html`<${Toggle} data-wf-toggle variant="outline" size="sm" pressed=${mode !== "off"} onPressedChange=${() => setMode(next)}
+  return html`<${Toggle} data-wf-toggle data-slot="wireframe-toggle" variant="outline" size="sm" pressed=${mode !== "off"} onPressedChange=${() => setMode(next)}
     aria-label=${`Mode komponen: ${MODE_NAMA[mode]}. Tekan (atau tombol W) untuk ${next === "off" ? "mematikan" : "beralih ke " + MODE_NAMA[next]}`}
     data-aksi="Mengganti mode tampilan komponen: Mati, Label, Kerangka" className=${cn("whitespace-nowrap", className)}>
     <${FrameIcon} /><span className="max-sm:sr-only">${next === "off" ? "Matikan" : MODE_NAMA[next]}</span>
