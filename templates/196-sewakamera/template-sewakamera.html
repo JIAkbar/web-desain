@@ -77,11 +77,6 @@ body{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
   --border:oklch(1 0 0 / 16%);--input:oklch(1 0 0 / 22%);color-scheme:dark;color:var(--foreground)}
 /* layar LCD (nav) */
 .lcd{background:linear-gradient(#040706,#0a100d);border:2px solid #2e2e32;border-radius:9px;box-shadow:inset 0 0 14px #000c,0 0 0 1px #000;padding:3px 6px}
-.lcd-item{color:#ffb454;background:transparent;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;height:2rem;padding:0 .65rem;
-  text-shadow:0 0 7px #ff9a2e66;border-radius:5px;display:inline-flex;flex-direction:row;align-items:center;justify-content:center;gap:.15rem;line-height:1}
-.lcd-item b{opacity:.55;font-weight:700;margin-right:.45em}
-.lcd-item:hover,.lcd-item:focus-visible,.lcd-item[data-state=open]{background:#ffb4541f;color:#ffd699}
-.bulat span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* jendela bidik */
 .lap{position:absolute;inset:0;width:100%;height:100%}
 .lap-bg{filter:blur(calc(var(--b-bg)*1px));transition:filter .35s;scale:1.08}
@@ -125,6 +120,7 @@ body{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
   .bokeh circle{animation:none;transition:none}
   .lap-bg,.lap-bk,.lap-sub,.lap-fg,.grain,.cincin,.fokus-kotak{transition:none}
 }
+section[id]{scroll-margin-top:5rem}
 </style>
 <style>html:not([data-ready]) #root{visibility:hidden}</style>
 <script>
@@ -140,7 +136,6 @@ body{font-family:Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 const { React, html, toast, mountPage, cn, loadIcons } = K;
 const { useState, useEffect, useRef, useCallback } = React;
 const {
@@ -157,7 +152,7 @@ const {
   PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatusBadge, Switch,
-  Table, TableBody, TableCell, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, ToggleGroup, ToggleGroupItem,
+  Table, TableBody, TableCell, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
   CircleCheckIcon, CheckIcon, PlusIcon, ChevronDownIcon, DownloadIcon, XIcon,
 } = K;
@@ -352,48 +347,10 @@ function Bidik({ onCek }) {
   </div>`;
 }
 
-// ---------- kop: layar LCD + dua tombol bulat ----------
-const NAV = [["koper", "Stok", "Isi koper hari ini"], ["isi", "Isi paket", "Body, lensa, aksesori"], ["paket", "Paket", "Roda mode dan harga"], ["tanya", "Tanya", "Pertanyaan umum"]];
+// ---------- kop baku (#49 A): SiteHeader kit ----------
+const NAV = [{ label: "Stok", items: [{ label: "Koper stok", href: "#koper" }, { label: "Isi paket sewa", href: "#isi" }, { label: "Roda paket", href: "#paket" }] }, { label: "Isi paket", href: "#isi" }, { label: "Paket", href: "#paket" }, { label: "Tanya", href: "#tanya" }];
 function Kop({ onPesan }) {
-  const [menu, setMenu] = useState(false);
-  const lompat = (h) => (e) => { e.preventDefault(); setMenu(false); setTimeout(() => goto(h), 350); };
-  return html`<header id="atas" className="gelap relative z-30 border-b-4 border-[#2a2a2d] bg-[#0d0d0f]">
-    <div className="mx-auto flex max-w-6xl items-center gap-2 px-3 py-2.5 sm:gap-3 sm:px-4">
-      <a href="#atas" className="flex shrink-0 items-center gap-2 font-extrabold tracking-tight text-white" data-aksi="Menggulir ke bagian atas halaman"><${CameraIcon} className="size-5 text-primary" aria-hidden="true" /><span>Lensa Pinjam</span></a>
-      <div className="hidden flex-1 justify-center md:flex">
-        <div className="flex items-center gap-2 rounded-xl border-2 border-[#2e2e32] bg-[#151517] p-1 shadow-[inset_0_1px_0_#ffffff14]">
-          <div className="lcd"><${NavigationMenu}><${NavigationMenuList} className="gap-1">
-            <${NavigationMenuItem}>
-              <${NavigationMenuTrigger} className="lcd-item" data-aksi="Membuka menu bertingkat Stok alat"><b>01</b>Stok<//>
-              <${NavigationMenuContent}><ul className="grid w-[300px] gap-1 p-1">
-                ${[["koper", "Koper stok", "Unit tersedia dan jadwal kembali"], ["isi", "Isi paket sewa", "Body, lensa, dan aksesori"], ["paket", "Roda paket", "Harian sampai bulanan"]].map(([h, t, s]) => html`<li key=${h}><${NavigationMenuLink} href=${"#" + h} data-aksi=${`Menggulir ke bagian ${t}`}><span className="font-medium">${t}</span><span className="block text-xs text-muted-foreground">${s}</span><//></li>`)}
-              </ul><//>
-            <//>
-            <${NavigationMenuItem}><${NavigationMenuLink} href="#isi" className="lcd-item" data-aksi="Menggulir ke bagian Isi paket sewa"><b>02</b>Isi paket<//><//>
-            <${NavigationMenuItem}><${NavigationMenuLink} href="#paket" className="lcd-item" data-aksi="Menggulir ke bagian Paket dan harga"><b>03</b>Paket<//><//>
-            <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" className="lcd-item" data-aksi="Menggulir ke bagian Tanya jawab"><b>04</b>Tanya<//><//>
-          <//><//></div>
-          <${WireframeToggle} className="bulat size-10 min-w-10 rounded-full border-2 border-[#3a3a40] bg-[#1d1d20] px-0 text-white" />
-          <${ThemeToggle} storageKey="sewakamera-theme" className="size-10 rounded-full border-2 border-[#3a3a40] bg-[#1d1d20] text-white" />
-          <${Button} className="size-10 rounded-full text-[10px] font-extrabold tracking-wider uppercase shadow-[0_0_0_3px_#26262a,0_0_0_4px_#58585f]" aria-label="Pesan sewa" onClick=${onPesan} data-aksi="Membuka formulir sewa">Pesan<//>
-        </div>
-      </div>
-      <div className="ml-auto flex items-center gap-2 md:hidden">
-        <${Sheet} open=${menu} onOpenChange=${setMenu}>
-          <${SheetTrigger} asChild><${Button} size="sm" variant="outline" data-aksi="Membuka menu samping"><${MenuIcon} /><span className="max-[380px]:sr-only">Menu</span><//><//>
-          <${SheetContent} side="left">
-            <${SheetHeader}><${SheetTitle}>Lensa Pinjam<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-            <div className="flex flex-col gap-1 px-4 pb-4">
-              ${NAV.map(([h, t]) => html`<a key=${h} href=${"#" + h} className="rounded-md px-2 py-2 hover:bg-accent" onClick=${lompat(h)} data-aksi=${`Menutup menu dan menggulir ke bagian ${t}`}>${t}</a>`)}
-              <${Button} className="mt-2" data-aksi="Menutup menu dan membuka formulir sewa" onClick=${() => { setMenu(false); setTimeout(onPesan, 350); }}>Pesan sewa<//>
-            </div>
-          <//>
-        <//>
-        <${WireframeToggle} className="bulat size-10 min-w-10 rounded-full border-2 border-[#3a3a40] bg-[#1d1d20] px-0 text-white" />
-        <${ThemeToggle} storageKey="sewakamera-theme" className="size-10 rounded-full border-2 border-[#3a3a40] bg-[#1d1d20] text-white" />
-      </div>
-    </div>
-  </header>`;
+  return html`<${SiteHeader} brand="Lensa Pinjam" sub="Sewa kamera dan lensa · contoh" themeKey="sewakamera-theme" logo=${html`<${CameraIcon} aria-hidden="true" />`} nav=${NAV} cta=${{ label: "Pesan sewa", onClick: onPesan, aksi: "Membuka formulir sewa" }} />`;
 }
 
 // ---------- formulir sewa (dalam Dialog) ----------
@@ -652,7 +609,7 @@ function App() {
     setTerakhir(null); toast.success("Sewa terakhir dibatalkan, unit kembali ke koper");
   };
 
-  return html`<div>
+  return html`<div id="atas">
     <${Kop} onPesan=${() => bukaForm()} />
     <main>
       <section id="bidik" className="mx-auto max-w-6xl scroll-mt-4 px-3 pt-4 pb-12 sm:px-4 sm:pt-6">
