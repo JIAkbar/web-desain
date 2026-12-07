@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShipAPI Contoh: meja sortir untuk kiriman webhook (halaman contoh)</title>
+<meta name="description" content="Halaman contoh ShipAPI, platform kiriman webhook fiktif. Amplop meluncur ke sekat endpoint, percobaan ulang bisa diatur, harga ditimbang di timbangan paket. Semua nama, angka, dan harga fiktif.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Libraries: React 19.2.9 (MIT) · htm 3.1.1 (Apache-2.0) · radix-ui 1.8.2 · tailwind-merge 3.7.3 · clsx 2.1.1 · sonner 2.0.8 · cmdk 1.1.1 · react-day-picker 9.14.0 · embla-carousel-react 8.6.0 (semua MIT) · class-variance-authority 0.7.1 (Apache-2.0) · lucide-react 1.88.0 (ISC) · @tailwindcss/browser 4.3.5 (MIT) · KUTE.js 2.2.6 (MIT, bergantung svg-path-commander 2.1.11 MIT, bezier-easing MIT) · fon Zilla Slab, Hanken Grotesk (SIL OFL 1.1) · kode komponen shadcn/ui (MIT) -->
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@19.2.9",
+  "react/jsx-runtime": "https://esm.sh/react@19.2.9/jsx-runtime",
+  "react-dom": "https://esm.sh/react-dom@19.2.9?external=react",
+  "react-dom/client": "https://esm.sh/react-dom@19.2.9/client?external=react",
+  "htm": "https://esm.sh/htm@3.1.1",
+  "clsx": "https://esm.sh/clsx@2.1.1",
+  "tailwind-merge": "https://esm.sh/tailwind-merge@3.7.3",
+  "class-variance-authority": "https://esm.sh/class-variance-authority@0.7.1",
+  "radix-ui": "https://esm.sh/radix-ui@1.8.2?external=react,react-dom",
+  "lucide-react": "https://esm.sh/lucide-react@1.88.0?external=react&exports=ArchiveIcon,ArchiveRestoreIcon,MinusIcon,ArrowLeft,ArrowRight,CalendarIcon,CheckIcon,ChevronDownIcon,ChevronLeftIcon,ChevronRight,ChevronRightIcon,ChevronUpIcon,ChevronsUpDownIcon,CircleCheckIcon,CircleIcon,DownloadIcon,ExternalLinkIcon,EyeIcon,EyeOffIcon,FrameIcon,InboxIcon,InfoIcon,Loader2Icon,MoonIcon,MoreHorizontal,MoreHorizontalIcon,OctagonXIcon,PlusIcon,SearchIcon,SunIcon,Trash2Icon,TriangleAlertIcon,XIcon",
+  "sonner": "https://esm.sh/sonner@2.0.8?external=react,react-dom",
+  "cmdk": "https://esm.sh/cmdk@1.1.1?external=react,react-dom",
+  "react-day-picker": "https://esm.sh/react-day-picker@9.14.0?external=react",
+  "react-day-picker/locale": "https://esm.sh/react-day-picker@9.14.0/locale?external=react",
+  "embla-carousel-react": "https://esm.sh/embla-carousel-react@8.6.0?external=react",
+  "kute.js": "https://esm.sh/kute.js@2.2.6?deps=svg-path-commander@2.1.11"
+} }
+</script>
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Zilla+Slab:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+  (function(){var t;try{t=localStorage.getItem('apidevpro-revamp-theme')}catch(e){}
+  var c=document.documentElement.classList;c.remove('light','dark');c.add(t==='dark'?'dark':'light');})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<link rel="stylesheet" href="../_shadcn/kit.css">
+<!-- Palet merek "krem kertas pos + merah prangko". Dua blok menyetel token yang sama (WEB-260). -->
+<style id="merek">
+:root{
+  --background:#efe5cc;--foreground:#2a1f14;--card:#f8f1df;--card-foreground:#2a1f14;
+  --popover:#fffaf0;--popover-foreground:#2a1f14;
+  --primary:#b3261e;--primary-foreground:#fff8ef;
+  --secondary:#e3d6b6;--secondary-foreground:#2a1f14;
+  --muted:#e8dcc0;--muted-foreground:#5b4a37;
+  --accent:#d6e6d8;--accent-foreground:#1f3a2a;
+  --destructive:#a3231b;--border:#b9a784;--input:#8c7a58;--ring:#b3261e;
+  --chart-1:#b3261e;--chart-2:#a15c00;--chart-3:#2f6b4a;--chart-4:#1d4ed8;--chart-5:#6d28d9;
+  --sidebar:#e8dcc0;--sidebar-foreground:#2a1f14;--sidebar-primary:#b3261e;--sidebar-primary-foreground:#fff8ef;
+  --sidebar-accent:#d6e6d8;--sidebar-accent-foreground:#1f3a2a;--sidebar-border:#b9a784;--sidebar-ring:#b3261e;
+  --radius:0.375rem;--pita:#f3e6bd;--pita-teks:#3b2a14;--prangko:#b3261e;
+}
+.dark{
+  --background:#1d1710;--foreground:#f1e6cc;--card:#2a2118;--card-foreground:#f1e6cc;
+  --popover:#2a2118;--popover-foreground:#f1e6cc;
+  --primary:#ff8a7a;--primary-foreground:#2a0c08;
+  --secondary:#3a2e20;--secondary-foreground:#f1e6cc;
+  --muted:#33291c;--muted-foreground:#cdbb96;
+  --accent:#2c4636;--accent-foreground:#cfe9d6;
+  --destructive:#ff8b7d;--border:rgba(241,230,204,.24);--input:rgba(241,230,204,.42);--ring:#ff8a7a;
+  --chart-1:#ff8a7a;--chart-2:#ffc247;--chart-3:#8fd3ac;--chart-4:#93c5fd;--chart-5:#c4b5fd;
+  --sidebar:#2a2118;--sidebar-foreground:#f1e6cc;--sidebar-primary:#ff8a7a;--sidebar-primary-foreground:#2a0c08;
+  --sidebar-accent:#2c4636;--sidebar-accent-foreground:#cfe9d6;--sidebar-border:rgba(241,230,204,.24);--sidebar-ring:#ff8a7a;
+  --radius:0.375rem;--pita:#3a2d1b;--pita-teks:#f3e6bd;--prangko:#d9453a;
+}
+</style>
+<style>
+html:not([data-ready]) #root{visibility:hidden}
+html{scroll-behavior:smooth}
+body{font-family:"Hanken Grotesk",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+code,kbd,pre,button,input,textarea,select{font-family:inherit}
+.sr-judul{font-family:"Zilla Slab",Georgia,serif;font-weight:700;letter-spacing:.005em;font-variant-numeric:lining-nums}
+svg text{font-variant-numeric:lining-nums}
+/* Kop: pita kertas telegram */
+.sr-kop{transition:translate .25s ease}
+.sr-kop[data-sembunyi]{translate:0 -120%}
+.sr-kop:focus-within{translate:0 0}
+.sr-pita{position:relative;overflow:hidden;background:var(--pita);color:var(--pita-teks);border:2px solid var(--pita-teks);border-radius:.3rem;box-shadow:0 3px 0 rgba(0,0,0,.25);-webkit-mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent);mask:linear-gradient(90deg,transparent,#000 4%,#000 96%,transparent)}
+.sr-pita::after{content:"";position:absolute;inset:auto 0 3px 0;height:3px;pointer-events:none;background:radial-gradient(circle,var(--pita-teks) 1px,transparent 1.6px) 0 0/10px 3px repeat-x;opacity:.55}
+.sr-lacak{display:flex;width:max-content;animation:sr-jalan 52s linear infinite}
+.sr-pita:hover .sr-lacak,.sr-pita:focus-within .sr-lacak{animation-play-state:paused}
+@keyframes sr-jalan{to{translate:-50% 0}}
+.sr-kata{display:inline-flex;align-items:center;white-space:nowrap;padding:.55rem .9rem .75rem;font-family:"Zilla Slab",serif;font-weight:700;font-size:.8rem;letter-spacing:.18em;text-transform:uppercase;color:var(--pita-teks)}
+.sr-kata::after{content:"";width:.35rem;height:.35rem;margin-left:1.6rem;background:var(--prangko);rotate:45deg}
+.sr-kata:hover,.sr-kata:focus-visible{text-decoration:underline;text-underline-offset:4px}
+.sr-kunci{width:2.75rem;height:2.75rem;padding:0;border-radius:9999px;color:#f1e6cc;border:3px solid #0d0e10;background:radial-gradient(circle at 35% 28%,#62666e,#1f2125 72%);box-shadow:0 3px 0 #000,inset 0 0 0 3px #2d3035}
+.sr-kunci:hover{color:#fff;filter:brightness(1.25);background:radial-gradient(circle at 35% 28%,#62666e,#1f2125 72%)}
+.sr-kunci:active{translate:0 2px;box-shadow:0 1px 0 #000,inset 0 0 0 3px #2d3035}
+.sr-kunci[data-state=on]{border-color:#ff8a7a}
+.sr-merek{display:inline-flex;align-items:center;gap:.5rem;padding:.2rem .6rem .2rem .3rem;border:2px solid var(--primary);border-radius:.3rem;color:var(--primary);background:var(--card);transform:rotate(-2deg)}
+/* Meja sortir: kayu gelap di kedua tema, token dipasang ulang di dalamnya */
+.sr-meja{--background:#4a331c;--foreground:#f6ecd2;--card:#5a3f24;--card-foreground:#f6ecd2;--popover:#2b1d0f;--popover-foreground:#f6ecd2;--primary:#c0392b;--primary-foreground:#ffffff;--secondary:#6b4c2b;--secondary-foreground:#f6ecd2;--muted:#5a3f24;--muted-foreground:#e6d6ae;--accent:#6b4c2b;--accent-foreground:#f6ecd2;--border:rgba(246,236,210,.4);--input:rgba(246,236,210,.55);--ring:#ffd9a0;
+  background-color:#4a331c;background-image:repeating-linear-gradient(92deg,rgba(0,0,0,.09) 0 3px,transparent 3px 13px),linear-gradient(180deg,rgba(255,255,255,.06),transparent 40%);border:3px solid #2b1d0f;border-radius:.8rem;color:#f6ecd2;box-shadow:0 12px 30px rgba(43,29,15,.35),inset 0 0 0 2px rgba(255,255,255,.06)}
+.sr-plakat{--foreground:#2b1d0f;--muted-foreground:#4a3418;--background:#f0dfae;--card:#f0dfae;--accent:#e3c987;--accent-foreground:#2b1d0f;--secondary:#e3c987;--secondary-foreground:#2b1d0f;--border:rgba(43,29,15,.5);--input:rgba(43,29,15,.6);--ring:#2b1d0f;--popover:#fffaf0;--popover-foreground:#2a1f14;background-color:#cfae56;background-image:linear-gradient(180deg,rgba(255,255,255,.16),rgba(0,0,0,.08));color:#2b1d0f;border:2px solid #7a5a1a;border-radius:.3rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 0 rgba(0,0,0,.35)}
+.sr-rak{background:#2f2012;border:3px solid #1d130a;border-radius:.4rem;box-shadow:inset 0 6px 14px rgba(0,0,0,.5)}
+.sr-sekat{position:relative;height:7.4rem;background-color:#2c1d0f;background-image:linear-gradient(#3a2815,#241709);border:3px solid #7a5836;border-radius:.25rem;box-shadow:inset 0 5px 10px rgba(0,0,0,.55)}
+.sr-sekat[data-gagal]{border-color:#a8453a;background-color:#2f130e;background-image:linear-gradient(#3b1a14,#240e0a)}
+.sr-plat{position:absolute;inset:auto .25rem .25rem .25rem;padding:.15rem .25rem;text-align:center;font-family:"Zilla Slab",serif;font-weight:700;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;background:#e8d9ae;color:#2b1d0f;border-radius:.15rem;cursor:help}
+.sr-sekat[data-gagal] .sr-plat{background:#f2c3ba;color:#4a0f0a}
+.sr-baki{position:relative;width:5.6rem;height:3.4rem;border:3px solid #7a5836;border-top:0;border-radius:0 0 .5rem .5rem;background-color:#33230f}
+.sr-baki[data-jeda]{border-color:#c0392b}
+.sr-amplop{position:absolute;z-index:5;width:36px;height:26px;will-change:transform;filter:drop-shadow(0 2px 2px rgba(0,0,0,.45))}
+.sr-amplop[data-pantul]{filter:drop-shadow(0 2px 2px rgba(0,0,0,.45)) hue-rotate(-18deg) saturate(2.2)}
+.sr-lampu{width:.7rem;height:.7rem;border-radius:9999px;background:#3b2a14;border:1.5px solid #14100a;transition:background .2s}
+.sr-lampu[data-nyala]{background:#ffb347;box-shadow:0 0 8px #ffb347}
+/* Buku resi: perforasi di kiri, tepi atas bersobekan */
+.sr-buku{position:relative;background:var(--card);border:1px solid var(--border);border-radius:.25rem;padding:1.6rem .75rem .9rem 2.6rem;box-shadow:6px 6px 0 var(--muted)}
+.sr-buku::before{content:"";position:absolute;inset:0 auto 0 .35rem;width:1.1rem;background:radial-gradient(circle,var(--background) 0 .34rem,transparent .38rem) 50% 0/1.1rem 1.5rem repeat-y}
+.sr-buku::after{content:"";position:absolute;inset:0 auto 0 1.95rem;border-left:2px dashed var(--border)}
+.sr-sobek{position:absolute;inset:-1px -1px auto -1px;height:.6rem;background:linear-gradient(135deg,var(--background) 33%,transparent 33%) 0 0/.8rem .6rem,linear-gradient(225deg,var(--background) 33%,transparent 33%) 0 0/.8rem .6rem}
+/* Timbangan paket */
+.sr-peti{background:#5a3f24;border:3px solid #2b1d0f;border-radius:.4rem;box-shadow:inset 0 4px 10px rgba(0,0,0,.5)}
+.sr-anak{background-color:#d4b25a!important;background-image:linear-gradient(180deg,rgba(255,255,255,.2),rgba(0,0,0,.1))!important;color:#2b1d0f!important;border:2px solid #7a5a1a!important;border-radius:9999px;font-family:"Zilla Slab",serif;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 2px 0 rgba(0,0,0,.4)}
+.sr-anak:hover{filter:brightness(1.1)}
+.sr-piring{background-color:#c9a549;background-image:linear-gradient(180deg,rgba(255,255,255,.18),rgba(0,0,0,.1));border:2px solid #7a5a1a;border-radius:.4rem .4rem 50% 50%/.4rem .4rem 2.5rem 2.5rem;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.sr-jarum{transition:rotate .6s cubic-bezier(.3,1.4,.5,1);transform-origin:150px 150px;transform-box:view-box}
+/* Kartu pos */
+.sr-kartu{background:var(--card);border:1px solid var(--border);box-shadow:4px 4px 0 var(--muted)}
+.sr-garis{border-bottom:1.5px solid var(--border);height:1.4rem}
+@keyframes sr-tiba{from{opacity:0;translate:0 14px;rotate:-1deg}to{opacity:1;translate:0 0;rotate:0deg}}
+.sr-masuk{animation:sr-tiba .5s ease-out backwards;animation-delay:calc(var(--i,0)*80ms)}
+@media (prefers-reduced-motion:reduce){
+  .sr-masuk{animation:none}
+  .sr-lacak{animation:none}
+  .sr-kop,.sr-lampu,.sr-jarum{transition:none}
+  .sr-pita{overflow-x:auto;scrollbar-width:none}
+  .sr-dup{display:none}
+}
+</style>
+<script>
+  setTimeout(function(){ if(!document.documentElement.dataset.ready && !document.querySelector('[data-kit-gagal]')){
+    var p=document.createElement('p');p.setAttribute('role','alert');p.setAttribute('data-kit-gagal','');
+    p.textContent='Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.';
+    p.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111;font:16px/1.5 system-ui,sans-serif';
+    document.body.appendChild(p);} },25000);
+</script>
+</head>
+<body>
+<div id="root"></div>
+<noscript>Halaman ini membutuhkan JavaScript.</noscript>
+<script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
+import * as K from "../_shadcn/kit.js";
+import { WireframeToggle } from "../_shadcn/wireframe.js";
+import KUTE from "kute.js";
+const { React, html, toast, mountPage } = K;
+const { useState, useEffect, useRef, useId } = React;
+const {
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+  Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle,
+  Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, Checkbox, Collapsible, CollapsibleContent, CollapsibleTrigger,
+  Combobox, DataTable, DatePicker,
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+  HoverCard, HoverCardContent, HoverCardTrigger, Input, Label,
+  Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Slider, StatusBadge, Switch,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle,
+  Tooltip, TooltipContent, TooltipTrigger,
+  CircleCheckIcon, InfoIcon, OctagonXIcon, ChevronDownIcon, ArrowRight,
+} = K;
+
+const rp = (n) => "Rp " + Math.round(n).toLocaleString("id-ID");
+const reduce = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const goto = (id) => document.getElementById(id)?.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" });
+const tidur = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/* Dua ikon status yang tidak diekspor kit, digambar sendiri dengan garis gaya lucide (ISC). */
+const IkonUlang = (p) => html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" ...${p}><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>`;
+const IkonJam = (p) => html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" ...${p}><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>`;
+
+const STATUS = {
+  terkirim: { label: "Terkirim", tone: "success", Icon: CircleCheckIcon },
+  diulang: { label: "Diulang", tone: "warning", Icon: IkonUlang },
+  ditunda: { label: "Ditunda", tone: "info", Icon: IkonJam },
+  gagal: { label: "Gagal", tone: "danger", Icon: OctagonXIcon },
+};
+const NAV = [["meja", "Meja sortir"], ["kartu", "Aturan"], ["resi", "Buku resi"], ["timbangan", "Harga"], ["tanya", "Tanya"]];
+
+/* ---------- Hiasan: amplop, prangko, cap pos (semua fiktif) ---------- */
+const AMPLOP = `<svg viewBox="0 0 36 26" width="36" height="26" aria-hidden="true"><rect x="1" y="1" width="34" height="24" rx="2" fill="#f7efd8" stroke="#7a5a2e" stroke-width="1.5"/><path d="M2 2l16 12L34 2" fill="none" stroke="#7a5a2e" stroke-width="1.5"/><rect x="26" y="5" width="6" height="7" fill="#c0392b"/></svg>`;
+const Amplop = ({ className, style }) => html`<span aria-hidden="true" className=${className} style=${style} dangerouslySetInnerHTML=${{ __html: AMPLOP }}></span>`;
+
+function Prangko({ nilai, className, tint = "#b3261e" }) {
+  const w = 60, h = 72, nx = 10, ny = 12, sx = w / nx, sy = h / ny, a = (s) => `a${s / 2} ${s / 2} 0 0 1`;
+  const d = "M0 0" + Array(nx).fill(`${a(sx)} ${sx} 0`).join("") + Array(ny).fill(`${a(sy)} 0 ${sy}`).join("") + Array(nx).fill(`${a(sx)} ${-sx} 0`).join("") + Array(ny).fill(`${a(sy)} 0 ${-sy}`).join("") + "z";
+  return html`<svg viewBox="-1 -1 62 74" className=${className} aria-hidden="true"><path d=${d} fill="#fff6e0" stroke="#c9b78a" strokeWidth=".8"/><rect x="6" y="6" width="48" height="60" fill=${tint}/>
+    <rect x="9" y="9" width="42" height="54" fill="none" stroke="#fff6e0" strokeWidth="1" opacity=".7"/>
+    <path d="M17 26h26v17H17z" fill="#fff6e0"/><path d="M17 26l13 9.5L43 26" fill="none" stroke=${tint} strokeWidth="1.5"/>
+    <text x="30" y="58" textAnchor="middle" fontSize="11" fontWeight="700" fill="#fff6e0" fontFamily="Zilla Slab, serif">${nilai}</text></svg>`;
+}
+function CapPos({ id, className }) {
+  return html`<svg viewBox="0 0 90 90" className=${className} aria-hidden="true"><defs><path id=${id} d="M45 45m-31 0a31 31 0 1 1 62 0a31 31 0 1 1 -62 0"/></defs>
+    <circle cx="45" cy="45" r="40" fill="none" stroke="currentColor" strokeWidth="2.5"/><circle cx="45" cy="45" r="25" fill="none" stroke="currentColor" strokeWidth="1.5"/>
+    <text fontSize="8.5" fontWeight="700" letterSpacing="1.4" fill="currentColor" fontFamily="Zilla Slab, serif"><textPath href=${"#" + id}>SHIPAPI · MEJA SORTIR · CONTOH ·</textPath></text>
+    <text x="45" y="43" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="currentColor" fontFamily="Zilla Slab, serif">07 DES</text><text x="45" y="54" textAnchor="middle" fontSize="8.5" fontWeight="700" fill="currentColor" fontFamily="Zilla Slab, serif">2026</text>
+    <path d="M92 30h-30M92 38h-30M92 46h-30" stroke="currentColor" strokeWidth="1.6" opacity=".8"/></svg>`;
+}
+
+/* ---------- Kop: pita kertas telegram ---------- */
+function Kop({ sembunyi }) {
+  const kata = (dup) => NAV.map(([id, t]) => html`<a key=${(dup ? "d" : "a") + id} href=${"#" + id} className="sr-kata" tabIndex=${dup ? -1 : undefined} data-aksi=${`Menggulir ke bagian ${t}`} onClick=${(e) => { e.preventDefault(); goto(id); }}>${t}</a>`);
+  return html`<header className="sr-kop sticky top-0 z-40 px-2 pt-2 md:px-4" data-sembunyi=${sembunyi ? "" : undefined}>
+    <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 md:flex-nowrap md:gap-4">
+      <a href="#atas" className="sr-merek order-1" aria-label="ShipAPI, ke bagian atas halaman" data-aksi="Menggulir ke bagian atas halaman"><${Amplop} className="block" style=${{ width: 30, height: 22, lineHeight: 0 }} /><span className="sr-judul text-xl leading-none">ShipAPI</span></a>
+      <nav aria-label="Pita menu" className="sr-pita order-3 w-full md:order-2 md:w-auto md:flex-1"><div className="sr-lacak">${kata(false)}<div className="sr-dup flex" aria-hidden="true">${kata(true)}</div></div></nav>
+      <div className="order-2 ml-auto flex items-center gap-2 md:order-3 md:ml-0">
+        <${WireframeToggle} className="sr-kunci [&_span]:sr-only" />
+        <${ThemeToggle} storageKey="apidevpro-revamp-theme" className="sr-kunci" />
+      </div>
+    </div>
+  </header>`;
+}
+
+/* ---------- Hero: meja sortir ---------- */
+const SEKAT = [
+  { k: "toko", nama: "Toko", url: "toko.example/hook" },
+  { k: "kurir", nama: "Kurir", url: "kurir.example/status" },
+  { k: "gudang", nama: "Gudang", url: "gudang.example/stok" },
+  { k: "gagal", nama: "Gagal", url: "sekat penampung, disimpan 30 hari" },
+];
+const AWAL = [6, 4, 7, 2];
+const GAGAL_KALI = [0, 2, 0, 1, 3, 0, 4, 1, 0, 2];
+
+const terbang = (el, a, b, dur, ease) => new Promise((res) => {
+  KUTE.fromTo(el, { translateX: a.x, translateY: a.y, rotate: a.r }, { translateX: b.x, translateY: b.y, rotate: b.r }, { duration: dur, easing: ease, complete: () => res(b) }).start();
+});
+
+function Meja() {
+  const [ulang, setUlang] = useState([2]), [jeda, setJeda] = useState(false);
+  const [hit, setHit] = useState(AWAL), [baki, setBaki] = useState(0);
+  const [catatan, setCatatan] = useState("Belum ada kiriman baru. Tekan Kirim untuk melepas amplop dari baki.");
+  const rack = useRef(null), layer = useRef(null), bakiEl = useRef(null), sekat = useRef([]);
+  const S = useRef({ seq: 0, tray: [], ulang: 2, jeda: false });
+  const pusat = (el) => { const a = rack.current.getBoundingClientRect(), b = el.getBoundingClientRect(); return { x: b.left - a.left + b.width / 2, y: b.top - a.top + b.height / 2 }; };
+  const masuk = (job, gagal) => {
+    const i = gagal ? 3 : job.sekat;
+    setHit((h) => { const c = [...h]; c[i]++; return c; });
+    setCatatan(gagal
+      ? `Kiriman #${job.no} ke ${SEKAT[job.sekat].nama}: ditolak ${job.gagalKali} kali, jatah ${job.ulang} percobaan ulang habis. Jatuh ke sekat Gagal.`
+      : job.gagalKali ? `Kiriman #${job.no} ke ${SEKAT[job.sekat].nama}: memantul ${job.gagalKali} kali, masuk pada percobaan ke-${job.gagalKali + 1}.` : `Kiriman #${job.no} ke ${SEKAT[job.sekat].nama}: masuk pada percobaan pertama.`);
+  };
+  const antar = async (job) => {
+    const gagal = job.gagalKali > job.ulang;
+    if (reduce() || !rack.current) { masuk(job, gagal); return; }
+    const el = document.createElement("div"); el.className = "sr-amplop"; el.innerHTML = AMPLOP; layer.current.appendChild(el);
+    const p0 = pusat(bakiEl.current), t = pusat(sekat.current[job.sekat]);
+    el.style.left = p0.x - 18 + "px"; el.style.top = p0.y - 13 + "px";
+    const dx = t.x - p0.x, dy = t.y - p0.y;
+    let cur = { x: 0, y: 0, r: 0 };
+    for (let n = 0; n < Math.min(job.gagalKali, job.ulang); n++) {
+      cur = await terbang(el, cur, { x: dx * 0.78, y: dy * 0.78, r: 14 }, 700, "easingCubicInOut");
+      el.dataset.pantul = "1";
+      cur = await terbang(el, cur, { x: 0, y: -4, r: -12 }, 520, "easingCubicOut");
+      delete el.dataset.pantul;
+    }
+    const tt = pusat(sekat.current[gagal ? 3 : job.sekat]);
+    await terbang(el, cur, { x: tt.x - p0.x, y: tt.y - p0.y - 6, r: 0 }, 760, "easingCubicOut");
+    el.remove(); masuk(job, gagal);
+  };
+  const baru = () => { const s = S.current, n = ++s.seq; return { no: n + 312, sekat: (n - 1) % 3, gagalKali: GAGAL_KALI[(n - 1) % 10], ulang: s.ulang }; };
+  const kirim = (jumlah) => {
+    const s = S.current;
+    for (let i = 0; i < jumlah; i++) {
+      const job = baru();
+      if (s.jeda) { s.tray.push(job); setBaki(s.tray.length); setCatatan(`Jeda malam menyala. Kiriman #${job.no} ditahan di baki (${s.tray.length} menunggu).`); }
+      else setTimeout(() => antar(job), reduce() ? 0 : i * 380);
+    }
+  };
+  const gantiJeda = (v) => {
+    const s = S.current; s.jeda = v; setJeda(v);
+    if (!v && s.tray.length) {
+      const jobs = s.tray.splice(0); setBaki(0);
+      setCatatan(`Jeda malam mati. ${jobs.length} amplop di baki dilepas berurutan.`);
+      jobs.forEach((j, i) => setTimeout(() => antar({ ...j, ulang: s.ulang }), reduce() ? 0 : i * 320));
+    }
+  };
+  const ubahUlang = (v) => { setUlang(v); S.current.ulang = v[0]; };
+  return html`<section id="meja" data-bagian="meja" className="scroll-mt-24">
+    <div className="sr-meja sr-masuk p-2.5 md:p-4">
+      <div className="sr-plakat mb-3 grid gap-1 px-3 py-2 md:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] md:items-center md:gap-6">
+        <h1 className="sr-judul text-[1.35rem] leading-[1.12] md:text-[2.2rem]">Tiap kiriman webhook sampai ke sekatnya, atau tercatat gagal.</h1>
+        <p className="text-sm font-medium max-md:hidden">Amplop meluncur dari baki ke sekat endpoint. Tiap percobaan ulang yang Anda izinkan memberi satu pantulan lagi sebelum amplop jatuh ke sekat Gagal.</p>
+      </div>
+      <div ref=${rack} className="sr-rak relative p-2 md:p-3">
+        <div className="flex items-start justify-between gap-3 pb-3">
+          <div className="flex flex-col items-start gap-1">
+            <div ref=${bakiEl} className="sr-baki" data-jeda=${jeda ? "" : undefined}>
+              ${Array.from({ length: Math.min(baki, 6) }, (_, n) => html`<${Amplop} key=${n} className="absolute" style=${{ left: 6 + n * 9, bottom: 4 + (n % 2) * 3, rotate: `${(n % 3) * 4 - 4}deg`, lineHeight: 0 }} />`)}
+            </div>
+            <p className="sr-judul text-[11px] tracking-[0.18em] uppercase tabular-nums">Baki · ${baki} menunggu</p>
+          </div>
+          <div className="flex flex-col items-end gap-1" aria-hidden="true"><div className="flex gap-1.5">${[1, 2, 3, 4].map((n) => html`<span key=${n} className="sr-lampu" data-nyala=${ulang[0] >= n ? "" : undefined}></span>`)}</div><p className="sr-judul text-[11px] tracking-[0.18em] uppercase">Ulang ${ulang[0]}x</p></div>
+        </div>
+        <div className="grid grid-cols-4 gap-1.5 md:gap-3">
+          ${SEKAT.map((s, i) => html`<div key=${s.k} ref=${(e) => { sekat.current[i] = e; }} className="sr-sekat" data-gagal=${s.k === "gagal" ? "" : undefined}>
+            <div className="pointer-events-none absolute inset-x-1 top-1 bottom-8 overflow-hidden" aria-hidden="true">${Array.from({ length: Math.min(hit[i], 6) }, (_, n) => html`<${Amplop} key=${n} className="absolute" style=${{ left: 3 + (n % 3) * 12, bottom: Math.floor(n / 3) * 20, rotate: `${((n * 7) % 14) - 7}deg`, lineHeight: 0 }} />`)}</div>
+            <p className="sr-judul absolute top-1 right-1.5 text-lg leading-none text-[#f6ecd2] tabular-nums md:text-2xl" aria-label=${`${hit[i]} kiriman di sekat ${s.nama}`}>${hit[i]}</p>
+            <${HoverCard}><${HoverCardTrigger} asChild><span tabIndex="0" className="sr-plat">${s.nama}</span><//><${HoverCardContent} className="text-sm"><p className="font-semibold">Sekat ${s.nama}</p><p className="text-muted-foreground">${s.url}</p><//><//>
+          </div>`)}
+        </div>
+        <div ref=${layer} className="pointer-events-none absolute inset-0 z-10" aria-hidden="true"></div>
+      </div>
+      <div className="sr-plakat mt-3 grid gap-3 px-3 py-3 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_auto] md:items-center md:gap-6">
+        <div className="grid gap-2">
+          <div className="flex items-center justify-between text-sm"><${Label} className="sr-judul text-base">Percobaan ulang<//><span className="rounded border-2 border-[#7a5a1a] bg-[#2b1d0f] px-2 py-0.5 text-sm font-bold text-[#ffd98a] tabular-nums">${ulang[0]} kali</span></div>
+          <${Slider} value=${ulang} min=${0} max=${4} step=${1} aria-label="Jumlah percobaan ulang" onValueChange=${ubahUlang} />
+        </div>
+        <div className="flex items-center gap-2 text-sm"><${Switch} id="sr-jeda" checked=${jeda} onCheckedChange=${gantiJeda} /><${Label} htmlFor="sr-jeda" className="leading-tight font-medium">Jeda malam, tahan kiriman baru di baki<//></div>
+        <div className="flex flex-wrap gap-2">
+          <${Button} data-aksi="Melepas satu amplop dari baki ke sekat endpoint" onClick=${() => kirim(1)}>Kirim 1<//>
+          <${Tooltip}><${TooltipTrigger} asChild><${Button} variant="outline" data-aksi="Melepas lima amplop berurutan ke sekat endpoint" onClick=${() => kirim(5)}>Kirim 5<//><//><${TooltipContent}>Lima amplop, selang 0,4 detik<//><//>
+          <${Button} variant="ghost" data-aksi="Mengosongkan semua sekat ke jumlah awal" onClick=${() => { setHit(AWAL); setCatatan("Sekat dikembalikan ke jumlah awal."); }}>Kosongkan<//>
+        </div>
+        <p aria-live="polite" className="text-sm font-medium md:col-span-3">${catatan}</p>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ---------- Kartu pos: empat aturan ---------- */
+const KARTU = [
+  ["Percobaan ulang bertahap", "Endpoint yang menolak kiriman dicoba lagi pada detik ke-10, 60, 300, dan 1.800. Jumlah percobaan ulang Anda setel dari 0 sampai 4 kali per endpoint.", "10 dtk", "kartu-a"],
+  ["Cap tanda tangan", "Tiap amplop dicap HMAC-SHA256 dengan kunci rahasia endpoint. Endpoint yang menerima amplop tanpa cap yang cocok boleh membuangnya.", "HMAC", "kartu-b"],
+  ["Jeda malam", "Antara 22.00 dan 05.00 kiriman baru ditahan di baki. Begitu jeda dimatikan, amplop dilepas berurutan dengan selang 0,3 detik.", "22.00", "kartu-c"],
+  ["Sekat Gagal", "Kiriman yang kehabisan percobaan masuk sekat Gagal, disimpan 30 hari, dan bisa dikirim ulang satu per satu dari buku resi.", "30 hr", "kartu-d"],
+];
+function KartuPos() {
+  return html`<section id="kartu" data-bagian="kartu" className="flex scroll-mt-24 flex-col gap-6">
+    <h2 className="sr-judul sr-masuk text-3xl leading-tight md:text-5xl" style=${{ "--i": 1 }}>Empat kartu pos yang ditempel di meja</h2>
+    <div className="px-11 md:px-14"><${Carousel} className="mx-auto w-full max-w-3xl" opts=${{ loop: true }}><${CarouselContent}>
+      ${KARTU.map(([j, t, nilai, id], k) => html`<${CarouselItem} key=${id}>
+        <div className="sr-kartu grid gap-4 p-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-6 sm:p-6">
+          <div className="grid content-start gap-3"><p className="text-sm font-medium text-muted-foreground tabular-nums">Kartu ${k + 1} dari ${KARTU.length}</p><h3 className="sr-judul text-2xl leading-tight">${j}</h3><p>${t}</p></div>
+          <div className="relative mx-auto grid w-40 content-start gap-2 sm:mx-0">
+            <div className="flex items-start justify-end gap-2"><${Prangko} nilai=${nilai} tint=${["#b3261e", "#2f6b4a", "#7a4a1d", "#1d4e89"][k]} className="relative z-10 w-14 -rotate-3" /><${CapPos} id=${id} className="absolute top-3 right-6 z-20 size-20 rotate-[-14deg] text-[#5a3a1a] opacity-80 dark:text-[#e8c98a]" /></div>
+            <div className="mt-2 grid gap-0" aria-hidden="true"><span className="sr-garis"></span><span className="sr-garis"></span><span className="sr-garis"></span></div>
+          </div>
+        </div>
+      <//>`)}
+    <//><${CarouselPrevious} className="-left-11 md:-left-12" /><${CarouselNext} className="-right-11 md:-right-12" /><//></div>
+    <${Collapsible} className="mx-auto w-full max-w-3xl"><${CollapsibleTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka atau menutup contoh isi amplop">Lihat isi satu amplop<${ChevronDownIcon} /><//><//>
+      <${CollapsibleContent} className="pt-3"><pre className="sr-kartu overflow-x-auto rounded p-3 text-sm leading-relaxed tabular-nums">{ "resi": "SA-0312", "peristiwa": "pesanan.dibuat",
+  "percobaan": 1, "tanda_tangan": "sha256=3fa9…c1" }</pre><p className="pt-2 text-sm text-muted-foreground">Nilai contoh. Cap tanda tangan di atas dipotong dan tidak bisa dipakai.</p><//><//>
+  </section>`;
+}
+
+/* ---------- Buku resi ---------- */
+const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const waktuStr = (d) => `${d.getDate()} ${BULAN[d.getMonth()]} ${String(d.getHours()).padStart(2, "0")}.${String(d.getMinutes()).padStart(2, "0")}`;
+const EVENT = ["pesanan.dibuat", "faktur.lunas", "stok.menipis", "kurir.berangkat", "refund.terbit"];
+const ENDP = [["toko", "toko.example/hook", "Toko"], ["kurir", "kurir.example/status", "Kurir"], ["gudang", "gudang.example/stok", "Gudang"], ["akun", "akun.example/faktur", "Akuntansi"], ["mitra", "mitra.example/terima", "Mitra Reseller"], ["promo", "promo.example/klik", "Kampanye Promo"]];
+let seed = 20261207;
+const acak = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+const RESI = Array.from({ length: 312 }, (_, i) => {
+  const r = acak(), s = r < 0.72 ? "terkirim" : r < 0.84 ? "diulang" : r < 0.92 ? "ditunda" : "gagal";
+  const e = ENDP[Math.floor(acak() * ENDP.length)], tgl = new Date(2026, 11, 7, 8, 40 - i * 41);
+  return { id: i + 1, resi: `SA-${String(312 - i).padStart(4, "0")}`, event: EVENT[Math.floor(acak() * EVENT.length)], endp: e[0], endpNama: e[2], url: e[1], status: s,
+    coba: s === "terkirim" ? 1 + Math.floor(acak() * 2) : s === "diulang" ? 2 + Math.floor(acak() * 3) : s === "gagal" ? 5 : 0, tgl, waktu: waktuStr(tgl) };
+});
+const OPS_ENDP = ENDP.map(([v, u, n]) => ({ value: v, label: `${n} (${u})` }));
+
+function Tambah({ open, setOpen, onTambah }) {
+  const uid = useId();
+  const [err, setErr] = useState({});
+  const [ev, setEv] = useState("pesanan.dibuat"), [endp, setEndp] = useState(""), [tgl, setTgl] = useState(), [hasil, setHasil] = useState("terkirim"), [ttd, setTtd] = useState(true);
+  const tutup = (v) => { setOpen(v); if (!v) { setErr({}); setEndp(""); setTgl(undefined); setHasil("terkirim"); setEv("pesanan.dibuat"); } };
+  const kirim = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget), er = {};
+    if (!endp) er.endp = "Pilih endpoint tujuannya.";
+    if (!tgl) er.tgl = "Pilih tanggal kiriman.";
+    if (!f.get("setuju")) er.setuju = "Centang dulu bahwa ini data contoh.";
+    setErr(er);
+    if (Object.keys(er).length) return;
+    const d = new Date(tgl); d.setHours(9, 15, 0, 0);
+    const x = ENDP.find((q) => q[0] === endp);
+    onTambah({ id: Date.now(), resi: `SA-U${String(Date.now()).slice(-3)}`, event: ev, endp, endpNama: x[2], url: x[1], status: hasil, coba: hasil === "ditunda" ? 0 : 1, tgl: d, waktu: waktuStr(d) });
+    toast.success(`Resi ${ev} ke ${x[2]} dicatat di buku contoh. Tidak ada server yang dihubungi.`);
+    tutup(false);
+  };
+  const g = (t) => t && html`<p role="alert" className="text-sm text-destructive">${t}</p>`;
+  return html`<${Dialog} open=${open} onOpenChange=${tutup}>
+    <${DialogContent}>
+      <form onSubmit=${kirim} noValidate className="grid gap-3">
+        <${DialogHeader}><${DialogTitle}>Catat resi uji<//><${DialogDescription}>Formulir contoh. Isian fiktif, tidak ada server yang dihubungi.<//><//>
+        <div className="grid gap-1.5"><${Label}>Peristiwa<//>
+          <${Select} value=${ev} onValueChange=${setEv}><${SelectTrigger} className="w-full" aria-label="Peristiwa" data-aksi="Membuka pilihan jenis peristiwa"><${SelectValue} /><//>
+            <${SelectContent}>${EVENT.map((x) => html`<${SelectItem} key=${x} value=${x}>${x}<//>`)}<//><//></div>
+        <div className="grid gap-1.5"><${Label}>Endpoint tujuan<//><${Combobox} options=${OPS_ENDP} value=${endp} onValueChange=${setEndp} placeholder="Pilih endpoint" aria-label="Endpoint tujuan" searchPlaceholder="Cari endpoint…" className="w-full" />${g(err.endp)}</div>
+        <div className="grid gap-1.5"><${Label}>Tanggal kirim<//><${DatePicker} value=${tgl} onChange=${setTgl} placeholder="Pilih tanggal" aria-label="Tanggal kiriman" className="w-full" />${g(err.tgl)}</div>
+        <div className="grid gap-1.5"><${Label}>Hasil<//>
+          <${RadioGroup} value=${hasil} onValueChange=${setHasil} className="flex flex-wrap gap-4" aria-label="Hasil kiriman">${Object.entries(STATUS).map(([k, s]) => html`<div key=${k} className="flex items-center gap-1.5"><${RadioGroupItem} value=${k} id=${uid + k} /><${Label} htmlFor=${uid + k}>${s.label}<//></div>`)}<//></div>
+        <div className="grid gap-1.5"><${Label} htmlFor=${uid + "c"}>Catatan isi amplop<//><${Textarea} id=${uid + "c"} name="catatan" rows="2" placeholder="mis. uji setelah ganti alamat endpoint" /></div>
+        <div className="flex items-center gap-2"><${Switch} id=${uid + "s"} checked=${ttd} onCheckedChange=${setTtd} /><${Label} htmlFor=${uid + "s"}>Sertakan cap tanda tangan<//></div>
+        <div className="grid gap-1"><div className="flex items-center gap-2"><${Checkbox} id=${uid + "z"} name="setuju" /><${Label} htmlFor=${uid + "z"}>Saya paham ini data contoh<//></div>${g(err.setuju)}</div>
+        <${DialogFooter}><${Button} type="button" variant="outline" data-aksi="Membatalkan dan menutup formulir resi" onClick=${() => tutup(false)}>Batal<//><${Button} type="submit" data-aksi="Mencatat resi contoh dan menambah baris ke buku">Catat resi<//><//>
+      </form>
+    <//>
+  <//>`;
+}
+
+function BukuResi({ onBuka, rows, setRows }) {
+  const [detail, setDetail] = useState(null), [legenda, setLegenda] = useState(false);
+  const [endpF, setEndpF] = useState(""), [rentang, setRentang] = useState();
+  const extra = (r) => (!endpF || r.endp === endpF)
+    && (!rentang?.from || (r.tgl >= rentang.from && r.tgl <= new Date(new Date(rentang.to || rentang.from).setHours(23, 59, 59))));
+  const cols = [
+    { key: "resi", header: "Resi", width: "16%", cell: (r) => html`<${Button} variant="link" className="h-auto p-0 font-semibold tabular-nums" data-aksi="Membuka laci rincian resi" onClick=${() => setDetail(r)}>${r.resi}<//>` },
+    { key: "event", header: "Peristiwa", width: "27%" },
+    { key: "endpNama", header: "Sekat tujuan", width: "20%" },
+    { key: "coba", header: "Coba", width: "9%" },
+    { key: "waktu", header: "Waktu", width: "13%" },
+    { key: "status", header: "Status", width: "15%" },
+  ];
+  return html`<section id="resi" data-bagian="resi" className="flex scroll-mt-24 flex-col gap-5">
+    <div className="sr-buku sr-masuk" style=${{ "--i": 1 }}>
+      <span className="sr-sobek" aria-hidden="true"></span>
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-2"><h2 className="sr-judul text-3xl leading-none md:text-5xl">Buku resi kiriman</h2><p className="sr-judul text-primary text-xl tabular-nums" aria-label="Nomor buku 0312">No. 0312</p></div>
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <${Button} data-aksi="Membuka dialog Catat resi uji" onClick=${onBuka}>Catat resi uji<//>
+        <${Button} variant="outline" data-aksi="Membuka laci arti status resi" onClick=${() => setLegenda(true)}>Arti status<//>
+        <${DropdownMenu}><${DropdownMenuTrigger} asChild><${Button} variant="outline" data-aksi="Membuka menu Salin halaman buku">Salin halaman<${ChevronDownIcon} /><//><//>
+          <${DropdownMenuContent}><${DropdownMenuLabel}>Pilih format<//><${DropdownMenuSeparator} />
+            <${DropdownMenuItem} data-aksi="Menampilkan kabar halaman buku disalin sebagai CSV" onSelect=${() => toast("Halaman buku disalin sebagai CSV (contoh, tanpa berkas)")}>CSV<//>
+            <${DropdownMenuItem} data-aksi="Menampilkan kabar halaman buku disalin sebagai JSON" onSelect=${() => toast("Halaman buku disalin sebagai JSON (contoh, tanpa berkas)")}>JSON<//><//><//>
+        <${AlertDialog}><${AlertDialogTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka konfirmasi kembalikan isi buku">Kembalikan isi buku<//><//>
+          <${AlertDialogContent}><${AlertDialogHeader}><${AlertDialogTitle}>Kembalikan isi buku?<//><${AlertDialogDescription}>Buku kembali ke 312 resi awal. Resi uji yang Anda catat hilang.<//><//>
+            <${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Membatalkan pengembalian isi buku">Batal<//><${AlertDialogAction} data-aksi="Mengembalikan buku ke 312 resi awal" onClick=${() => { setRows(RESI); toast.success("Buku dikembalikan ke 312 resi awal"); }}>Kembalikan<//><//><//><//>
+      </div>
+      <${DataTable} columns=${cols} rows=${rows} statusMap=${STATUS} rowLabel=${(r) => `${r.resi} ${r.event}`} itemName="kiriman" pageSize=${10} searchKeys=${["resi", "event", "endpNama"]} searchPlaceholder="Cari nomor resi, peristiwa, atau sekat…" extraFilter=${extra}
+        countText=${({ from, to, total, tab }) => (total ? `resi ${from}–${to} dari ${total} kiriman${tab === "arsip" ? " (arsip)" : ""}` : "buku kosong, tidak ada resi")}
+        toolbar=${html`<${Combobox} options=${OPS_ENDP} value=${endpF} onValueChange=${setEndpF} placeholder="Semua sekat" aria-label="Filter sekat tujuan" searchPlaceholder="Cari sekat…" />
+          <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang tanggal" aria-label="Rentang tanggal kiriman" />`}
+        onArchive=${(ids) => setRows((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: true } : r)))} onRestore=${(ids) => setRows((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: false } : r)))}
+        onDelete=${(ids) => setRows((p) => p.filter((r) => !ids.includes(r.id)))} onOpenRow=${setDetail} />
+    </div>
+    <${Sheet} open=${legenda} onOpenChange=${setLegenda}>
+      <${SheetContent}><${SheetHeader}><${SheetTitle}>Arti status resi<//><${SheetDescription}>Cara membaca kolom Status di buku.<//><//>
+        <div className="grid gap-3 px-4 text-sm">${Object.entries(STATUS).map(([k]) => html`<div key=${k} className="flex items-center gap-3"><${StatusBadge} status=${k} map=${STATUS} /><span className="text-muted-foreground">${{ terkirim: "Endpoint menjawab 2xx dalam batas waktu.", diulang: "Ditolak sekali atau lebih, masih punya jatah percobaan.", ditunda: "Menunggu di baki karena jeda malam atau antrean penuh.", gagal: "Semua percobaan habis. Masuk sekat Gagal." }[k]}</span></div>`)}
+          <${Button} variant="outline" data-aksi="Menutup laci arti status" onClick=${() => setLegenda(false)}>Tutup<//></div>
+      <//>
+    <//>
+    <${Sheet} open=${!!detail} onOpenChange=${(v) => { if (!v) setDetail(null); }}>
+      <${SheetContent}><${SheetHeader}><${SheetTitle}>${detail?.resi}<//><${SheetDescription}>Rincian resi contoh.<//><//>
+        ${detail && html`<div className="grid gap-3 px-4 text-sm"><p>Peristiwa: <strong>${detail.event}</strong></p><p>Sekat tujuan: <strong>${detail.endpNama}</strong> (${detail.url})</p><p className="tabular-nums">Percobaan: ${detail.coba}</p><p>Waktu: ${detail.waktu}</p><${StatusBadge} status=${detail.status} map=${STATUS} /><${Separator} />
+          <p className="text-muted-foreground">${detail.status === "gagal" ? "Semua percobaan ditolak. Amplop disimpan di sekat Gagal selama 30 hari." : detail.status === "ditunda" ? "Amplop menunggu di baki sampai jeda malam dimatikan." : "Amplop sudah diantar atau sedang dicoba lagi sesuai jatah percobaan."}</p>
+          <div className="flex gap-2"><${Button} data-aksi="Menyalin nomor resi dan menampilkan kabar" onClick=${() => toast.success(`Nomor ${detail.resi} disalin (contoh)`)}>Salin nomor<//>
+            <${Button} variant="outline" data-aksi="Menutup laci rincian resi" onClick=${() => setDetail(null)}>Tutup<//></div></div>`}
+      <//>
+    <//>
+  </section>`;
+}
+
+/* ---------- Harga: timbangan paket ---------- */
+const TIK = [0, 5, 10, 15, 20, 25, 30];
+const sudut = (kg) => -80 + (Math.min(kg, 30) / 30) * 160;
+function Timbangan() {
+  const [piring, setPiring] = useState([5]), [simpan, setSimpan] = useState(false);
+  const kg = piring.reduce((a, b) => a + b, 0), kuota = kg * 20000, harga = kg * 45000 + (simpan ? 89000 : 0);
+  const tambah = (b) => { if (kg + b > 30) { toast(`Piring penuh. Batas 30 kg, tersisa ${30 - kg} kg (contoh).`); return; } setPiring((p) => [...p, b].sort((x, y) => y - x)); };
+  const angkat = (n) => setPiring((p) => p.filter((_, i) => i !== n));
+  const posisi = (r, a) => [150 + r * Math.sin((a * Math.PI) / 180), 150 - r * Math.cos((a * Math.PI) / 180)];
+  return html`<section id="timbangan" data-bagian="timbangan" className="flex scroll-mt-24 flex-col gap-6">
+    <h2 className="sr-judul sr-masuk text-3xl leading-tight md:text-5xl" style=${{ "--i": 1 }}>Timbang kuota kirimanmu di piring</h2>
+    <p className="max-w-2xl text-muted-foreground">Satu anak timbangan 1 kg setara 20.000 kiriman per bulan seharga ${rp(45000)}. Taruh anak timbangan di piring, lalu baca harganya di jendela bawah jarum.</p>
+    <div className="mx-auto grid w-full max-w-2xl gap-0">
+      <svg viewBox="0 0 300 196" className="w-full" role="img" aria-label=${`Jarum timbangan menunjuk ${kg} kilogram, harga ${rp(harga)} per bulan`}>
+        <path d="M24 150A126 126 0 0 1 276 150" fill="var(--card)" stroke="var(--foreground)" strokeWidth="3"/>
+        <path d="M24 150A126 126 0 0 1 276 150" fill="none" stroke="var(--primary)" strokeWidth="5" strokeDasharray="1 7" opacity=".7"/>
+        ${TIK.map((t, n) => { const a = -80 + n * (160 / 6), [x1, y1] = posisi(114, a), [x2, y2] = posisi(124, a), [tx, ty] = posisi(98, a); return html`<g key=${t}><line x1=${x1} y1=${y1} x2=${x2} y2=${y2} stroke="var(--foreground)" strokeWidth="2.5"/><text x=${tx} y=${ty + 4} textAnchor="middle" fontSize="12" fontWeight="700" fill="var(--foreground)" fontFamily="Zilla Slab, serif">${t}</text></g>`; })}
+        <g className="sr-jarum" style=${{ rotate: `${sudut(kg)}deg` }}><line x1="150" y1="150" x2="150" y2="40" stroke="var(--primary)" strokeWidth="4" strokeLinecap="round"/><path d="M150 32l-5 14h10z" fill="var(--primary)"/></g>
+        <circle cx="150" cy="150" r="9" fill="var(--foreground)"/>
+        <rect x="70" y="160" width="160" height="32" rx="4" fill="#2b1d0f" stroke="#7a5a1a" strokeWidth="2"/>
+        <text x="150" y="183" textAnchor="middle" fontSize="22" fontWeight="700" fill="#ffd98a" fontFamily="Zilla Slab, serif" aria-hidden="true">${rp(harga)}</text>
+      </svg>
+      <p className="sr-only" aria-live="polite">${kg} kilogram di piring, ${kuota.toLocaleString("id-ID")} kiriman per bulan, harga ${rp(harga)} per bulan.</p>
+      <div className="sr-piring mx-auto -mt-1 grid min-h-[5.2rem] w-full max-w-lg content-start px-4 pt-3 pb-8">
+        <div className="flex flex-wrap items-center justify-center gap-2">${piring.length ? piring.map((b, n) => html`<${Button} key=${n} size="sm" className="sr-anak h-10 min-w-12 px-3" aria-label=${`Angkat anak timbangan ${b} kilogram dari piring`} data-aksi=${`Mengangkat anak timbangan ${b} kg dari piring`} onClick=${() => angkat(n)}>${b} kg<//>`) : html`<p className="sr-judul text-sm text-[#2b1d0f]">Piring kosong</p>`}</div>
+      </div>
+    </div>
+    <div className="mx-auto grid w-full max-w-2xl gap-4">
+      <div className="sr-peti grid gap-2 p-3"><p className="sr-judul text-sm tracking-wider text-[#f6ecd2] uppercase">Peti anak timbangan</p>
+        <div className="grid grid-cols-3 gap-2">${[1, 5, 10].map((b) => html`<${Button} key=${b} className="sr-anak h-12" aria-label=${`Tambah anak timbangan ${b} kilogram`} data-aksi=${`Menaruh anak timbangan ${b} kg ke piring`} onClick=${() => tambah(b)}>+${b} kg<//>`)}</div></div>
+      <div className="grid gap-1.5"><div className="flex justify-between text-sm"><span className="font-medium">Piring terisi</span><span className="tabular-nums text-muted-foreground">${kg} dari 30 kg</span></div><${Progress} value=${Math.round((kg / 30) * 100)} aria-label="Isi piring dari kapasitas 30 kilogram" /></div>
+      <div className="flex flex-wrap items-center justify-between gap-3"><div className="flex items-center gap-2 text-sm"><${Checkbox} id="sr-simpan" checked=${simpan} onCheckedChange=${(v) => setSimpan(v === true)} /><${Label} htmlFor="sr-simpan">Simpan resi 90 hari (+${rp(89000)})<//></div>
+        <${Button} size="lg" data-aksi=${`Menampilkan kabar paket ${kg} kg dipilih`} onClick=${() => { if (!kg) { toast("Piring masih kosong. Taruh anak timbangan dulu."); return; } toast.success(`Paket ${kg} kg (${rp(harga)} per bulan) dipilih. Contoh, tanpa pembayaran.`); }}>Pilih paket ${kg} kg<${ArrowRight} /><//></div>
+      <${Table}>
+        <${TableHeader}><${TableRow}><${TableHead}>Ikut di piring ${kg} kg<//><${TableHead} className="text-right">Nilai<//><//><//>
+        <${TableBody}>${[["Kiriman per bulan", kuota.toLocaleString("id-ID")], ["Endpoint aktif", String(Math.min(40, 2 + Math.ceil(kg / 2)))], ["Percobaan ulang paling banyak", kg >= 10 ? "4 kali" : "2 kali"], ["Simpanan resi", simpan ? "90 hari" : "7 hari"]].map(([a, b]) => html`<${TableRow} key=${a}><${TableCell}>${a}<//><${TableCell} className="text-right font-semibold tabular-nums">${b}<//><//>`)}<//>
+      <//><p className="text-sm text-muted-foreground">Harga fiktif. Tidak ada pembayaran yang diproses.</p>
+    </div>
+  </section>`;
+}
+
+/* ---------- Tanya jawab + label tujuan ---------- */
+function Tanya() {
+  const [alamat, setAlamat] = useState(""), [pesan, setPesan] = useState(null);
+  const periksa = () => {
+    const ok = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+(\/\S*)?$/i.test(alamat.trim());
+    setPesan(ok ? { ok: true, t: "Alamat berbentuk benar. Contoh ini tidak menghubungi alamat itu." } : { ok: false, t: "Alamat harus diawali https:// dan memuat nama domain, misalnya https://toko.example/hook." });
+    if (ok) toast.success("Alamat lolos pemeriksaan bentuk (contoh)");
+  };
+  const faq = (satu, dua) => html`<${Accordion} type="single" collapsible defaultValue="a">
+    <${AccordionItem} value="a"><${AccordionTrigger}>${satu[0]}<//><${AccordionContent}>${satu[1]}<//><//>
+    <${AccordionItem} value="b"><${AccordionTrigger}>${dua[0]}<//><${AccordionContent}>${dua[1]}<//><//><//>`;
+  return html`<section id="tanya" data-bagian="tanya" className="flex scroll-mt-24 flex-col gap-6">
+    <h2 className="sr-judul sr-masuk text-3xl leading-tight md:text-5xl" style=${{ "--i": 1 }}>Loket tanya jawab</h2>
+    <${Tabs} defaultValue="pengirim">
+      <${TabsList} className="!h-auto w-full max-w-xl">
+        <${TabsTrigger} value="pengirim" className="py-2" data-aksi="Menampilkan pertanyaan untuk pengirim">Pengirim<//>
+        <${TabsTrigger} value="penerima" className="py-2" data-aksi="Menampilkan pertanyaan untuk penerima">Penerima<//>
+        <${TabsTrigger} value="tagihan" className="py-2" data-aksi="Menampilkan pertanyaan tentang tagihan">Tagihan<//>
+      <//>
+      <${TabsContent} value="pengirim" className="mt-4">${faq(["Apa yang terjadi bila endpoint saya mati semalaman?", "Amplop ditahan di sekat Gagal selama 30 hari setelah jatah percobaan habis. Resinya tampil berstatus Gagal di buku, dan bisa dikirim ulang setelah endpoint pulih (tombol kirim ulang belum ada di contoh ini)."], ["Bisakah jeda malam memakai jam lain?", "Bisa. Contoh ini memakai 22.00 sampai 05.00 WIB, jamnya bisa diganti per endpoint."])}<//>
+      <${TabsContent} value="penerima" className="mt-4">${faq(["Bagaimana endpoint tahu amplop itu asli?", "Setiap amplop membawa cap HMAC-SHA256 di header. Endpoint menghitung ulang cap dengan kunci rahasianya dan membandingkannya."], ["Berapa lama endpoint boleh menjawab?", "Sepuluh detik. Jawaban 2xx dalam batas itu dihitung terkirim, selebihnya dicoba lagi sesuai jatah."])}<//>
+      <${TabsContent} value="tagihan" className="mt-4">${faq(["Apakah percobaan ulang menambah tagihan?", "Tidak. Satu kiriman dihitung satu kali, berapa pun percobaan ulangnya."], ["Apakah ShipAPI produk sungguhan?", "Bukan. Ini halaman contoh dengan nama, alamat, angka, dan harga fiktif."])}<//>
+    <//>
+    <${Alert}><${InfoIcon} /><${AlertTitle}>Halaman contoh<//><${AlertDescription}>Tidak ada server yang dihubungi dan tidak ada pembayaran yang diproses di halaman ini.<//><//>
+    <${Card} className="border-2 border-dashed border-primary"><${CardHeader}><${CardTitle} className="sr-judul text-3xl">Tujuan: endpoint pertamamu<//><${CardDescription}>Tempel alamat endpoint, lalu periksa bentuknya.<//><//>
+      <${CardContent} className="grid gap-2"><${Label} htmlFor="sr-alamat">Alamat endpoint<//><${Input} id="sr-alamat" value=${alamat} placeholder="https://toko.example/hook" onChange=${(e) => { setAlamat(e.target.value); setPesan(null); }} />
+        ${pesan && html`<p role=${pesan.ok ? "status" : "alert"} className=${"text-sm " + (pesan.ok ? "text-accent-foreground" : "text-destructive")}>${pesan.t}</p>`}<//>
+      <${CardFooter} className="flex flex-wrap gap-2"><${Button} data-aksi="Memeriksa bentuk alamat endpoint yang diisi" onClick=${periksa}>Periksa alamat<//>
+        <${Popover}><${PopoverTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka popover jam layanan">Jam layanan<//><//><${PopoverContent} className="text-sm"><p className="font-medium">Senin sampai Jumat</p><p className="text-muted-foreground">08.00–17.00 WIB (fiktif).</p><//><//>
+        <${Badge} variant="outline">Contoh<//><//><//>
+  </section>`;
+}
+
+function App() {
+  const [buka, setBuka] = useState(false);
+  const [rows, setRows] = useState(RESI);
+  const [sembunyi, setSembunyi] = useState(false);
+  useEffect(() => {
+    let y = scrollY;
+    const f = () => { const n = scrollY; if (n <= 160 || n < y - 4) setSembunyi(false); else if (n > y + 4) setSembunyi(true); y = n; };
+    addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f);
+  }, []);
+  return html`<div id="atas">
+    <${Kop} sembunyi=${sembunyi} />
+    <${Tambah} open=${buka} setOpen=${setBuka} onTambah=${(r) => setRows((p) => [r, ...p])} />
+    <main className="mx-auto flex max-w-6xl flex-col gap-20 px-3 pt-4 pb-16 md:px-4 md:pt-6">
+      <${Meja} />
+      <${KartuPos} />
+      <${BukuResi} rows=${rows} setRows=${setRows} onBuka=${() => setBuka(true)} />
+      <${Timbangan} />
+      <${Tanya} />
+      <footer className="flex flex-col gap-3 text-sm text-muted-foreground"><${Separator} />
+        <p>Halaman contoh. ShipAPI fiktif; semua nama, alamat, angka, dan harga di sini contoh. Prangko dan cap pos hanya hiasan.</p></footer>
+    </main>
+  </div>`;
+}
+
+mountPage("apidevpro-revamp", App);
+</script>
+</body>
+</html>
