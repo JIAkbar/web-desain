@@ -45,3 +45,16 @@ Aturan wajib semua agen: brief butir 1–12 seluruhnya (butir 12 = tanpa AI slop
 | Kategori galeri | `["shadcn","motion","apidev"]`, entri `n:86` diarahkan ke revamp, thumbnail `thumbnails/86-apidevpro-revamp.webp` |
 | `204-duplikatkunci` | 8879 | Jasa duplikat kunci dan servis gembok "Gerigi Pas" (pesanan, antre gerinda, status Diterima/Dipotong/Dicoba/Siap/Diambil) | mesin duplikat kunci tampak depan: ToggleGroup bentuk kunci (pintu/gembok/lemari) mengganti kunci master, Slider kedalaman memotong gerigi kunci kosong sambil mata gerinda bergerak di sepanjang kunci | ring gantungan kunci besar di kiri atas; tag-tag logam di ring = menu; tombol mode komponen/tema = dua kunci kecil di ring yang sama | papan berlubang (pegboard) penuh kait dengan kartu label bernomor; DataTable di kartu pesanan besar yang digantung di tengah | deretan kunci kosong (blank) beda ukuran yang digantung; klik satu = paket, harga terukir di kepala kunci | rough-notation (MIT, cek versi) untuk menandai gerigi yang dipotong | kuningan + abu baja + hijau zaitun, sans teknis lebar | `bisnis` |
 | `205-fotokopi` | 8878 | Fotokopi dan jilid "Lembar Cepat" (pesanan cetak, antre mesin, status Diterima/Dicetak/Dijilid/Siap/Diambil) | mesin fotokopi tampak atas dengan tutup kaca terangkat: Slider jumlah lembar membuat kertas keluar dan menumpuk di baki, ToggleGroup Hitam-putih/Warna mengubah hasil cetak, Switch "bolak-balik" membalik lembar | tumpukan rim kertas bertali di kiri atas; label rim = menu; tombol mode komponen/tema = dua tombol bulat mesin (Mulai hijau, Atur ulang oranye) | amplop cokelat besar dengan jendela plastik; DataTable terlihat lewat jendela | tiga jenis jilid (spiral, lakban, hard cover) berupa buku kecil yang dijilid saat dipilih; harga di sampul buku | Rellax (cek versi dan lisensi; bukan MIT = pakai CSS scroll-driven) untuk lapisan kertas | biru tinta + kuning kertas HVS, sans kondensasi | `bisnis` |
+
+## Revamp 42 (agen revamp, berkas baru `templates/42-erp/template-erp-revamp.html`, port 8880)
+
+| Bagian | Bentuk |
+|---|---|
+| Tema fiktif | ERP pabrik kecil "NexaERP": pesanan produksi, stok bahan, pembelian, status Rencana/Diproduksi/QC/Dikirim/Tertunda |
+| Hero | **papan kanban kartu jam (time card rack) di dinding pabrik**: slot kartu berbaris per stasiun (Potong, Rakit, QC, Kemas); ToggleGroup memilih pesanan, kartunya berpindah slot; Slider "kapasitas lini" mengubah jumlah slot aktif; Switch "lembur" menyalakan lampu slot malam |
+| Kop + tombol mode komponen/tema | **panel sakelar listrik pabrik (MCB) di atas**: tiap sakelar berlabel = menu; tombol mode komponen/tema = dua sakelar putar besar di ujung |
+| Bingkai demo data | **lembar kerja produksi di papan dada logam (bukan clipboard kayu)** dengan cap "QC LULUS" dan sobekan kertas karbon; DataTable pesanan produksi di lembar itu, kalimat penghitung bertema ("order 1–10 dari 86") |
+| Harga | **gauge tekanan tiga ukuran** (Tim/Pabrik/Grup): klik gauge = paket, jarum naik dan harga tampil di pelat bawah gauge |
+| Teknik gerak (lisensi) | Web Animations API sendiri untuk perpindahan kartu (tanpa pustaka) |
+| Gaya | abu baja + kuning peringatan + biru seragam kerja, sans industri lebar |
+| Kategori galeri | `["shadcn","motion","erp"]`, entri `n:42` diarahkan ke revamp, thumbnail `thumbnails/42-erp-revamp.webp` |
