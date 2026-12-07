@@ -72,14 +72,6 @@ html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 code,kbd,pre,button,input,textarea,select{font-family:inherit}
 .sk-judul{font-family:"Archivo","Inter",system-ui,sans-serif;font-weight:800;letter-spacing:-.025em;line-height:1.04}
-/* Kop penggaris: dua lapis garis skala (cm dan mm) dari gradien berulang di tepi bawah. */
-.sk-penggaris{background-color:var(--penggaris);color:var(--foreground);position:relative}
-.sk-penggaris::after{content:"";position:absolute;inset:auto 0 0 0;height:12px;pointer-events:none;
-  background:repeating-linear-gradient(90deg,var(--penggaris-garis) 0 2px,transparent 2px 48px) bottom/100% 12px no-repeat,repeating-linear-gradient(90deg,var(--penggaris-garis) 0 1px,transparent 1px 8px) bottom/100% 6px no-repeat}
-/* Kop penggaris: penghapus di ujung kiri (wireframe dan tema), angka cm sebagai nomor menu, logo di ujung kanan. */
-.sk-penghapus{background:#f5b5bd;color:#2a1218;border-radius:8px 2px 2px 8px;margin:6px 0 4px 0;box-shadow:inset -3px 0 0 rgb(0 0 0/.12)}
-.dark .sk-penghapus{background:#7a3040;color:#f6e8ea}
-.sk-cm{display:inline-grid;min-width:1.25rem;height:1.25rem;place-items:center;border:1.5px solid currentColor;border-radius:3px;font-size:.7rem;font-weight:700;line-height:1}
 /* Hero: papan jadwal pelajaran berbingkai marun dengan pelat nama di atasnya. */
 .sk-papan{border:6px solid var(--primary);border-radius:.75rem;background:var(--muted);padding:.6rem;display:grid;gap:.75rem}
 .sk-plat{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;padding:.7rem 1rem;border-radius:.4rem;background:var(--primary);color:var(--primary-foreground)}
@@ -109,7 +101,6 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 import anime from "animejs";
 const { React, html, toast, mountPage } = K;
 const { useState, useEffect, useRef, useId } = React;
@@ -127,7 +118,7 @@ const {
   PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatCard, StatusBadge, Switch,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, ToggleGroup, ToggleGroupItem,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
   CircleCheckIcon, OctagonXIcon, Loader2Icon, InfoIcon, CheckIcon, CalendarIcon, ArrowRight, ChevronDownIcon,
 } = K;
@@ -165,7 +156,6 @@ const SEED = [
   ["Contoh Eka Wijaya", 2, 0, 4, "lolos"], ["Contoh Fajar Nugroho", 1, 2, 4, "cadangan"], ["Contoh Gita Maharani", 5, 1, 7, "terdaftar"], ["Contoh Hadi Kusuma", 0, 3, 7, "ditolak"],
   ["Contoh Indah Permata", 3, 0, 8, "verifikasi"], ["Contoh Joko Santoso", 4, 2, 8, "terdaftar"], ["Contoh Kirana Putri", 2, 2, 9, "cadangan"], ["Contoh Lintang Ayu", 5, 0, 10, "lolos"],
 ].map(([nama, j, jl, tg, status], i) => ({ id: i + 1, nama, jurusan: JUR[j].k, jalur: JALUR[jl], tgl: dt(tg), jadwal: fmtS(dt(tg)), status }));
-const NAV = [["jadwal", "Papan jadwal"], ["jurusan", "Jurusan"], ["biaya", "Biaya"], ["ppdb", "PPDB"], ["alumni", "Kata alumni"], ["tanya", "Tanya jawab"]];
 const TAHAP = [[2, "Pendaftaran gelombang 1 dibuka"], [9, "Penutupan gelombang 1"], [14, "Verifikasi berkas"], [18, "Pengumuman hasil"], [22, "Daftar ulang"]];
 
 /* ---------- Panggung gerak: papan jadwal 6 hari x 9 jam, gelombang stagger anime.js (buatan tangan; kendali dari kit shadcn) ---------- */
@@ -290,7 +280,6 @@ function App() {
   const [rows, setRows] = useState(SEED);
   const [detail, setDetail] = useState(null);
   const [buka, setBuka] = useState(false);
-  const [menu, setMenu] = useState(false);
   const [jurF, setJurF] = useState("");
   const [jalurF, setJalurF] = useState("semua");
   const [rentang, setRentang] = useState();
@@ -308,35 +297,16 @@ function App() {
   const potong = POTONG[jalurB], bulanan = BIAYA[0][1] * (1 - potong) + BIAYA[1][1], sekali = BIAYA[2][1] + BIAYA[3][1];
   const awal = bulanan + sekali + (asrama ? 300000 : 0);
   const tahap = TAHAP.find(([d]) => d === tgl?.getDate() && tgl?.getMonth() === 11);
-  const tray = html`<${WireframeToggle} /><${ThemeToggle} storageKey="smk9contoh-sekolah-theme" />`;
   return html`<div id="atas">
-    <header className="sk-penggaris sticky top-0 z-40 shadow-md">
-      <div className="flex h-16 items-stretch gap-2 pb-3 pr-3">
-        <div className="sk-penghapus flex items-center gap-1 pl-2 pr-3" role="group" aria-label="Penghapus: mode wireframe dan tema">${tray}</div>
-        <${NavigationMenu} className="max-lg:hidden"><${NavigationMenuList} className="gap-0">
-          <${NavigationMenuItem}><${NavigationMenuTrigger} className="gap-1 bg-transparent text-foreground hover:bg-black/10" data-aksi="Membuka menu bertingkat Akademik"><span className="sk-cm">1</span>Akademik<//>
-            <${NavigationMenuContent}><ul className="grid w-[260px] gap-1 p-1">
-              <li><${NavigationMenuLink} href="#jadwal" data-aksi="Menggulir ke bagian Papan jadwal">Papan jadwal pelajaran<//></li>
-              <li><${NavigationMenuLink} href="#jurusan" data-aksi="Menggulir ke bagian Jurusan">Enam jurusan<//></li>
-              <li><${NavigationMenuLink} href="#biaya" data-aksi="Menggulir ke bagian Biaya">Rincian biaya<//></li></ul><//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#ppdb" className="flex-row gap-1 bg-transparent text-foreground hover:bg-black/10" data-aksi="Menggulir ke bagian PPDB"><span className="sk-cm">2</span>PPDB<//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#alumni" className="flex-row gap-1 bg-transparent text-foreground hover:bg-black/10" data-aksi="Menggulir ke bagian Kata alumni"><span className="sk-cm">3</span>Alumni<//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" className="flex-row gap-1 bg-transparent text-foreground hover:bg-black/10" data-aksi="Menggulir ke bagian Tanya jawab"><span className="sk-cm">4</span>Tanya jawab<//><//>
-        <//><//>
-        <div className="ml-auto flex items-center gap-2">
-          <a href="#atas" className="flex items-center gap-2" data-aksi="Menggulir ke bagian atas halaman">
-            <span className="sk-judul text-right text-sm leading-tight max-sm:hidden">SMK Negeri<br />9 Contoh</span><span className="sk-judul whitespace-nowrap text-sm sm:hidden">SMKN 9 Contoh</span>
-            <span className="grid size-9 place-items-center rounded-md bg-primary text-primary-foreground"><svg viewBox="0 0 24 24" className="size-6" aria-hidden="true"><path d="M12 4 2 9l10 5 8-4v6h2V9zM6 13v4c0 1.500 2.700 3 6 3s6-1.500 6-3v-4l-6 3z" fill="currentColor"/></svg></span>
-          </a>
-          <${Tooltip}><${TooltipTrigger} asChild><${Button} size="sm" className="max-sm:hidden" data-aksi="Membuka dialog Daftar PPDB" onClick=${() => setBuka(true)}>Daftar PPDB<//><//><${TooltipContent}>Isi formulir contoh<//><//>
-          <${Sheet} open=${menu} onOpenChange=${setMenu}>
-            <${SheetTrigger} asChild><${Button} variant="secondary" size="sm" data-aksi="Membuka menu halaman">Menu<//><//>
-            <${SheetContent} side="right"><${SheetHeader}><${SheetTitle}>Isi halaman<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-              <nav className="flex flex-col gap-1 px-4 pb-4">${NAV.map(([h, t]) => html`<a key=${h} href=${"#" + h} onClick=${() => setMenu(false)} className="rounded-sm px-2 py-2.5 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`)}</nav><//>
-          <//>
-        </div>
-      </div>
-    </header>
+    <${SiteHeader} brand="SMKN 9 Contoh" sub="Sekolah menengah kejuruan" themeKey="smk9contoh-sekolah-theme"
+      logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2 9l10 5 8-4v6h2V9zM6 13v4c0 1.500 2.700 3 6 3s6-1.500 6-3v-4l-6 3z" fill="currentColor"/></svg>`}
+      nav=${[
+        { label: "Akademik", items: [{ label: "Papan jadwal pelajaran", href: "#jadwal" }, { label: "Enam jurusan", href: "#jurusan" }, { label: "Rincian biaya", href: "#biaya" }] },
+        { label: "PPDB", href: "#ppdb" },
+        { label: "Alumni", href: "#alumni" },
+        { label: "Tanya jawab", href: "#tanya" },
+      ]}
+      cta=${{ label: "Daftar PPDB", onClick: () => setBuka(true), aksi: "Membuka dialog Daftar PPDB" }} />
     <${Daftar} open=${buka} setOpen=${setBuka} onTambah=${(r) => setRows((p) => [r, ...p])} />
 
     <main className="mx-auto flex max-w-6xl flex-col gap-20 px-4 py-8">
@@ -427,7 +397,7 @@ function App() {
           <${AccordionItem} value="q4"><${AccordionTrigger}>Bagaimana potongan biaya dihitung?<//><${AccordionContent}>Potongan contoh dipotong dari SPP per bulan menurut jalur masuk. Besarnya fiktif.<//><//>
         <//>
         <${Card} className="border-2 border-foreground"><${CardHeader}><${CardTitle} className="sk-judul text-3xl">Siap mencoba pendaftaran?<//><${CardDescription}>Pilih satu cara untuk lanjut.<//><//>
-          <${CardFooter} className="flex flex-wrap gap-2"><${Button} data-aksi="Membuka dialog Daftar PPDB" onClick=${() => setBuka(true)}>Daftar PPDB<//>
+          <${CardFooter} className="flex flex-wrap gap-2"><${Tooltip}><${TooltipTrigger} asChild><${Button} data-aksi="Membuka dialog Daftar PPDB" onClick=${() => setBuka(true)}>Daftar PPDB<//><//><${TooltipContent}>Isi formulir contoh<//><//>
             <${DropdownMenu}><${DropdownMenuTrigger} asChild><${Button} variant="outline" data-aksi="Membuka menu Unduh brosur">Unduh brosur<${ChevronDownIcon} /><//><//>
               <${DropdownMenuContent}><${DropdownMenuLabel}>Pilih brosur<//><${DropdownMenuSeparator} />
                 <${DropdownMenuItem} data-aksi="Menampilkan kabar brosur jurusan diunduh" onSelect=${() => toast("Brosur jurusan diunduh (contoh, tanpa berkas)")}>Brosur jurusan<//>

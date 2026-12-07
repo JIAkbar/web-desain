@@ -75,25 +75,8 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 .fx-judul{font-family:"Oxanium","Barlow",sans-serif;font-weight:600;letter-spacing:.01em}
 /* Panel logam: rak server dan bezel osiloskop. Selalu gelap, di kedua tema. */
 .fx-logam{background-color:#262c29;background-image:linear-gradient(180deg,rgba(255,255,255,.07),rgba(0,0,0,.18));color:#dfeee4;border:1px solid #4a544e;box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 24px rgba(0,0,0,.28)}
-.fx-sekrup{width:.7rem;height:.7rem;border-radius:9999px;flex:none;background:radial-gradient(circle at 35% 30%,#9aa59e,#3b433f 70%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.5)}
-.fx-sekrup::after{content:"";display:block;height:2px;margin-top:calc(50% - 1px);background:#1b201d;rotate:-35deg}
-/* Kop rak 1U */
-.fx-kop{transition:translate .25s ease}
-.fx-kop[data-sembunyi]{translate:0 -110%}
-.fx-kop:focus-within{translate:0 0}
-.fx-soket{display:block;width:1.6rem;height:.8rem;border:1.5px solid #8b968f;border-radius:2px;background:repeating-linear-gradient(90deg,#c9a24a 0 2px,#0c100e 2px 4px) bottom/100% 35% no-repeat,#0c100e}
 .fx-led{display:block;width:.4rem;height:.4rem;border-radius:9999px;background:#164a2a;box-shadow:0 0 0 1px rgba(0,0,0,.5)}
-.fx-port:hover .fx-led,.fx-port:focus-visible .fx-led,.fx-port[data-active] .fx-led{background:var(--fosfor);box-shadow:0 0 6px var(--fosfor)}
 @keyframes fx-kedip{50%{opacity:.25}}
-.fx-port:hover .fx-led,.fx-port:focus-visible .fx-led{animation:fx-kedip .5s steps(2) 3}
-/* Sakelar tuas: ikon menjadi bola tuas yang naik atau turun */
-.fx-tuas{position:relative;width:2.1rem;height:2.6rem;padding:0;border-radius:.4rem;background:linear-gradient(#323a36,#171c19);border:1px solid #5d6a62;color:#dfeee4;overflow:hidden}
-.fx-tuas:hover{background:linear-gradient(#3b443f,#1d2320);color:#fff}
-.fx-tuas::before{content:"";position:absolute;left:50%;top:.35rem;bottom:.35rem;width:3px;translate:-50% 0;border-radius:2px;background:#090b0a}
-.fx-tuas svg{position:relative;z-index:1;border-radius:9999px;background:#59655e;padding:2px;box-sizing:content-box;transition:translate .2s ease}
-.fx-tuas[data-state=off] svg,html.light .fx-tuas-tema svg{translate:0 .55rem}
-.fx-tuas[data-state=on] svg,html.dark .fx-tuas-tema svg{translate:0 -.55rem}
-.fx-tuas[data-state=on] svg{background:var(--amber);color:#1a1100}
 /* Bezel osiloskop */
 .fx-scope{background:var(--layar);border:2px solid #0b0f0d;box-shadow:inset 0 0 40px rgba(0,0,0,.7),inset 0 0 0 1px rgba(57,255,136,.18);color:var(--fosfor);font-family:"Courier Prime",monospace}
 .fx-lcd{background:#06140c;border:1px solid #1f4a30;box-shadow:inset 0 0 14px rgba(0,0,0,.6);font-family:"Courier Prime",monospace}
@@ -121,9 +104,8 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 @media (prefers-reduced-motion:reduce){
   .fx-masuk{animation:none}
   .fx-layar::after{animation:none}
-  .fx-port:hover .fx-led,.fx-port:focus-visible .fx-led{animation:none}
   .fx-kursor::after{animation:none}
-  .fx-kop,.fx-putar,.fx-jarum,.fx-tuas svg{transition:none}
+  .fx-putar,.fx-jarum{transition:none}
 }
 .fx-strip::-webkit-scrollbar{display:none}.fx-strip{scrollbar-width:none}
 </style>
@@ -140,7 +122,6 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 import { CountUp } from "countup.js";
 const { React, html, toast, mountPage } = K;
 const { useState, useEffect, useRef, useId } = React;
@@ -159,7 +140,7 @@ const {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatusBadge, Switch,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, ToggleGroup, ToggleGroupItem,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
   CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, MinusIcon, ChevronDownIcon, ArrowRight,
 } = K;
@@ -168,11 +149,6 @@ const rp = (n) => "Rp " + Math.round(n).toLocaleString("id-ID");
 const reduce = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 const inisial = (s) => s.split(" ").map((x) => x[0]).join("").slice(0, 2).toUpperCase();
 const goto = (id) => document.getElementById(id)?.scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" });
-const useWide = () => {
-  const [w, setW] = useState(() => matchMedia("(min-width:768px)").matches);
-  useEffect(() => { const m = matchMedia("(min-width:768px)"), f = () => setW(m.matches); m.addEventListener("change", f); f(); return () => m.removeEventListener("change", f); }, []);
-  return w;
-};
 
 /* ---------- Data contoh: 240 baris log permintaan ---------- */
 const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
@@ -198,7 +174,6 @@ const LOG = Array.from({ length: 240 }, (_, i) => {
 });
 const OPS_KUNCI = KUNCI.map(([v, l]) => ({ value: v, label: `${l} (${v})` }));
 const OPS_JALUR = JALUR.map((j) => ({ value: j, label: j }));
-const NAV = [["gelombang", "Gelombang"], ["fitur", "Fitur"], ["log", "Log"], ["kuota", "Kuota"], ["tanya", "Tanya"]];
 
 const Logo = () => html`<svg viewBox="0 0 28 28" className="size-7" aria-hidden="true"><rect x="1.5" y="1.5" width="25" height="25" rx="4" fill="#04140a" stroke="currentColor" strokeWidth="1.8"/><path d="M3 15h5l2-8 4 15 3-11 2 4h6" fill="none" stroke="#39ff88" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round"/></svg>`;
 
@@ -287,48 +262,6 @@ function Osiloskop() {
       <p aria-live="polite" className="fx-lcd mt-3 rounded-md px-3 py-1.5 text-sm text-[#9fd8b4]">${uji.teks}</p>
     </div>
   </section>`;
-}
-
-/* ---------- Kop: panel rak server 1U ---------- */
-function Kop({ sembunyi, wide }) {
-  const [menu, setMenu] = useState(false);
-  const port = "fx-port relative flex flex-col items-center gap-1 rounded-md px-3 py-1.5 text-[#dfeee4] hover:bg-white/10 focus-visible:bg-white/10";
-  const tuas = html`<div className="flex items-end gap-2">
-      <div className="flex flex-col items-center gap-0.5"><${WireframeToggle} className="fx-tuas [&_span]:sr-only" /><span aria-hidden="true" className="fx-judul text-[9px] tracking-widest text-[#9fb2a6]">MODE</span></div>
-      <div className="flex flex-col items-center gap-0.5"><${ThemeToggle} storageKey="apidev-revamp-theme" className="fx-tuas fx-tuas-tema hover:text-white" /><span aria-hidden="true" className="fx-judul text-[9px] tracking-widest text-[#9fb2a6]">TEMA</span></div>
-    </div>`;
-  return html`<header className="fx-kop dark sticky top-0 z-40 px-2 pt-2 md:px-4" data-sembunyi=${sembunyi ? "" : undefined}>
-    <div className="fx-logam mx-auto flex max-w-6xl items-center gap-3 rounded-md px-2 py-1.5 md:gap-4 md:px-3">
-      <span className="fx-sekrup max-sm:hidden" aria-hidden="true"></span>
-      <a href="#atas" className="flex items-center gap-2 text-primary" data-aksi="Menggulir ke bagian atas halaman"><${Logo} /><span className="fx-judul text-xl text-[#dfeee4]">FluxAPI</span><span className="fx-judul rounded-sm border border-[#5d6a62] px-1 text-[10px] tracking-widest text-[#9fb2a6] max-sm:hidden">FX-1U</span></a>
-      ${wide ? html`<${NavigationMenu} className="mx-auto">
-        <${NavigationMenuList} className="gap-1">
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#gelombang" className=${port} data-aksi="Menggulir ke bagian Gelombang"><span className="fx-led"></span><span className="fx-soket"></span><span className="fx-judul text-[11px] tracking-wider uppercase">Gelombang</span><//><//>
-          <${NavigationMenuItem}>
-            <${NavigationMenuTrigger} className="fx-port h-auto flex-col gap-1 bg-transparent px-3 py-1.5 text-[#dfeee4] hover:bg-white/10 focus:bg-white/10 data-[state=open]:bg-white/10" data-aksi="Membuka menu bertingkat Fitur"><span className="fx-led"></span><span className="fx-soket"></span><span className="fx-judul text-[11px] tracking-wider uppercase">Fitur</span><//>
-            <${NavigationMenuContent}>
-              <ul className="grid w-[280px] gap-1 p-1">
-                <li><${NavigationMenuLink} href="#fitur" data-aksi="Menggulir ke modul Kunci API"><span className="font-medium">Kunci API</span><span className="block text-xs text-muted-foreground">Satu kunci per aplikasi, bisa dimatikan</span><//></li>
-                <li><${NavigationMenuLink} href="#fitur" data-aksi="Menggulir ke modul Batas laju"><span className="font-medium">Batas laju</span><span className="block text-xs text-muted-foreground">Pemakaian harian tiap kunci</span><//></li>
-                <li><${NavigationMenuLink} href="#log" data-aksi="Menggulir ke layar log permintaan"><span className="font-medium">Log permintaan</span><span className="block text-xs text-muted-foreground">Cari, saring, dan arsipkan baris</span><//></li>
-              </ul>
-            <//>
-          <//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#log" className=${port} data-aksi="Menggulir ke bagian Log"><span className="fx-led"></span><span className="fx-soket"></span><span className="fx-judul text-[11px] tracking-wider uppercase">Log</span><//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#kuota" className=${port} data-aksi="Menggulir ke bagian Kuota"><span className="fx-led"></span><span className="fx-soket"></span><span className="fx-judul text-[11px] tracking-wider uppercase">Kuota</span><//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" className=${port} data-aksi="Menggulir ke bagian Tanya"><span className="fx-led"></span><span className="fx-soket"></span><span className="fx-judul text-[11px] tracking-wider uppercase">Tanya</span><//><//>
-        <//>
-      <//>` : html`<div className="ml-auto"><${Sheet} open=${menu} onOpenChange=${setMenu}>
-          <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="border-[#5d6a62] bg-transparent text-[#dfeee4] hover:bg-white/10" data-aksi="Membuka menu port bagian halaman">Menu<//><//>
-          <${SheetContent} side="left">
-            <${SheetHeader}><${SheetTitle}>FluxAPI<//><${SheetDescription}>Pilih port untuk loncat ke bagian halaman.<//><//>
-            <div className="flex flex-col gap-1 px-4 pb-4">${NAV.map(([id, t]) => html`<a key=${id} href=${"#" + id} className="rounded-md px-2 py-2 hover:bg-accent" data-aksi=${`Menutup menu dan menggulir ke bagian ${t}`} onClick=${(e) => { e.preventDefault(); setMenu(false); setTimeout(() => goto(id), 350); }}>${t}</a>`)}</div>
-          <//>
-        <//></div>`}
-      ${wide ? html`<div className="ml-auto md:ml-0">${tuas}</div>` : tuas}
-      <span className="fx-sekrup max-sm:hidden" aria-hidden="true"></span>
-    </div>
-  </header>`;
 }
 
 function Judul({ i = 0, children }) {
@@ -545,17 +478,18 @@ const SARAN = [
 ];
 
 function App() {
-  const wide = useWide();
   const [buka, setBuka] = useState(false);
   const [rows, setRows] = useState(LOG);
-  const [sembunyi, setSembunyi] = useState(false);
-  useEffect(() => {
-    let y = scrollY;
-    const f = () => { const n = scrollY; if (n <= 160 || n < y - 4) setSembunyi(false); else if (n > y + 4) setSembunyi(true); y = n; };
-    addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f);
-  }, []);
   return html`<div id="atas">
-    <${Kop} sembunyi=${sembunyi} wide=${wide} />
+    <${SiteHeader} brand="FluxAPI" sub="Gerbang API" themeKey="apidev-revamp-theme"
+      logo=${html`<${Logo} />`}
+      nav=${[
+        { label: "Gelombang", href: "#gelombang" },
+        { label: "Fitur", items: [{ label: "Kunci API", href: "#fitur" }, { label: "Batas laju", href: "#fitur" }, { label: "Log permintaan", href: "#log" }] },
+        { label: "Log", href: "#log" },
+        { label: "Kuota", href: "#kuota" },
+        { label: "Tanya", href: "#tanya" },
+      ]} />
     <${Tambah} open=${buka} setOpen=${setBuka} onTambah=${(r) => setRows((p) => [r, ...p])} />
     <main className="mx-auto flex max-w-6xl flex-col gap-20 px-3 pt-4 pb-16 md:px-4 md:pt-6">
       <${Osiloskop} />

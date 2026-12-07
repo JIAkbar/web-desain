@@ -94,7 +94,6 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 import cytoscape from "cytoscape";
 const { React, html, toast, mountPage } = K;
 const { useState, useEffect, useRef, useId } = React;
@@ -113,7 +112,7 @@ const {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatCard, StatusBadge, Switch,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, ToggleGroup, ToggleGroupItem,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
   CircleCheckIcon, CircleIcon, OctagonXIcon, Loader2Icon, InfoIcon, CheckIcon, ArrowRight, ChevronDownIcon,
 } = K;
@@ -150,7 +149,6 @@ const SEED = [
   ["log-aplikasi", 5, 2, 120, 4, "jalan"], ["db-uji-sqlite", 2, 0, 1, 4, "jeda"], ["db-laporan", 0, 2, 76, 7, "jalan"], ["db-lama-maria", 3, 1, 9, 7, "galat"],
   ["cache-katalog", 4, 1, 5, 8, "jalan"], ["db-pelanggan", 1, 0, 33, 8, "sinkron"], ["log-audit", 5, 0, 88, 9, "cadang"], ["db-staging", 0, 2, 12, 10, "jeda"],
 ].map(([nama, e, w, gb, tg, status], i) => ({ id: i + 1, nama, engine: ENGINE[e].value, wilayah: WILAYAH[w], gb, tgl: dt(tg), jadwal: fmtS(dt(tg)), status }));
-const NAV = [["skema", "Diagram skema"], ["fitur", "Fitur"], ["instance", "Lembar instance"], ["tarif", "Tarif"], ["ulasan", "Kata tim"], ["tanya", "Tanya jawab"]];
 
 /* ---------- Panggung gerak: diagram skema Cytoscape.js, tata letak beranimasi (kendali dari kit shadcn) ---------- */
 const baca = () => { const cs = getComputedStyle(document.documentElement), v = (n) => cs.getPropertyValue(n).trim(); return { g: Object.fromEntries(Object.entries(GRUP).map(([k, d]) => [k, v(d.v)])), teks: v("--nodeteks"), garis: v("--muted-foreground"), }; };
@@ -332,7 +330,6 @@ function App() {
   const [rows, setRows] = useState(SEED);
   const [detail, setDetail] = useState(null);
   const [buka, setBuka] = useState(false);
-  const [menu, setMenu] = useState(false);
   const [engF, setEngF] = useState("");
   const [wilF, setWilF] = useState("semua");
   const [rentang, setRentang] = useState();
@@ -352,33 +349,18 @@ function App() {
   ];
   const harga = (p) => Math.round(p.h * WIL_X[wil] * KOMIT[komit][1] * replika[0] / 1000) * 1000;
   const pk = PAKET.find((p) => p.k === paket);
-  const tray = html`<${WireframeToggle} /><${ThemeToggle} storageKey="datasphere-database-theme" />`;
   return html`<div id="atas">
-    <header className="sticky top-0 z-40 border-b bg-[var(--editor)]">
-      <div className="mx-auto flex h-12 max-w-6xl items-end gap-1 px-3">
-        <a href="#atas" className="mb-1.5 mr-2 flex items-center gap-2 self-center" data-aksi="Menggulir ke bagian atas halaman"><span className="grid size-7 place-items-center rounded-md bg-primary text-primary-foreground"><svg viewBox="0 0 24 24" className="size-4" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3" fill="currentColor"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6c0 1.700-3.600 3-8 3S4 7.700 4 6zm0 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6c0 1.700-3.600 3-8 3s-8-1.300-8-3z" fill="currentColor" opacity=".75"/></svg></span><span className="ds-judul text-base">DataSphere</span></a>
-        <${NavigationMenu} className="max-md:hidden self-end"><${NavigationMenuList} className="items-end gap-0.5">
-          <${NavigationMenuItem}><${NavigationMenuTrigger} className="h-10 rounded-none rounded-t-md border border-b-0 border-transparent bg-transparent text-foreground hover:bg-background" data-aksi="Membuka menu bertingkat Produk">skema.sql<//>
-            <${NavigationMenuContent}><ul className="grid w-[240px] gap-1 p-1">
-              <li><${NavigationMenuLink} href="#skema" data-aksi="Menggulir ke bagian Diagram skema">Diagram skema<//></li>
-              <li><${NavigationMenuLink} href="#fitur" data-aksi="Menggulir ke bagian Fitur">Fitur<//></li>
-              <li><${NavigationMenuLink} href="#instance" data-aksi="Menggulir ke bagian Lembar instance">Lembar instance<//></li></ul><//><//>
-          ${[["instance", "instance.xlsx"], ["tarif", "tarif.sql"], ["tanya", "tanya.md"]].map(([h, t]) => html`<${NavigationMenuItem} key=${h}><${NavigationMenuLink} href=${"#" + h} className="h-10 flex-row items-center rounded-none rounded-t-md border border-b-0 border-transparent bg-transparent px-3 py-0 text-foreground hover:bg-background" data-aksi=${`Menggulir ke bagian ${t}`}>${t}<//><//>`)}
-          <${NavigationMenuItem}><${Button} variant="ghost" className="h-10 rounded-none rounded-t-md border border-b-0 border-dashed px-3 text-primary hover:bg-background" aria-label="Tab baru: buat instance" data-aksi="Membuka dialog Buat instance" onClick=${() => setBuka(true)}><span aria-hidden="true">+</span> buat_instance<//><//>
-        <//><//>
-        <div className="ml-auto mb-1.5 flex items-center gap-2 self-center">
-          <${Sheet} open=${menu} onOpenChange=${setMenu}>
-            <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="md:hidden" data-aksi="Membuka menu halaman">Menu<//><//>
-            <${SheetContent} side="right"><${SheetHeader}><${SheetTitle}>Isi halaman<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-              <nav className="flex flex-col gap-1 px-4 pb-4">${NAV.map(([h, t]) => html`<a key=${h} href=${"#" + h} onClick=${() => setMenu(false)} className="rounded-sm px-2 py-2.5 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`)}</nav><//>
-          <//>
-        </div>
-      </div>
-    </header>
+    <${SiteHeader} brand="DataSphere" sub="Database terkelola" themeKey="datasphere-database-theme"
+      logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3" fill="currentColor"/><path d="M4 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3V6c0 1.700-3.600 3-8 3S4 7.700 4 6zm0 6v6c0 1.700 3.600 3 8 3s8-1.300 8-3v-6c0 1.700-3.600 3-8 3s-8-1.300-8-3z" fill="currentColor" opacity=".75"/></svg>`}
+      nav=${[
+        { label: "skema.sql", items: [{ label: "Diagram skema", href: "#skema" }, { label: "Fitur", href: "#fitur" }, { label: "Lembar instance", href: "#instance" }] },
+        { label: "tarif.sql", href: "#tarif" },
+        { label: "tanya.md", href: "#tanya" },
+      ]}
+      cta=${{ label: "Buat instance", onClick: () => setBuka(true), aksi: "Membuka dialog Buat instance" }} />
     <div className="fixed inset-x-0 bottom-0 z-40 flex h-11 items-center gap-3 border-t bg-[var(--editor)] px-3 text-xs">
       <span className="flex items-center gap-1.5"><span className="size-2 rounded-full bg-[var(--chart-2)]"></span>terhubung ke server contoh</span>
-      <span className="text-muted-foreground max-sm:hidden tabular-nums">${aktif.length} instance · ${totalGb} GB</span>
-      <div className="ml-auto flex items-center gap-1">${tray}</div>
+      <span className="text-muted-foreground tabular-nums">${aktif.length} instance · ${totalGb} GB</span>
     </div>
     <${Buat} open=${buka} setOpen=${setBuka} onTambah=${(r) => setRows((p) => [r, ...p])} />
 

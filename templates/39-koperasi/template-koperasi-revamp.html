@@ -96,7 +96,6 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 import Matter from "matter-js";
 const { React, html, toast, mountPage } = K;
 const { useState, useEffect, useRef, useId } = React;
@@ -114,7 +113,7 @@ const {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatCard, StatusBadge, Switch,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, ToggleGroup, ToggleGroupItem,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
   CircleCheckIcon, OctagonXIcon, Loader2Icon, TriangleAlertIcon, InfoIcon, SearchIcon, CalendarIcon, ArrowRight, ChevronDownIcon,
 } = K;
@@ -343,7 +342,6 @@ function App() {
   const [detail, setDetail] = useState(null);
   const [buka, setBuka] = useState(false);
   const [cari, setCari] = useState(false);
-  const [menu, setMenu] = useState(false);
   const [komF, setKomF] = useState("");
   const [gradeF, setGradeF] = useState("semua");
   const [rentang, setRentang] = useState();
@@ -352,7 +350,7 @@ function App() {
     const f = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setCari((v) => !v); } };
     addEventListener("keydown", f); return () => removeEventListener("keydown", f);
   }, []);
-  const ke = (h) => { setCari(false); setMenu(false); const el = document.getElementById(h); el && el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth" }); };
+  const ke = (h) => { setCari(false); const el = document.getElementById(h); el && el.scrollIntoView({ behavior: reduce() ? "auto" : "smooth" }); };
   const aktif = rows.filter((r) => !r.archived);
   const totalKg = aktif.reduce((a, r) => a + r.kg, 0);
   const extra = (r) => (!komF || r.kom === komF) && (gradeF === "semua" || r.grade === gradeF) && (!rentang?.from || (r.tgl >= rentang.from && r.tgl <= (rentang.to || rentang.from)));
@@ -365,26 +363,16 @@ function App() {
   ];
   const faktor = potong ? 0.98 : 1;
   return html`<div id="atas">
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-      <div className="mx-auto grid h-16 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3">
-        <div className="flex items-center gap-1">
-          <${Button} variant="outline" className="justify-start gap-2 text-muted-foreground max-sm:size-9 max-sm:p-0 sm:w-56" aria-label="Cari halaman" data-aksi="Membuka pencarian halaman" onClick=${() => setCari(true)}><${SearchIcon} /><span className="max-sm:sr-only">Cari halaman</span><kbd className="ml-auto rounded border px-1 text-xs max-sm:hidden">Ctrl K</kbd><//>
-          <${WireframeToggle} className="max-sm:size-9" /><${ThemeToggle} storageKey="arjuno-koperasi-theme" />
-        </div>
-        <a href="#atas" className="flex items-center gap-2" data-aksi="Menggulir ke bagian atas halaman">
-          <svg viewBox="0 0 24 24" className="size-7 text-primary" aria-hidden="true"><path d="M12 2c4 3 6 6.5 6 10a6 6 0 0 1-12 0c0-3.500 2-7 6-10zm0 6v12" fill="currentColor" opacity=".9"/><path d="M12 8v13" stroke="var(--background)" stroke-width="1.5" fill="none"/></svg>
-          <span className="kt-judul text-lg leading-none sm:text-2xl">Lereng Arjuno</span>
-        </a>
-        <div className="flex items-center justify-end gap-2">
-          <${Button} size="sm" className="max-sm:hidden" data-aksi="Membuka dialog Catat setoran" onClick=${() => setBuka(true)}>Catat setoran<//>
-          <${Sheet} open=${menu} onOpenChange=${setMenu}>
-            <${SheetTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka menu halaman">Menu<//><//>
-            <${SheetContent} side="right"><${SheetHeader}><${SheetTitle}>Isi halaman<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-              <nav className="flex flex-col gap-1 px-4 pb-4">${NAV.map(([h, t]) => html`<a key=${h} href=${"#" + h} onClick=${() => setMenu(false)} className="rounded-sm px-2 py-2.5 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`)}</nav><//>
-          <//>
-        </div>
-      </div>
-    </header>
+    <${SiteHeader} brand="Lereng Arjuno" sub="Koperasi petani" themeKey="arjuno-koperasi-theme"
+      logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c4 3 6 6.5 6 10a6 6 0 0 1-12 0c0-3.500 2-7 6-10zm0 6v12" fill="currentColor" opacity=".9"/><path d="M12 8v13" stroke="var(--background)" stroke-width="1.5" fill="none"/></svg>`}
+      nav=${[
+        { label: "Beranda", items: [{ label: "Bak timbang", href: "#bak" }, { label: "Komoditas", href: "#komoditas" }, { label: "Papan setoran", href: "#setoran" }] },
+        { label: "Harga beli", href: "#harga" },
+        { label: "Kata anggota", href: "#ulasan" },
+        { label: "Tanya jawab", href: "#tanya" },
+      ]}
+      extra=${html`<${Button} variant="ghost" size="icon" aria-label="Cari halaman" data-aksi="Membuka pencarian halaman" onClick=${() => setCari(true)}><${SearchIcon} /><//>`}
+      cta=${{ label: "Catat setoran", onClick: () => setBuka(true), aksi: "Membuka dialog Catat setoran" }} />
 
     <${CommandDialog} open=${cari} onOpenChange=${setCari} title="Cari halaman" description="Ketik nama bagian halaman lalu tekan Enter.">
       <${CommandInput} placeholder="Cari bagian halaman…" />

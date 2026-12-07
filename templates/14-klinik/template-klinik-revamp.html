@@ -109,7 +109,6 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 import { animate } from "popmotion";
 const { React, html, toast, mountPage } = K;
 const { useState, useEffect, useRef, useId } = React;
@@ -127,7 +126,7 @@ const {
   PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatCard, StatusBadge, Switch,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, ToggleGroup, ToggleGroupItem,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
   CircleCheckIcon, OctagonXIcon, Loader2Icon, CheckIcon, CalendarIcon, ArrowRight, ChevronDownIcon,
 } = K;
@@ -163,7 +162,6 @@ const SEED = [
   ["Contoh Gita Maharani", 2, 10, "11.00", "kontrol", "selesai"], ["Contoh Hadi Kusuma", 0, 11, "08.00", "baru", "selesai"], ["Contoh Indah Permata", 4, 11, "13.30", "kontrol", "terjadwal"],
   ["Contoh Joko Santoso", 3, 14, "15.00", "baru", "terjadwal"], ["Contoh Kirana Putri", 5, 14, "09.30", "kontrol", "hadir"], ["Contoh Lintang Ayu", 1, 15, "11.00", "baru", "terjadwal"],
 ].map(([nama, p, tg, jam, jenis, status], i) => ({ id: i + 1, nama, poli: POLI_ALL[p].label, tgl: dt(tg), jam, jenis, status }));
-const NAV = [["denah", "Denah"], ["jadwal", "Jadwal dokter"], ["rute", "Rute kunjungan"], ["janji", "Janji temu"], ["kartu", "Kartu keluarga"], ["tanya", "Tanya jawab"]];
 
 /* ---------- Panggung gerak: denah ruang tunggu, titik pasien digerakkan pegas Popmotion (buatan tangan; kendali dari kit shadcn) ---------- */
 const NP = 28;
@@ -342,15 +340,12 @@ const TIER = [
 ];
 
 function App() {
-  const [lebar, setLebar] = useState(() => matchMedia("(min-width: 640px)").matches);
-  useEffect(() => { const m = matchMedia("(min-width: 640px)"), f = () => setLebar(m.matches); m.addEventListener("change", f); return () => m.removeEventListener("change", f); }, []);
   const [rows, setRows] = useState(SEED);
   const [detail, setDetail] = useState(null);
   const [lihat, setLihat] = useState("umum");
   const [poliF, setPoliF] = useState("");
   const [jenisF, setJenisF] = useState("semua");
   const [rentang, setRentang] = useState();
-  const [menu, setMenu] = useState(false);
   const [tier, setTier] = useState("keluarga");
   const [tahunan, setTahunan] = useState(false);
   const [gigi, setGigi] = useState(false);
@@ -369,34 +364,15 @@ function App() {
   const tambah = (r) => setRows((p) => [r, ...p]);
   const poliAktif = POLI.find((p) => p.k === lihat) || POLI[0];
   return html`<div id="atas">
-    <header className="sticky top-0 z-40 border-b-4 border-[var(--rambu-garis)] bg-[var(--rambu)] text-[var(--rambu-fg)]">
-      <div className="mx-auto grid h-14 max-w-6xl grid-cols-[1fr_auto_1fr] items-center gap-2 px-3">
-        <a href="#denah" className="flex shrink-0 items-center gap-2 justify-self-start" data-aksi="Menggulir ke bagian atas halaman">
-          <span className="grid size-9 place-items-center rounded-md bg-white text-[var(--rambu)]"><svg viewBox="0 0 24 24" className="size-6" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/></svg></span>
-          <span className="kl-judul text-lg leading-[1.05]">Lentera<br />Sehat</span>
-        </a>
-        <${NavigationMenu} className="justify-self-center max-lg:hidden"><${NavigationMenuList} className="gap-1.5">
-          <${NavigationMenuItem}><${NavigationMenuTrigger} className="gap-2 text-foreground" data-aksi="Membuka menu bertingkat Layanan"><span className="grid size-5 place-items-center rounded-sm bg-primary text-[11px] font-bold text-primary-foreground">1</span>Layanan<//>
-            <${NavigationMenuContent}><ul className="grid w-[260px] gap-1 p-1">
-              <li><${NavigationMenuLink} href="#denah" data-aksi="Menggulir ke bagian Denah">Denah ruang tunggu<//></li>
-              <li><${NavigationMenuLink} href="#jadwal" data-aksi="Menggulir ke bagian Jadwal dokter">Jadwal dokter per poli<//></li>
-              <li><${NavigationMenuLink} href="#rute" data-aksi="Menggulir ke bagian Rute kunjungan">Rute kunjungan<//></li></ul><//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#janji" className="flex-row items-center gap-2 bg-background text-foreground" data-aksi="Menggulir ke bagian Janji temu"><span className="grid size-5 place-items-center rounded-sm bg-primary text-[11px] font-bold text-primary-foreground">2</span>Janji temu<//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#kartu" className="flex-row items-center gap-2 bg-background text-foreground" data-aksi="Menggulir ke bagian Kartu keluarga"><span className="grid size-5 place-items-center rounded-sm bg-primary text-[11px] font-bold text-primary-foreground">3</span>Kartu keluarga<//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" className="flex-row items-center gap-2 bg-background text-foreground" data-aksi="Menggulir ke bagian Tanya jawab"><span className="grid size-5 place-items-center rounded-sm bg-primary text-[11px] font-bold text-primary-foreground">4</span>Tanya jawab<//><//>
-        <//><//>
-        <div className="col-start-3 flex items-center justify-self-end gap-2">
-          ${!lebar && html`<div className="flex items-center gap-1 rounded-md bg-background p-0.5 text-foreground"><${WireframeToggle} /><${ThemeToggle} storageKey="lentera-klinik-theme" /></div>`}
-          <${Janji} onTambah=${tambah} label="Buat janji" size="sm" className="max-sm:hidden bg-[var(--rambu-garis)] text-black hover:bg-[var(--rambu-garis)]/90" />
-          <${Sheet} open=${menu} onOpenChange=${setMenu}>
-            <${SheetTrigger} asChild><${Button} variant="secondary" size="sm" data-aksi="Membuka papan penunjuk menu">Menu<//><//>
-            <${SheetContent} side="right"><${SheetHeader}><${SheetTitle}>Papan penunjuk<//><${SheetDescription}>Pilih tujuan di halaman ini.<//><//>
-              <nav className="flex flex-col gap-1 px-4 pb-4">${NAV.map(([h, t], n) => html`<a key=${h} href=${"#" + h} onClick=${() => setMenu(false)} className="flex items-center gap-3 rounded-md px-2 py-2.5 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}><span className="grid size-7 place-items-center rounded-sm bg-primary text-sm font-bold text-primary-foreground">${n + 1}</span>${t}</a>`)}</nav><//>
-          <//>
-        </div>
-      </div>
-    </header>
-    ${lebar && html`<div className="fixed bottom-3 left-3 z-40 flex items-center gap-1 rounded-xl border bg-card p-1 shadow-lg"><${WireframeToggle} /><${ThemeToggle} storageKey="lentera-klinik-theme" /></div>`}
+    <${SiteHeader} brand="Lentera Sehat" sub="Klinik keluarga" themeKey="lentera-klinik-theme"
+      logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="currentColor"/></svg>`}
+      nav=${[
+        { label: "Layanan", items: [{ label: "Denah ruang tunggu", href: "#denah" }, { label: "Jadwal dokter per poli", href: "#jadwal" }, { label: "Rute kunjungan", href: "#rute" }] },
+        { label: "Janji temu", href: "#janji" },
+        { label: "Kartu keluarga", href: "#kartu" },
+        { label: "Tanya jawab", href: "#tanya" },
+      ]}
+      cta=${{ label: "Buat janji", href: "#janji", aksi: "Menggulir ke bagian Janji temu" }} />
 
     <main className="mx-auto flex max-w-6xl flex-col gap-20 px-4 py-8">
       <section id="denah" data-bagian="denah" className="kl-masuk grid scroll-mt-24 gap-8 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]" style=${{ "--i": 0 }}>

@@ -91,7 +91,6 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 const { React, html, toast, mountPage } = K;
 const { useState, useEffect, useRef, useId } = React;
 const {
@@ -109,7 +108,7 @@ const {
   PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetTitle, SheetTrigger, Skeleton, Slider, StatCard, StatusBadge, Switch,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, Toggle, ToggleGroup, ToggleGroupItem,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, Toggle, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger, EmptyState,
   CircleCheckIcon, OctagonXIcon, Loader2Icon, CircleIcon, CheckIcon, PlusIcon, MinusIcon, InfoIcon, ArrowRight, ChevronDownIcon, DownloadIcon,
 } = K;
@@ -266,53 +265,11 @@ const SEED = [
   ["Joko Anwar", 1, 11, 11, 538000, "selesai"],
 ].map(([pelanggan, k, no, tg, total, status], i) => ({ id: i + 1, no: "WRS-" + (1040 + no), pelanggan, kota: KOTA[k].label, tgl: d(tg), tanggal: fmtS(d(tg)), total, status }));
 
-const BAGIAN = [["rak", "Rak"], ["katalog", "Katalog"], ["pesanan", "Pesanan"], ["club", "Warsa Club"], ["ulasan", "Ulasan"], ["tanya", "Tanya jawab"]];
 function Bagian({ id, label, judul, i = 0, children }) {
   return html`<section id=${id} data-bagian=${id} className="wr-masuk flex scroll-mt-20 flex-col gap-6" style=${{ "--i": i }}>
     <header className="flex flex-col gap-2 border-t-2 border-foreground pt-4"><span className="wr-label">${label}</span><h2 className="wr-display text-4xl sm:text-5xl">${judul}</h2></header>
     ${children}
   </section>`;
-}
-
-function Kop({ jumlah, onKeranjang }) {
-  const [menu, setMenu] = useState(false);
-  const [turun, setTurun] = useState(false);
-  useEffect(() => { const f = () => setTurun(scrollY > 40); f(); addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f); }, []);
-  return html`<header className=${"fixed inset-x-0 top-0 z-40 transition-colors " + (turun ? "border-b-2 border-foreground bg-background/95 backdrop-blur" : "border-b-2 border-transparent bg-transparent")}>
-    <div className=${"mx-auto flex max-w-6xl items-center gap-3 px-4 transition-all " + (turun ? "h-14" : "h-20")}>
-      <a href="#rak" className=${"wr-display transition-all " + (turun ? "text-2xl" : "text-2xl sm:text-4xl")} data-aksi="Menggulir ke bagian atas halaman">WARSA</a>
-      <${NavigationMenu} className="ml-3 max-md:hidden">
-        <${NavigationMenuList}>
-          <${NavigationMenuItem}>
-            <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Belanja">Belanja<//>
-            <${NavigationMenuContent}>
-              <ul className="grid w-[220px] gap-1 p-1">
-                <li><${NavigationMenuLink} href="#rak" data-aksi="Menggulir ke bagian Rak">Rak bergerak<//></li>
-                <li><${NavigationMenuLink} href="#katalog" data-aksi="Menggulir ke bagian Katalog">Katalog lengkap<//></li>
-                <li><${NavigationMenuLink} href="#club" data-aksi="Menggulir ke bagian Warsa Club">Warsa Club<//></li>
-              </ul>
-            <//>
-          <//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#pesanan" data-aksi="Menggulir ke bagian Pesanan">Pesanan<//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" data-aksi="Menggulir ke bagian Tanya jawab">Tanya jawab<//><//>
-        <//>
-      <//>
-      <div className="ml-auto flex items-center gap-2">
-        <${WireframeToggle} />
-        <${ThemeToggle} storageKey="warsa-rak-theme" />
-        <${Button} size="sm" data-aksi="Membuka laci keranjang belanja" onClick=${onKeranjang}><span className="max-sm:sr-only">Keranjang</span> <${Badge} variant="secondary" className="tabular-nums">${jumlah}<//><//>
-        <${Sheet} open=${menu} onOpenChange=${setMenu}>
-          <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="md:hidden" data-aksi="Membuka menu samping">Menu<//><//>
-          <${SheetContent} side="left">
-            <${SheetHeader}><${SheetTitle}>Isi halaman<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-            <nav className="flex flex-col gap-1 px-4 pb-4">
-              ${BAGIAN.map(([h, t]) => html`<a key=${h} href=${"#" + h} onClick=${() => setMenu(false)} className="rounded-sm px-2 py-2 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`)}
-            </nav>
-          <//>
-        <//>
-      </div>
-    </div>
-  </header>`;
 }
 
 function KartuProduk({ p, onTambah }) {
@@ -397,8 +354,15 @@ function App() {
   ];
   const extra = (r) => (!kotaF || r.kota === kotaF) && (!rentang?.from || (r.tgl >= rentang.from && r.tgl <= (rentang.to || rentang.from)));
   return html`<div id="atas">
-    <${Kop} jumlah=${jumlah} onKeranjang=${() => setCartOpen(true)} />
-    <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 pt-24 pb-8">
+    <${SiteHeader} brand="WARSA" sub="Pakaian rak bergerak" themeKey="warsa-rak-theme"
+      nav=${[
+        { label: "Belanja", items: [{ label: "Rak bergerak", href: "#rak" }, { label: "Katalog lengkap", href: "#katalog" }, { label: "Warsa Club", href: "#club" }] },
+        { label: "Pesanan", href: "#pesanan" },
+        { label: "Ulasan", href: "#ulasan" },
+        { label: "Tanya jawab", href: "#tanya" },
+      ]}
+      cta=${{ label: "Keranjang " + jumlah, onClick: () => setCartOpen(true), aksi: "Membuka laci keranjang belanja" }} />
+    <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 pt-8 pb-8">
 
       <section id="rak" data-bagian="rak" className="flex scroll-mt-20 flex-col gap-6">
         <div className="wr-masuk flex flex-col gap-5 md:flex-row md:items-end md:justify-between" style=${{ "--i": 0 }}>

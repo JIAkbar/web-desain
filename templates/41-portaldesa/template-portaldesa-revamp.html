@@ -94,7 +94,6 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 import Lenis from "lenis";
 const { React, html, toast, mountPage } = K;
 const { useState, useEffect, useRef, useId } = React;
@@ -112,7 +111,7 @@ const {
   PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatCard, StatusBadge, Switch,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, ToggleGroup, ToggleGroupItem,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
   CircleCheckIcon, OctagonXIcon, Loader2Icon, InfoIcon, CheckIcon, CalendarIcon, ArrowRight, ChevronDownIcon,
 } = K;
@@ -149,7 +148,6 @@ const SEED = [
   ["Contoh Ratmi", 5, 1, 9, "diperiksa"], ["Contoh Joko", 3, 2, 9, "diajukan"], ["Contoh Sari", 0, 1, 10, "selesai"], ["Contoh Agus", 2, 0, 10, "ditolak"],
   ["Contoh Lestari", 4, 2, 11, "diajukan"], ["Contoh Mulyadi", 1, 0, 11, "siap"], ["Contoh Endang", 5, 0, 14, "diajukan"], ["Contoh Tarno", 0, 2, 14, "diperiksa"],
 ].map(([nama, l, d, tg, status], i) => ({ id: i + 1, nama, layanan: LAYANAN[l].n, dusun: DUSUN[d], tgl: dt(tg), jadwal: fmtS(dt(tg)), status }));
-const NAV = [["peta", "Peta potensi"], ["kabar", "Kabar desa"], ["layanan", "Persyaratan layanan"], ["permohonan", "Papan permohonan"], ["suara", "Suara warga"], ["tanya", "Tanya jawab"]];
 
 /* ---------- Panggung: peta potensi berlapis, parallax digerakkan gulir halus Lenis (SVG buatan tangan; kendali dari kit shadcn) ---------- */
 const KAT = {
@@ -304,19 +302,12 @@ function App() {
   const [rows, setRows] = useState(SEED);
   const [detail, setDetail] = useState(null);
   const [buka, setBuka] = useState(false);
-  const [menu, setMenu] = useState(false);
   const [layF, setLayF] = useState("");
   const [dusunF, setDusunF] = useState("semua");
   const [rentang, setRentang] = useState();
   const [warga, setWarga] = useState("warga");
   const [cek, setCek] = useState({});
   const [kabar, setKabar] = useState("semua");
-  const [sembunyi, setSembunyi] = useState(false);
-  useEffect(() => {
-    let y0 = scrollY;
-    const f = () => { const y = scrollY; setSembunyi(y > 160 && y > y0); y0 = y; };
-    addEventListener("scroll", f, { passive: true }); return () => removeEventListener("scroll", f);
-  }, []);
   useEffect(() => {
     if (reduce()) return;
     const lenis = new Lenis({ autoRaf: true, anchors: true, prevent: (nd) => !!nd.closest?.("dialog,[data-slot=sheet-content],[cmdk-list],[data-radix-popper-content-wrapper],[role=listbox]") });
@@ -332,33 +323,18 @@ function App() {
   ];
   const kj = warga === "warga" ? 0 : 1;
   const daftarKabar = KABAR.filter((k) => kabar === "semua" || k[0] === kabar);
-  const MenuLink = ({ h, t }) => html`<a href=${"#" + h} onClick=${() => setMenu(false)} className="rounded-sm px-2 py-2.5 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`;
   return html`<div id="atas">
-    <div onFocusCapture=${() => setSembunyi(false)} className=${"pointer-events-none fixed inset-x-0 top-0 z-40 flex items-start justify-between gap-2 p-3 transition-transform duration-300 motion-reduce:transition-none max-sm:items-center max-sm:border-b max-sm:bg-background/95 max-sm:backdrop-blur " + (sembunyi ? "sm:-translate-y-24" : "")}>
-    <a href="#atas" className="pointer-events-auto flex items-center gap-2 rounded-xl border-2 border-foreground bg-card py-1.5 pr-4 pl-2 shadow-lg" data-aksi="Menggulir ke bagian atas halaman">
-      <span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground"><svg viewBox="0 0 24 24" className="size-6" aria-hidden="true"><path d="M3 12 12 4l9 8h-3v8h-4v-5h-4v5H6v-8z" fill="currentColor"/></svg></span>
-      <span className="dv-judul text-base leading-tight">Desa Sumber<br />Contoh</span>
-    </a>
-    <div className="pointer-events-auto flex items-center gap-1 rounded-xl border-2 border-foreground bg-card p-1 shadow-lg">
-      <${WireframeToggle} /><${ThemeToggle} storageKey="sumbercontoh-desa-theme" />
-      <${NavigationMenu} className="max-lg:hidden"><${NavigationMenuList}>
-        <${NavigationMenuItem}><${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Layanan warga">Layanan<//>
-          <${NavigationMenuContent}><ul className="grid w-[260px] gap-1 p-1">
-            <li><${NavigationMenuLink} href="#layanan" data-aksi="Menggulir ke bagian Persyaratan layanan">Persyaratan layanan<//></li>
-            <li><${NavigationMenuLink} href="#permohonan" data-aksi="Menggulir ke bagian Papan permohonan">Papan permohonan<//></li>
-            <li><${NavigationMenuLink} href="#kabar" data-aksi="Menggulir ke bagian Kabar desa">Kabar desa<//></li></ul><//><//>
-        <${NavigationMenuItem}><${NavigationMenuLink} href="#peta" data-aksi="Menggulir ke bagian Peta potensi">Peta<//><//>
-      <//><//>
-      <${Sheet} open=${menu} onOpenChange=${setMenu}>
-        <${SheetTrigger} asChild><${Button} size="sm" data-aksi="Membuka menu halaman">Menu<//><//>
-        <${SheetContent} side="right"><${SheetHeader}><${SheetTitle}>Isi halaman<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-          <nav className="flex flex-col gap-1 px-4 pb-4">${NAV.map(([h, t]) => html`<${MenuLink} key=${h} h=${h} t=${t} />`)}</nav><//>
-      <//>
-    </div>
-    </div>
+    <${SiteHeader} brand="Desa Sumber Contoh" sub="Portal desa" themeKey="sumbercontoh-desa-theme"
+      logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12 12 4l9 8h-3v8h-4v-5h-4v5H6v-8z" fill="currentColor"/></svg>`}
+      nav=${[
+        { label: "Layanan", items: [{ label: "Persyaratan layanan", href: "#layanan" }, { label: "Papan permohonan", href: "#permohonan" }, { label: "Kabar desa", href: "#kabar" }] },
+        { label: "Peta", href: "#peta" },
+        { label: "Suara warga", href: "#suara" },
+        { label: "Tanya jawab", href: "#tanya" },
+      ]} />
     <${Ajukan} open=${buka} setOpen=${setBuka} onTambah=${(r) => setRows((p) => [r, ...p])} />
 
-    <main className="mx-auto flex max-w-6xl flex-col gap-20 px-4 pt-24 pb-10">
+    <main className="mx-auto flex max-w-6xl flex-col gap-20 px-4 pt-8 pb-10">
       <section id="peta" data-bagian="peta" className="dv-masuk flex scroll-mt-24 flex-col gap-6" style=${{ "--i": 0 }}>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
           <div className="flex flex-col gap-3 lg:pt-2">

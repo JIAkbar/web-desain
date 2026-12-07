@@ -93,7 +93,6 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 import { interpolate } from "flubber";
 const { React, html, toast, mountPage } = K;
 const { useState, useEffect, useRef, useId } = React;
@@ -111,7 +110,7 @@ const {
   PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatCard, StatusBadge, Switch,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, Toggle, ToggleGroup, ToggleGroupItem,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, Toggle, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
   CircleCheckIcon, OctagonXIcon, Loader2Icon, CircleIcon, CheckIcon, InfoIcon, ArrowRight, ChevronDownIcon, SearchIcon, TriangleAlertIcon,
 } = K;
@@ -191,7 +190,6 @@ const SEED = [
   ["Gita Maharani", 4, 6, 14, 39000, "selesai"], ["Hadi Kusuma", 0, 7, 15, 21000, "disiapkan"], ["Indah Pertiwi", 2, 2, 16, 70000, "baru"],
   ["Joko Anwar", 5, 0, 17, 28000, "selesai"],
 ].map(([pelanggan, c, o, tg, total, status], i) => ({ id: i + 1, no: "SP-" + (2100 + i), pelanggan, cabang: CABANG[c].label, obat: OBAT[o].nama, tgl: d(tg), tanggal: fmtS(d(tg)), total, status }));
-const BAGIAN = [["cari", "Cari obat"], ["resep", "Tebus resep"], ["pesanan", "Pesanan"], ["antar", "Layanan antar"], ["ulasan", "Ulasan"], ["tanya", "Tanya jawab"]];
 
 function Bagian({ id, label, judul, i = 0, children }) {
   return html`<section id=${id} data-bagian=${id} className="sp-masuk flex scroll-mt-20 flex-col gap-5" style=${{ "--i": i }}>
@@ -287,7 +285,6 @@ function App() {
   const [cabF, setCabF] = useState("");
   const [rentang, setRentang] = useState();
   const [pesanBuka, setPesanBuka] = useState(false);
-  const [menu, setMenu] = useState(false);
   const [tahunan, setTahunan] = useState(false);
   const [paket, setPaket] = useState("rutin");
   const o = OBAT.find((x) => x.id === pilih);
@@ -304,33 +301,15 @@ function App() {
   const PAKET = [["hemat", "Antar Hemat", "Satu kali antar per minggu", 25000], ["rutin", "Antar Rutin", "Tiga kali antar per minggu", 60000], ["penuh", "Antar Penuh", "Antar setiap hari, jam pilihan", 120000]];
   const harga = (b) => (tahunan ? Math.round((b * 0.8) / 1000) * 1000 : b);
   return html`<div id="atas">
-    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
-      <div className="bg-primary text-primary-foreground"><div className="mx-auto flex h-10 max-w-6xl items-center gap-3 px-4 text-xs">
-        <span className="truncate">Buka setiap hari 08.00 sampai 21.00. Halaman contoh, bukan nasihat medis.</span>
-        <div className="ml-auto flex items-center gap-1 [&_button]:text-primary-foreground [&_button]:hover:bg-primary-foreground/15 [&_button]:hover:text-primary-foreground"><${WireframeToggle} /><${ThemeToggle} storageKey="sehatprima-morf-theme" /></div>
-      </div></div>
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
-        <a href="#cari" className="sp-judul text-xl" data-aksi="Menggulir ke bagian atas halaman">Sehat Prima</a>
-        <${NavigationMenu} className="ml-2 max-md:hidden"><${NavigationMenuList}>
-          <${NavigationMenuItem}><${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Layanan">Layanan<//>
-            <${NavigationMenuContent}><ul className="grid w-[230px] gap-1 p-1">
-              <li><${NavigationMenuLink} href="#resep" data-aksi="Menggulir ke bagian Tebus resep">Tebus resep<//></li>
-              <li><${NavigationMenuLink} href="#pesanan" data-aksi="Menggulir ke bagian Pesanan">Pesanan<//></li>
-              <li><${NavigationMenuLink} href="#antar" data-aksi="Menggulir ke bagian Layanan antar">Layanan antar<//></li></ul><//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#ulasan" data-aksi="Menggulir ke bagian Ulasan">Ulasan<//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" data-aksi="Menggulir ke bagian Tanya jawab">Tanya jawab<//><//>
-        <//><//>
-        <div className="ml-auto flex items-center gap-2">
-          <${Button} size="sm" className="max-sm:hidden" data-aksi="Membuka dialog Pesan obat dari kop halaman" onClick=${() => setPesanBuka(true)}>Pesan obat<//>
-          <${Sheet} open=${menu} onOpenChange=${setMenu}>
-            <${SheetTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka peta halaman">Peta<//><//>
-            <${SheetContent} side="left"><${SheetHeader}><${SheetTitle}>Peta halaman<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-              <nav className="flex flex-col gap-1 px-4 pb-4">${BAGIAN.map(([h, t]) => html`<a key=${h} href=${"#" + h} onClick=${() => setMenu(false)} className="rounded-lg px-2 py-2 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`)}</nav><//>
-          <//>
-        </div>
-      </div>
-    </header>
+    <${SiteHeader} brand="Sehat Prima" sub="Apotek dan layanan antar" themeKey="sehatprima-morf-theme"
+      nav=${[
+        { label: "Layanan", items: [{ label: "Tebus resep", href: "#resep" }, { label: "Pesanan", href: "#pesanan" }, { label: "Layanan antar", href: "#antar" }] },
+        { label: "Ulasan", href: "#ulasan" },
+        { label: "Tanya jawab", href: "#tanya" },
+      ]}
+      cta=${{ label: "Pesan obat", onClick: () => setPesanBuka(true), aksi: "Membuka dialog Pesan obat dari kop halaman" }} />
     <main className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-8">
+      <p className="-mb-8 text-xs text-muted-foreground">Buka setiap hari 08.00 sampai 21.00. Halaman contoh, bukan nasihat medis.</p>
 
       <section id="cari" data-bagian="cari" className="flex scroll-mt-20 flex-col gap-5">
         <div className="sp-masuk flex flex-col gap-2" style=${{ "--i": 0 }}>

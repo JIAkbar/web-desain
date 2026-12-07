@@ -106,7 +106,6 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 import Shuffle from "shufflejs";
 const { React, html, toast, mountPage } = K;
 const { useState, useEffect, useRef, useId } = React;
@@ -124,7 +123,7 @@ const {
   PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatCard, StatusBadge, Switch,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, ToggleGroup, ToggleGroupItem,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
   CircleCheckIcon, CircleIcon, OctagonXIcon, Loader2Icon, InfoIcon, CheckIcon, ArrowRight, ChevronDownIcon, ChevronRightIcon,
 } = K;
@@ -161,7 +160,6 @@ const SEED = [
   ["Laporan audit internal", 4, 2, 4, "ditinjau"], ["Perjanjian vendor percetakan", 0, 1, 4, "kedaluwarsa"], ["Anggaran tahunan 2027", 1, 2, 7, "draf"], ["Daftar hadir Desember", 2, 1, 7, "final"],
   ["Nota dinas rapat koordinasi", 3, 1, 8, "disetujui"], ["Evaluasi program pelatihan", 4, 0, 8, "ditinjau"], ["Anggaran kebersihan", 5, 2, 9, "draf"], ["Surat cuti bersama", 2, 0, 10, "disetujui"],
 ].map(([nama, k, r, tg, status], i) => ({ id: i + 1, nama, kat: KAT_OPT[k].value, rahasia: RAHASIA[r], tgl: dt(tg), jadwal: fmtS(dt(tg)), status }));
-const NAV = [["rak", "Rak dokumen"], ["cara", "Cara kerja"], ["laci", "Laci kartu"], ["paket", "Paket"], ["ulasan", "Kata pengguna"], ["tanya", "Tanya jawab"]];
 
 /* ---------- Panggung gerak: rak dokumen, tata ulang animasi Shuffle.js (kendali dari kit shadcn) ---------- */
 function Rak({ onBuat }) {
@@ -278,7 +276,6 @@ function App() {
   const [rows, setRows] = useState(SEED);
   const [detail, setDetail] = useState(null);
   const [buka, setBuka] = useState(false);
-  const [menu, setMenu] = useState(false);
   const [katF, setKatF] = useState("");
   const [rhF, setRhF] = useState("semua");
   const [rentang, setRentang] = useState();
@@ -299,32 +296,15 @@ function App() {
   const total = tahunan ? bulanan * 10 : bulanan;
   const itemN = 1 + pl.isi.length + tm.length;
   return html`<div id="atas">
-    <header className="sticky top-0 z-40 border-b bg-secondary">
-      <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-3">
-        <div className="flex shrink-0 items-center gap-1 rounded-md bg-background p-0.5"><${WireframeToggle} /><${ThemeToggle} storageKey="arsipcerdas-dokumen-theme" /></div>
-        <div className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-md border bg-background px-2">
-          <a href="#atas" className="flex shrink-0 items-center gap-1.5" data-aksi="Menggulir ke bagian atas halaman"><span className="grid size-6 place-items-center rounded-sm bg-primary text-primary-foreground"><svg viewBox="0 0 24 24" className="size-4" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor"/></svg></span><span className="dk-judul text-sm">ArsipCerdas</span></a>
-          <${NavigationMenu} className="max-md:hidden"><${NavigationMenuList} className="items-center gap-0.5">
-            <${NavigationMenuItem}><span className="text-muted-foreground" aria-hidden="true">/</span><//>
-            <${NavigationMenuItem}><${NavigationMenuTrigger} className="h-7 bg-transparent px-2 text-foreground" data-aksi="Membuka menu bertingkat Produk">Produk<//>
-              <${NavigationMenuContent}><ul className="grid w-[240px] gap-1 p-1">
-                <li><${NavigationMenuLink} href="#rak" data-aksi="Menggulir ke bagian Rak dokumen">Rak dokumen<//></li>
-                <li><${NavigationMenuLink} href="#cara" data-aksi="Menggulir ke bagian Cara kerja">Cara kerja<//></li>
-                <li><${NavigationMenuLink} href="#laci" data-aksi="Menggulir ke bagian Laci kartu">Laci kartu<//></li></ul><//><//>
-            <${NavigationMenuItem}><span className="text-muted-foreground" aria-hidden="true">/</span><//>
-            <${NavigationMenuItem}><${NavigationMenuLink} href="#paket" className="h-7 flex-row items-center bg-transparent px-2 py-0 text-foreground" data-aksi="Menggulir ke bagian Paket">Paket<//><//>
-            <${NavigationMenuItem}><span className="text-muted-foreground" aria-hidden="true">/</span><//>
-            <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" className="h-7 flex-row items-center bg-transparent px-2 py-0 text-foreground" data-aksi="Menggulir ke bagian Tanya jawab">Tanya jawab<//><//>
-          <//><//>
-        </div>
-        <${Button} size="sm" className="max-sm:hidden" data-aksi="Membuka dialog Unggah dokumen" onClick=${() => setBuka(true)}>Unggah<//>
-        <${Sheet} open=${menu} onOpenChange=${setMenu}>
-          <${SheetTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka menu halaman">Menu<//><//>
-          <${SheetContent} side="right"><${SheetHeader}><${SheetTitle}>Isi halaman<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-            <nav className="flex flex-col gap-1 px-4 pb-4">${NAV.map(([h, t]) => html`<a key=${h} href=${"#" + h} onClick=${() => setMenu(false)} className="rounded-sm px-2 py-2.5 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`)}</nav><//>
-        <//>
-      </div>
-    </header>
+    <${SiteHeader} brand="ArsipCerdas" sub="Arsip dokumen digital" themeKey="arsipcerdas-dokumen-theme"
+      logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor"/></svg>`}
+      nav=${[
+        { label: "Produk", items: [{ label: "Rak dokumen", href: "#rak" }, { label: "Cara kerja", href: "#cara" }, { label: "Laci kartu", href: "#laci" }] },
+        { label: "Paket", href: "#paket" },
+        { label: "Kata pengguna", href: "#ulasan" },
+        { label: "Tanya jawab", href: "#tanya" },
+      ]}
+      cta=${{ label: "Unggah", onClick: () => setBuka(true), aksi: "Membuka dialog Unggah dokumen" }} />
     <${Unggah} open=${buka} setOpen=${setBuka} onTambah=${(r) => setRows((p) => [r, ...p])} />
 
     <main className="mx-auto flex max-w-6xl flex-col gap-20 px-4 py-8">

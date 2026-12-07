@@ -91,7 +91,6 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 const { React, html, toast, mountPage } = K;
 const { useState, useEffect, useRef, useId } = React;
 const {
@@ -108,7 +107,7 @@ const {
   PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatCard, StatusBadge, Switch,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, Toggle, ToggleGroup, ToggleGroupItem,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, Toggle, ToggleGroup, ToggleGroupItem,
   Table, TableBody, TableCell, TableHead, TableHeader, TableRow, Tooltip, TooltipContent, TooltipTrigger, EmptyState,
   CircleCheckIcon, OctagonXIcon, Loader2Icon, CircleIcon, CheckIcon, MinusIcon, InfoIcon, ArrowRight, ChevronDownIcon, SearchIcon, TriangleAlertIcon,
 } = K;
@@ -194,7 +193,6 @@ const SEED = [
   ["Indah Pertiwi", 7, 14, "diperiksa"], ["Joko Anwar", 11, 15, "selesai"],
 ].map(([pemohon, l, tg, status], i) => ({ id: i + 1, no: "KC-2026-" + String(412 + i).padStart(4, "0"), pemohon, layanan: LAYANAN[l].nama, tgl: d(tg), tanggal: fmtS(d(tg)), status }));
 const JALUR = [["reguler", "Reguler", 1], ["ekspres", "Ekspres", 2], ["daring", "Daring", 0.8]];
-const BAGIAN = [["cari", "Cari dan lacak"], ["direktori", "Direktori layanan"], ["permohonan", "Papan antrean"], ["biaya", "Jalur layanan"], ["panduan", "Panduan"], ["suara", "Suara warga"]];
 
 function Bagian({ id, label, judul, i = 0, children }) {
   return html`<section id=${id} data-bagian=${id} className="ik-masuk flex scroll-mt-20 flex-col gap-5" style=${{ "--i": i }}>
@@ -288,7 +286,6 @@ function App() {
   const [rentang, setRentang] = useState();
   const [ajukanBuka, setAjukanBuka] = useState(false);
   const [layPilih, setLayPilih] = useState("");
-  const [menu, setMenu] = useState(false);
   const [dilayani, setDilayani] = useState(14);
   const [jalur, setJalur] = useState("reguler");
   const [jenisBiaya, setJenisBiaya] = useState("akta");
@@ -305,36 +302,15 @@ function App() {
   ];
   const extra = (r) => (!layF || r.layanan === layF) && (!rentang?.from || (r.tgl >= rentang.from && r.tgl <= (rentang.to || rentang.from)));
   return html`<div id="atas">
-    <aside className="fixed inset-y-0 left-0 z-40 hidden w-56 flex-col gap-5 border-r-2 border-primary bg-card p-4 lg:flex" aria-label="Menu utama">
-      <a href="#cari" className="ik-judul text-xl leading-tight" data-aksi="Menggulir ke bagian atas halaman">Portal Layanan <span className="text-primary">Kota Contoh</span></a>
-      <${NavigationMenu} orientation="vertical" className="max-w-none flex-none justify-start"><${NavigationMenuList} className="flex-col items-start gap-1">
-        <${NavigationMenuItem}><${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Layanan">Layanan<//>
-          <${NavigationMenuContent}><ul className="grid w-[220px] gap-1 p-1">
-            <li><${NavigationMenuLink} href="#direktori" data-aksi="Menggulir ke bagian Direktori layanan">Direktori layanan<//></li>
-            <li><${NavigationMenuLink} href="#cari" data-aksi="Menggulir ke bagian Lacak permohonan">Lacak permohonan<//></li>
-            <li><${NavigationMenuLink} href="#biaya" data-aksi="Menggulir ke bagian Jalur layanan">Jalur layanan<//></li></ul><//><//>
-        <${NavigationMenuItem}><${NavigationMenuLink} href="#permohonan" data-aksi="Menggulir ke bagian Papan antrean">Papan antrean<//><//>
-        <${NavigationMenuItem}><${NavigationMenuLink} href="#panduan" data-aksi="Menggulir ke bagian Panduan">Panduan<//><//>
-        <${NavigationMenuItem}><${NavigationMenuLink} href="#suara" data-aksi="Menggulir ke bagian Suara warga">Suara warga<//><//>
-      <//><//>
-      <${Button} className="mt-auto" data-aksi="Membuka dialog Ajukan permohonan dari menu samping" onClick=${() => buka("")}>Ajukan permohonan<//>
-    </aside>
-    <header className="sticky top-0 z-30 border-b-2 border-primary bg-background/95 backdrop-blur lg:pl-56">
-      <div className="mx-auto flex h-12 max-w-6xl items-center gap-3 px-4">
-        <a href="#cari" className="ik-judul text-base lg:hidden" data-aksi="Menggulir ke bagian atas halaman">Layanan <span className="text-primary">Kota Contoh</span></a>
-        <span className="max-lg:hidden truncate text-sm text-muted-foreground">Layanan terpadu Kota Contoh. Halaman contoh, instansi fiktif.</span>
-        <div className="ml-auto flex items-center gap-2"><${WireframeToggle} /><${ThemeToggle} storageKey="layanankota-grafik-theme" /></div>
-      </div>
-    </header>
-    <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t-2 border-primary bg-card lg:hidden" aria-label="Menu bawah">
-      ${[["cari", "Lacak"], ["direktori", "Layanan"], ["permohonan", "Antrean"]].map(([h, t]) => html`<a key=${h} href=${"#" + h} className="flex h-14 items-center justify-center text-sm font-medium hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`)}
-      <${Sheet} open=${menu} onOpenChange=${setMenu}>
-        <${SheetTrigger} asChild><${Button} variant="ghost" className="h-14 rounded-none" data-aksi="Membuka peta halaman">Peta<//><//>
-        <${SheetContent} side="bottom"><${SheetHeader}><${SheetTitle}>Peta halaman<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-          <nav className="flex flex-col gap-1 px-4 pb-4">${BAGIAN.map(([h, t]) => html`<a key=${h} href=${"#" + h} onClick=${() => setMenu(false)} className="rounded-sm px-2 py-2 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`)}<${Button} className="mt-2" data-aksi="Membuka dialog Ajukan permohonan dari peta halaman" onClick=${() => { setMenu(false); buka(""); }}>Ajukan permohonan<//></nav><//>
-      <//>
-    </nav>
-    <main className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-8 pb-24 lg:pl-60">
+    <${SiteHeader} brand="Layanan Kota Contoh" sub="Layanan terpadu, instansi fiktif" themeKey="layanankota-grafik-theme"
+      nav=${[
+        { label: "Layanan", items: [{ label: "Direktori layanan", href: "#direktori" }, { label: "Lacak permohonan", href: "#cari" }, { label: "Jalur layanan", href: "#biaya" }] },
+        { label: "Papan antrean", href: "#permohonan" },
+        { label: "Panduan", href: "#panduan" },
+        { label: "Suara warga", href: "#suara" },
+      ]}
+      cta=${{ label: "Ajukan permohonan", onClick: () => buka(""), aksi: "Membuka dialog Ajukan permohonan" }} />
+    <main className="mx-auto flex max-w-6xl flex-col gap-14 px-4 py-8">
 
       <section id="cari" data-bagian="cari" className="flex scroll-mt-20 flex-col gap-6">
         <div className="ik-masuk flex flex-col gap-4" style=${{ "--i": 0 }}>
