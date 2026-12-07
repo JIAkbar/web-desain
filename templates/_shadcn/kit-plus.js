@@ -301,7 +301,7 @@ function ContextMenuSubContent({ className, ...props }) {
   return h(ContextMenuPrimitive.SubContent, { "data-slot": "context-menu-sub-content", className: cn("z-50 min-w-[8rem] origin-(--radix-context-menu-content-transform-origin) overflow-hidden rounded-md border bg-popover p-1 text-popover-foreground shadow-lg", MENU_ANIM, className), ...props });
 }
 function ContextMenuContent({ className, ...props }) {
-  return h(ContextMenuPrimitive.Portal, { container: useOverlayHost() }, h(ContextMenuPrimitive.Content, { "data-slot": "context-menu-content", collisionPadding: 8, className: cn("z-50 max-h-(--radix-context-menu-content-available-height) min-w-[8rem] origin-(--radix-context-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md", MENU_ANIM, className), ...props }));
+  return h(ContextMenuPrimitive.Portal, { container: useOverlayHost() }, h(ContextMenuPrimitive.Content, { "data-slot": "context-menu-content", collisionPadding: 8, className: cn("z-50 max-h-(--radix-context-menu-content-available-height) max-w-(--radix-context-menu-content-available-width) min-w-[8rem] origin-(--radix-context-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-md border bg-popover p-1 text-popover-foreground shadow-md", MENU_ANIM, className), ...props }));
 }
 function ContextMenuItem({ className, inset, variant = "default", ...props }) {
   return h(ContextMenuPrimitive.Item, { "data-slot": "context-menu-item", "data-inset": inset, "data-variant": variant, className: cn(MENU_ITEM, className), ...props });
