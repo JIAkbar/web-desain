@@ -30,3 +30,16 @@ Aturan wajib semua agen: brief butir 1–12 seluruhnya (butir 12 = tanpa AI slop
 | Slug | Port | Tema fiktif | Hero (layar pertama) | Kop + letak tombol mode komponen/tema | Bingkai demo data | Harga | Teknik gerak (lisensi) | Gaya | Kategori galeri |
 |---|---|---|---|---|---|---|---|---|---|
 | `203-sewatenda` | 8881 | Sewa tenda dan kursi hajatan "Teduh Hajat" (pesanan, jadwal pasang/bongkar, status Dipesan/Dimuat/Dipasang/Dibongkar/Selesai) | tenda terpal tampak samping: Slider jumlah tamu menambah barisan kursi lipat di bawah tenda, dan tenda melebar satu tiang tiap 50 tamu | tali bendera segitiga (bunting) melintang di atas, tiap bendera satu menu; tombol mode komponen/tema = dua pasak tenda di ujung tali | surat jalan karbon rangkap tiga (putih, merah muda, kuning) yang sedikit tergeser bertumpuk, DataTable di lembar paling atas | tumpukan kursi plastik dengan tinggi berbeda (50/100/200 kursi), klik tumpukan = paket, harga di stiker sandaran kursi teratas | Shifty 3.0.9 (MIT) untuk tween kursi dan tiang | hijau terpal + merah bata, sans kondensasi | `event` |
+
+## Revamp 86 (agen revamp, berkas baru `templates/86-apidevpro/template-apidevpro-revamp.html`, port 8880)
+
+| Bagian | Bentuk |
+|---|---|
+| Tema fiktif | Platform kiriman webhook "ShipAPI": endpoint tujuan, percobaan ulang, antrean kiriman, status Terkirim/Diulang/Gagal/Ditunda |
+| Hero | **meja sortir pos**: kotak surat bersekat; tiap "kiriman webhook" berupa amplop yang meluncur ke sekat endpoint; Slider "percobaan ulang" menentukan berapa kali amplop gagal memantul kembali sebelum masuk sekat Gagal; Switch "jeda malam" menahan amplop di baki |
+| Kop + tombol mode komponen/tema | **pita kertas telegram** melintang yang berjalan pelan (berhenti saat disorot), nav = kata berhuruf kapital di pita; tombol mode komponen/tema = dua tombol ketik besi di ujung kanan |
+| Bingkai demo data | **buku resi ekspedisi bersobekan berlubang (perforasi) di sisi kiri**, tiap baris DataTable = satu resi, kalimat penghitung bertema ("resi 1–10 dari 312 kiriman") |
+| Harga | **timbangan paket bertaraf** (anak timbangan 1/5/10 kg diklik ke piring = kuota kiriman per bulan), harga tampil di jarum timbangan |
+| Teknik gerak (lisensi) | KUTE.js 2.2.6 (MIT) untuk lintasan amplop |
+| Gaya | krem kertas pos + merah prangko, slab serif untuk judul, fon teks + `tabular-nums` |
+| Kategori galeri | `["shadcn","motion","apidev"]`, entri `n:86` diarahkan ke revamp, thumbnail `thumbnails/86-apidevpro-revamp.webp` |
