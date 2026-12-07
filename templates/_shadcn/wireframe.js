@@ -211,7 +211,12 @@ function place() {
   const put = (chip, x, y, avoid) => {
     const w = width(chip), h = 14;
     x = Math.max(0, Math.min(x, CW - w - 2));
-    if (avoid) for (let i = 0; i < 8 && placed.some((q) => x < q[2] && x + w > q[0] && y < q[3] && y + h > q[1]); i++) y += h;
+    // #44: tabrakan digeser ke kanan dulu (tetap di pita atas elemen), baru turun bila tepi layar tercapai
+    if (avoid) for (let i = 0; i < 12; i++) {
+      const q = placed.find((q) => x < q[2] && x + w > q[0] && y < q[3] && y + h > q[1]);
+      if (!q) break;
+      if (q[2] + 2 + w <= CW - 2) x = q[2] + 2; else y += h;
+    }
     placed.push([x, y, x + w, y + h]);
     chip.style.transform = `translate(${x}px,${y}px)`;
   };
@@ -239,6 +244,15 @@ function place() {
     if (vis) { box.style.transform = `translate(${r.left}px,${y0}px)`; box.style.width = r.width + "px"; box.style.height = (r.bottom - y0) + "px"; }
   });
 }
+// #44: label komponen pudar sampai elemennya disorot, supaya teks kecil di bawahnya tetap terbaca
+let hovChip = null;
+document.addEventListener("pointerover", (e) => {
+  if (!S.on || S.mode !== "label" || !S.targets) return;
+  let el = e.target, chip = null;
+  while (el && el !== document.body && !(chip = S.targets.get(el))) el = el.parentElement;
+  if (chip === hovChip) return;
+  hovChip?.classList.remove("wf-on"); hovChip = chip || null; hovChip?.classList.add("wf-on");
+}, true);
 let raf = 0;
 const schedule = () => { if (raf || !S.on) return; raf = requestAnimationFrame(() => { raf = 0; S.dirty ? scan() : place(); }); };
 
