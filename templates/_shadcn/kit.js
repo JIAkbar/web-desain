@@ -29,15 +29,15 @@ export const TAILWIND_BLOCK = `
 @custom-variant dark (&:is(.dark *));
 /* Peran radius (#53): kartu = --radius-xl (Card, StatCard), kontrol = --radius-md (Button, Input, Toggle, Select).
    Landing menyetelnya terpisah lewat @theme inline { --radius-md: 8px; --radius-xl: 12px; }, bukan menimpa kelas kit. */
-/* Warna StatusBadge (#53): token --status-<nada>-bg/-fg/-border; landing menimpanya di :root dan .dark. */
-:root {
+/* Warna StatusBadge (#53): token --status-<nada>-bg/-fg/-border; bawaan dibungkus :where() agar :root/.dark landing selalu menang. */
+:where(:root) {
   --status-success-bg: var(--color-emerald-50); --status-success-fg: var(--color-emerald-800); --status-success-border: var(--color-emerald-300);
   --status-warning-bg: var(--color-amber-50); --status-warning-fg: var(--color-amber-900); --status-warning-border: var(--color-amber-300);
   --status-danger-bg: var(--color-red-50); --status-danger-fg: var(--color-red-800); --status-danger-border: var(--color-red-300);
   --status-info-bg: var(--color-sky-50); --status-info-fg: var(--color-sky-900); --status-info-border: var(--color-sky-300);
   --status-accent-bg: var(--color-violet-50); --status-accent-fg: var(--color-violet-800); --status-accent-border: var(--color-violet-300);
 }
-.dark {
+:where(.dark) {
   --status-success-bg: color-mix(in oklab, var(--color-emerald-500) 15%, transparent); --status-success-fg: var(--color-emerald-300); --status-success-border: color-mix(in oklab, var(--color-emerald-500) 40%, transparent);
   --status-warning-bg: color-mix(in oklab, var(--color-amber-500) 15%, transparent); --status-warning-fg: var(--color-amber-300); --status-warning-border: color-mix(in oklab, var(--color-amber-500) 40%, transparent);
   --status-danger-bg: color-mix(in oklab, var(--color-red-500) 15%, transparent); --status-danger-fg: var(--color-red-300); --status-danger-border: color-mix(in oklab, var(--color-red-500) 40%, transparent);
