@@ -1,6 +1,8 @@
 /*
- * Mode wireframe: tombol alih + pintasan W, kerangka abu-abu, garis putus-putus + label tiap komponen,
- * klik elemen (fase capture, aksi aslinya ditahan) membuka panel "Komponen ini".
+ * Dua mode tampilan komponen, urut Mati → Label → Kerangka → Mati (tombol [data-wf-toggle] dan pintasan W):
+ *  - Label (html[data-komponen-label]): rupa asli landing tetap; label nama komponen di atas tiap komponen + hitungan komponen per section.
+ *  - Kerangka (html[data-wireframe]): kerangka abu-abu, garis putus-putus + label tiap komponen.
+ * Klik elemen (fase capture, aksi aslinya ditahan) membuka panel "Komponen ini" di kedua mode.
  * Dimuat otomatis oleh mountPage() di kit.js; WireframeToggle dipasang landing di kop.
  */
 import { React, createRoot, html, cn, Button, Badge, Tabs, TabsList, TabsTrigger, TabsContent, Toggle, FrameIcon, XIcon, ExternalLinkIcon, SLOT_NAMES } from "./kit.js";
@@ -13,7 +15,9 @@ export const componentOf = (slot) => (SLOT_NAMES[slot] || slot).split(" › ")[0
 const docSlug = (n) => n.replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase();
 const POLA_APP = new Set(["StatusBadge", "PasswordInput", "ThemeToggle", "StatCard", "EmptyState"]);
 
-const S = { on: false, key: "wireframe", panel: false, tab: "ini", info: null, hl: null, targets: new Map(), media: new Map(), layer: null, host: null, root: null, dirty: false };
+const MODES = ["off", "label", "kerangka"];
+const MODE_NAMA = { off: "Mati", label: "Label", kerangka: "Kerangka" };
+const S = { on: false, mode: "off", secs: new Map(), key: "wireframe", panel: false, tab: "ini", info: null, hl: null, targets: new Map(), media: new Map(), layer: null, host: null, root: null, dirty: false };
 
 function isClickable(el) {
   return !!el.closest("button,a[href],[role=button],[role=tab],[role=menuitem],[role=checkbox],[role=switch],[role=combobox],input,textarea");
@@ -155,8 +159,25 @@ function scan() {
     }
     S.targets.get(el).textContent = labelOf(el);
   });
+  // Mode Label: hitungan komponen per section (section/header/footer/anak langsung main; yang paling dalam saja).
+  const secs = new Map();
+  if (S.mode === "label") {
+    const all = [...document.querySelectorAll("section, header, footer, main > *")].filter((e) => !e.closest("[data-wf-panel],[hidden],dialog,.sr-only") && !e.matches("script,style"));
+    // header/footer di dalam section lain = kepala kartu atau judul bagian, bukan bagian sendiri
+    const cand = all.filter((e) => !(e.matches("header,footer") && all.some((o) => o !== e && o.contains(e))));
+    const phone = matchMedia("(max-width:639px)").matches;
+    cand.filter((e) => !cand.some((o) => o !== e && e.contains(o))).forEach((e) => {
+      const n = [...found].filter((t) => t !== e && e.contains(t)).length;
+      if (n) secs.set(e, phone ? `${n} komp.` : `Bagian ini: ${n} komponen`);
+    });
+  }
+  S.secs.forEach((chip, el) => { if (!secs.has(el)) { chip.remove(); S.secs.delete(el); el.removeAttribute("data-wf-sec"); } });
+  secs.forEach((txt, el) => {
+    if (!S.secs.has(el)) { const c = document.createElement("div"); c.className = "wf-chip wf-sec"; S.layer.appendChild(c); S.secs.set(el, c); el.setAttribute("data-wf-sec", ""); }
+    const c = S.secs.get(el); if (c.textContent !== txt) { c.textContent = txt; c._w = 0; }
+  });
   const media = new Set();
-  document.querySelectorAll("img,video,canvas,picture,svg").forEach((el) => {
+  if (S.mode === "kerangka") document.querySelectorAll("img,video,canvas,picture,svg").forEach((el) => {
     if (el.closest("[data-wf-panel],button,[data-slot=button],[role=img][aria-hidden]")) return;
     const r = el.getBoundingClientRect();
     if (el.tagName === "svg" || el.tagName === "SVG") { if (r.width < 120 || r.height < 80 || el.closest("[data-slot]")?.dataset.slot?.match(/icon|checkbox|calendar|select|accordion|nav/)) return; el.setAttribute("data-wf-media", ""); }
@@ -180,17 +201,35 @@ function topBar() {
 }
 function place() {
   if (!S.on) return;
-  const W = innerWidth, H = innerHeight, T = topBar();
+  const W = innerWidth, H = innerHeight, T = topBar(), CW = document.documentElement.clientWidth;
+  const label = S.mode === "label";
   const inBar = (el) => !!el.closest("header, [data-wf-top]");
   const bars = (S.bars || []).map((b) => [b, b.getBoundingClientRect()]).filter(([, r]) => r.width > 0 && r.height > 0);
   const covered = (el, x, y) => bars.some(([b, r]) => !b.contains(el) && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom);
+  const placed = [];
+  const width = (chip) => chip._w || (chip._w = chip.offsetWidth || 0);
+  const put = (chip, x, y, avoid) => {
+    const w = width(chip), h = 14;
+    x = Math.max(0, Math.min(x, CW - w - 2));
+    if (avoid) for (let i = 0; i < 8 && placed.some((q) => x < q[2] && x + w > q[0] && y < q[3] && y + h > q[1]); i++) y += h;
+    placed.push([x, y, x + w, y + h]);
+    chip.style.transform = `translate(${x}px,${y}px)`;
+  };
+  if (label) S.secs.forEach((chip, el) => {
+    const r = el.getBoundingClientRect(), top = inBar(el) ? 0 : T;
+    const shown = r.width > 40 && r.height > 24 && r.bottom > top + 16 && r.top < H && !covered(el, Math.max(r.left, 0) + 2, Math.max(r.top, top) + 2);
+    chip.style.display = shown ? "" : "none";
+    if (shown) put(chip, Math.min(r.right, CW) - width(chip) - 4, Math.max(r.top, top) + 2, false);
+  });
   S.targets.forEach((chip, el) => {
     const r = el.getBoundingClientRect();
     const top = inBar(el) ? 0 : T;
     const vis = r.width > 2 && r.height > 2 && r.bottom > top && r.right > 0 && r.top < H && r.left < W && (inBar(el) || r.top >= T - 2);
     const shown = vis && !covered(el, Math.max(r.left, 0) + 2, Math.max(r.top, 0) + 2);
     chip.style.display = shown ? "" : "none";
-    if (shown) chip.style.transform = `translate(${Math.max(r.left, 0)}px,${Math.max(r.top, 0)}px)`;
+    if (!shown) return;
+    if (label) put(chip, Math.max(r.left, 0), r.top - 14 >= top ? r.top - 14 : Math.max(r.top, top), true);
+    else chip.style.transform = `translate(${Math.max(r.left, 0)}px,${Math.max(r.top, 0)}px)`;
   });
   S.media.forEach((box, el) => {
     const r = el.getBoundingClientRect();
@@ -222,30 +261,38 @@ function keyer(e) {
   const typing = t?.closest?.("input,textarea,select,[contenteditable=true]");
   if (e.key === "Escape" && S.on) {
     e.preventDefault(); e.stopPropagation();
-    if (S.panel) closePanel(); else set(false);
+    if (S.panel) closePanel(); else setMode("off");
     return;
   }
-  if ((e.key === "w" || e.key === "W") && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); set(!S.on); }
+  if ((e.key === "w" || e.key === "W") && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); setMode(nextMode()); }
 }
 
-export function set(on) {
-  S.on = !!on;
+const nextMode = () => MODES[(MODES.indexOf(S.mode) + 1) % MODES.length];
+
+export function setMode(mode) {
+  if (!MODES.includes(mode)) mode = "off";
+  S.mode = mode; S.on = mode !== "off";
   const root = document.documentElement;
+  root.toggleAttribute("data-komponen-label", mode === "label");
+  root.toggleAttribute("data-wireframe", mode === "kerangka");
   if (S.on) {
-    root.setAttribute("data-wireframe", "");
+    S.targets.forEach((chip) => { chip._w = 0; });
     S.dirty = true; scan();
   } else {
-    root.removeAttribute("data-wireframe");
+    root.removeAttribute("data-wireframe"); root.removeAttribute("data-komponen-label");
     S.targets.forEach((chip, el) => { chip.remove(); el.removeAttribute("data-wf-root"); });
+    S.secs.forEach((chip, el) => { chip.remove(); el.removeAttribute("data-wf-sec"); });
     S.media.forEach((box, el) => { box.remove(); el.removeAttribute("data-wf-media"); });
-    S.targets.clear(); S.media.clear();
+    S.targets.clear(); S.media.clear(); S.secs.clear();
     S.layer?.remove(); S.layer = null;
     if (S.panel) closePanel();
     clearHl();
   }
-  try { localStorage.setItem(S.key, S.on ? "1" : "0"); } catch (e) { /* mode privat */ }
-  window.dispatchEvent(new CustomEvent("wf-change", { detail: S.on }));
+  try { localStorage.setItem(S.key, mode); } catch (e) { /* mode privat */ }
+  window.dispatchEvent(new CustomEvent("wf-change", { detail: mode }));
 }
+/** Cadangan untuk pemanggil lama: true = Label, false = Mati. */
+export const set = (on) => setMode(on ? "label" : "off");
 
 let inited = false;
 export function initWireframe(slug) {
@@ -259,23 +306,28 @@ export function initWireframe(slug) {
   window.addEventListener("resize", () => { S.dirty = true; schedule(); });
   new MutationObserver(() => { S.dirty = true; schedule(); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-state", "hidden", "class"] });
   setInterval(() => { if (S.on) place(); }, 250);
-  window.__kitWireframe = { set, get on() { return S.on; }, S };
+  window.__kitWireframe = { set, setMode, get on() { return S.on; }, get mode() { return S.mode; }, S };
   let saved = null;
   try { saved = localStorage.getItem(S.key); } catch (e) { /* mode privat */ }
-  if (saved === "1") set(true);
+  if (saved === "1") saved = "kerangka"; // nilai lama: hanya ada satu mode (kerangka)
+  if (MODES.includes(saved) && saved !== "off") setMode(saved);
 }
 
-/** Tombol Wireframe untuk kop landing (komponen Toggle, ikon Frame). */
+const modeNow = () => { const r = document.documentElement; return r.hasAttribute("data-wireframe") ? "kerangka" : r.hasAttribute("data-komponen-label") ? "label" : "off"; };
+
+/** Tombol pengganti mode untuk kop landing (komponen Toggle, ikon Frame): Mati → Label → Kerangka. Teks = mode berikutnya. */
 export function WireframeToggle({ className }) {
-  const [on, setOn] = React.useState(() => document.documentElement.hasAttribute("data-wireframe"));
+  const [mode, setM] = React.useState(modeNow);
   React.useEffect(() => {
-    const f = (e) => setOn(!!e.detail);
+    const f = (e) => setM(e.detail);
     window.addEventListener("wf-change", f);
-    setOn(document.documentElement.hasAttribute("data-wireframe"));
+    setM(modeNow());
     return () => window.removeEventListener("wf-change", f);
   }, []);
-  return html`<${Toggle} data-wf-toggle variant="outline" size="sm" pressed=${on} onPressedChange=${(v) => set(v)}
-    aria-label="Mode wireframe (tombol W)" data-aksi="Menyalakan atau mematikan mode wireframe" className=${cn("whitespace-nowrap", className)}>
-    <${FrameIcon} /><span className="max-sm:sr-only">Wireframe</span>
+  const next = MODES[(MODES.indexOf(mode) + 1) % MODES.length];
+  return html`<${Toggle} data-wf-toggle variant="outline" size="sm" pressed=${mode !== "off"} onPressedChange=${() => setMode(next)}
+    aria-label=${`Mode komponen: ${MODE_NAMA[mode]}. Tekan (atau tombol W) untuk ${next === "off" ? "mematikan" : "beralih ke " + MODE_NAMA[next]}`}
+    data-aksi="Mengganti mode tampilan komponen: Mati, Label, Kerangka" className=${cn("whitespace-nowrap", className)}>
+    <${FrameIcon} /><span className="max-sm:sr-only">${next === "off" ? "Matikan" : MODE_NAMA[next]}</span>
   <//>`;
 }

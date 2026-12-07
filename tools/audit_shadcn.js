@@ -3,7 +3,7 @@
  * Audit landing shadcn/ui (antrean #41 A). Pakai:
  *   NODE_PATH=C:\Users\Johan\.claude\skills\gstack\node_modules node tools/audit_shadcn.js <url> [--json]
  * Menunggu html[data-ready="1"], lalu memeriksa: jenis komponen, 12 komponen wajib, tombol tanpa data-aksi,
- * tombol tanpa efek, mode wireframe, luap horizontal di 5 lebar, galat konsol, select/input tanggal bawaan,
+ * tombol tanpa efek, mode komponen (Label + Kerangka), luap horizontal di 5 lebar, galat konsol, select/input tanggal bawaan,
  * window.confirm/alert/prompt, reduced-motion, kontras terang+gelap, fon terlarang. Berakhir dengan "gagal = N".
  * Keluar dengan kode 1 bila N > 0.
  */
@@ -202,45 +202,83 @@ const hashFn = () => {
 
   await ctxMain.close();
 
-  // ---- wireframe (halaman segar) ----
+  // ---- mode komponen: Label lalu Kerangka (halaman segar) ----
+  // klik 3 elemen acak (panel menyebut nama benar) + Esc menutup panel, Esc kedua mematikan mode; mengembalikan keadaan latar panel.
+  async function klik3(p, atribut, nama) {
+    const cands = await p.evaluate(() => {
+      const out = []; const seenC = new Set();
+      document.querySelectorAll("[data-wf-root]").forEach((el) => {
+        const r = el.getBoundingClientRect();
+        if (r.width < 24 || r.height < 12 || r.top < 70 || r.bottom > innerHeight - 4 || r.left < 0 || r.right > innerWidth - 420) return; // panel kanan ±384 px menutup zona ini sesudah klik pertama
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const hit = document.elementFromPoint(x, y);
+        if (!hit || hit.closest("[data-wf-toggle],[data-wf-panel]") || !el.contains(hit)) return;
+        const slot = hit.closest("[data-slot]")?.dataset.slot; if (!slot || seenC.has(slot)) return;
+        seenC.add(slot); out.push({ x, y, slot });
+      });
+      return out;
+    });
+    const pick = cands.sort(() => Math.random() - 0.5).slice(0, 3);
+    let ok3 = pick.length >= 3; const rep = []; let opak = null;
+    for (const c of pick) {
+      await p.mouse.click(c.x, c.y);
+      await p.waitForTimeout(450);
+      const got = await p.evaluate(() => document.querySelector("[data-wf-name]")?.textContent?.trim() || "");
+      if (opak === null) opak = await p.evaluate(() => { const el = document.querySelector("[data-wf-panel]"); const bg = el ? getComputedStyle(el).backgroundColor : ""; return { bg, ok: !!el && bg !== "transparent" && !/rgba\(.*,\s*0\)$/.test(bg) }; });
+      const want = names ? names[c.slot] || c.slot : c.slot;
+      rep.push(`${c.slot}→"${got}"`); if (got !== want) { ok3 = false; rep.push(`(seharusnya "${want}")`); }
+    }
+    cek(`${nama}: klik 3 elemen acak, panel menyebut nama komponen benar`, ok3, rep.join(", ") + (pick.length < 3 ? ` (hanya ${pick.length} kandidat)` : ""));
+    await p.keyboard.press("Escape"); await p.waitForTimeout(250);
+    const panelGone = await p.evaluate(() => !document.querySelector("[data-wf-panel]"));
+    await p.keyboard.press("Escape"); await p.waitForTimeout(250);
+    const offAfter = await p.evaluate((a) => !document.documentElement.hasAttribute(a), atribut);
+    cek(`${nama}: Esc menutup panel, Esc kedua mematikan mode`, panelGone && offAfter, `panel tertutup=${panelGone}, mode mati=${offAfter}`);
+    return opak;
+  }
   {
     const { ctx, page: p } = await abrir(browser, { collect: errors });
     const tog = p.locator("[data-wf-toggle]");
-    let okTog = (await tog.count()) > 0;
-    if (!okTog) cek("tombol Wireframe ada di kop", false, "[data-wf-toggle] tidak ditemukan");
+    if ((await tog.count()) === 0) cek("tombol mode komponen ada di kop", false, "[data-wf-toggle] tidak ditemukan");
     else {
+      // -- mode Label --
+      const bgBefore = await p.evaluate(() => getComputedStyle(document.body).backgroundColor);
       await tog.first().click();
+      await p.waitForTimeout(600);
+      const st = await p.evaluate(() => ({
+        label: document.documentElement.hasAttribute("data-komponen-label"), wire: document.documentElement.hasAttribute("data-wireframe"),
+        chips: document.querySelectorAll(".wf-layer .wf-chip:not(.wf-sec)").length, secs: document.querySelectorAll(".wf-layer .wf-sec").length,
+        secTxt: document.querySelector(".wf-sec")?.textContent || "", bg: getComputedStyle(document.body).backgroundColor,
+        imgHidden: [...document.querySelectorAll("img")].filter((e) => getComputedStyle(e).visibility === "hidden").length,
+      }));
+      cek("label: tombol menyalakan html[data-komponen-label] (bukan data-wireframe)", st.label && !st.wire, `label=${st.label}, wireframe=${st.wire}`);
+      cek("label: label komponen muncul >= 10", st.chips >= 10, `${st.chips} label`);
+      cek("label: hitungan komponen per section >= 3", st.secs >= 3 && /\d/.test(st.secTxt), `${st.secs} section, contoh "${st.secTxt}"`);
+      cek("label: rupa asli tetap (warna latar body sama, gambar tidak disembunyikan)", st.bg === bgBefore && st.imgHidden === 0, `body ${bgBefore} → ${st.bg}, gambar tersembunyi=${st.imgHidden}`);
+      const opak = await klik3(p, "data-komponen-label", "label");
+      cek("label: panel 'Komponen ini' opak (latar bukan transparan)", !!opak?.ok, opak ? opak.bg : "panel tidak muncul");
+      // -- mode Kerangka: dua klik dari Mati --
+      await tog.first().click(); await p.waitForTimeout(300); await tog.first().click();
       await p.waitForTimeout(500);
-      const on = await p.evaluate(() => document.documentElement.hasAttribute("data-wireframe"));
-      cek("wireframe: tombol menyalakan html[data-wireframe]", on);
-      const cands = await p.evaluate(() => {
-        const out = []; const seenC = new Set();
-        document.querySelectorAll("[data-wf-root]").forEach((el) => {
-          const r = el.getBoundingClientRect();
-          if (r.width < 24 || r.height < 12 || r.top < 70 || r.bottom > innerHeight - 4 || r.left < 0 || r.right > innerWidth - 420) return; // panel kanan ±384 px menutup zona ini sesudah klik pertama
-          const x = r.left + r.width / 2, y = r.top + r.height / 2;
-          const hit = document.elementFromPoint(x, y);
-          if (!hit || hit.closest("[data-wf-toggle],[data-wf-panel]") || !el.contains(hit)) return;
-          const slot = hit.closest("[data-slot]")?.dataset.slot; if (!slot || seenC.has(slot)) return;
-          seenC.add(slot); out.push({ x, y, slot });
-        });
-        return out;
+      const on = await p.evaluate(() => document.documentElement.hasAttribute("data-wireframe") && !document.documentElement.hasAttribute("data-komponen-label"));
+      cek("wireframe: tombol (klik ke-2 dari Mati) menyalakan html[data-wireframe]", on);
+      await klik3(p, "data-wireframe", "wireframe");
+    }
+    await ctx.close();
+  }
+  // telepon 412: mode Label tidak boleh membuat luap horizontal
+  {
+    const { ctx, page: p } = await abrir(browser, { w: 412, h: 915, collect: errors });
+    {
+      // tombol bisa tersembunyi di telepon (di dalam menu): nyalakan lewat API yang sama dengan tombol
+      await p.evaluate(() => window.__kitWireframe.setMode("label")); await p.waitForTimeout(600);
+      await p.evaluate(() => scrollTo(0, document.body.scrollHeight / 3)); await p.waitForTimeout(400);
+      const r = await p.evaluate(() => {
+        const cw = document.documentElement.clientWidth;
+        const bad = [...document.querySelectorAll(".wf-chip")].filter((c) => c.style.display !== "none" && c.getBoundingClientRect().right > cw + 0.5).length;
+        return { sw: document.documentElement.scrollWidth, cw, bad, chips: document.querySelectorAll(".wf-chip").length };
       });
-      const pick = cands.sort(() => Math.random() - 0.5).slice(0, 3);
-      let ok3 = pick.length >= 3; const rep = [];
-      for (const c of pick) {
-        await p.mouse.click(c.x, c.y);
-        await p.waitForTimeout(350);
-        const got = await p.evaluate(() => document.querySelector("[data-wf-name]")?.textContent?.trim() || "");
-        const want = names ? names[c.slot] || c.slot : c.slot;
-        rep.push(`${c.slot}→"${got}"`); if (got !== want) { ok3 = false; rep.push(`(seharusnya "${want}")`); }
-      }
-      cek("wireframe: klik 3 elemen acak, panel menyebut nama komponen benar", ok3, rep.join(", ") + (pick.length < 3 ? ` (hanya ${pick.length} kandidat)` : ""));
-      await p.keyboard.press("Escape"); await p.waitForTimeout(250);
-      const panelGone = await p.evaluate(() => !document.querySelector("[data-wf-panel]"));
-      await p.keyboard.press("Escape"); await p.waitForTimeout(250);
-      const offAfter = await p.evaluate(() => !document.documentElement.hasAttribute("data-wireframe"));
-      cek("wireframe: Esc menutup panel, Esc kedua mematikan mode", panelGone && offAfter, `panel tertutup=${panelGone}, mode mati=${offAfter}`);
+      cek("label: telepon 412 tanpa luap horizontal", r.sw <= r.cw && r.bad === 0, `scrollWidth ${r.sw} vs ${r.cw}, label melewati tepi=${r.bad}, ${r.chips} label`);
     }
     await ctx.close();
   }

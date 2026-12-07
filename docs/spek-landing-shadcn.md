@@ -42,7 +42,13 @@ Komponen wajib di kit (nama = nama shadcn): Accordion, Alert, AlertDialog, Avata
 
 Penyimpangan dari shadcn resmi yang DISENGAJA (aturan 27 menang): Dialog, AlertDialog, Sheet memakai elemen `<dialog>` asli (`showModal`), bukan portal Radix; kelas dan `data-slot` tetap sama dengan shadcn. Esc menutup, fokus kembali ke pemicu, animasi masuk dan keluar, muat tanpa gulir (maks 94dvh). Select hanya untuk ≤5 pilihan; >5 = Combobox searchable. Calendar/DatePicker menggantikan input tanggal bawaan.
 
-### Mode wireframe (`wireframe.js`, satu untuk semua landing)
+### Mode komponen (`wireframe.js`, satu untuk semua landing; diubah 7 Des 2026, antrean #43 opsi C)
+
+Dua mode terpisah, urutan Mati → Label → Kerangka (tombol `[data-wf-toggle]`, pintasan W, Esc mematikan):
+- **Label** (`html[data-komponen-label]`): rupa asli tetap; label nama komponen di atas tiap komponen (dari `data-slot`); hitungan komponen per section ("Bagian ini: N komponen", telepon "N komp.").
+- **Kerangka** (`html[data-wireframe]`): kerangka abu-abu seperti butir di bawah.
+
+Klik elemen membuka panel "Komponen ini" (opak dan terang di kedua mode). Audit menguji Label (label ≥ 10, hitungan section ≥ 3, latar `body` tidak berubah, panel opak, tanpa luap horizontal di 412) dan Kerangka. Butir lama di bawah berlaku untuk mode Kerangka:
 
 1. Tombol `Wireframe` (komponen Toggle, ikon lucide `Frame`) di kop tiap landing; keadaan di `localStorage` `<slug>-wireframe`; pintasan keyboard `W` (bukan saat fokus di isian).
 2. Mode nyala: `html[data-wireframe]` → halaman jadi kerangka abu-abu: warna diganti abu, gambar/kanvas/video jadi kotak abu bertanda silang, tiap `[data-slot]` akar komponen bergaris putus-putus dengan label kecil nama komponen (mis. `Button · outline`). Animasi dihentikan.

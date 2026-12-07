@@ -22,7 +22,7 @@ Repo: `C:\1-Johan\10. Pengembangan\Portoweb\.claude\worktrees\baca-hemat-ffa433`
 3. `python "C:\1-Johan\10. Pengembangan\AI Skill\00 - Dokumentasi\cek_pola_ai.py" templates/<slug>/<berkas>.html` → `gagal = 0`.
 4. Uji kendali → gambar gerak berubah (selisih piksel >5%, reduced-motion) di 390 dan 1440.
 5. Thumbnail: tangkap 1440x900 ke `tools/.shot/<slug>.png` sesudah `html[data-ready="1"]` + 2,5 dtk, `python tools/buat_thumbnail.py <slug>`, lalu LIHAT webp-nya.
-6. Lihat sendiri tangkapan laptop 1536 dan telepon 412 (normal + wireframe menyala + panel terbuka); jelaskan 2 baris.
+6. Lihat sendiri tangkapan laptop 1536 dan telepon 412 dalam mode Label (rupa asli + nama komponen + hitungan section) dan mode Kerangka (abu-abu), dengan panel 'Komponen ini' terbuka; jelaskan 2 baris. Tombol mode komponen (`WireframeToggle`: Mati → Label → Kerangka, teksnya mengikuti mode berikutnya) tetap disebut "Wireframe" di tabel lama di bawah; artinya tombol mode komponen (#43, 7 Des 2026).
 
 ## Laporan
 Berkas + jumlah baris; teknik + versi + lisensi; anatomi; jumlah jenis komponen; keluaran langkah 2–4; yang dibuat tangan; masalah tersisa jujur; cacat kit (bila ada); entri galeri siap tempel:
