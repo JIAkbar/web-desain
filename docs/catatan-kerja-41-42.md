@@ -80,3 +80,11 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 - Kuota 78% (get_usage terakhir).
 - (7 Des, sesudah Pembaruan 9) Sanggahan g5 no. 1–3 + 199 selesai: 198 d667adb, 199 af419ac, 06/37/64 (commit berikut). Sisa: retrofit landing lama (daftar di Pembaruan 9 butir 4) + RENDAH 196/197.
 - (7 Des) Johan: "nnt saja wes", jadi kerja DITUNDA sebelum batch berikutnya dikirim. Tidak ada agen yang sedang jalan. Saat dilanjutkan: kirim batch tanpa berhenti sampai get_usage 88% (memori feedback_jalan-terus-sampai-kuota). Urutan: retrofit butir 9–10 (Pembaruan 9 butir 4), giliran 5 (200–204, tulis docs/giliran5-shadcn.md), revamp 65 SchemaHub lalu apidev 43/86. Total di galeri: 32 landing shadcn (20 baru 180–199, 12 revamp).
+
+## Pembaruan 10 (7 Des 2026, keadaan kerja untuk dilanjutkan)
+- Johan: "kerjakan sampai 90% kuota weekly yaa, kirim 3 agent buat landing baru, dan 1 agent revamp ... tanpa AI Slop". Mode "lanjut terus" aktif. Kuota 83% terakhir dibaca.
+- Selesai + commit lokal (belum push sejak baf3b8f): #43/#44/#47/#48 sudah push; sesudahnya revamp 65 (d183bce), 200 (a5bc782), revamp 43 (47e43d9), 202 (865aa52), 201 (c276f8a).
+- Agen jalan: 203-sewatenda (port 8881), 204-duplikatkunci (8879), 205-fotokopi (8878), revamp 86 (8880). Spek: `docs/giliran5-shadcn.md`.
+- Pola berulang: agen melaporkan perbaikan kalimat yang belum diterapkan (200, 43, 202, 201); sesi utama menerapkan sendiri lalu cek_pola_ai. Brief butir 12 sudah diperkuat.
+- Alur tiap laporan agen: lihat tangkapan devtools (tab 1 laptop, tab 2 telepon, server sesi utama port 8882), terapkan kalimat, tambah entri galeri sesudah n:199..n:205 + baris peta di brief, commit, kirim agen berikutnya.
+- Sisa yang belum: retrofit butir 9-10 landing lama, aturan 27 retrofit belum dicek, push menunggu kata Johan.
