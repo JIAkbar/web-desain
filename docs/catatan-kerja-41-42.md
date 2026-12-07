@@ -88,3 +88,9 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 - Pola berulang: agen melaporkan perbaikan kalimat yang belum diterapkan (200, 43, 202, 201); sesi utama menerapkan sendiri lalu cek_pola_ai. Brief butir 12 sudah diperkuat.
 - Alur tiap laporan agen: lihat tangkapan devtools (tab 1 laptop, tab 2 telepon, server sesi utama port 8882), terapkan kalimat, tambah entri galeri sesudah n:199..n:205 + baris peta di brief, commit, kirim agen berikutnya.
 - Sisa yang belum: retrofit butir 9-10 landing lama, aturan 27 retrofit belum dicek, push menunggu kata Johan.
+
+## Pembaruan 11 (7 Des 2026)
+- Johan: "kerjakan #49 A ... navbar seperti smkn8 atau rakpintar saja, kombinasi juga boleh jangan aneh2". Bentuk: kirim agen banyak (pilihan kotak).
+- Tahap 1 jalan: agen sonnet buat `SiteHeader` di kit + ganti brief kop (spek `docs/spek-kop-bersama-49.md`, port 8883).
+- Tahap 2 (sesudah tahap 1): 4 agen sonnet sapu kop ±41 landing shadcn (180-206 + revamp 06,14,15,32,33,37,39,40,41,43,57,58,64,65,86,42), dibagi tanpa berkas bersama; gallery tidak disentuh.
+- Masih jalan dengan brief lama: 203, 206, revamp 42; kopnya ikut disapu tahap 2. Commit terakhir 205 (9df5a2f). Push menunggu kata Johan.
