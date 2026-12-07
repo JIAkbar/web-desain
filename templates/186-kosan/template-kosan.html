@@ -113,7 +113,6 @@ code,kbd,pre,button,input{font-family:inherit}
 <script src="https://cdn.jsdelivr.net/npm/@mojs/core@1.7.1/dist/mo.umd.js"></script>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 const { React, html, toast, mountPage, cn } = K;
 const { useState, useRef, useEffect, useCallback } = React;
 const {
@@ -336,8 +335,8 @@ function Kolom({ s, list, sorot, onMove, onOpen, onPesan, onKosong }) {
       onDragLeave=${(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setAtas(false); }}
       onDrop=${(e) => { e.preventDefault(); setAtas(false); const id = Number(e.dataTransfer.getData("text/plain")); if (id) onMove(id, s, false); }}
       className=${cn("flex min-h-64 w-[78vw] max-w-72 shrink-0 snap-start flex-col gap-3 rounded-md border-[3px] p-3 xl:w-auto xl:max-w-none", atas && "brightness-95")} style=${{ background: `var(--kol-${s})`, borderColor: "var(--nb-line)", boxShadow: atas ? "none" : "4px 4px 0 var(--nb-teduh)" }}>
-    <header className="flex items-center justify-between gap-2"><h3 className="flex items-center gap-1.5 text-base font-extrabold"><${I} className="size-4" aria-hidden="true" />${st.label}<//>
-      <${Badge} variant="outline" className="bg-card tabular-nums" aria-label=${`${list.length} kamar`}>${list.length}<//></header>
+    <div className="flex items-center justify-between gap-2"><h3 className="flex items-center gap-1.5 text-base font-extrabold"><${I} className="size-4" aria-hidden="true" />${st.label}<//>
+      <${Badge} variant="outline" className="bg-card tabular-nums" aria-label=${`${list.length} kamar`}>${list.length}<//></div>
     <div role="list" aria-label=${`Kamar berstatus ${st.label}`} className="flex flex-1 flex-col gap-3">
       ${list.map((r, i) => html`<${KartuKamar} key=${r.id} r=${r} i=${i} onMove=${onMove} onOpen=${onOpen} onPesan=${onPesan} onKosong=${onKosong} />`)}
       ${list.length === 0 && html`<${EmptyState} title="Kolom kosong" description="Seret kartu ke sini atau pakai tombol panah." className="bg-card/70 p-4" />`}
@@ -536,54 +535,14 @@ function LaciTagihan({ row, onClose, onLunas }) {
   <//>`;
 }
 
-/* ---------- kop vertikal: bilah samping tetap di layar lebar, bilah atas ringkas di telepon ---------- */
+/* ---------- kop (SiteHeader kit) ---------- */
 const NAV = [["panel-papan", "Papan kamar"], ["panel-tagihan", "Buku tagihan"], ["panel-keluhan", "Keluhan"], ["harga", "Harga kamar"], ["testimoni", "Cerita penghuni"], ["faq", "Tanya jawab"]];
 function Kop({ onPesan }) {
-  const [menu, setMenu] = useState(false);
-  const logo = html`<${Tujuan} id="atas" className="flex items-center gap-2" data-aksi="Menggulir ke bagian atas halaman">
-    <span className="judul grid size-9 place-items-center rounded-md border-[3px] bg-primary text-sm text-primary-foreground" style=${{ borderColor: "var(--nb-line)", boxShadow: "2px 2px 0 var(--nb-teduh)" }}>KR</span><span className="judul text-xl">Kos Rukun</span>
-  <//>`;
-  return html`<header className="contents">
-    <aside aria-label="Navigasi utama" className="fixed inset-y-0 left-0 z-40 flex w-48 flex-col gap-4 border-r-[3px] bg-background p-4 max-lg:hidden" style=${{ borderColor: "var(--nb-line)" }}>
-      ${logo}
-      <${NavigationMenu} viewport=${false} orientation="vertical" className="w-full max-w-none flex-none justify-start">
-        <${NavigationMenuList} className="w-full flex-col items-stretch gap-1">
-          <${NavigationMenuItem}>
-            <${NavigationMenuTrigger} className="w-full justify-between font-bold" data-aksi="Membuka menu bertingkat Kelola">Kelola<//>
-            <${NavigationMenuContent} className="group-data-[viewport=false]/navigation-menu:top-0 group-data-[viewport=false]/navigation-menu:left-full group-data-[viewport=false]/navigation-menu:ml-3 group-data-[viewport=false]/navigation-menu:mt-0">
-              <ul className="grid w-[220px] gap-1 p-1">
-                ${NAV.slice(0, 3).map(([id, t]) => html`<li key=${id}><${NavigationMenuLink} href=${"#" + id} onClick=${(e) => { e.preventDefault(); gulir(id); }} data-aksi=${`Menggulir ke ${t}`}>${t}<//></li>`)}
-              </ul>
-            <//>
-          <//>
-          ${NAV.slice(3).map(([id, t]) => html`<${NavigationMenuItem} key=${id}><${NavigationMenuLink} href=${"#" + id} className="font-bold" onClick=${(e) => { e.preventDefault(); gulir(id); }} data-aksi=${`Menggulir ke bagian ${t}`}>${t}<//><//>`)}
-        <//>
-      <//>
-      <div className="mt-auto grid gap-2">
-        <div className="flex gap-2"><${WireframeToggle} className="flex-1" /><${ThemeToggle} storageKey="kosrukun-theme" /></div>
-        <${Button} data-aksi="Membuka dialog pesan kamar" onClick=${() => onPesan()}>Pesan kamar<//>
-      </div>
-    </aside>
-    <div className="sticky top-0 z-40 border-b-[3px] bg-background lg:hidden" style=${{ borderColor: "var(--nb-line)" }}>
-      <div className="flex h-14 items-center gap-2 px-4">
-        ${logo}
-        <div className="ml-auto flex items-center gap-2">
-          <${WireframeToggle} />
-          <${ThemeToggle} storageKey="kosrukun-theme" />
-          <${Sheet} open=${menu} onOpenChange=${setMenu}>
-            <${Button} variant="outline" size="sm" data-aksi="Membuka menu samping" onClick=${() => setMenu(true)}>Menu<//>
-            <${SheetContent} side="left">
-              <${SheetHeader}><${SheetTitle} className="judul">Kos Rukun<//><${SheetDescription}>Loncat ke bagian halaman contoh ini.<//><//>
-              <nav className="flex flex-col gap-1 px-4 pb-4">
-                ${NAV.map(([id, t]) => html`<a key=${id} href=${"#" + id} className="rounded-md px-2 py-2 font-bold hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`} onClick=${(e) => { e.preventDefault(); setMenu(false); setTimeout(() => gulir(id), 450); }}>${t}</a>`)}
-                <${Button} className="mt-3" data-aksi="Membuka dialog pesan kamar" onClick=${() => { setMenu(false); setTimeout(() => onPesan(), 450); }}>Pesan kamar<//>
-              </nav>
-            <//>
-          <//>
-        </div>
-      </div>
-    </div>
-  </header>`;
+  const item = ([id, t]) => ({ label: t, href: "#" + id });
+  return html`<${K.SiteHeader} brand="Kos Rukun" sub="Pengelolaan rumah kos" themeKey="kosrukun-theme"
+    logo=${html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7" /><path d="M5 10v10h14V10" /><path d="M10 20v-6h4v6" /></svg>`}
+    nav=${[{ label: "Kelola", items: NAV.slice(0, 3).map(item) }, ...NAV.slice(3).map(item)]}
+    cta=${{ label: "Pesan kamar", onClick: () => onPesan(), aksi: "Membuka dialog pesan kamar" }} />`;
 }
 
 /* ---------- bagian bawah ---------- */
@@ -758,7 +717,7 @@ function App() {
   return html`<div id="atas">
     <${Tujuan} id="panel-papan" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-card focus:px-3 focus:py-2" data-aksi="Melompat ke papan kamar">Lewati ke papan kamar<//>
     <${Kop} onPesan=${bukaForm} />
-    <main className="lg:pl-48">
+    <main>
       <section className="mx-auto grid max-w-7xl grid-cols-[minmax(0,1fr)] gap-8 px-4 pt-8 sm:px-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-start lg:gap-10 lg:pt-12">
         <div className="grid gap-5">
           <div className="kit-enter" style=${{ "--i": 0 }}><${Badge} variant="secondary">Contoh fiktif · pengelolaan rumah kos<//></div>
@@ -783,7 +742,7 @@ function App() {
       <${Testimoni} />
       <${Faq} onPesan=${bukaForm} />
     </main>
-    <div className="lg:pl-48"><${Kaki} /></div>
+    <${Kaki} />
     <${FormPesan} open=${form.open} kamar0=${form.kamar} rooms=${rooms} onOpenChange=${(v) => setForm((f) => ({ ...f, open: v }))} onSubmit=${pesan} />
     <${LaciKamar} room=${detailK} tagihan=${tagihan.rows} onClose=${() => setLaciK(null)} onMove=${minta} />
     <${LaciTagihan} row=${detailT} onClose=${() => setLaciT(null)} onLunas=${lunas} />

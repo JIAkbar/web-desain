@@ -57,7 +57,7 @@
   --chart-1:oklch(0.55 0.1 55);--chart-2:oklch(0.5 0.13 30);--chart-3:oklch(0.65 0.09 85);--chart-4:oklch(0.45 0.06 140);--chart-5:oklch(0.6 0.08 230);
   --sidebar:oklch(0.94 0.025 77);--sidebar-foreground:oklch(0.25 0.04 50);--sidebar-primary:oklch(0.4 0.075 48);--sidebar-primary-foreground:oklch(0.975 0.015 82);
   --sidebar-accent:oklch(0.9 0.05 72);--sidebar-accent-foreground:oklch(0.28 0.05 50);--sidebar-border:oklch(0.85 0.03 72);--sidebar-ring:oklch(0.55 0.1 55);
-  --rail:oklch(0.3 0.055 48);--rail-fg:oklch(0.95 0.025 82);
+  
   --meja:oklch(0.78 0.07 68);--meja-gelap:oklch(0.62 0.08 58);--kalkir:oklch(0.985 0.008 85 / 90%);--garis:oklch(0.45 0.06 55);
 }
 .dark{
@@ -73,7 +73,7 @@
   --chart-1:oklch(0.78 0.1 68);--chart-2:oklch(0.7 0.13 30);--chart-3:oklch(0.8 0.09 88);--chart-4:oklch(0.72 0.08 140);--chart-5:oklch(0.72 0.08 230);
   --sidebar:oklch(0.23 0.03 50);--sidebar-foreground:oklch(0.94 0.02 82);--sidebar-primary:oklch(0.8 0.1 68);--sidebar-primary-foreground:oklch(0.2 0.03 50);
   --sidebar-accent:oklch(0.36 0.05 55);--sidebar-accent-foreground:oklch(0.96 0.02 82);--sidebar-border:oklch(0.42 0.04 55 / 75%);--sidebar-ring:oklch(0.72 0.09 65);
-  --rail:oklch(0.15 0.02 50);--rail-fg:oklch(0.94 0.02 82);
+  
   --meja:oklch(0.38 0.05 55);--meja-gelap:oklch(0.3 0.045 52);--kalkir:oklch(0.3 0.02 60 / 92%);--garis:oklch(0.8 0.06 72);
 }
 [data-slot=card],[data-slot=stat-card]{box-shadow:none}
@@ -165,14 +165,8 @@ section.masuk{grid-template-columns:minmax(0,1fr)}
 .sisi-ukur b{position:absolute;left:-2.3rem;top:50%;rotate:90deg;font:700 .68rem/1 var(--font-sans);letter-spacing:.08em;white-space:nowrap;background:var(--meja-gelap);color:#fff;padding:.15rem .4rem;border-radius:2px}
 @media (max-width:639px){.meja-tukang{padding:2.4rem .5rem 1.4rem 1.9rem}.kalkir{padding:.6rem}.siku-kiri{left:.3rem;width:1.1rem}.siku-atas{left:1.5rem;right:.5rem}.sisi-ukur{display:none}.pensil{width:110px;right:1rem}}
 
-/* ---- kop vertikal kanan ---- */
-.rel{position:fixed;right:0;top:0;bottom:0;width:3.5rem;z-index:40;background:var(--rail);color:var(--rail-fg);display:flex;flex-direction:column;align-items:center;gap:.5rem;padding:.7rem 0}
-.rel [data-slot=navigation-menu-list]{flex-direction:column;gap:.15rem}
-.vlabel{writing-mode:vertical-rl;font-size:.72rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;line-height:1}
-.dock{position:fixed;left:0;right:0;bottom:0;height:3.5rem;z-index:40;display:flex;align-items:center;justify-content:space-between;padding:0 .75rem;background:color-mix(in oklab,var(--background) 86%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--border)}
-@media (min-width:768px){.dock{display:none}}
-@media (max-width:767px){.rel{display:none}}
-section[id]{scroll-margin-top:1rem}
+/* ---- kop: SiteHeader kit ---- */
+section[id]{scroll-margin-top:5rem}
 </style>
 <script>
   setTimeout(function(){ if(!document.documentElement.dataset.ready && !document.querySelector('[data-kit-gagal]')){
@@ -187,7 +181,6 @@ section[id]{scroll-margin-top:1rem}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 const { React, html, toast, mountPage, cn, loadIcons } = K;
 const { useState, useRef, useLayoutEffect } = React;
 const {
@@ -407,50 +400,12 @@ function FormPesan({ open, setOpen, ringkas, onSubmit }) {
 
 // ---------- kop vertikal kanan + dock telepon ----------
 const NAV = [["rancang", "Rancang", Ruler], ["tahap", "Tahap", Layers], ["galeri", "Galeri", Images], ["pesanan", "Pesanan", ClipboardList], ["tanya", "Tanya", CircleHelp]];
-function Rel({ onPesan }) {
-  const tautan = "flex w-12 flex-col items-center gap-2 rounded-md px-1 py-3 text-[var(--rail-fg)] hover:bg-white/15 hover:text-[var(--rail-fg)] focus:bg-white/15 focus:text-[var(--rail-fg)]";
-  return html`<aside className="rel" aria-label="Menu utama">
-    <a href="#atas" className="flex size-10 items-center justify-center rounded-md" aria-label="Serat Jati, ke bagian atas" data-aksi="Menggulir ke bagian atas halaman"><${TreePine} className="size-6 text-current" /></a>
-    <${NavigationMenu} viewport=${false} className="max-w-none flex-none">
-      <${NavigationMenuList}>
-        ${NAV.map(([id, t, I]) => html`<${NavigationMenuItem} key=${id}><${NavigationMenuLink} href=${"#" + id} className=${tautan} data-aksi=${`Menggulir ke bagian ${t}`}><${I} className="size-5 text-current" /><span className="vlabel">${t}</span><//><//>`)}
-        <${NavigationMenuItem}>
-          <${NavigationMenuTrigger} className=${cn(tautan, "h-auto flex-col bg-transparent data-[state=open]:bg-white/20 [&>svg:last-child]:hidden")} data-aksi="Membuka menu bertingkat Layanan"><${Wrench} className="size-5 text-current" /><span className="vlabel">Layanan</span><//>
-          <${NavigationMenuContent} className="right-full left-auto md:w-64 group-data-[viewport=false]/navigation-menu:top-0 group-data-[viewport=false]/navigation-menu:mt-0 group-data-[viewport=false]/navigation-menu:mr-2">
-            <ul className="grid gap-1 p-1">
-              <li><${NavigationMenuLink} className="cursor-pointer" data-aksi="Membuka formulir pesan khusus" onClick=${onPesan}><b>Pesan khusus</b><span className="text-xs text-muted-foreground">Ukuran dan bahan sesuai gambar Anda</span><//></li>
-              <li><${NavigationMenuLink} href="#tahap" data-aksi="Menggulir ke bagian Tahap pengerjaan"><b>Antar dan pasang</b><span className="text-xs text-muted-foreground">Tim kami memasang di rumah Anda</span><//></li>
-              <li><${NavigationMenuLink} className="cursor-pointer" data-aksi="Menampilkan kabar servis dan restorasi" onClick=${() => toast.info("Servis dan restorasi: ampelas ulang, ganti engsel, poles ulang (contoh)")}><b>Servis dan restorasi</b><span className="text-xs text-muted-foreground">Mebel lama dibuat kembali kokoh</span><//></li>
-            </ul>
-          <//>
-        <//>
-      <//>
-    <//>
-    <div className="mt-auto flex flex-col items-center gap-2">
-      <${WireframeToggle} className="[&>span]:sr-only text-[var(--rail-fg)] hover:bg-white/15" />
-      <${ThemeToggle} storageKey="bengkelkayu-theme" className="text-[var(--rail-fg)] hover:bg-white/15 hover:text-[var(--rail-fg)]" />
-    </div>
-  </aside>`;
+function Kop({ onPesan }) {
+  return html`<${K.SiteHeader} brand="Serat Jati" sub="Bengkel mebel contoh" themeKey="bengkelkayu-theme"
+    logo=${html`<${TreePine} aria-hidden="true" />`}
+    nav=${NAV.map(([id, t]) => ({ label: t, href: "#" + id }))}
+    cta=${{ label: "Pesan khusus", onClick: onPesan, aksi: "Membuka formulir pesan khusus" }} />`;
 }
-function Dock({ onPesan }) {
-  const [buka, setBuka] = useState(false);
-  const tutup = () => setBuka(false);
-  return html`<div className="dock">
-    <${WireframeToggle} />
-    <${Sheet} open=${buka} onOpenChange=${setBuka}>
-      <${SheetTrigger} asChild><${Button} size="icon" className="-mt-6 size-14 rounded-full shadow-lg" aria-label="Buka menu" data-aksi="Membuka menu navigasi dari bawah"><${Menu} className="size-6" /><//><//>
-      <${SheetContent} side="bottom">
-        <${SheetHeader}><${SheetTitle}>Menu Serat Jati<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-        <nav className="grid gap-1 px-4 pb-4">
-          ${NAV.map(([id, t, I]) => html`<a key=${id} href=${"#" + id} onClick=${tutup} className="flex items-center gap-3 rounded-md px-2 py-3 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}><${I} className="size-5" />${t}</a>`)}
-          <${Button} variant="outline" className="mt-2" data-aksi="Menutup menu dan membuka formulir pesan khusus" onClick=${() => { tutup(); onPesan(); }}>Pesan khusus<//>
-        </nav>
-      <//>
-    <//>
-    <${ThemeToggle} storageKey="bengkelkayu-theme" />
-  </div>`;
-}
-
 // ---------- aplikasi ----------
 function App() {
   const [rows, setRows] = useState(SEED);
@@ -503,9 +458,10 @@ function App() {
     dikirim: ["Antar dan pasang", "Mebel dibungkus, diantar dengan mobil bak, dipasang di tempat, dan diperiksa bersama Anda.", "1 hari"],
   };
 
-  return html`<div id="atas" className="md:pr-14 max-md:pb-24">
+  return html`<div id="atas">
+    <${Kop} onPesan=${() => setFormOpen(true)} />
     <main className="mx-auto flex max-w-7xl flex-col gap-14 px-4 py-8 sm:px-6">
-      <header className="masuk grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]" style=${{ "--i": 0 }}>
+      <div className="masuk grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_21rem]" style=${{ "--i": 0 }}>
         <div className="flex flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2"><${Badge} variant="secondary"><${TreePine} />Bengkel mebel kayu pesanan<//><span className="text-sm text-muted-foreground">Contoh fiktif · Malang</span></div>
         <h1 className="max-w-3xl text-4xl leading-tight sm:text-5xl">Meja dan lemari jati, ukurannya Anda yang menentukan.</h1>
@@ -516,7 +472,7 @@ function App() {
         </div>
         </div>
         <${Potongan} bahan=${bahan} w=${w} h=${h} d=${d} jenis=${jenis} />
-      </header>
+      </div>
 
       <section id="rancang" className="masuk grid gap-4 lg:grid-cols-[minmax(0,1fr)_21rem]" style=${{ "--i": 1 }} aria-label="Konfigurator ukuran">
         <${Card}>
@@ -713,8 +669,6 @@ function App() {
       </footer>
     </main>
 
-    <${Rel} onPesan=${() => setFormOpen(true)} />
-    <${Dock} onPesan=${() => setFormOpen(true)} />
     <${FormPesan} open=${formOpen} setOpen=${setFormOpen} ringkas=${ringkas} onSubmit=${tambah} />
 
     <${Sheet} open=${!!detail} onOpenChange=${(v) => { if (!v) setDetailId(null); }}>

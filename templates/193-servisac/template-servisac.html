@@ -83,8 +83,6 @@ html.lenis,html.lenis body{height:auto}
 .lenis.lenis-stopped{overflow:hidden}
 /* kaca beku */
 .kaca{background:color-mix(in oklab,var(--card) 64%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);border:1px solid color-mix(in oklab,var(--card) 55%,var(--primary) 22%)}
-.kop-ikon [data-wf-toggle] span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-.kop{transition:width .35s cubic-bezier(.2,.7,.2,1)}
 .denyut{animation:denyut 1.8s ease-out infinite}
 @keyframes denyut{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--chart-2) 55%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
 /* peta rute: titik teknisi berjalan; --u dari penggeser jam, --drift dari gulir halaman (animation-timeline) */
@@ -119,7 +117,7 @@ html.lenis,html.lenis body{height:auto}
 /* termometer tarif */
 .tabung{background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),color-mix(in oklab,var(--foreground) 14%,transparent) calc(10% - 1px) 10%),var(--muted)}
 .tabung-isi{transition:width .45s cubic-bezier(.2,.7,.2,1)}
-@media (prefers-reduced-motion:reduce){.kop,.tabung-isi,.pt-opa{transition:none}.denyut{animation:none}}
+@media (prefers-reduced-motion:reduce){.tabung-isi,.pt-opa{transition:none}.denyut{animation:none}}
 </style>
 <script>
   setTimeout(function(){ if(!document.documentElement.dataset.ready && !document.querySelector('[data-kit-gagal]')){
@@ -134,7 +132,6 @@ html.lenis,html.lenis body{height:auto}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 const { React, html, toast, mountPage, useDataRows, cn, loadIcons } = K;
 const { useState, useRef, useEffect, useMemo, useCallback } = React;
 const {
@@ -252,49 +249,15 @@ const gulir = (id) => {
   if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1.1 }); else window.scrollTo({ top: y, behavior: REDUCE ? "auto" : "smooth" });
 };
 
-// ---------- kop kaca beku, menempel kiri atas, melebar saat digulir ----------
-function Kop({ lebar, onPesan, aktif }) {
-  const [menu, setMenu] = useState(false);
-  const pergi = (id) => { setMenu(false); setTimeout(() => gulir(id), 120); };
-  return html`<header className="kop kaca fixed top-3 left-3 z-40 overflow-hidden rounded-2xl shadow-lg" style=${{ width: lebar ? "calc(100% - 1.5rem)" : "min(calc(100% - 1.5rem), 46rem)" }}>
-    <div className="flex h-14 items-center gap-2 px-3">
-      <a href="#atas" className="flex shrink-0 items-center gap-2 font-semibold" style=${{ fontFamily: "var(--font-head)" }} data-aksi="Menggulir ke bagian atas halaman" onClick=${(e) => { e.preventDefault(); gulir("atas"); }}>
-        <span className="flex size-8 items-center justify-center rounded-xl bg-primary text-primary-foreground"><${Snowflake} className="size-4" aria-hidden="true" /></span>
-        <span className="max-[359px]:hidden">Sejuk Kilat</span>
-      </a>
-      <${NavigationMenu} className="max-md:hidden">
-        <${NavigationMenuList}>
-          <${NavigationMenuItem}>
-            <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Layanan">Layanan<//>
-            <${NavigationMenuContent}>
-              <ul className="grid w-[280px] gap-1 p-1">
-                <li><${NavigationMenuLink} href="#peta" data-aksi="Menggulir ke peta rute teknisi">Peta rute hari ini<//></li>
-                <li><${NavigationMenuLink} href="#aplikasi" data-aksi="Menggulir ke aplikasi teknisi">Aplikasi teknisi<//></li>
-                <li><${NavigationMenuLink} href="#tarif" data-aksi="Menggulir ke tarif termometer">Tarif per layanan<//></li>
-              </ul>
-            <//>
-          <//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#cara" data-aksi="Menggulir ke cara kerja">Cara kerja<//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#faq" data-aksi="Menggulir ke tanya jawab">Tanya jawab<//><//>
-        <//>
-      <//>
-      ${lebar && html`<span className="mx-auto flex items-center gap-2 rounded-full border px-3 py-1 text-sm text-muted-foreground max-lg:hidden"><span className="denyut size-2 rounded-full bg-[var(--chart-2)]"></span>3 teknisi sedang bertugas</span>`}
-      <div className="ml-auto flex items-center gap-1.5">
-        <span className="kop-ikon flex items-center gap-1.5"><${WireframeToggle} /><${ThemeToggle} storageKey="servisac-theme" /></span>
-        <${Button} size="sm" className="h-10 gap-2 whitespace-nowrap rounded-full px-3 max-[430px]:w-10 max-[430px]:px-0" aria-label="Pesan teknisi" data-aksi="Membuka dialog pesan teknisi" onClick=${() => onPesan()}><span className="denyut size-3 shrink-0 rounded-full bg-primary-foreground" aria-hidden="true"></span><span className="max-[430px]:sr-only">Pesan</span><//>
-        <${Sheet} open=${menu} onOpenChange=${setMenu}>
-          <${SheetTrigger} asChild><${Button} variant="outline" size="icon" className="md:hidden" aria-label="Buka menu" data-aksi="Membuka menu samping"><${Menu} aria-hidden="true" /><//><//>
-          <${SheetContent} side="right">
-            <${SheetHeader}><${SheetTitle}>Menu<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-            <nav className="flex flex-col gap-1 px-4 pb-4">
-              ${[["peta", "Peta rute hari ini"], ["cara", "Cara kerja"], ["aplikasi", "Aplikasi teknisi"], ["tarif", "Tarif per layanan"], ["faq", "Tanya jawab"]].map(([h, t]) => html`<a key=${h} href=${"#" + h} className="rounded-lg px-2 py-2.5 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`} onClick=${(e) => { e.preventDefault(); pergi(h); }}>${t}</a>`)}
-              <${Button} className="mt-2" data-aksi="Membuka dialog pesan teknisi" onClick=${() => { setMenu(false); setTimeout(onPesan, 250); }}>Pesan teknisi<//>
-            </nav>
-          <//>
-        <//>
-      </div>
-    </div>
-  </header>`;
+// ---------- kop (SiteHeader kit) ----------
+function Kop({ onPesan }) {
+  return html`<${K.SiteHeader} brand="Sejuk Kilat" sub="Servis AC, Kota Embun (fiktif)" themeKey="servisac-theme"
+    logo=${html`<${Snowflake} aria-hidden="true" />`}
+    nav=${[
+      { label: "Layanan", items: [{ label: "Peta rute hari ini", href: "#peta" }, { label: "Aplikasi teknisi", href: "#aplikasi" }, { label: "Tarif per layanan", href: "#tarif" }] },
+      { label: "Cara kerja", href: "#cara" }, { label: "Tanya jawab", href: "#faq" },
+    ]}
+    cta=${{ label: "Pesan teknisi", onClick: () => onPesan(), aksi: "Membuka dialog pesan teknisi" }} />`;
 }
 
 // ---------- peta rute ----------
@@ -712,19 +675,10 @@ function Bawah({ onPesan }) {
 function App() {
   useLenis();
   const data = useDataRows(SEED_TABEL);
-  const [lebar, setLebar] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [catatan, setCatatan] = useState("");
   const [detail, setDetail] = useState(null);
   const [hapusOpen, setHapusOpen] = useState(false);
-  const sentinel = useRef(null);
-  useEffect(() => {
-    const el = sentinel.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
-    const io = new IntersectionObserver(([e]) => setLebar(!e.isIntersecting), { threshold: 0 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
   const pesan = (c) => { setCatatan(typeof c === "string" ? c : ""); setFormOpen(true); };
   const tambah = ({ nama, area, tgl, tipe, sesi, keluhan }) => {
     const jamSesi = { pagi: 8, siang: 12, sore: 15.5 }[sesi];
@@ -733,8 +687,7 @@ function App() {
     toast.success(`Pesanan ${nama} masuk sebagai Dijadwalkan (contoh, tidak ada yang dikirim)`);
   };
   return html`<div id="atas" className="min-h-dvh">
-    <div ref=${sentinel} aria-hidden="true" className="pointer-events-none absolute top-0 left-0 h-16 w-px"></div>
-    <${Kop} lebar=${lebar} onPesan=${pesan} />
+    <${Kop} onPesan=${pesan} />
     <main className="mx-auto flex w-full max-w-[1400px] flex-col gap-16 px-3 pb-4 sm:gap-20 sm:px-6">
       <${Hero} onPesan=${pesan} />
       <${Cara} />

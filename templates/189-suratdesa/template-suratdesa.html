@@ -95,7 +95,6 @@ html:not([data-ready]) #root{visibility:hidden}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 import { id as idLocale } from "react-day-picker/locale";
 const { React, html, toast, mountPage, cn, loadIcons } = K;
 const { useState, useRef, useEffect, useMemo, useCallback } = React;
@@ -490,38 +489,21 @@ function IsiSisi({ ringkas, aktif, onPilih, onCiut, mobile }) {
 
 // ---------- kop halaman ----------
 function Kop({ onBaru, onMenu, menuOpen, setMenuOpen, aktif }) {
-  return html`<header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur">
-    <div className="flex h-14 items-center gap-2 px-3 sm:px-5">
-      <${Sheet} open=${menuOpen} onOpenChange=${setMenuOpen}>
-        <${SheetTrigger} asChild><${Button} variant="outline" size="sm" className="md:hidden" data-aksi="Membuka menu samping"><${PanelLeftOpen} aria-hidden="true" />Menu<//><//>
-        <${SheetContent} side="left" className="w-72">
-          <${SheetHeader} className="sr-only"><${SheetTitle}>Menu<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-          <${IsiSisi} ringkas=${false} mobile=${true} aktif=${aktif} onPilih=${onMenu} onCiut=${() => {}} />
-        <//>
-      <//>
-      <${NavigationMenu} className="max-md:hidden">
-        <${NavigationMenuList}>
-          <${NavigationMenuItem}>
-            <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Produk">Produk<//>
-            <${NavigationMenuContent}>
-              <ul className="grid w-[300px] gap-1 p-1">
-                <li><${NavigationMenuLink} href="#kerja" data-aksi="Menggulir ke area kerja surat">Area kerja: daftar, pratinjau, disposisi<//></li>
-                <li><${NavigationMenuLink} href="#agenda" data-aksi="Menggulir ke buku agenda surat">Buku agenda dan arsip<//></li>
-                <li><${NavigationMenuLink} href="#fitur" data-aksi="Menggulir ke penjelasan fitur">Cara kerja<//></li>
-              </ul>
-            <//>
-          <//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#harga" data-aksi="Menggulir ke paket harga">Paket<//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#faq" data-aksi="Menggulir ke tanya jawab">Tanya jawab<//><//>
-        <//>
-      <//>
-      <div className="ml-auto flex items-center gap-2">
-        <${WireframeToggle} />
-        <${ThemeToggle} storageKey="suratdesa-theme" />
-        <${Button} size="sm" className="whitespace-nowrap" data-aksi="Membuka dialog formulir surat baru" onClick=${onBaru}><${PlusIcon} aria-hidden="true" />Surat baru<//>
-      </div>
-    </div>
-  </header>`;
+  // menu aplikasi (bilah sisi) tetap terjangkau di telepon lewat laci terpisah
+  const laciApp = html`<${Sheet} open=${menuOpen} onOpenChange=${setMenuOpen}>
+    <${SheetTrigger} asChild><${Button} variant="outline" size="icon" className="md:hidden" aria-label="Buka menu aplikasi" data-aksi="Membuka menu aplikasi surat"><${PanelLeftOpen} aria-hidden="true" /><//><//>
+    <${SheetContent} side="left" className="w-72">
+      <${SheetHeader} className="sr-only"><${SheetTitle}>Menu<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
+      <${IsiSisi} ringkas=${false} mobile=${true} aktif=${aktif} onPilih=${onMenu} onCiut=${() => {}} />
+    <//>
+  <//>`;
+  return html`<${K.SiteHeader} brand="Surat Desa" sub="Contoh · desa fiktif" themeKey="suratdesa-theme" extra=${laciApp}
+    logo=${html`<${Building2} aria-hidden="true" />`}
+    nav=${[
+      { label: "Produk", items: [{ label: "Area kerja: daftar, pratinjau, disposisi", href: "#kerja" }, { label: "Buku agenda dan arsip", href: "#agenda" }, { label: "Cara kerja", href: "#fitur" }] },
+      { label: "Paket", href: "#harga" }, { label: "Tanya jawab", href: "#faq" },
+    ]}
+    cta=${{ label: "Surat baru", icon: PlusIcon, onClick: onBaru, aksi: "Membuka dialog formulir surat baru" }} />`;
 }
 
 function Judul({ kicker, judul, sub, children }) {

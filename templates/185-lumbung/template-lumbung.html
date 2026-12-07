@@ -104,7 +104,6 @@ code,kbd,pre,button,input,textarea{font-family:inherit}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 import { id as idLocale } from "react-day-picker/locale";
 import Konva from "konva";
 const { React, html, toast, mountPage, cn, loadIcons } = K;
@@ -338,48 +337,10 @@ const NAV = [["denah", "Denah gudang"], ["stok", "Papan stok"], ["layanan", "Lay
 function Logo() {
   return html`<svg viewBox="0 0 32 32" className="size-8 shrink-0" aria-hidden="true"><path d="M3 14 16 4l13 10v13H3z" fill="#E5BE4B" stroke="#6B4F2E" strokeWidth="2" strokeLinejoin="round"/><rect x="11" y="17" width="10" height="10" fill="#6B4F2E"/><path d="M13 17v10M16 17v10M19 17v10" stroke="#E5BE4B" strokeWidth="1.2"/></svg>`;
 }
-function Dock() {
-  return html`<div className="fixed bottom-3 left-3 z-40 flex items-center gap-1.5 rounded-lg border-2 border-dashed bg-background/90 p-1.5 backdrop-blur"><${WireframeToggle} /><${ThemeToggle} storageKey="lumbung-theme" /></div>`;
-}
 function Kop({ onTimbang }) {
-  const [menu, setMenu] = useState(false);
-  const [gulir, setGulir] = useState(false);
-  React.useEffect(() => {
-    const f = () => setGulir(window.scrollY > 40);
-    f(); window.addEventListener("scroll", f, { passive: true });
-    return () => window.removeEventListener("scroll", f);
-  }, []);
-  const tutup = () => setMenu(false);
-  return html`<header className=${cn("fixed inset-x-0 top-0 z-40 border-b-2 transition-[height,background-color,border-color] duration-300", gulir ? "h-12 border-dashed bg-background/90 backdrop-blur" : "h-16 border-transparent bg-transparent")}>
-    <div className="mx-auto flex h-full max-w-7xl items-center gap-3 px-4">
-      <a href="#atas" className="flex items-center gap-2" data-aksi="Menggulir ke bagian atas halaman"><${Logo} /><span className="f-wide text-base whitespace-nowrap max-[399px]:sr-only sm:text-lg">Lumbung Tani</span></a>
-      <${NavigationMenu} className="mx-auto max-lg:hidden">
-        <${NavigationMenuList}>
-          <${NavigationMenuItem}>
-            <${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Jelajah">Jelajah<//>
-            <${NavigationMenuContent}>
-              <ul className="grid w-[280px] gap-1 p-1">
-                ${NAV.map(([h, t]) => html`<li key=${h}><${NavigationMenuLink} href=${"#" + h} data-aksi=${`Menggulir ke bagian ${t}`}>${t}<//></li>`)}
-              </ul>
-            <//>
-          <//>
-        <//>
-      <//>
-      <div className="ml-auto flex items-center gap-2">
-        <${Button} size="sm" data-aksi="Membuka dialog Timbang stok" onClick=${() => onTimbang()}><${Scale} />Timbang<//>
-        <${Sheet} open=${menu} onOpenChange=${setMenu}>
-          <${SheetTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka laci menu navigasi">Menu<//><//>
-          <${SheetContent} side="right">
-            <${SheetHeader}><${SheetTitle}>Lumbung Tani<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-            <nav className="flex flex-col gap-1 px-4 pb-4">
-              ${NAV.map(([h, t]) => html`<a key=${h} href=${"#" + h} className="f-wide rounded-md px-3 py-2.5 text-xl hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`} onClick=${tutup}>${t}</a>`)}
-              <${Button} className="mt-3" data-aksi="Membuka dialog Timbang stok" onClick=${() => { tutup(); onTimbang(); }}>Timbang stok<//>
-            </nav>
-          <//>
-        <//>
-      </div>
-    </div>
-  </header>`;
+  return html`<${K.SiteHeader} brand="Lumbung Tani" sub="Gudang desa contoh" themeKey="lumbung-theme" logo=${html`<${Logo} />`}
+    nav=${[{ label: "Jelajah", items: NAV.map(([h, t]) => ({ label: t, href: "#" + h })) }]}
+    cta=${{ label: "Timbang", icon: Scale, onClick: () => onTimbang(), aksi: "Membuka dialog Timbang stok" }} />`;
 }
 
 /* ---------- formulir timbang (Dialog) ---------- */
@@ -532,8 +493,7 @@ function App() {
   const hr = hover ? aktif.find((r) => r.id === hover.id) : null;
   return html`<div id="atas" className="pb-16">
     <${Kop} onTimbang=${() => bukaForm()} />
-    <${Dock} />
-    <main className="mx-auto flex max-w-7xl flex-col gap-5 px-4 pt-20 pb-8 sm:gap-7 sm:pt-24">
+    <main className="mx-auto flex max-w-7xl flex-col gap-5 px-4 pt-6 pb-8 sm:gap-7 sm:pt-8">
 
       <${Bagian} id="denah" className="kit-enter">
         <${CardHeader}>
