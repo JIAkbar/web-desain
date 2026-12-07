@@ -27,6 +27,9 @@ Gelombang 1 (contoh per kelompok, dinilai Johan sebelum massal): 180-tabungdesa,
 5. Warna aksi sama dengan landing lama (sebut hex lama dan baru).
 6. Thumbnail `python tools/buat_thumbnail.py <slug>` dijalankan.
 
+## Berkas hasil (#57 A, kata Johan 7 Des 2026)
+- Hasil revamp ditulis ke BERKAS BARU `templates/<slug>/template-<nama>-revamp.html`; berkas lama tidak diubah (pola 06/15/86). Thumbnail `thumbnails/<slug>-revamp.webp`. Sesi utama memindah entri galeri ke berkas revamp.
+
 ## Batas
 - Satu agen satu folder landing. Dilarang menyunting `templates/_shadcn/*`, `gallery.html`, `docs/*`, landing lain. Butuh perubahan kit = tulis di laporan.
 - Server statis sendiri di port yang diberikan (`npx serve -l <port> .` dari akar worktree), cek `netstat` dulu, matikan sesudah selesai, sebut PID.
