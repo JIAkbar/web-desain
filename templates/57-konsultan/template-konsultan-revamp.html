@@ -93,7 +93,6 @@ code,kbd,pre,button,input,textarea,select{font-family:inherit}
 <noscript>Halaman ini membutuhkan JavaScript.</noscript>
 <script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
 import * as K from "../_shadcn/kit.js";
-import { WireframeToggle } from "../_shadcn/wireframe.js";
 const { React, html, toast, mountPage } = K;
 const { useState, useEffect, useRef, useId } = React;
 const {
@@ -110,7 +109,7 @@ const {
   PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem,
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatCard, StatusBadge, Switch,
-  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, ThemeToggle, Toggle, ToggleGroup, ToggleGroupItem,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, Toggle, ToggleGroup, ToggleGroupItem,
   Tooltip, TooltipContent, TooltipTrigger,
   CircleCheckIcon, OctagonXIcon, Loader2Icon, CircleIcon, CheckIcon, InfoIcon, ArrowRight, ChevronDownIcon,
 } = K;
@@ -225,7 +224,6 @@ const SEED = [
   ["Sekolah Cerdas Contoh", 5, 17, 9000000, "baru"], ["Koperasi Tani Contoh", 6, 18, 12000000, "batal"], ["Hotel Pantai Contoh", 1, 21, 55000000, "menang"],
   ["Apotek Sehat Contoh", 2, 22, 28000000, "baru"],
 ].map(([klien, l, tg, nilai, status], i) => ({ id: i + 1, klien, layanan: LAYANAN[l].label, tgl: d(tg), jadwal: fmtS(d(tg)), nilai, status }));
-const BAGIAN = [["sketsa", "Sketsa"], ["bingkai", "Enam bingkai"], ["hasil", "Hasil"], ["coba", "Permintaan"], ["tarif", "Tarif"], ["ulasan", "Ulasan"], ["tanya", "Tanya jawab"]];
 
 function Bagian({ id, label, judul, i = 0, children }) {
   return html`<section id=${id} data-bagian=${id} className="kp-masuk flex scroll-mt-20 flex-col gap-6" style=${{ "--i": i }}>
@@ -294,7 +292,6 @@ function App() {
   const [detail, setDetail] = useState(null);
   const [layF, setLayF] = useState("");
   const [rentang, setRentang] = useState();
-  const [menu, setMenu] = useState(false);
   const [item, setItem] = useState([false, true, false, false, false, false]);
   const KATALOG = [["Audit proses satu hari", "Wawancara tim dan catatan alur.", 4500000], ["Sketsa kusut ke rapi", "Dua putaran sketsa bersama tim.", 7500000], ["Dasbor ringkasan", "Satu layar angka kunci mingguan.", 12000000], ["Pelatihan tim dua sesi", "Praktik langsung dengan data Anda.", 5000000], ["Pendampingan sebulan", "Tanya jawab mingguan, lewat daring.", 9000000], ["Laporan hasil", "Hitung ulang waktu dan biaya.", 3000000]];
   const terpilih = KATALOG.filter((_, i) => item[i]), totalItem = terpilih.reduce((a, x) => a + x[2], 0);
@@ -307,29 +304,10 @@ function App() {
   ];
   const extra = (r) => (!layF || r.layanan === layF) && (!rentang?.from || (r.tgl >= rentang.from && r.tgl <= (rentang.to || rentang.from)));
   return html`<div id="atas">
-    <header className="sticky top-0 z-40 px-3 pt-3">
-      <div className="mx-auto flex h-12 max-w-4xl items-center gap-2 rounded-full border-2 border-foreground bg-background/90 px-4 shadow-md backdrop-blur">
-        <a href="#sketsa" className="kp-judul text-2xl" data-aksi="Menggulir ke bagian atas halaman">KonsulPro</a>
-        <${NavigationMenu} className="ml-2 max-md:hidden"><${NavigationMenuList}>
-          <${NavigationMenuItem}><${NavigationMenuTrigger} data-aksi="Membuka menu bertingkat Layanan">Layanan<//>
-            <${NavigationMenuContent}><ul className="grid w-[240px] gap-1 p-1">
-              <li><${NavigationMenuLink} href="#bingkai" data-aksi="Menggulir ke bagian Enam bingkai">Cara kerja<//></li>
-              <li><${NavigationMenuLink} href="#hasil" data-aksi="Menggulir ke bagian Hasil">Hasil studi kasus<//></li>
-              <li><${NavigationMenuLink} href="#tarif" data-aksi="Menggulir ke bagian Tarif">Tarif<//></li></ul><//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#coba" data-aksi="Menggulir ke bagian Permintaan">Permintaan<//><//>
-          <${NavigationMenuItem}><${NavigationMenuLink} href="#tanya" data-aksi="Menggulir ke bagian Tanya jawab">Tanya jawab<//><//>
-        <//><//>
-        <div className="ml-auto flex items-center gap-2">
-          <${WireframeToggle} /><${ThemeToggle} storageKey="konsulpro-sketsa-theme" />
-          <${Konsultasi} label="Minta konsultasi" size="sm" className="max-sm:hidden rounded-full" />
-          <${Sheet} open=${menu} onOpenChange=${setMenu}>
-            <${SheetTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka peta halaman">Peta<//><//>
-            <${SheetContent} side="left"><${SheetHeader}><${SheetTitle}>Peta halaman<//><${SheetDescription}>Loncat ke bagian halaman.<//><//>
-              <nav className="flex flex-col gap-1 px-4 pb-4">${BAGIAN.map(([h, t]) => html`<a key=${h} href=${"#" + h} onClick=${() => setMenu(false)} className="rounded-sm px-2 py-2 hover:bg-accent" data-aksi=${`Menggulir ke bagian ${t}`}>${t}</a>`)}</nav><//>
-          <//>
-        </div>
-      </div>
-    </header>
+    <${SiteHeader} brand="KonsulPro" sub="Konsultan proses bisnis" themeKey="konsulpro-sketsa-theme"
+      logo=${html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19z" /><path d="M14 7l3 3" /></svg>`}
+      nav=${[{ label: "Layanan", items: [{ label: "Cara kerja", href: "#bingkai" }, { label: "Hasil studi kasus", href: "#hasil" }, { label: "Tarif", href: "#tarif" }] }, { label: "Permintaan", href: "#coba" }, { label: "Tanya jawab", href: "#tanya" }]}
+      extra=${html`<${Konsultasi} label="Minta konsultasi" size="sm" className="max-sm:hidden" />`} />
     <main className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-8">
 
       <section id="sketsa" data-bagian="sketsa" className="flex scroll-mt-20 flex-col gap-6">
