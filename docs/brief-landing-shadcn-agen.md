@@ -87,6 +87,7 @@ Pemeriksa menemukan 7 landing pertama punya bagian tengah yang sama: kop (logo+n
 | 37* | (hero jendela kueri mengetik SELECT) | lembar sel | hasil kueri SQL | Cytoscape.js |
 | 39* | (hero tanpa breadcrumb; layar timbangan) | karung goni | Tabs komoditas | Matter.js |
 | 194 | pita kain miring, nav label jahitan | lembar film sablon bertumpuk | tangga jumlah kaos S→XXL | WAAPI + SVG turbulensi |
+| 65 | tab indeks huruf A-Z di tepi kanan (strip atas di telepon); Wireframe/tema = dua tab berwarna di ujung deret | kertas cetak biru + cap REV B, fon gambar teknik | rak stempel karet, harga di cap tercetak | Typed.js 2.1.0 + lensa kaca pembesar |
 Kop "dua tingkat" dan bingkai "buku" sudah terlalu sering: hindari. Teknik di kolom terakhir tidak boleh diulang.
 7. (pemeriksa giliran 2) Harga "tabel banding 3 kolom + tombol Pilih per kolom" sudah dipakai 180, 186, 187, 32 — jangan diulang. Kop "logo+nav kiri, Wireframe+tema+tombol kanan" di laptop tetap dilarang walau ada strip di atasnya.
 8. (pemeriksa giliran 3) Jangan diulang: struk bergerigi (40, 180, 184), tiket/kupon bertumpuk bersobekan (15, 187), map berlabel tab (57, 187), papan tulis kapur (185, 39). Tombol/pil melayang tidak boleh menutupi teks atau tombol lain saat digulir, di telepon DAN laptop (pola: sembunyi saat gulir turun, muncul saat gulir naik atau fokus).
