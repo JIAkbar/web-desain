@@ -272,7 +272,7 @@ function IlustrasiMotor({ kelas }) {
 }
 
 /* ---------- panggung hero: antrean bengkel (Web Animations API + SVG) ---------- */
-const SW = 640, SH = 340;
+const SW = 640, SH = 284;
 function Motor({ warna }) {
   return html`<g>
     <circle className="roda" cx="12" cy="26" r="9" fill="none" stroke="currentColor" strokeWidth="3" />
@@ -306,7 +306,6 @@ function Panggung({ kecepatan, sibuk, diam }) {
   }, [jumlah, diam]);
   useEffect(() => { anims.current.forEach((a) => { a.playbackRate = rate(kecepatan); }); }, [kecepatan]);
 
-  const sudut = -90 + ((kecepatan - 1) / 9) * 180;
   const kolom = Math.ceil(jumlah / 3);
   return html`<svg ref=${ref} id="panggung" viewBox=${`0 0 ${SW} ${SH}`} className="block h-auto w-full text-foreground" role="img" aria-label=${`Antrean bengkel: ${jumlah} motor di tiga lajur, kecepatan ${kecepatan} dari 10, ${sibuk ? "jam sibuk" : "jam lenggang"}`}>
     <text x="24" y="20" className="kondensed" style=${{ fill: "var(--muted-foreground)", fontSize: "15px", letterSpacing: ".08em" }}>KECEPATAN BENGKEL ${kecepatan}/10</text>
@@ -321,13 +320,7 @@ function Panggung({ kecepatan, sibuk, diam }) {
       const x = diam ? 24 + ((k + lajur * 0.34) / kolom) * (SW - 150) : -90;
       return html`<g key=${i} transform=${`translate(0 ${88 + lajur * 54})`}><g data-motor style=${{ transform: `translateX(${x}px)`, color: "var(--foreground)" }}><rect x=${-kecepatan * 9} y="14" width=${kecepatan * 9} height="14" rx="7" style=${{ fill: "var(--tegas)", opacity: 0.25 }} /><${Motor} warna=${i % 2 ? "var(--foreground)" : "var(--tegas)"} /></g></g>`;
     })}
-    <path d="M36 326A60 60 0 0 1 156 326" fill="none" strokeWidth="10" strokeLinecap="round" style=${{ stroke: "var(--border)" }} />
-    <path d="M36 326A60 60 0 0 1 156 326" fill="none" strokeWidth="10" strokeLinecap="round" pathLength="1" strokeDasharray=${`${(kecepatan - 1) / 9} 1`} style=${{ stroke: "var(--tegas)" }} />
-    <line x1="96" y1="326" x2="96" y2="282" strokeWidth="4" strokeLinecap="round" style=${{ stroke: "var(--foreground)", transform: `rotate(${sudut}deg)`, transformOrigin: "96px 326px", transition: "transform .3s" }} />
-    <circle cx="96" cy="326" r="7" style=${{ fill: "var(--foreground)" }} />
-    <rect x="172" y="266" width="190" height="44" rx="8" style=${{ fill: sibuk ? "var(--primary)" : "var(--muted)", stroke: sibuk ? "var(--tegas)" : "var(--border)" }} strokeWidth="1.5" />
-    <text x="267" y="296" textAnchor="middle" className="kondensed" style=${{ fill: sibuk ? "var(--primary-foreground)" : "var(--muted-foreground)", fontSize: "22px" }}>${sibuk ? "JAM SIBUK" : "JAM LENGGANG"}</text>
-    <text x="267" y="328" textAnchor="middle" className="kondensed" style=${{ fill: "var(--muted-foreground)", fontSize: "15px", letterSpacing: ".06em" }}>${jumlah} MOTOR DI ANTREAN</text>
+    <text x="24" y="268" className="kondensed" style=${{ fill: "var(--muted-foreground)", fontSize: "15px", letterSpacing: ".06em" }}>${jumlah} MOTOR DI ANTREAN</text>
   </svg>`;
 }
 
@@ -376,7 +369,7 @@ function Hero() {
           <${BreadcrumbItem}><${BreadcrumbLink} href="#atas" data-aksi="Menggulir ke bagian atas halaman">Beranda<//><//><${BreadcrumbSeparator} />
           <${BreadcrumbItem}><${BreadcrumbPage}>Bengkel motor contoh<//><//>
         <//><//>
-        <h1 className="text-5xl md:text-6xl lg:text-7xl">Servis motor, <span className="box-decoration-clone bg-primary px-2 text-primary-foreground">antrean jelas</span>, tanpa tebak-tebak.</h1>
+        <h1 className="text-5xl md:text-6xl lg:text-7xl">Servis motor, antrean jelas, tanpa tebak-tebak.</h1>
         <p className="mt-4 max-w-xl text-lg text-muted-foreground">Booking jam datang, pantau status motor dari Diterima sampai Selesai, lalu ambil dengan nota yang rapi. Halaman contoh dengan data fiktif.</p>
         <div className="mt-6 flex flex-wrap gap-3">
           <${Button} size="lg" data-aksi="Menggulir ke formulir booking slot" onClick=${() => goto("datang")}>Booking slot<//>
@@ -446,21 +439,21 @@ function FormBooking({ open, setOpen, tglAwal, slotAwal, onSubmit }) {
       <form onSubmit=${kirim} noValidate className="grid gap-4">
         <${DialogHeader}><${DialogTitle} className="text-2xl">Booking slot servis<//><${DialogDescription} className="hidden sm:block">Slot ${slotAwal || "belum dipilih"}. Semua isian fiktif; tidak ada data yang dikirim.<//><//>
         ${Object.values(err).some(Boolean) && html`<p role="alert" className="text-sm font-medium text-destructive dark:text-red-400 sm:hidden">${Object.values(err).filter(Boolean).length} isian bertanda merah perlu dibetulkan.</p>`}
-        <${FieldGroup} className="gap-3 sm:gap-4 [&_[data-slot=field]]:gap-2">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <${Field} data-invalid=${!!err.nopol}><${FieldLabel} htmlFor="b-nopol">Plat nomor<//><${Input} id="b-nopol" name="nopol" placeholder="N 1234 AB" aria-invalid=${!!err.nopol} />${err.nopol && html`<${FieldError}>${err.nopol}<//>`}<//>
-            <${Field} data-invalid=${!!err.nama}><${FieldLabel} htmlFor="b-nama">Nama pemilik<//><${Input} id="b-nama" name="nama" placeholder="Nama lengkap" aria-invalid=${!!err.nama} />${err.nama && html`<${FieldError}>${err.nama}<//>`}<//>
-            <${Field}><${FieldLabel} htmlFor="b-motor">Tipe motor<//><${Input} id="b-motor" name="motor" placeholder="Vario 125" /><//>
-            <${Field} data-invalid=${!!err.wa}><${FieldLabel} htmlFor="b-wa">WhatsApp (opsional)<//>
+        <${FieldGroup} className="gap-2.5 sm:gap-4 [&_[data-slot=field]]:gap-1.5 sm:[&_[data-slot=field]]:gap-2">
+          <div className="grid grid-cols-2 gap-x-3 gap-y-2.5 sm:gap-4">
+            <${Field} className="order-1" data-invalid=${!!err.nopol}><${FieldLabel} htmlFor="b-nopol">Plat nomor<//><${Input} id="b-nopol" name="nopol" placeholder="N 1234 AB" aria-invalid=${!!err.nopol} />${err.nopol && html`<${FieldError}>${err.nopol}<//>`}<//>
+            <${Field} className="order-3 col-span-2 sm:order-2 sm:col-span-1" data-invalid=${!!err.nama}><${FieldLabel} htmlFor="b-nama">Nama pemilik<//><${Input} id="b-nama" name="nama" placeholder="Nama lengkap" aria-invalid=${!!err.nama} />${err.nama && html`<${FieldError}>${err.nama}<//>`}<//>
+            <${Field} className="order-2 sm:order-3"><${FieldLabel} htmlFor="b-motor">Tipe motor<//><${Input} id="b-motor" name="motor" placeholder="Vario 125" /><//>
+            <${Field} className="order-4 col-span-2 sm:col-span-1" data-invalid=${!!err.wa}><${FieldLabel} htmlFor="b-wa">WhatsApp (opsional)<//>
               <${InputGroup}><${InputGroupAddon}><${InputGroupText}>+62<//><//><${InputGroupInput} id="b-wa" name="wa" inputMode="tel" placeholder="812 0000 0000" aria-invalid=${!!err.wa} /><//>
               ${err.wa && html`<${FieldError}>${err.wa}<//>`}<//>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-2 gap-3 sm:gap-4">
             <${Field} data-invalid=${!!err.layanan}><${FieldLabel}>Jenis servis<//><${Combobox} options=${OPSI_LAYANAN} value=${layanan} onValueChange=${setLayanan} placeholder="Pilih servis" aria-label="Jenis servis" className="w-full sm:w-full" />${err.layanan && html`<${FieldError}>${err.layanan}<//>`}<//>
             <${Field} data-invalid=${!!err.tgl}><${FieldLabel}>Tanggal datang<//><${DatePicker} value=${tgl} onChange=${setTgl} placeholder="Pilih tanggal" aria-label="Tanggal datang" className="w-full sm:w-full" />${err.tgl && html`<${FieldError}>${err.tgl}<//>`}<//>
           </div>
-          <${Field} data-invalid=${!!err.pin}><${FieldLabel} htmlFor="b-pin">PIN pengambilan (opsional)<//><${PasswordInput} id="b-pin" name="pin" inputMode="numeric" aria-invalid=${!!err.pin} />${err.pin && html`<${FieldError}>${err.pin}<//>`}<//>
-          <${Field}><${FieldLabel} htmlFor="b-keluhan">Keluhan<//><${Textarea} id="b-keluhan" name="keluhan" rows="2" maxLength="120" placeholder="Mis. mesin kasar saat dingin" /><//>
+          <${Field} data-invalid=${!!err.pin}><${FieldLabel} htmlFor="b-pin">PIN ambil (opsional)<//><${PasswordInput} id="b-pin" name="pin" inputMode="numeric" aria-invalid=${!!err.pin} />${err.pin && html`<${FieldError}>${err.pin}<//>`}<//>
+          <${Field}><${FieldLabel} htmlFor="b-keluhan">Keluhan<//><${Textarea} id="b-keluhan" name="keluhan" rows="1" maxLength="120" className="min-h-12 sm:min-h-16" placeholder="Mis. mesin kasar saat dingin" /><//>
           <${FieldSet} className="gap-2"><${FieldLegend} variant="label" className="mb-0">Kecepatan pengerjaan<//>
             <${RadioGroup} value=${paket} onValueChange=${setPaket} className="flex flex-wrap gap-x-5 gap-y-2">
               <div className="flex items-center gap-2"><${RadioGroupItem} value="reguler" id="p-reg" /><${Label} htmlFor="p-reg">Reguler<//></div>
@@ -470,7 +463,7 @@ function FormBooking({ open, setOpen, tglAwal, slotAwal, onSubmit }) {
           <${Field} orientation="horizontal" data-invalid=${!!err.setuju}><${Checkbox} id="b-setuju" name="setuju" />
             <${FieldContent}><${FieldLabel} htmlFor="b-setuju">Saya paham ini data contoh<//>${err.setuju && html`<${FieldError}>${err.setuju}<//>`}<//><//>
         <//>
-        <${DialogFooter}>
+        <${DialogFooter} className="max-sm:flex-row max-sm:[&>button]:flex-1">
           <${Button} type="button" variant="outline" data-aksi="Membatalkan dan menutup formulir booking" onClick=${() => setOpen(false)}>Batal<//>
           <${Button} type="submit" disabled=${simpan} data-aksi="Mengirim booking dan menambah baris ke tabel antrean">${simpan && html`<${Spinner} />`}${simpan ? "Menyimpan" : "Kirim booking"}<//>
         <//>
@@ -488,7 +481,7 @@ function Datang({ tgl, setTgl, slot, setSlot, buka, terakhir, hapusTerakhir }) {
   return html`<${Seksi} id="datang" pita>
     <${Kepala} judul="Booking slot datang" teks="Pilih hari dan jam, lalu isi data motor. Slot penuh tidak bisa dipilih." />
     <div className="grid gap-6 lg:grid-cols-[auto_minmax(0,1fr)]">
-      <${Card} className="w-fit max-w-full justify-self-start"><${CardContent} className="flex justify-center px-2 sm:px-6"><${Calendar} className="max-sm:[--cell-size:1.75rem]" mode="single" selected=${tgl} onSelect=${(d) => { setTgl(d); setSlot(""); }} defaultMonth=${D(1)} disabled=${[{ dayOfWeek: [0] }]} /><//><//>
+      <${Card} className="w-full justify-self-start sm:w-fit sm:max-w-full"><${CardContent} className="flex justify-center px-2 sm:px-6"><${Calendar} className="max-sm:[--cell-size:calc((100vw-6rem)/7)]" mode="single" selected=${tgl} onSelect=${(d) => { setTgl(d); setSlot(""); }} defaultMonth=${D(1)} disabled=${[{ dayOfWeek: [0] }]} /><//><//>
       <${Card}>
         <${CardHeader}><${CardTitle} className="text-xl">${tgl ? fmt(tgl) : "Pilih tanggal dulu"}<//><${CardDescription}>Bengkel buka Senin sampai Sabtu, 08.00 sampai 17.00.<//>
           <${CardAction}><${Badge} variant="secondary" className="angka">Sisa ${sisa} slot<//><//><//>
@@ -1215,15 +1208,15 @@ function Lampiran() {
 function JejakJawaban() {
   const [buka, setBuka] = useState(false);
   return html`<${Trace}>
-    <${TraceLine}><${TraceIcon}><${CekIcon} /><//><${TraceTitle}>Membaca ketentuan garansi<//><${TraceDescription}>0,3 dtk<//><//>
-    <${TraceLine}><${TraceIcon}><${SearchIcon} /><//><${TraceTitle}>Mencocokkan dengan nota servis<//><${TraceDescription}>0,5 dtk<//><//>
+    <${TraceLine}><${TraceIcon}><${CekIcon} /><//><${TraceTitle} className="whitespace-normal">Membaca ketentuan garansi<//><${TraceDescription}>0,3 dtk<//><//>
+    <${TraceLine}><${TraceIcon}><${SearchIcon} /><//><${TraceTitle} className="whitespace-normal">Mencocokkan dengan nota servis<//><${TraceDescription}>0,5 dtk<//><//>
     <${TraceCollapsible} open=${buka} onOpenChange=${setBuka}>
       <${TraceCollapsibleTrigger} data-aksi=${buka ? "Menutup rincian pencocokan" : "Membuka rincian pencocokan"}>
-        <${TraceLine}><${TraceTitle}>Rincian pencocokan<//><${TraceDescription}>2 temuan<//><//>
+        <${TraceLine}><${TraceTitle} className="whitespace-normal">Rincian pencocokan<//><${TraceDescription}>2 temuan<//><//>
       <//>
       <${TraceCollapsibleContent}><p>Beat Street N 2210 BA diservis 4 Des 2026 oleh Contoh Sari. Ketentuan: masalah dalam 7 hari atau 300 km diperbaiki tanpa biaya.</p><//>
     <//>
-    <${TraceLine}><${TraceIcon}><${CekIcon} /><//><${TraceTitle}>Catatan untuk montir disiapkan<//><//>
+    <${TraceLine}><${TraceIcon}><${CekIcon} /><//><${TraceTitle} className="whitespace-normal">Catatan untuk montir disiapkan<//><//>
   <//>`;
 }
 function Chat() {
@@ -1335,16 +1328,16 @@ function Survei() {
 function RiwayatMotor() {
   const [buka, setBuka] = useState(false);
   return html`<${Trace}>
-    <${TraceLine}><${TraceIcon}><${KotakIcon} /><//><${TraceTitle}>Motor didaftarkan, diberi nomor N 2210 BA<//><${TraceDescription}>3 Mar 2026<//><//>
-    <${TraceLine}><${TraceIcon}><${OrangIcon} /><//><${TraceTitle}>Servis ringan oleh Rina<//><${TraceDescription}>14 Mar<//><//>
+    <${TraceLine}><${TraceIcon}><${KotakIcon} /><//><${TraceTitle} className="whitespace-normal">Motor didaftarkan, diberi nomor N 2210 BA<//><${TraceDescription}>3 Mar 2026<//><//>
+    <${TraceLine}><${TraceIcon}><${OrangIcon} /><//><${TraceTitle} className="whitespace-normal">Servis ringan oleh Rina<//><${TraceDescription}>14 Mar<//><//>
     <${TraceCollapsible} open=${buka} onOpenChange=${setBuka}>
       <${TraceCollapsibleTrigger} data-aksi=${buka ? "Menutup rincian penggantian kampas" : "Membuka rincian penggantian kampas"}>
-        <${TraceLine}><${TraceIcon}><${WrenchIcon} /><//><${TraceTitle}>Kampas rem depan diganti<//><${TraceDescription}>2 Des 2026<//><//>
+        <${TraceLine}><${TraceIcon}><${WrenchIcon} /><//><${TraceTitle} className="whitespace-normal">Kampas rem depan diganti<//><${TraceDescription}>2 Des 2026<//><//>
       <//>
       <${TraceCollapsibleContent}><p>Montir memasang kampas baru dan menguji rem di rute 3 km. Hasil uji dicatat di nota dan dikirim ke pemilik.</p><//>
     <//>
-    <${TraceLine} status="running"><${TraceIcon}><${JamIcon} /><//><${TraceTitle}>Sedang dikerjakan di lajur 2<//><${TraceDescription}>Hari ini<//><//>
-    <${TraceLine} status="pending"><${TraceIcon}><${KalenderIcon} /><//><${TraceTitle}>Menunggu uji jalan, lalu bisa diambil<//><//>
+    <${TraceLine} status="running"><${TraceIcon}><${JamIcon} /><//><${TraceTitle} className="whitespace-normal">Sedang dikerjakan di lajur 2<//><${TraceDescription}>Hari ini<//><//>
+    <${TraceLine} status="pending"><${TraceIcon}><${KalenderIcon} /><//><${TraceTitle} className="whitespace-normal">Menunggu uji jalan, lalu bisa diambil<//><//>
   <//>`;
 }
 function Tanya() {
