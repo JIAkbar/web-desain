@@ -111,3 +111,9 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 - Kuota mingguan 88% (get_usage, reset 7 Des 18:00 UTC). Konteks sesi 77%; giliran 9 belum dimulai.
 - Langkah berikutnya bila lanjut: giliran 9 = 3 landing baru (216-218) + revamp sidebar berikutnya sesudah pmtool: hrops, lalu kasir, nocode, saas, aiagent. Spek ditulis dulu (docs/giliran9-shadcn.md) dengan cek grep pustaka dan pola harga brief butir 9/11. Agen sonnet, port 8902-8905, gallery via tools/tambah_galeri.py.
 - Belum push sejak baf3b8f. Antrean terbuka: #41/#42 DIKERJAKAN, #50 MASUK.
+
+## Keadaan kerja 7 Des 2026 malam (konteks sesi 81%)
+- Selesai + tayang: #51 kop (22d3a59), #52 landing 216/217, #54 25 komponen kit (ef9016a, 7cd7b5d). Papan #72-#74.
+- Terbuka: #53 cacat kit, #55 revamp semua landing (usulan `docs/usulan-revamp-55.md`, menunggu palet + bentuk kerja), #56 sisa kecil 216/217, #50, #37, #41/#42 (calon ditutup oleh #55).
+- Kuota mingguan 93% (get_usage), reset 01:00 WIB 8 Des; aturan 88%: tidak ada kiriman agen baru sebelum reset.
+- Server lokal: http.server 8781 (tab devtools 6/7 untuk review) dan 8790 (katalog DS) masih menyala.
