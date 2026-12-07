@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deskflow Contoh: mesin nomor antrean untuk tiket helpdesk (halaman contoh)</title>
+<meta name="description" content="Halaman contoh Deskflow, helpdesk fiktif. Tiap tiket keluar dari mesin nomor antrean sebagai karcis, laci arsip menyimpan 86 tiket, dan harga dibaca dari jam pasir SLA. Seluruh isinya fiktif.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Libraries: React 19.2.9 (MIT) · htm 3.1.1 (Apache-2.0) · radix-ui 1.8.2 · tailwind-merge 3.7.3 · clsx 2.1.1 · sonner 2.0.8 · cmdk 1.1.1 · react-day-picker 9.14.0 · embla-carousel-react 8.6.0 (semua MIT) · class-variance-authority 0.7.1 (Apache-2.0) · lucide-react 1.88.0 (ISC) · @tailwindcss/browser 4.3.5 (MIT) · SortableJS 1.15.6 (MIT, seret karcis antar kolom) · fon Plus Jakarta Sans (SIL OFL 1.1) · kode komponen shadcn/ui (MIT) -->
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@19.2.9",
+  "react/jsx-runtime": "https://esm.sh/react@19.2.9/jsx-runtime",
+  "react-dom": "https://esm.sh/react-dom@19.2.9?external=react",
+  "react-dom/client": "https://esm.sh/react-dom@19.2.9/client?external=react",
+  "htm": "https://esm.sh/htm@3.1.1",
+  "clsx": "https://esm.sh/clsx@2.1.1",
+  "tailwind-merge": "https://esm.sh/tailwind-merge@3.7.3",
+  "class-variance-authority": "https://esm.sh/class-variance-authority@0.7.1",
+  "radix-ui": "https://esm.sh/radix-ui@1.8.2?external=react,react-dom",
+  "lucide-react": "https://esm.sh/lucide-react@1.88.0?external=react&exports=ArchiveIcon,ArchiveRestoreIcon,MinusIcon,ArrowLeft,ArrowRight,CalendarIcon,CheckIcon,ChevronDownIcon,ChevronLeftIcon,ChevronRight,ChevronRightIcon,ChevronUpIcon,ChevronsUpDownIcon,CircleCheckIcon,CircleIcon,DownloadIcon,ExternalLinkIcon,EyeIcon,EyeOffIcon,FrameIcon,InboxIcon,InfoIcon,Loader2Icon,MoonIcon,MoreHorizontal,MoreHorizontalIcon,OctagonXIcon,PlusIcon,SearchIcon,SunIcon,Trash2Icon,TriangleAlertIcon,XIcon,MessageSquareIcon,ClockIcon",
+  "sonner": "https://esm.sh/sonner@2.0.8?external=react,react-dom",
+  "cmdk": "https://esm.sh/cmdk@1.1.1?external=react,react-dom",
+  "react-day-picker": "https://esm.sh/react-day-picker@9.14.0?external=react",
+  "react-day-picker/locale": "https://esm.sh/react-day-picker@9.14.0/locale?external=react",
+  "embla-carousel-react": "https://esm.sh/embla-carousel-react@8.6.0?external=react",
+  "sortablejs": "https://cdn.jsdelivr.net/npm/sortablejs@1.15.6/modular/sortable.esm.js"
+} }
+</script>
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap" rel="stylesheet">
+<script>
+  (function(){var t;try{t=localStorage.getItem('deskflow-revamp-theme')}catch(e){}
+  var c=document.documentElement.classList;c.remove('light','dark');c.add(t==='dark'?'dark':'light');})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<link rel="stylesheet" href="../_shadcn/kit.css">
+<!-- Palet merek "biru tinta + kuning karcis". Dua blok menyetel token yang sama (WEB-260). -->
+<style id="merek">
+:root{
+  --background:#eceff6;--foreground:#0f1a3a;--card:#ffffff;--card-foreground:#0f1a3a;
+  --popover:#ffffff;--popover-foreground:#0f1a3a;
+  --primary:#1c2f6e;--primary-foreground:#ffffff;
+  --secondary:#dde3f1;--secondary-foreground:#0f1a3a;
+  --muted:#e0e5f0;--muted-foreground:#44506c;
+  --accent:#ffd23f;--accent-foreground:#0f1a3a;
+  --destructive:#b3261e;--border:#9aa5c0;--input:#6f7b99;--ring:#1c2f6e;
+  --chart-1:#1c2f6e;--chart-2:#ffd23f;--chart-3:#2f7a52;--chart-4:#b3261e;--chart-5:#6d28d9;
+  --sidebar:#e0e5f0;--sidebar-foreground:#0f1a3a;--sidebar-primary:#1c2f6e;--sidebar-primary-foreground:#ffffff;
+  --sidebar-accent:#ffd23f;--sidebar-accent-foreground:#0f1a3a;--sidebar-border:#9aa5c0;--sidebar-ring:#1c2f6e;
+  --radius:0.5rem;
+}
+.dark{
+  --background:#0b1129;--foreground:#eaf0ff;--card:#131c3d;--card-foreground:#eaf0ff;
+  --popover:#131c3d;--popover-foreground:#eaf0ff;
+  --primary:#ffd23f;--primary-foreground:#0b1129;
+  --secondary:#1e2a52;--secondary-foreground:#eaf0ff;
+  --muted:#18224a;--muted-foreground:#aebbe0;
+  --accent:#2b3f8a;--accent-foreground:#ffffff;
+  --destructive:#ff8f82;--border:rgba(234,240,255,.24);--input:rgba(234,240,255,.42);--ring:#ffd23f;
+  --chart-1:#8fb0ff;--chart-2:#ffd23f;--chart-3:#7ddba8;--chart-4:#ff8f82;--chart-5:#c4b5fd;
+  --sidebar:#131c3d;--sidebar-foreground:#eaf0ff;--sidebar-primary:#ffd23f;--sidebar-primary-foreground:#0b1129;
+  --sidebar-accent:#2b3f8a;--sidebar-accent-foreground:#ffffff;--sidebar-border:rgba(234,240,255,.24);--sidebar-ring:#ffd23f;
+  --radius:0.5rem;
+}
+</style>
+<style>
+html:not([data-ready]) #root{visibility:hidden}
+html{scroll-behavior:smooth}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+code,kbd,pre,button,input,textarea,select{font-family:inherit}
+.df-judul{font-weight:800;letter-spacing:-.015em;line-height:1.05;font-variant-numeric:lining-nums}
+svg text{font-variant-numeric:lining-nums;font-family:inherit}
+
+/* Panggung hero: dinding loket biru tinta, token dipasang ulang di dalamnya (sama di kedua tema) */
+.df-gelap{--background:#131d44;--foreground:#eef2ff;--card:#1b2a66;--card-foreground:#eef2ff;--popover:#0e1636;--popover-foreground:#eef2ff;--primary:#ffd23f;--primary-foreground:#0b1130;--secondary:#2a3b82;--secondary-foreground:#eef2ff;--muted:#1f2c63;--muted-foreground:#c9d2f3;--accent:#ffd23f;--accent-foreground:#0b1130;--border:rgba(238,242,255,.42);--input:rgba(238,242,255,.62);--ring:#ffd23f;--destructive:#ff9a8c;color:#eef2ff}
+.df-dinding{position:relative;background-color:#131d44;background-image:repeating-linear-gradient(180deg,transparent 0 2.4rem,rgba(255,255,255,.045) 2.4rem calc(2.4rem + 2px)),linear-gradient(180deg,rgba(255,255,255,.07),transparent 40%);border:3px solid #070c24;border-radius:1rem;box-shadow:0 16px 34px rgba(7,12,36,.35),inset 0 0 0 2px rgba(255,255,255,.06)}
+.df-rambu{display:grid;gap:.25rem;padding:.55rem 1rem;background:#ffd23f;color:#0b1130;border:3px solid #0b1130;border-radius:.4rem;box-shadow:0 3px 0 rgba(0,0,0,.4)}
+/* Mesin nomor antrean */
+.df-mesin{position:relative;display:grid;gap:.6rem;align-content:start;padding:.7rem .7rem .9rem;background:linear-gradient(180deg,#2a3f96,#1b2a6b 60%);border:3px solid #070c24;border-radius:1.5rem 1.5rem .5rem .5rem;box-shadow:inset 0 2px 0 rgba(255,255,255,.18),0 10px 22px rgba(0,0,0,.4)}
+.df-led{display:grid;grid-template-columns:1fr auto;align-items:end;gap:.1rem .6rem;padding:.4rem .7rem;background:#060a1c;border:2px solid #070c24;border-radius:.4rem;color:#ffb81f;box-shadow:inset 0 0 14px rgba(255,184,31,.18)}
+.df-led b{font-size:2rem;line-height:1;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.04em}
+.df-led small{font-size:.66rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#ffd47a}
+.df-lampu{width:.7rem;height:.7rem;border-radius:9999px;background:#ff5d4a;box-shadow:0 0 8px #ff5d4a;animation:df-kedip 1.6s ease-in-out infinite}
+.df-celah{height:.8rem;background:#04061a;border-radius:9999px;box-shadow:inset 0 3px 4px #000,0 1px 0 rgba(255,255,255,.2)}
+.df-tray{position:relative;display:flex;justify-content:center;height:6.2rem;margin-top:-.45rem;overflow:hidden;padding-top:.15rem;background:#0e1636;border:2px solid #070c24;border-radius:.35rem;box-shadow:inset 0 6px 10px rgba(0,0,0,.55)}
+.df-tray .df-karcis{width:9.2rem;height:4.9rem;align-self:flex-start;transform-origin:50% 0;animation:df-cetak .55s cubic-bezier(.2,.9,.3,1) backwards,df-goyang 3.4s ease-in-out .6s infinite;cursor:default}
+.df-tray .df-karcis b{font-size:1.9rem}
+.df-tray .df-karcis small{display:block}
+.df-kendali{display:grid;gap:.7rem;padding:.7rem;background:#10183b;border:2px solid #070c24;border-radius:.4rem;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+/* Karcis */
+.df-karcis{--kp:#ffd23f;position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;align-content:center;align-items:center;gap:.1rem .4rem;padding:.3rem .7rem;background:var(--kp);color:#0b1130;border:2px solid #0b1130;border-radius:.25rem;line-height:1.1;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:manipulation;will-change:translate;-webkit-mask:radial-gradient(circle .32rem at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle .32rem at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat;mask:radial-gradient(circle .32rem at 0 50%,#0000 96%,#000) left/51% 100% no-repeat,radial-gradient(circle .32rem at 100% 50%,#0000 96%,#000) right/51% 100% no-repeat}
+.df-karcis[data-p="rendah"]{--kp:#d7e3ff}
+.df-karcis[data-p="darurat"]{--kp:#ff9272}
+.df-karcis b{grid-column:1;font-size:1.05rem;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.df-karcis .df-sla{grid-column:2;grid-row:1;display:inline-flex;align-items:center;gap:.2rem;font-size:.7rem;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.df-karcis .df-sla svg{width:.95rem;height:.95rem}
+.df-karcis small{display:none;grid-column:1/-1;font-size:.68rem;font-weight:600;color:#1d274f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.df-karcis[data-pilih]{box-shadow:inset 0 0 0 3px #0b1130}
+@media (min-width:768px){
+  .df-karcis{padding:.4rem .8rem;min-height:3.7rem}
+  .df-karcis b{font-size:1.2rem}
+  .df-karcis small{display:block}
+}
+/* Papan tiket */
+.df-papan{display:grid;gap:.6rem;padding:.6rem;background:#0e1636;border:3px solid #070c24;border-radius:.5rem;box-shadow:inset 0 6px 14px rgba(0,0,0,.55)}
+.df-kolom{display:flex;flex-direction:column;background:#18235a;border:2px solid #2c3d86;border-radius:.35rem;padding:.35rem}
+.df-kolom h3{display:flex;align-items:center;justify-content:space-between;gap:.25rem;padding:.1rem .15rem .35rem;font-size:.72rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#eef2ff;white-space:nowrap}
+.df-kolom h3 span:last-child{padding:0 .4rem;border-radius:9999px;background:#ffd23f;color:#0b1130;font-variant-numeric:tabular-nums}
+.df-kantong{flex:1;display:grid;align-content:start;gap:.35rem;min-height:5.6rem;padding:.3rem;background:#0e1636;border:1.5px dashed #4a5ca8;border-radius:.25rem}
+@media (min-width:768px){.df-kantong{min-height:11.5rem}}
+.df-hantu{opacity:.35}
+.sortable-fallback{opacity:.95!important;rotate:3deg;z-index:60}
+.df-masuk{animation:df-tiba .5s ease-out backwards;animation-delay:calc(var(--i,0)*80ms)}
+@keyframes df-tiba{from{opacity:0;translate:0 14px}to{opacity:1;translate:0 0}}
+@keyframes df-cetak{from{translate:0 -105%}to{translate:0 0}}
+@keyframes df-goyang{0%,100%{rotate:-1.2deg}50%{rotate:1.2deg}}
+@keyframes df-kedip{0%,100%{opacity:1}50%{opacity:.25}}
+
+/* Laci arsip gantung */
+.df-laci{border:3px solid #1d2a4d;border-radius:.6rem;background:#7f8cab;box-shadow:0 14px 28px rgba(15,26,58,.3),inset 0 0 0 2px rgba(255,255,255,.2);overflow:hidden}
+.dark .df-laci{background:#4a557a;border-color:#05081a}
+.df-muka{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.7rem;padding:.7rem .9rem;background:linear-gradient(180deg,#a3aec9,#7684a6);border-bottom:3px solid #1d2a4d}
+.df-label{padding:.25rem .6rem;background:#f3efdf;color:#161c33;border:2px solid #1d2a4d;border-radius:.2rem;font-size:.7rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.df-pegangan{height:1.1rem;max-width:11rem;justify-self:center;width:100%;background:linear-gradient(180deg,#2a3556,#566184);border-radius:9999px;box-shadow:inset 0 3px 5px rgba(0,0,0,.6),0 1px 0 rgba(255,255,255,.4)}
+.df-kunci{width:1.5rem;height:1.5rem;border-radius:9999px;background:radial-gradient(circle at 35% 30%,#e2e6ee,#4a5370);border:2px solid #1d2a4d;position:relative}
+.df-kunci::after{content:"";position:absolute;left:50%;top:22%;width:2px;height:56%;background:#1d2a4d;translate:-50% 0}
+.df-dalam{position:relative;padding:.9rem .6rem 0;background:#161d38;box-shadow:inset 0 8px 14px rgba(0,0,0,.5)}
+@media (min-width:768px){.df-dalam{padding:1.2rem 1.4rem 0}}
+.df-dalam::before,.df-dalam::after{content:"";position:absolute;top:0;bottom:0;width:.5rem;background:linear-gradient(90deg,#9aa6c4,#5d6a8c);box-shadow:0 0 0 1px #05081a}
+.df-dalam::before{left:0}.df-dalam::after{right:0}
+.df-belakang{height:.55rem;margin:0 .5rem;border-radius:.3rem .3rem 0 0}
+.df-gantung{position:relative}
+.df-gantung::before,.df-gantung::after{content:"";position:absolute;top:1.9rem;width:.9rem;height:.4rem;background:#aeb8d2;border:1.5px solid #05081a;z-index:1}
+.df-gantung::before{left:-.7rem}.df-gantung::after{right:-.7rem}
+.df-tab{height:auto;width:100%;justify-content:flex-start;gap:.25rem;overflow-x:auto;overflow-y:hidden;padding:0 .75rem;border-radius:0;background:transparent;scrollbar-width:none}
+.df-tab::-webkit-scrollbar{display:none}
+.df-tab [data-slot=tabs-trigger]{flex:none;height:auto;margin-top:.6rem;padding:.5rem .85rem;border:2px solid #6b5a22;border-bottom:0;border-radius:.55rem .55rem 0 0;background:#d4b95c;color:#241a04;font-weight:700;white-space:nowrap;box-shadow:none}
+.df-tab [data-slot=tabs-trigger][data-state=active]{margin-top:0;padding-top:.7rem;background:#f1e2ae;color:#161002}
+.df-tab [data-slot=tabs-trigger]::after{display:none}
+.df-tab [data-slot=tabs-trigger] .df-n{margin-left:.35rem;padding:0 .35rem;border-radius:9999px;background:#241a04;color:#fbf2cf;font-size:.7rem;font-variant-numeric:tabular-nums}
+/* isi map: kertas manila, sama di kedua tema */
+.df-map{--background:#f1e2ae;--foreground:#161002;--card:#faf2d2;--card-foreground:#161002;--popover:#fffbe8;--popover-foreground:#161002;--primary:#1c2f6e;--primary-foreground:#ffffff;--secondary:#e5d38d;--secondary-foreground:#161002;--muted:#ead99b;--muted-foreground:#4a3c0b;--accent:#ffd23f;--accent-foreground:#161002;--destructive:#a3231b;--border:#9c8434;--input:#6b5a22;--ring:#1c2f6e;position:relative;padding:.9rem .7rem 1.1rem;background:var(--background);color:var(--foreground);border:2px solid #6b5a22;border-radius:.25rem .25rem 0 0}
+@media (min-width:768px){.df-map{padding:1.2rem 1.4rem 1.4rem}}
+.dark .df-map{--background:#1a2347;--foreground:#eef2ff;--card:#222d5d;--card-foreground:#eef2ff;--popover:#131c3d;--popover-foreground:#eef2ff;--primary:#ffd23f;--primary-foreground:#0b1130;--secondary:#2a3a78;--secondary-foreground:#eef2ff;--muted:#243066;--muted-foreground:#c3cdee;--accent:#2b3f8a;--accent-foreground:#ffffff;--destructive:#ff9a8c;--border:rgba(238,242,255,.32);--input:rgba(238,242,255,.55);--ring:#ffd23f;border-color:#55659f}
+.dark .df-tab [data-slot=tabs-trigger]{background:#2a3a78;border-color:#55659f;color:#eef2ff}
+.dark .df-tab [data-slot=tabs-trigger][data-state=active]{background:#1a2347;color:#ffffff}
+.dark .df-tab [data-slot=tabs-trigger] .df-n{background:#ffd23f;color:#0b1130}
+.df-piket{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.8rem;padding:.8rem .9rem;background:var(--card);border-top:2px solid var(--border)}
+
+/* Jam pasir SLA */
+.df-rak{position:relative;padding:.6rem .5rem 0;background:var(--muted);border:2px solid var(--border);border-radius:.6rem}
+.df-rak::after{content:"";position:absolute;left:-2px;right:-2px;bottom:-.7rem;height:.7rem;background:linear-gradient(180deg,#8a5a2b,#5d3a1a);border-radius:0 0 .4rem .4rem;box-shadow:0 5px 8px rgba(0,0,0,.3)}
+.df-jam{align-items:center;color:var(--foreground)}
+.df-jam[aria-pressed=true]{border-color:var(--primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--primary) 45%,transparent)}
+.df-kaca{display:block;width:100%;height:auto;margin-inline:auto}
+.df-kaca .df-rangka{fill:#8a5a2b;stroke:#3a2410;stroke-width:1.5}
+.df-kaca .df-kaki{fill:none;stroke:currentColor;stroke-width:2}
+.df-kaca .df-pasir{fill:#e8b923}
+.df-atas,.df-bawah{transition:transform .45s ease}
+.df-atas{transform:translateY(0)}
+.df-bawah{transform:translateY(32px)}
+.df-aliran{stroke:#e8b923;stroke-width:1.8;opacity:0}
+[data-jalan] .df-atas{transform:translateY(46px);transition:transform var(--d) linear}
+[data-jalan] .df-bawah{transform:translateY(0);transition:transform var(--d) linear}
+[data-jalan] .df-aliran{animation:df-alir var(--d) linear forwards}
+@keyframes df-alir{0%{opacity:1}92%{opacity:1}100%{opacity:0}}
+.df-alas{display:block;width:100%;padding:.25rem .3rem;margin-top:.1rem;background:#4a2f16;border:2px solid #2b1a0b;border-radius:.2rem;color:#ffe9b0;font-weight:800;font-size:.72rem;white-space:nowrap;font-variant-numeric:tabular-nums}
+@media (min-width:768px){.df-alas{font-size:1rem;padding:.35rem .5rem}}
+
+@media (prefers-reduced-motion:reduce){
+  .df-masuk,.df-lampu,.df-tray .df-karcis,.df-aliran{animation:none}
+  .df-atas,.df-bawah,[data-jalan] .df-atas,[data-jalan] .df-bawah{transition:none}
+  [data-jalan] .df-aliran{animation:none}
+}
+</style>
+<script>
+  setTimeout(function(){ if(!document.documentElement.dataset.ready && !document.querySelector('[data-kit-gagal]')){
+    var p=document.createElement('p');p.setAttribute('role','alert');p.setAttribute('data-kit-gagal','');
+    p.textContent='Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.';
+    p.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111;font:16px/1.5 system-ui,sans-serif';
+    document.body.appendChild(p);} },25000);
+</script>
+</head>
+<body>
+<div id="root"></div>
+<noscript>Halaman ini membutuhkan JavaScript.</noscript>
+<script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
+import * as K from "../_shadcn/kit.js";
+import Sortable from "sortablejs";
+import { MessageSquareIcon, ClockIcon } from "lucide-react";
+const { React, html, toast, mountPage } = K;
+const { useState, useEffect, useLayoutEffect, useRef, useId } = React;
+const {
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+  Avatar, AvatarFallback, Badge, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle,
+  Checkbox, Collapsible, CollapsibleContent, CollapsibleTrigger,
+  Combobox, DataTable, DatePicker,
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+  HoverCard, HoverCardContent, HoverCardTrigger, Input, Label,
+  Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, Slider, StatusBadge, Switch,
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
+  Tabs, TabsList, TabsTrigger, Textarea, SiteHeader, ToggleGroup, ToggleGroupItem,
+  Tooltip, TooltipContent, TooltipTrigger,
+  InboxIcon, CircleCheckIcon, TriangleAlertIcon, InfoIcon, ChevronDownIcon, ArrowRight,
+} = K;
+
+const rp = (n) => "Rp " + Math.round(n).toLocaleString("id-ID");
+const ringkas = (n) => "Rp " + (n >= 1e6 ? (n / 1e6).toLocaleString("id-ID", { maximumFractionDigits: 2 }) + " jt" : Math.round(n / 1e3) + " rb");
+const reduce = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const STATUS = {
+  baru: { label: "Baru", tone: "info", Icon: InboxIcon },
+  dibalas: { label: "Dibalas", tone: "neutral", Icon: MessageSquareIcon },
+  menunggu: { label: "Menunggu pelanggan", tone: "warning", Icon: ClockIcon },
+  selesai: { label: "Selesai", tone: "success", Icon: CircleCheckIcon },
+};
+const KOL = [["baru", "Baru"], ["dibalas", "Dibalas"], ["menunggu", "Menunggu"], ["selesai", "Selesai"]];
+const PRIO = { rendah: { t: "Rendah", jam: 8 }, normal: { t: "Normal", jam: 4 }, darurat: { t: "Darurat", jam: 1 } };
+const slaJam = (p, kontrak) => PRIO[p].jam / (kontrak ? 2 : 1);
+const slaTeks = (p, kontrak) => { const j = slaJam(p, kontrak); return j >= 1 ? `${j} j` : `${Math.round(j * 60)} mnt`; };
+
+/* ---------- Data tiket (fiktif) ---------- */
+const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+const tglStr = (d) => `${d.getDate()} ${BULAN[d.getMonth()]}`;
+const SUBJEK = ["Faktur tertagih dua kali", "Sandi tidak bisa direset", "Ekspor laporan berhenti di 80 persen", "Kode QR pada struk buram", "Nomor resi tidak ditemukan", "Pelanggan minta ubah alamat kirim", "Stok di aplikasi beda dengan gudang", "Notifikasi surel terlambat tiga jam", "Printer struk mencetak terpotong", "Akun kasir terkunci setelah shift", "Diskon member tidak terhitung", "Sinkronisasi cabang Blitar gagal", "Laporan harian kosong", "Minta panduan impor produk", "Tombol bayar tidak merespons", "Lampiran foto gagal terunggah"];
+const PELANGGAN = ["Toko Sinar Jaya", "CV Langit Biru", "PT Kirana Logistik", "Klinik Pratama Asri", "Bengkel Mitra Motor", "Apotek Sehat Sentosa", "Warung Kopi Senja", "UD Tani Makmur"];
+const AGEN = ["Dinda", "Reza", "Ayu", "Bagas", "Wulan"];
+const OPS_PEL = PELANGGAN.map((p) => ({ value: p, label: p }));
+const OPS_AGEN = AGEN.map((p) => ({ value: p, label: p }));
+let seed = 20261207;
+const acak = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+const KOL_AWAL = ["baru", "baru", "dibalas", "dibalas", "menunggu", "menunggu", "selesai"];
+const bikinRow = (id, prio, kontrak, status, subjek, pelanggan) => ({ id, no: `TK-${id}`, subjek, pelanggan, agen: AGEN[id % AGEN.length], prio, kontrak: !!kontrak, sla: slaTeks(prio, kontrak), status,
+  tgl: new Date(2026, 11, 7 - Math.floor(acak() * 24)), });
+const TIKET = Array.from({ length: 86 }, (_, i) => {
+  const id = 4906 - i, r = acak(), p = acak();
+  const status = i < 7 ? KOL_AWAL[i] : r < 0.14 ? "baru" : r < 0.36 ? "dibalas" : r < 0.5 ? "menunggu" : "selesai";
+  return bikinRow(id, p < 0.5 ? "normal" : p < 0.8 ? "rendah" : "darurat", false, status, SUBJEK[Math.floor(acak() * SUBJEK.length)], PELANGGAN[Math.floor(acak() * PELANGGAN.length)]);
+});
+const SEED_KARTU = TIKET.slice(0, 7).map((r) => ({ id: r.id, col: r.status, prio: r.prio, kontrak: false, subjek: r.subjek }));
+
+/* ---------- Kop: SiteHeader kit ---------- */
+function Kop() {
+  return html`<${SiteHeader} brand="Deskflow" sub="Helpdesk tim support (contoh)" themeKey="deskflow-revamp-theme"
+    logo=${html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v3a2 2 0 0 0 0 2v3a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-3a2 2 0 0 0 0-2z"/><path d="M13 7v10" strokeDasharray="2 2"/></svg>`}
+    nav=${[{ label: "Antre", href: "#antre" }, { label: "Laci", href: "#laci" }, { label: "Harga", href: "#harga" }, { label: "Tanya", href: "#tanya" }]}
+    cta=${{ label: "Lihat harga", href: "#harga", aksi: "Menggulir ke bagian Harga" }} />`;
+}
+
+/* ---------- Karcis ---------- */
+function Karcis({ id, prio, kontrak, subjek, ...rest }) {
+  const arc = (slaJam(prio, kontrak) / 8) * 31.4;
+  return html`<div className="df-karcis" data-p=${prio} ...${rest}>
+    <b>${id}</b>
+    <span className="df-sla"><svg viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="6" cy="6" r="5" stroke="#0b1130" strokeOpacity=".28" strokeWidth="2"/><circle cx="6" cy="6" r="5" stroke="#0b1130" strokeWidth="2" strokeDasharray=${`${arc} 31.4`} transform="rotate(-90 6 6)"/></svg>${slaTeks(prio, kontrak)}</span>
+    <small>${subjek}</small>
+  </div>`;
+}
+
+/* ---------- Hero: mesin nomor antrean + papan tiket ---------- */
+function Antre({ onAmbil, onPindah, onUlang }) {
+  const [kartu, setKartu] = useState(SEED_KARTU);
+  const [berikut, setBerikut] = useState(4907);
+  const [prio, setPrio] = useState("normal");
+  const [kontrak, setKontrak] = useState(false);
+  const [pilih, setPilih] = useState(4906);
+  const [catatan, setCatatan] = useState("Pilih prioritas, tekan Ambil tiket, lalu seret karcisnya ke kolom lain.");
+  const papan = useRef(null), els = useRef({}), prev = useRef({}), kantong = useRef({}), peek = useRef(null), aksi = useRef({});
+  const nextSubjek = SUBJEK[berikut % SUBJEK.length];
+
+  const snap = (animasi) => {
+    if (!papan.current) return;
+    const base = papan.current.getBoundingClientRect(), nxt = {};
+    for (const [id, el] of Object.entries(els.current)) {
+      const r = el.getBoundingClientRect(), x = r.left - base.left, y = r.top - base.top, p = prev.current[id];
+      nxt[id] = [x, y, el.dataset.posisi];
+      if (animasi && p && p[2] !== el.dataset.posisi && !reduce() && (Math.abs(p[0] - x) > 1 || Math.abs(p[1] - y) > 1)) {
+        el.style.zIndex = 40;
+        const a = el.animate([{ translate: `${p[0] - x}px ${p[1] - y}px` }, { translate: "0 0" }], { duration: 620, easing: "cubic-bezier(.25,1.1,.4,1)" });
+        a.onfinish = a.oncancel = () => { el.style.zIndex = ""; };
+      }
+    }
+    prev.current = nxt;
+  };
+  useLayoutEffect(() => { snap(true); });
+  useEffect(() => {
+    const f = () => snap(false), ro = new ResizeObserver(f);
+    ro.observe(papan.current); addEventListener("resize", f); document.fonts?.ready.then(f);
+    return () => { ro.disconnect(); removeEventListener("resize", f); };
+  }, []);
+
+  const pindah = (id, ke, idx) => {
+    const k = kartu.find((c) => c.id === id);
+    if (!k || (k.col === ke && idx === undefined)) return;
+    setKartu((p) => {
+      const it = p.find((c) => c.id === id); if (!it) return p;
+      const sisa = p.filter((c) => c.id !== id), dalam = sisa.filter((c) => c.col === ke), luar = sisa.filter((c) => c.col !== ke);
+      dalam.splice(idx === undefined ? dalam.length : idx, 0, { ...it, col: ke });
+      return [...luar, ...dalam];
+    });
+    setPilih(id); onPindah(id, ke);
+    const namaKol = KOL.find((c) => c[0] === ke)[1];
+    setCatatan(`Karcis ${id} pindah ke kolom ${namaKol}. Status tiket TK-${id} di laci ikut berubah.`);
+  };
+  aksi.current.seret = (e) => {
+    const { item, from, to, oldIndex, newIndex } = e;
+    const id = Number(item.dataset.id), base = papan.current.getBoundingClientRect(), r = item.getBoundingClientRect();
+    prev.current[id] = [r.left - base.left, r.top - base.top, "seret"];
+    to.removeChild(item); from.insertBefore(item, from.children[oldIndex] || null);
+    if (from === to && oldIndex === newIndex) return;
+    pindah(id, to.dataset.kol, newIndex);
+  };
+  useEffect(() => {
+    const ss = Object.values(kantong.current).filter(Boolean).map((el) => Sortable.create(el, {
+      group: "tiket", animation: reduce() ? 0 : 150, forceFallback: true, fallbackOnBody: true, fallbackTolerance: 3,
+      delay: 140, delayOnTouchOnly: true, touchStartThreshold: 4, ghostClass: "df-hantu",
+      onEnd: (e) => aksi.current.seret(e),
+    }));
+    return () => ss.forEach((s) => s.destroy());
+  }, []);
+
+  const ambil = () => {
+    const id = berikut, pk = peek.current?.getBoundingClientRect(), base = papan.current.getBoundingClientRect();
+    if (pk) prev.current[id] = [pk.left - base.left, pk.top - base.top, "mesin"];
+    const row = bikinRow(id, prio, kontrak, "baru", nextSubjek, PELANGGAN[id % PELANGGAN.length]);
+    setKartu((p) => [...p, { id, col: "baru", prio, kontrak, subjek: nextSubjek }]);
+    setBerikut(id + 1); setPilih(id); onAmbil(row);
+    setCatatan(`Karcis ${id} (${PRIO[prio].t}, SLA ${slaTeks(prio, kontrak)}) keluar dari mesin dan masuk kolom Baru.`);
+  };
+  const geser = () => {
+    const k = kartu.find((c) => c.id === pilih);
+    if (!k) { setCatatan("Pilih satu karcis dulu dengan mengkliknya."); return; }
+    const i = KOL.findIndex((c) => c[0] === k.col);
+    if (i === KOL.length - 1) { setCatatan(`Karcis ${k.id} sudah di kolom Selesai, tidak ada kolom di kanannya.`); toast(`Karcis ${k.id} sudah selesai`); return; }
+    pindah(k.id, KOL[i + 1][0]);
+  };
+  const ulang = () => { setKartu(SEED_KARTU); setBerikut(4907); setPilih(4906); setPrio("normal"); setKontrak(false); onUlang(); setCatatan("Papan dikembalikan: tujuh karcis di empat kolom, nomor berikut 4907."); };
+  const antri = kartu.filter((c) => c.col === "baru").length;
+
+  return html`<section id="antre" data-bagian="antre" className="scroll-mt-24">
+    <div className="df-dinding df-gelap df-masuk grid gap-3 p-2.5 md:gap-4 md:p-4">
+      <div className="df-rambu md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] md:items-center md:gap-6">
+        <h1 className="df-judul text-[1.3rem] md:text-[2.2rem]">Ambil nomor, tiket langsung antre.</h1>
+        <p className="text-sm font-semibold max-md:hidden">Tiap tiket keluar dari mesin sebagai karcis bernomor. Prioritas menentukan warna dan batas SLA di karcisnya, lalu karcis diseret ke kolom yang sesuai.</p>
+      </div>
+      <div className="grid gap-3 md:grid-cols-[21rem_minmax(0,1fr)] md:gap-4">
+        <div className="df-mesin">
+          <div className="df-led" role="status" aria-label=${`Nomor berikut ${berikut}, ${antri} tiket baru menunggu`}>
+            <small>Nomor berikut</small><span className="df-lampu" aria-hidden="true"></span>
+            <b>${berikut}</b><small className="text-right tabular-nums">${antri} menunggu</small>
+          </div>
+          <div className="df-celah" aria-hidden="true"></div>
+          <div className="df-tray" aria-hidden="true"><${Karcis} key=${berikut} ref=${peek} id=${berikut} prio=${prio} kontrak=${kontrak} subjek=${nextSubjek} /></div>
+          <div className="df-kendali">
+            <div className="grid gap-1.5"><${Label} className="text-xs font-bold tracking-wider uppercase">Prioritas<//>
+              <${ToggleGroup} type="single" variant="outline" spacing=${1} value=${prio} onValueChange=${(v) => { if (v) setPrio(v); }} className="grid w-full grid-cols-3" aria-label="Prioritas tiket">
+                ${Object.keys(PRIO).map((k) => html`<${ToggleGroupItem} key=${k} value=${k} className="w-full" data-aksi=${`Memilih prioritas ${PRIO[k].t}, karcis berubah warna`}>${PRIO[k].t}<//>`)}
+              <//></div>
+            <div className="flex items-center justify-between gap-2"><${Label} htmlFor="df-kontrak" className="text-sm leading-tight font-semibold">Pelanggan kontrak, SLA separuh<//><${Switch} id="df-kontrak" checked=${kontrak} onCheckedChange=${setKontrak} /></div>
+            <${Button} size="lg" className="w-full font-extrabold" data-aksi="Mengeluarkan karcis tiket baru dari mesin ke kolom Baru" onClick=${ambil}>Ambil tiket<${ArrowRight} /><//>
+          </div>
+        </div>
+        <div className="grid gap-3 md:grid-rows-[1fr_auto]">
+          <div ref=${papan} className="df-papan grid-cols-2 md:grid-cols-4">
+            ${KOL.map(([k, nama]) => { const isi = kartu.filter((c) => c.col === k); return html`<div key=${k} className="df-kolom">
+              <h3><span>${nama}</span><span aria-label=${`${isi.length} karcis`}>${isi.length}</span></h3>
+              <div ref=${(e) => { kantong.current[k] = e; }} data-kol=${k} className="df-kantong">
+                ${isi.map((c, i) => html`<${Karcis} key=${c.id} ref=${(e) => { if (e) els.current[c.id] = e; else delete els.current[c.id]; }} data-id=${c.id} data-posisi=${k + "-" + i} data-pilih=${c.id === pilih ? "" : undefined}
+                  role="button" tabIndex="0" aria-pressed=${c.id === pilih} aria-label=${`Karcis ${c.id}, ${PRIO[c.prio].t}, kolom ${nama}`} data-aksi=${`Memilih karcis TK-${c.id}`}
+                  onClick=${() => setPilih(c.id)} onKeyDown=${(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setPilih(c.id); } }}
+                  id=${c.id} prio=${c.prio} kontrak=${c.kontrak} subjek=${c.subjek} />`)}
+              </div>
+            </div>`; })}
+          </div>
+          <div className="df-kendali md:grid-cols-[1fr_auto] md:items-center">
+            <p aria-live="polite" className="text-sm font-semibold">${catatan}</p>
+            <div className="flex flex-wrap gap-2">
+              <${Tooltip}><${TooltipTrigger} asChild><${Button} variant="outline" data-aksi="Menggeser karcis terpilih satu kolom ke kanan" onClick=${geser}>Geser ke kanan<//><//><${TooltipContent}>Cadangan bagi yang tidak menyeret: karcis terpilih maju satu kolom<//><//>
+              <${Button} variant="ghost" data-aksi="Mengembalikan papan ke tujuh karcis awal" onClick=${ulang}>Setel ulang<//>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>`;
+}
+
+/* ---------- Laci arsip: formulir tiket baru ---------- */
+function Tambah({ open, setOpen, onTambah }) {
+  const uid = useId();
+  const [err, setErr] = useState({});
+  const [pel, setPel] = useState(""), [tgl, setTgl] = useState(), [agen, setAgen] = useState("Dinda"), [prio, setPrio] = useState("normal"), [kontrak, setKontrak] = useState(false), [beban, setBeban] = useState([30]);
+  const tutup = (v) => { setOpen(v); if (!v) { setErr({}); setPel(""); setTgl(undefined); setAgen("Dinda"); setPrio("normal"); setKontrak(false); setBeban([30]); } };
+  const kirim = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget), er = {}, subjek = String(f.get("subjek") || "").trim();
+    if (!pel) er.pel = "Pilih pelanggan pengirim.";
+    if (subjek.length < 5) er.subjek = "Tulis subjek minimal 5 huruf.";
+    if (!tgl) er.tgl = "Pilih tanggal tiket masuk.";
+    if (!f.get("setuju")) er.setuju = "Centang dulu bahwa ini data contoh.";
+    setErr(er);
+    if (Object.keys(er).length) return;
+    const id = Number(String(Date.now()).slice(-4)) + 6000;
+    onTambah({ ...bikinRow(id, prio, kontrak, "baru", subjek, pel), agen, tgl });
+    toast.success(`TK-${id} (${PRIO[prio].t}) masuk laci, ditangani ${agen}. Contoh, tidak ada surel yang dikirim.`);
+    tutup(false);
+  };
+  const g = (t) => t && html`<p role="alert" className="text-sm text-destructive">${t}</p>`;
+  return html`<${Dialog} open=${open} onOpenChange=${tutup}>
+    <${DialogContent}>
+      <form onSubmit=${kirim} noValidate className="grid gap-3">
+        <${DialogHeader}><${DialogTitle}>Tulis tiket baru<//><${DialogDescription}>Formulir contoh. Isian fiktif, tidak ada pelanggan yang dihubungi.<//><//>
+        <div className="grid gap-1.5"><${Label}>Pelanggan<//><${Combobox} options=${OPS_PEL} value=${pel} onValueChange=${setPel} placeholder="Pilih pelanggan" aria-label="Pelanggan pengirim" searchPlaceholder="Cari pelanggan…" className="w-full" />${g(err.pel)}</div>
+        <div className="grid gap-1.5"><${Label} htmlFor=${uid + "s"}>Subjek<//><${Input} id=${uid + "s"} name="subjek" placeholder="mis. struk tidak keluar setelah bayar" />${g(err.subjek)}</div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-1.5"><${Label}>Tiket masuk<//><${DatePicker} value=${tgl} onChange=${setTgl} placeholder="Pilih tanggal" aria-label="Tanggal tiket masuk" className="w-full" />${g(err.tgl)}</div>
+          <div className="grid gap-1.5"><${Label}>Agen<//>
+            <${Select} value=${agen} onValueChange=${setAgen}><${SelectTrigger} className="w-full" aria-label="Agen penanggung jawab" data-aksi="Membuka pilihan agen"><${SelectValue} /><//>
+              <${SelectContent}>${AGEN.map((x) => html`<${SelectItem} key=${x} value=${x}>${x}<//>`)}<//><//></div>
+        </div>
+        <div className="grid gap-1.5"><${Label}>Prioritas<//>
+          <${RadioGroup} value=${prio} onValueChange=${setPrio} className="flex flex-wrap gap-4" aria-label="Prioritas tiket">${Object.keys(PRIO).map((k) => html`<div key=${k} className="flex items-center gap-1.5"><${RadioGroupItem} value=${k} id=${uid + k} /><${Label} htmlFor=${uid + k}>${PRIO[k].t}<//></div>`)}<//></div>
+        <div className="grid gap-1.5"><div className="flex items-center justify-between text-sm"><${Label}>Perkiraan pengerjaan<//><span className="tabular-nums">${beban[0]} menit</span></div>
+          <${Slider} value=${beban} min=${5} max=${120} step=${5} aria-label="Perkiraan menit pengerjaan" onValueChange=${setBeban} /></div>
+        <div className="grid gap-1.5"><${Label} htmlFor=${uid + "c"}>Catatan agen<//><${Textarea} id=${uid + "c"} name="catatan" rows="2" placeholder="mis. minta foto layar dan versi aplikasi" /></div>
+        <div className="flex items-center gap-2"><${Switch} id=${uid + "k"} checked=${kontrak} onCheckedChange=${setKontrak} /><${Label} htmlFor=${uid + "k"}>Pelanggan kontrak, SLA separuh<//></div>
+        <div className="grid gap-1"><div className="flex items-center gap-2"><${Checkbox} id=${uid + "z"} name="setuju" /><${Label} htmlFor=${uid + "z"}>Saya paham ini data contoh<//></div>${g(err.setuju)}</div>
+        <${DialogFooter}><${Button} type="button" variant="outline" data-aksi="Membatalkan dan menutup formulir tiket" onClick=${() => tutup(false)}>Batal<//><${Button} type="submit" data-aksi="Mencatat tiket contoh dan menambah baris ke laci">Simpan ke laci<//><//>
+      </form>
+    <//>
+  <//>`;
+}
+
+/* ---------- Laci arsip gantung: DataTable tiket ---------- */
+function Laci({ rows, setRows, onBuka }) {
+  const [tab, setTab] = useState("semua");
+  const [detail, setDetail] = useState(null), [legenda, setLegenda] = useState(false);
+  const [agenF, setAgenF] = useState(""), [rentang, setRentang] = useState();
+  const extra = (r) => (tab === "semua" || r.status === tab) && (!agenF || r.agen === agenF)
+    && (!rentang?.from || (r.tgl >= rentang.from && r.tgl <= new Date(new Date(rentang.to || rentang.from).setHours(23, 59, 59))));
+  const aktif = rows.filter((r) => !r.archived);
+  const jml = (k) => aktif.filter((r) => k === "semua" || r.status === k).length;
+  const tepat = Math.round((aktif.filter((r) => r.status !== "baru" || r.prio !== "darurat").length / Math.max(1, aktif.length)) * 100);
+  const cols = [
+    { key: "no", header: "No. tiket", width: "13%", cell: (r) => html`<${Button} variant="link" className="h-auto p-0 font-bold tabular-nums" data-aksi="Membuka laci rincian tiket" onClick=${() => setDetail(r)}>${r.no}<//>` },
+    { key: "subjek", header: "Subjek", width: "30%" },
+    { key: "pelanggan", header: "Pelanggan", width: "20%" },
+    { key: "agen", header: "Agen", width: "9%" },
+    { key: "sla", header: "SLA", width: "8%" },
+    { key: "status", header: "Status", width: "20%" },
+  ];
+  return html`<section id="laci" data-bagian="laci" className="flex scroll-mt-24 flex-col gap-4">
+    <div className="flex flex-wrap items-end justify-between gap-2">
+      <h2 className="df-judul df-masuk text-2xl md:text-4xl" style=${{ "--i": 1 }}>Laci tiket bulan Desember</h2>
+      <p className="max-w-md text-sm text-muted-foreground">Satu map gantung per status. Tab map menyaring isi laci, tabel di dalamnya bisa dicari, diarsipkan, dan diekspor.</p>
+    </div>
+    <div className="df-laci df-masuk" style=${{ "--i": 2 }}>
+      <div className="df-muka"><span className="df-label">Laci 2 · Tiket Des 2026</span><span className="df-pegangan" aria-hidden="true"></span><span className="df-kunci" aria-hidden="true"></span></div>
+      <div className="df-dalam">
+        <div className="df-belakang" style=${{ background: "#7c6a2b" }} aria-hidden="true"></div>
+        <div className="df-gantung">
+          <${Tabs} value=${tab} onValueChange=${setTab}>
+            <${TabsList} className="df-tab" aria-label="Map status tiket">
+              <${TabsTrigger} value="semua" data-aksi="Menampilkan semua map tiket">Semua<span className="df-n">${jml("semua")}</span><//>
+              ${Object.keys(STATUS).map((k) => html`<${TabsTrigger} key=${k} value=${k} data-aksi=${`Menampilkan map tiket berstatus ${STATUS[k].label}`}>${k === "menunggu" ? "Menunggu" : STATUS[k].label}<span className="df-n">${jml(k)}</span><//>`)}
+            <//>
+          <//>
+          <div className="df-map">
+            <div className="mb-3 flex flex-wrap items-center gap-2">
+              <${Button} data-aksi="Membuka dialog Tulis tiket baru" onClick=${onBuka}>Tulis tiket<//>
+              <${Button} variant="outline" data-aksi="Membuka laci arti status tiket" onClick=${() => setLegenda(true)}>Arti status<//>
+              <${DropdownMenu}><${DropdownMenuTrigger} asChild><${Button} variant="outline" data-aksi="Membuka menu Salin map">Salin map<${ChevronDownIcon} /><//><//>
+                <${DropdownMenuContent}><${DropdownMenuLabel}>Pilih format<//><${DropdownMenuSeparator} />
+                  <${DropdownMenuItem} data-aksi="Menampilkan kabar map disalin sebagai CSV" onSelect=${() => toast("Map disalin sebagai CSV (contoh, tanpa berkas)")}>CSV<//>
+                  <${DropdownMenuItem} data-aksi="Menampilkan kabar map disalin sebagai JSON" onSelect=${() => toast("Map disalin sebagai JSON (contoh, tanpa berkas)")}>JSON<//><//><//>
+              <${AlertDialog}><${AlertDialogTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka konfirmasi kembalikan isi laci">Kembalikan isi laci<//><//>
+                <${AlertDialogContent}><${AlertDialogHeader}><${AlertDialogTitle}>Kembalikan isi laci?<//><${AlertDialogDescription}>Laci kembali ke 86 tiket awal. Tiket yang Anda ambil dari mesin atau tulis sendiri hilang.<//><//>
+                  <${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Membatalkan pengembalian isi laci">Batal<//><${AlertDialogAction} data-aksi="Mengembalikan laci ke 86 tiket awal" onClick=${() => { setRows(TIKET); toast.success("Laci dikembalikan ke 86 tiket awal"); }}>Kembalikan<//><//><//><//>
+            </div>
+            <${DataTable} columns=${cols} rows=${rows} statusMap=${STATUS} rowLabel=${(r) => `${r.no} ${r.subjek}`} itemName="tiket" pageSize=${10} searchKeys=${["no", "subjek", "pelanggan", "agen"]} searchPlaceholder="Cari nomor, subjek, atau pelanggan…" extraFilter=${extra}
+              countText=${({ from, to, total, tab: t }) => (total ? `map ${from}–${to} dari ${total} tiket${t === "arsip" ? " (arsip)" : ""}` : "map kosong, tidak ada tiket")}
+              toolbar=${html`<${Combobox} options=${OPS_AGEN} value=${agenF} onValueChange=${setAgenF} placeholder="Semua agen" aria-label="Filter agen" searchPlaceholder="Cari agen…" />
+                <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang tanggal masuk" aria-label="Rentang tanggal tiket masuk" />`}
+              onArchive=${(ids) => setRows((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: true } : r)))} onRestore=${(ids) => setRows((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: false } : r)))}
+              onDelete=${(ids) => setRows((p) => p.filter((r) => !ids.includes(r.id)))} onOpenRow=${setDetail} />
+          </div>
+        </div>
+      </div>
+      <div className="df-piket">
+        <div className="flex items-center gap-2 text-sm font-semibold"><span>Agen piket hari ini</span>
+          <${HoverCard}><${HoverCardTrigger} asChild><span className="flex gap-1" tabIndex="0"><${Avatar}><${AvatarFallback} className="bg-[#1c2f6e] text-white">DI<//><//><${Avatar}><${AvatarFallback} className="bg-[#ffd23f] text-[#0f1a3a]">RE<//><//><${Avatar}><${AvatarFallback} className="bg-[#2f7a52] text-white">AY<//><//></span><//>
+            <${HoverCardContent} className="text-sm"><p className="font-semibold">Dinda, Reza, dan Ayu</p><p className="text-muted-foreground">Nama fiktif. Shift pagi 07.00–15.00 WIB, bergantian menjaga kolom Baru.</p><//><//></div>
+        <div className="grid min-w-52 flex-1 gap-1 sm:max-w-xs"><div className="flex items-center justify-between text-sm font-semibold"><span>Balasan pertama tepat waktu</span><span className="tabular-nums">${tepat} persen</span></div><${Progress} value=${tepat} aria-label="Persentase balasan pertama tepat waktu" /></div>
+        <${Collapsible} className="w-full"><${CollapsibleTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka atau menutup riwayat eskalasi">Riwayat eskalasi<${ChevronDownIcon} /><//><//>
+          <${CollapsibleContent} className="pt-3"><div className="rounded-md border bg-card"><${Table}><${TableHeader}><${TableRow}><${TableHead}>Tanggal<//><${TableHead}>Tiket<//><${TableHead} className="text-right">Dinaikkan ke<//><//><//>
+            <${TableBody}>${[["5 Des", "TK-4871", "Penyelia shift"], ["3 Des", "TK-4852", "Tim integrasi"], ["29 Nov", "TK-4833", "Penyelia shift"]].map(([a, b, c]) => html`<${TableRow} key=${b}><${TableCell} className="tabular-nums">${a}<//><${TableCell} className="tabular-nums">${b}<//><${TableCell} className="text-right">${c}<//><//>`)}<//><//></div><//><//>
+      </div>
+    </div>
+    <${Sheet} open=${legenda} onOpenChange=${setLegenda}>
+      <${SheetContent}><${SheetHeader}><${SheetTitle}>Arti status tiket<//><${SheetDescription}>Cara membaca kolom Status di laci.<//><//>
+        <div className="grid gap-3 px-4 text-sm">${Object.keys(STATUS).map((k) => html`<div key=${k} className="flex items-center gap-3"><${StatusBadge} status=${k} map=${STATUS} /><span className="text-muted-foreground">${{ baru: "Karcis baru keluar dari mesin, belum dibalas agen.", dibalas: "Agen sudah membalas, menunggu pelanggan membaca.", menunggu: "Agen menanyakan data tambahan, jam SLA berhenti.", selesai: "Pelanggan membenarkan masalahnya beres." }[k]}</span></div>`)}
+          <${Button} variant="outline" data-aksi="Menutup laci arti status" onClick=${() => setLegenda(false)}>Tutup<//></div>
+      <//>
+    <//>
+    <${Sheet} open=${!!detail} onOpenChange=${(v) => { if (!v) setDetail(null); }}>
+      <${SheetContent}><${SheetHeader}><${SheetTitle}>${detail?.no}<//><${SheetDescription}>Rincian tiket contoh.<//><//>
+        ${detail && html`<div className="grid gap-3 px-4 text-sm"><p>Subjek: <strong>${detail.subjek}</strong></p><p>Pelanggan: <strong>${detail.pelanggan}</strong></p><p>Agen: ${detail.agen}</p><p className="tabular-nums">Prioritas ${PRIO[detail.prio].t}, SLA ${detail.sla}</p><p>Masuk: ${tglStr(detail.tgl)}</p><${StatusBadge} status=${detail.status} map=${STATUS} /><${Separator} />
+          <p className="text-muted-foreground">${detail.status === "selesai" ? "Tiket ditutup setelah pelanggan membenarkan. Riwayat balasan tersimpan 2 tahun." : detail.status === "menunggu" ? "Jam SLA berhenti sampai pelanggan membalas. Pengingat otomatis terkirim di hari ketiga." : "Tiket berjalan dan jam SLA menghitung mundur."}</p>
+          <div className="flex gap-2"><${Button} data-aksi="Menyalin nomor tiket dan menampilkan kabar" onClick=${() => toast.success(`Nomor ${detail.no} disalin (contoh)`)}>Salin nomor<//>
+            <${Button} variant="outline" data-aksi="Menutup laci rincian tiket" onClick=${() => setDetail(null)}>Tutup<//></div></div>`}
+      <//>
+    <//>
+  </section>`;
+}
+
+/* ---------- Harga: jam pasir SLA tiga ukuran ---------- */
+const PAKET = [
+  { k: "ritme", nama: "Ritme", jam: 8, harga: 69000, lebar: "100%", tinggi: "14rem", d: "5.2s", kotak: "2 kotak masuk", lap: "Laporan mingguan", eskalasi: "Eskalasi manual", arsip: "6 bulan" },
+  { k: "sigap", nama: "Sigap", jam: 4, harga: 119000, lebar: "82%", tinggi: "11.4rem", d: "3.4s", kotak: "5 kotak masuk", lap: "Laporan harian", eskalasi: "Eskalasi otomatis ke penyelia", arsip: "2 tahun" },
+  { k: "kilat", nama: "Kilat", jam: 1, harga: 189000, lebar: "64%", tinggi: "8.6rem", d: "1.8s", kotak: "20 kotak masuk", lap: "Laporan per jam", eskalasi: "Eskalasi otomatis dan telepon penyelia", arsip: "5 tahun" },
+];
+const KACA = "M24 14H76C76 50 56 62 52 75C56 88 76 100 76 136H24C24 100 44 88 48 75C44 62 24 50 24 14Z";
+function Jam({ p, aktif, jalan, tahunan, onBalik }) {
+  const id = useId().replace(/[^a-z0-9]/gi, ""), harga = tahunan ? p.harga * 10 : p.harga;
+  return html`<${Button} variant="outline" aria-pressed=${aktif} data-jalan=${jalan ? "" : undefined} data-aksi=${`Membalik jam pasir ${p.nama} ${p.jam} jam, pasir turun dan harga tampil di alasnya`} onClick=${onBalik} className="df-jam !h-auto w-full flex-col justify-end gap-1.5 !whitespace-normal rounded-md border-2 p-1.5 md:p-3">
+    <svg viewBox="0 0 100 150" className="df-kaca size-auto" style=${{ maxWidth: p.lebar, maxHeight: p.tinggi, "--d": p.d }} aria-hidden="true">
+      <defs><clipPath id=${id}><path d=${KACA} /></clipPath></defs>
+      <g clipPath=${`url(#${id})`}><rect className="df-pasir df-atas" x="20" y="32" width="60" height="44" /><rect className="df-pasir df-bawah" x="20" y="104" width="60" height="34" /></g>
+      <path className="df-kaki" d=${KACA} />
+      <line className="df-aliran" x1="50" y1="75" x2="50" y2="112" />
+      <rect className="df-rangka" x="14" y="4" width="72" height="10" rx="2" /><rect className="df-rangka" x="14" y="136" width="72" height="10" rx="2" />
+    </svg>
+    <span className="df-judul text-xs whitespace-nowrap md:text-lg">${p.nama} ${p.jam} jam</span>
+    <span className="df-alas">${aktif ? ringkas(harga) : "Balik jam"}</span>
+  <//>`;
+}
+function Harga() {
+  const [pk, setPk] = useState(null), [tahunan, setTahunan] = useState(false);
+  const balik = (k) => {
+    if (pk === k) { setPk(null); requestAnimationFrame(() => requestAnimationFrame(() => setPk(k))); } else setPk(k);
+  };
+  const p = PAKET.find((x) => x.k === pk), total = p ? (tahunan ? p.harga * 10 : p.harga) : 0;
+  return html`<section id="harga" data-bagian="harga" className="flex scroll-mt-24 flex-col gap-5">
+    <div className="flex flex-wrap items-end justify-between gap-2">
+      <h2 className="df-judul df-masuk text-2xl md:text-4xl" style=${{ "--i": 1 }}>Balik jam, pasir menunjuk harga</h2>
+      <p className="max-w-md text-sm text-muted-foreground">Makin kecil jamnya, makin singkat batas balasan pertama yang dijanjikan ke pelanggan Anda.</p>
+    </div>
+    <div className="df-rak mb-3"><div className="grid grid-cols-3 items-end gap-1.5 pb-2 md:gap-4" role="group" aria-label="Tiga jam pasir SLA">${PAKET.map((x) => html`<${Jam} key=${x.k} p=${x} aktif=${x.k === pk} jalan=${x.k === pk} tahunan=${tahunan} onBalik=${() => balik(x.k)} />`)}</div></div>
+    <div className="grid gap-3 rounded-lg border bg-card p-3 md:grid-cols-[minmax(0,1fr)_auto] md:items-center md:p-4">
+      <div className="grid gap-1.5"><p aria-live="polite" className="text-lg font-bold tabular-nums md:text-xl">${p ? `Paket ${p.nama}: ${rp(total)} per agen ${tahunan ? "per tahun" : "per bulan"}` : "Belum ada jam yang dibalik. Ketuk salah satu jam di atas."}</p>
+        <div className="flex items-center gap-2 text-sm"><${Switch} id="df-tahun" checked=${tahunan} onCheckedChange=${setTahunan} /><${Label} htmlFor="df-tahun" className="font-semibold">Bayar setahun, hanya 10 bulan ditagih<//></div></div>
+      <${Button} size="lg" data-aksi=${p ? `Menampilkan kabar paket ${p.nama} dipilih` : "Menampilkan petunjuk untuk membalik jam dulu"} onClick=${() => (p ? toast.success(`Paket ${p.nama} (${rp(total)} per agen ${tahunan ? "per tahun" : "per bulan"}) dipilih. Contoh, tanpa pembayaran.`) : toast("Balik satu jam pasir dulu, lalu pilih paketnya"))}>${p ? `Pilih paket ${p.nama}` : "Balik jam dulu"}<${ArrowRight} /><//>
+    </div>
+    <div className="mx-auto w-full max-w-2xl"><${Table}>
+      <${TableHeader}><${TableRow}><${TableHead}>${p ? `Isi paket ${p.nama}` : "Isi paket (pilih jam dulu)"}<//><${TableHead} className="text-right">Nilai<//><//><//>
+      <${TableBody}>${(p ? [["Batas balasan pertama", `${p.jam} jam`], ["Kotak masuk", p.kotak], ["Laporan", p.lap], ["Eskalasi", p.eskalasi], ["Arsip tiket", p.arsip]] : [["Batas balasan pertama", "-"], ["Kotak masuk", "-"], ["Laporan", "-"], ["Eskalasi", "-"], ["Arsip tiket", "-"]]).map(([a, b]) => html`<${TableRow} key=${a}><${TableCell} className="whitespace-normal">${a}<//><${TableCell} className="text-right font-semibold whitespace-normal tabular-nums">${b}<//><//>`)}<//>
+    <//><p className="pt-2 text-sm text-muted-foreground">Harga fiktif. Tidak ada pembayaran yang diproses.</p></div>
+  </section>`;
+}
+
+/* ---------- Tanya jawab + kotak surat ---------- */
+function Tanya() {
+  const [surel, setSurel] = useState(""), [pesan, setPesan] = useState(""), [topik, setTopik] = useState("antrean"), [galat, setGalat] = useState({});
+  const kirim = () => {
+    const er = {};
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(surel.trim())) er.surel = "Isi alamat surel yang benar, misalnya agen@toko.example.";
+    if (pesan.trim().length < 10) er.pesan = "Tulis pertanyaan minimal 10 huruf.";
+    setGalat(er);
+    if (Object.keys(er).length) return;
+    toast.success("Pertanyaan dicatat di kotak surat contoh. Tidak ada surel yang terkirim.");
+    setSurel(""); setPesan("");
+  };
+  return html`<section id="tanya" data-bagian="tanya" className="flex scroll-mt-24 flex-col gap-6">
+    <h2 className="df-judul df-masuk text-2xl md:text-4xl" style=${{ "--i": 1 }}>Meja bantuan</h2>
+    <div className="grid gap-6 md:grid-cols-2 md:items-start">
+      <${Accordion} type="single" collapsible defaultValue="a">
+        <${AccordionItem} value="a"><${AccordionTrigger}>Apa bedanya karcis Rendah, Normal, dan Darurat?<//><${AccordionContent}>Batas balasan pertama masing-masing 8 jam, 4 jam, dan 1 jam. Warna karcis dan lingkaran jam di pojoknya mengikuti batas itu.<//><//>
+        <${AccordionItem} value="b"><${AccordionTrigger}>Kenapa SLA pelanggan kontrak separuhnya?<//><${AccordionContent}>Pelanggan kontrak membayar untuk balasan lebih cepat. Karcis Normal mereka bernilai 2 jam, bukan 4 jam.<//><//>
+        <${AccordionItem} value="c"><${AccordionTrigger}>Apa yang terjadi bila karcis diseret ke Selesai?<//><${AccordionContent}>Statusnya berubah di laci dan jam SLA berhenti. Menyeretnya kembali ke kolom lain menyalakan jam itu lagi.<//><//>
+        <${AccordionItem} value="d"><${AccordionTrigger}>Apakah Deskflow produk sungguhan?<//><${AccordionContent}>Bukan. Nama, pelanggan, agen, dan harga di halaman ini karangan untuk contoh.<//><//>
+      <//>
+      <${Card} className="border-2 border-dashed border-primary"><${CardHeader}><${CardTitle} className="df-judul text-xl md:text-2xl">Kotak surat meja bantuan<//><${CardDescription}>Tulis pertanyaan, agen contoh membalas dalam satu hari kerja.<//><//>
+        <${CardContent} className="grid gap-3">
+          <div className="grid gap-1.5"><${Label} htmlFor="df-surel">Surel Anda<//><${Input} id="df-surel" type="email" value=${surel} placeholder="agen@toko.example" onChange=${(e) => setSurel(e.target.value)} />${galat.surel && html`<p role="alert" className="text-sm text-destructive">${galat.surel}</p>`}</div>
+          <div className="grid gap-1.5"><${Label}>Topik<//>
+            <${Select} value=${topik} onValueChange=${setTopik}><${SelectTrigger} className="w-full" aria-label="Topik pertanyaan" data-aksi="Membuka pilihan topik pertanyaan"><${SelectValue} /><//>
+              <${SelectContent}><${SelectItem} value="antrean">Antrean dan karcis<//><${SelectItem} value="sla">SLA dan prioritas<//><${SelectItem} value="tagihan">Tagihan paket<//><//><//></div>
+          <div className="grid gap-1.5"><${Label} htmlFor="df-pesan">Pertanyaan<//><${Textarea} id="df-pesan" rows="3" value=${pesan} placeholder="mis. bisakah satu karcis dipindah ke agen lain?" onChange=${(e) => setPesan(e.target.value)} />${galat.pesan && html`<p role="alert" className="text-sm text-destructive">${galat.pesan}</p>`}</div><//>
+        <${CardFooter} className="flex flex-wrap gap-2"><${Button} data-aksi="Mengirim pertanyaan contoh ke kotak surat" onClick=${kirim}>Kirim pertanyaan<//>
+          <${Popover}><${PopoverTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka popover jam layanan">Jam layanan<//><//><${PopoverContent} className="text-sm"><p className="font-medium">Senin sampai Sabtu</p><p className="text-muted-foreground">08.00–17.00 WIB (fiktif).</p><//><//>
+          <${Badge} variant="outline">Contoh<//><//><//>
+    </div>
+    <${Alert}><${TriangleAlertIcon} /><${AlertTitle}>Halaman contoh<//><${AlertDescription}>Tidak ada pelanggan, server, atau pembayaran yang dihubungi dari halaman ini.<//><//>
+  </section>`;
+}
+
+function App() {
+  const [buka, setBuka] = useState(false);
+  const [rows, setRows] = useState(TIKET);
+  return html`<div id="atas">
+    <${Kop} />
+    <${Tambah} open=${buka} setOpen=${setBuka} onTambah=${(r) => setRows((p) => [r, ...p])} />
+    <main className="mx-auto flex max-w-6xl flex-col gap-16 px-3 pt-4 pb-16 md:gap-20 md:px-4 md:pt-6">
+      <${Antre} onAmbil=${(r) => setRows((p) => [r, ...p])} onPindah=${(id, st) => setRows((p) => p.map((r) => (r.id === id ? { ...r, status: st } : r)))} onUlang=${() => setRows(TIKET)} />
+      <${Laci} rows=${rows} setRows=${setRows} onBuka=${() => setBuka(true)} />
+      <${Harga} />
+      <${Tanya} />
+      <footer className="flex flex-col gap-3 text-sm text-muted-foreground"><${Separator} />
+        <p>Halaman contoh: Deskflow dan semua yang tertulis di sini fiktif. Mesin, karcis, laci, dan jam pasir hanya gambar hiasan.</p></footer>
+    </main>
+  </div>`;
+}
+mountPage("deskflow-revamp", App);
+</script>
+</body>
+</html>
