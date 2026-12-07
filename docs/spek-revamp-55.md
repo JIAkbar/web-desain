@@ -30,6 +30,17 @@ Gelombang 1 (contoh per kelompok, dinilai Johan sebelum massal): 180-tabungdesa,
 ## Berkas hasil (#57 A, kata Johan 7 Des 2026)
 - Hasil revamp ditulis ke BERKAS BARU `templates/<slug>/template-<nama>-revamp.html`; berkas lama tidak diubah (pola 06/15/86). Thumbnail `thumbnails/<slug>-revamp.webp`. Sesi utama memindah entri galeri ke berkas revamp.
 
+## Catatan wajib dari gelombang 1 (7 Des 2026)
+- Carousel: JANGAN dibungkus div ber-padding (`px-10/11/12`) dan JANGAN diberi `px-0`; kit sudah memberi px-12. Slide ±266-292 px di 412, tombol tidak menimpa (temuan pemeriksa).
+- Token `--status-*`: setel di `:root` DAN `.dark` bersama, atau pakai bawaan kit.
+- Pembicara obrolan = peran manusia ("Petugas contoh"), bukan "asisten" (aturan 32). MessageScroller harus berisi pesan saat digulir.
+- Panel `ScrollArea`/Resizable: `[&_[data-slot=scroll-area-viewport]>div]:!block` agar tidak terpotong kanan.
+- Grid `lg:grid-cols-[..]` diberi `grid-cols-1 min-w-0` dasar; cek luap di 320 px; label Tabs pendek.
+- Formulir dialog muat di 412 dengan galat tampil, sisa ruang lega.
+- Warna aksi digelapkan HANYA bila teks di atasnya < 4,5:1; catat lama/baru.
+- Buang klaim karangan dari isi lama (sertifikasi, rating bintang, angka "terpercaya oleh") dan foto orang.
+- Landing generik: thumbnail `python tools/buat_thumbnail.py <slug>-revamp` dari `tools/.shot/<slug>-revamp.png` 1440x900; jangan hapus/timpa `tools/.shot/` atau skrip ukur milik agen lain (beri nama skrip unik).
+
 ## Batas
 - Satu agen satu folder landing. Dilarang menyunting `templates/_shadcn/*`, `gallery.html`, `docs/*`, landing lain. Butuh perubahan kit = tulis di laporan.
 - Server statis sendiri di port yang diberikan (`npx serve -l <port> .` dari akar worktree), cek `netstat` dulu, matikan sesudah selesai, sebut PID.
