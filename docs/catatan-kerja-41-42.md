@@ -104,3 +104,10 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 - Kuota mingguan 87% (get_usage 7 Des); target berhenti 90%. Push terakhir baf3b8f; belum push sejak itu.
 - Antrean terbuka: #41/#42 DIKERJAKAN, #50 MASUK (retrofit UI baku landing lama). Belum dicatat: kop SiteHeader belum menerima item nav berupa aksi (onClick).
 - Pelajaran spek: grep pustaka di templates dan cocokkan harga dengan brief butir 9/11 sebelum menulis spek (giliran 6 mengulang Two.js, tween.js, pola harga klik objek).
+
+## Pembaruan 13 (7 Des 2026, keadaan kerja)
+- Giliran 7 SELESAI (Papan #70): 210, 211 (114e0bf), 212, revamp 91.
+- Giliran 8 SELESAI (Papan #71): 213 (fa36cff), 214 (753ee3f), 215 (5415fc6), revamp 94 (d943324).
+- Kuota mingguan 88% (get_usage, reset 7 Des 18:00 UTC). Konteks sesi 77%; giliran 9 belum dimulai.
+- Langkah berikutnya bila lanjut: giliran 9 = 3 landing baru (216-218) + revamp sidebar berikutnya sesudah pmtool: hrops, lalu kasir, nocode, saas, aiagent. Spek ditulis dulu (docs/giliran9-shadcn.md) dengan cek grep pustaka dan pola harga brief butir 9/11. Agen sonnet, port 8902-8905, gallery via tools/tambah_galeri.py.
+- Belum push sejak baf3b8f. Antrean terbuka: #41/#42 DIKERJAKAN, #50 MASUK.
