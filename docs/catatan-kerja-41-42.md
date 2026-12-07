@@ -94,3 +94,13 @@ Diperbarui: 6 Des 2026. Mode Johan: "lanjut terus" sampai kuota mingguan 88% (ag
 - Tahap 1 jalan: agen sonnet buat `SiteHeader` di kit + ganti brief kop (spek `docs/spek-kop-bersama-49.md`, port 8883).
 - Tahap 2 (sesudah tahap 1): 4 agen sonnet sapu kop ±41 landing shadcn (180-206 + revamp 06,14,15,32,33,37,39,40,41,43,57,58,64,65,86,42), dibagi tanpa berkas bersama; gallery tidak disentuh.
 - Masih jalan dengan brief lama: 203, 206, revamp 42; kopnya ikut disapu tahap 2. Commit terakhir 205 (9df5a2f). Push menunggu kata Johan.
+
+## Pembaruan 12 (7 Des 2026, keadaan kerja)
+- #49 SELESAI (Papan #68): 43 landing shadcn pakai SiteHeader; audit gagal = 0; ukur 1380/412 43/43.
+- Giliran 6 SELESAI (Papan #69): 207, 208, 209, revamp 90. Commit 42d9627 a2e76a8 663692c 0e743aa.
+- Giliran 7: 210 (0f9f113), 212 (d75f388), revamp 91 (423135e) sudah commit; 211 sedang diperbaiki agen (angka Odometer tak terbaca saat berputar). Papan baris giliran 7 belum ditulis.
+- Giliran 8 berjalan (spek docs/giliran8-shadcn.md): 213 kurirlokal 8898, 214 terjemah 8899, 215 sewaperahu 8900, revamp 94 taskgrid 8901.
+- Alat baru: tools/tambah_galeri.py (sisip entri galeri urut n, tolak n ganda).
+- Kuota mingguan 87% (get_usage 7 Des); target berhenti 90%. Push terakhir baf3b8f; belum push sejak itu.
+- Antrean terbuka: #41/#42 DIKERJAKAN, #50 MASUK (retrofit UI baku landing lama). Belum dicatat: kop SiteHeader belum menerima item nav berupa aksi (onClick).
+- Pelajaran spek: grep pustaka di templates dan cocokkan harga dengan brief butir 9/11 sebelum menulis spek (giliran 6 mengulang Two.js, tween.js, pola harga klik objek).
