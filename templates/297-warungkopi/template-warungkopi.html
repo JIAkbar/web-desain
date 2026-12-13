@@ -130,14 +130,19 @@ const AWAL = [
   ["sab", "RT 02", 9, "pesan", "Jagung rebus"], ["sab", "Pak Harno", 1, "pesan", "Kopi hitam"], ["sen", "Pak Wongso", 2, "pesan", "Kopi susu", true],
 ].map(([malam, nama, kursi, status, minum, archived], i) => ({ id: i + 1, malam, nama, kursi, status, minum, archived }));
 const CEPAT = { anak: ["Ada cerita buat anak malam apa?", "sel"], tani: ["Kapan ngobrol soal sawah?", "rab"], musik: ["Kapan ada musik?", "kam"] };
+const bebas = (rows, id) => { const pakai = rows.filter((r) => r.malam === id && !r.archived).flatMap((r) => r.nomor); return Array.from({ length: KURSI }, (_, i) => i).filter((i) => !pakai.includes(i)); };
+const tulisNomor = (r) => r.nomor.map((i) => i + 1).join(", ");
+// data contoh diberi nomor berurutan per malam
+AWAL.forEach((r, i) => { const mulai = AWAL.slice(0, i).filter((x) => x.malam === r.malam).reduce((a, x) => a + x.kursi, 0); r.nomor = Array.from({ length: r.kursi }, (_, k) => mulai + k); });
 const terisi = (rows, id) => rows.filter((r) => r.malam === id && !r.archived).reduce((a, r) => a + r.kursi, 0);
 
 /* ---------- meja panjang (pembuka) ---------- */
 function Depan({ rows, malam, setMalam, pilih, setPilih, pesan }) {
   const m = cari(malam);
   const isi = terisi(rows, malam);
+  const kosong = bebas(rows, malam);
   const kursi = (i) => {
-    const ada = i < isi, dipilih = pilih.includes(i);
+    const ada = !kosong.includes(i), dipilih = pilih.includes(i);
     return html`<button key=${i} type="button" className=${"kursi" + (i >= KURSI / 2 ? " bawah" : "")} disabled=${ada} aria-pressed=${dipilih}
       aria-label=${`Kursi ${i + 1}, ${ada ? "terisi" : dipilih ? "kamu pilih" : "kosong"}`} data-aksi=${"Memilih kursi " + (i + 1)}
       onClick=${() => setPilih((p) => (p.includes(i) ? p.filter((x) => x !== i) : [...p, i]))}>${ada ? "isi" : i + 1}</button>`;
@@ -194,7 +199,7 @@ function Pesan({ open, setOpen, malam, pilih, rows, simpan }) {
     if (Object.keys(g).length) return fokusSalah("[data-slot=drawer-content]");
     setSibuk(true);
     setTimeout(() => {
-      simpan({ id: Date.now(), malam, nama: v.nama.trim(), kursi: n, status: "pesan", minum });
+      simpan({ id: Date.now(), malam, nomor: pilih.length ? [...pilih].sort((a, b) => a - b) : bebas(rows, malam).slice(0, n), nama: v.nama.trim(), kursi: n, status: "pesan", minum });
       setSibuk(false); setOpen(false); setV({ nama: "", wa: "", catatan: "" }); setJanji(false); setMinum("");
       toast.success(`${n} kursi ${m.hari} atas nama ${v.nama.trim()} dicatat`);
     }, 600);
@@ -310,10 +315,10 @@ function Tamu({ data, malam, setMalam, hadir }) {
   const m = cari(malam);
   const tamu = data.rows.filter((r) => r.malam === malam && !r.archived);
   const arsip = data.rows.filter((r) => r.archived);
-  const pulih = (r) => { if (terisi(data.rows, r.malam) + r.kursi > KURSI) return toast.error("Kursi malam itu sudah tidak cukup"); data.restore([r.id]); toast.success(`${r.nama} dipulihkan`); };
+  const pulih = (r) => { if (terisi(data.rows, r.malam) + r.kursi > KURSI) return toast.error("Kursi malam itu sudah tidak cukup"); const kosong = bebas(data.rows, r.malam); const nomor = r.nomor.every((i) => kosong.includes(i)) ? r.nomor : kosong.slice(0, r.kursi); data.remove([r.id]); data.add({ ...r, nomor, archived: false }); toast.success(`${r.nama} dipulihkan`); };
   const grafik = MALAM.map((x) => ({ hari: x.hari.slice(0, 3), kursi: terisi(data.rows, x.id) }));
   const kolom = [
-    { key: "nama", header: "Nama", cell: (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><span className="block select-none"><b>${r.nama}</b><span className="block text-sm text-muted-foreground">${r.kursi} kursi, ${r.minum.toLowerCase()}</span></span><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => hadir(r.id)}>Tandai sudah duduk<//><${P.ContextMenuItem} onSelect=${() => setBatal(r)}>Arsipkan pesanan<//><//><//>` },
+    { key: "nama", header: "Nama", cell: (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><span className="block select-none"><b>${r.nama}</b><span className="block text-sm text-muted-foreground">${r.kursi} kursi (nomor ${tulisNomor(r)}), ${r.minum.toLowerCase()}</span></span><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => hadir(r.id)}>Tandai sudah duduk<//><${P.ContextMenuItem} onSelect=${() => setBatal(r)}>Arsipkan pesanan<//><//><//>` },
     { key: "status", header: "Status", cell: (r) => html`<${K.StatusBadge} status=${r.status} map=${STATUS} />` },
     { key: "kursi", header: "Tindakan", cell: (r) => html`<div className="flex gap-1"><${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="sm" variant="outline" aria-label=${"Tindakan untuk " + r.nama} data-aksi=${"Membuka tindakan " + r.nama}>Atur<${K.ChevronDownIcon} /><//><//><${K.DropdownMenuContent} align="end"><${K.DropdownMenuItem} disabled=${r.status === "hadir"} onSelect=${() => hadir(r.id)}>Sudah duduk<//><${K.DropdownMenuItem} onSelect=${() => toast.message(`${r.nama} memesan ${r.minum.toLowerCase()}`)}>Lihat pesanan minum<//><//><//><${K.Button} size="sm" variant="ghost" aria-label=${"Arsipkan pesanan " + r.nama} data-aksi=${"Membuka konfirmasi arsip " + r.nama} onClick=${() => setBatal(r)}>Arsipkan<//></div>` },
   ];

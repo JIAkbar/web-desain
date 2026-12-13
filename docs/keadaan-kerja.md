@@ -63,3 +63,4 @@
 - Sesudah f9ec446: kirim pemeriksa opus 291-294 (port 8858) + pembangun sonnet 295/296 (port 8859) dan 297/298 (port 8860). Slug: 295-tukangkebun, 296-sewamainan, 297-warungkopi, 298-angkotdesa.
 - Sesudah selesai: perbaiki temuan, galeri63.py (tambah BIDANG), judul.py (ganti angka statis lama), commit. Berhenti menambah di 82%. Tanya Johan: NativeSelect (A ganti Select disarankan / B biarkan).
 - Sesudah ringkasan (kuota 81%): perbaikan 291-294 selesai menurut agen, belum di-commit. Menunggu a25ca9d7bc1798118 (arsip 295/296) dan aee77f4e5270aa5e5 (297/298). Tidak ada landing baru lagi.
+- 14 Des selesai: galeri 298, semua di-commit lokal, tanpa push. Kuota 81%, tidak ada landing baru. Menunggu Johan: NativeSelect (A ganti Select disarankan / B biarkan).

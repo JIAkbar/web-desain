@@ -199,6 +199,7 @@ function Rute({ d }) {
   const [siapa, setSiapa] = useState("Semua tukang");
   const [batal, setBatal] = useState(null);
   const [usai, setUsai] = useState(false);
+  const [buang, setBuang] = useState(null);
   const [nomor, setNomor] = useState("");
   const lewat = d.rows.filter((r) => r.archived);
   const pindah = (r, status, archived) => { d.remove([r.id]); d.add({ ...r, status, archived }); };
@@ -212,7 +213,7 @@ function Rute({ d }) {
   ];
   return html`<section id="rute" className="blok"><div className="lebar max-w-4xl!">
     <div className="flex flex-wrap items-center justify-between gap-3">
-      <div><h2>Rute tukang minggu ini</h2><p className="text-muted-foreground">Minggu 14 sampai 19 Desember</p></div>
+      <div><h2>Rute tukang minggu ini</h2><p className="text-muted-foreground">Senin 14 sampai Sabtu 19 Desember</p></div>
       <${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka pilihan tukang">${siapa}<${K.ChevronDownIcon} /><//><//>
         <${K.DropdownMenuContent} align="end">${["Semua tukang", "Pak Sarno", "Mbak Wiwin"].map((s) => html`<${K.DropdownMenuItem} key=${s} onSelect=${() => setSiapa(s)}>${s}<//>`)}<//>
       <//>
@@ -228,20 +229,26 @@ function Rute({ d }) {
       </div>
       <${K.Collapsible} open=${usai} onOpenChange=${setUsai}>
         <${K.CollapsibleTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka arsip kunjungan">Arsip kunjungan (${lewat.length})<${K.ChevronDownIcon} /><//><//>
-        <${K.CollapsibleContent}><${P.ItemGroup}>${lewat.map((r) => html`<${P.Item} key=${r.id} size="sm"><${P.ItemContent}><${P.ItemTitle}>${r.alamat}<//><${P.ItemDescription}>${r.jam}, ${r.kerja.toLowerCase()}, ${STATUS[r.status].label.toLowerCase()}<//><//>${r.status === "batal" && html`<${K.Button} size="sm" variant="outline" aria-label=${"Pulihkan kunjungan " + r.no} data-aksi="Memulihkan kunjungan ke rute" onClick=${() => { pindah(r, "nanti", false); toast.success(`Kunjungan ${r.no} kembali ke rute`); }}>Pulihkan<//>`}<//>`)}<//><//>
+        <${K.CollapsibleContent}><${P.ItemGroup}>${lewat.map((r) => html`<${P.Item} key=${r.id} size="sm"><${P.ItemContent}><${P.ItemTitle}>${r.alamat}<//><${P.ItemDescription}>${r.jam}, ${r.kerja.toLowerCase()}, ${STATUS[r.status].label.toLowerCase()}<//><//>${r.status === "batal" && html`<${K.Button} size="sm" variant="outline" aria-label=${"Pulihkan kunjungan " + r.no} data-aksi="Memulihkan kunjungan ke rute" onClick=${() => { if (d.rows.some((x) => !x.archived && x.tukang === r.tukang && x.jam === r.jam)) return toast.error(`${r.tukang} sudah terisi ${r.jam}. Pesan hari lain.`); pindah(r, "nanti", false); toast.success(`Kunjungan ${r.no} kembali ke rute`); }}>Pulihkan<//>`}<${K.Button} size="sm" variant="ghost" aria-label=${"Hapus permanen kunjungan " + r.no} data-aksi="Membuka konfirmasi hapus permanen" onClick=${() => setBuang(r)}>Hapus permanen<//><//>`)}<//><//>
       <//>
     </div>
     <${K.AlertDialog} open=${!!batal} onOpenChange=${(v) => { if (!v) setBatal(null); }}><${K.AlertDialogContent}>
       <${K.AlertDialogHeader}><${K.AlertDialogTitle}>Arsipkan kunjungan ${batal?.no}?<//><${K.AlertDialogDescription}>${batal?.alamat}, ${batal?.jam}. Tukang tidak datang. Bisa dipulihkan dari arsip, tanpa biaya.<//><//>
       <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Membiarkan jadwal">Tetap datang<//><${K.AlertDialogAction} data-aksi="Mengarsipkan kunjungan" onClick=${() => { pindah(batal, "batal", true); setBatal(null); toast.success("Kunjungan masuk arsip"); }}>Arsipkan<//><//>
     <//><//>
+    <${K.AlertDialog} open=${!!buang} onOpenChange=${(v) => { if (!v) setBuang(null); }}><${K.AlertDialogContent}>
+      <${K.AlertDialogHeader}><${K.AlertDialogTitle}>Hapus permanen kunjungan ${buang?.no}?<//><${K.AlertDialogDescription}>Catatan ${buang?.alamat} hilang dan tidak bisa dipulihkan.<//><//>
+      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Membatalkan hapus permanen">Simpan di arsip<//><${K.AlertDialogAction} variant="destructive" data-aksi="Menghapus permanen kunjungan" onClick=${() => { d.remove([buang.id]); setBuang(null); toast.success("Kunjungan dihapus permanen"); }}>Hapus permanen<//><//>
+    <//><//>
   </div></section>`;
 }
 
 /* ---------- pesan hari: tiga langkah ---------- */
+const namaHari = (t) => t.toLocaleDateString("id-ID", { weekday: "long" });
+const tukangBebas = (rows, hari, pagi) => ["Mbak Wiwin", "Pak Sarno"].find((t) => !rows.some((r) => !r.archived && r.tukang === t && r.jam.startsWith(hari) && (parseInt(r.jam.split(" ")[1], 10) < 12) === pagi));
 const DESA = ["Sukamaju", "Karangrejo", "Banjarsari", "Tegalsari", "Purwodadi", "Mulyoasri", "Kebonagung"];
 const LANGKAH = ["Kelurahan dan hari", "Alamat", "Kirim"];
-function Panggil({ pilih, luas, tambah }) {
+function Panggil({ pilih, luas, rows, tambah }) {
   const awal = { nama: "", alamat: "", telp: "", pesan: "" };
   const [f, setF] = useState(awal);
   const [desa, setDesa] = useState("");
@@ -267,6 +274,7 @@ function Panggil({ pilih, luas, tambah }) {
       if (!desa) s.desa = "Pilih kelurahannya.";
       if (!tgl) s.tgl = "Pilih tanggal antara 15 dan 19 Desember.";
       else if (tgl.getMonth() !== 11 || tgl.getFullYear() !== 2026 || tgl.getDate() < 15 || tgl.getDate() > 19) s.tgl = "Jadwal hanya 15 sampai 19 Desember.";
+      else if (!tukangBebas(rows, namaHari(tgl), sesi === "pagi")) s.tgl = `Sesi ${sesi} hari itu sudah penuh. Pilih sesi atau tanggal lain.`;
     }
     if (i === 2) {
       if (!pilih.length) s.hadir = "Tandai dulu minimal satu bagian di denah.";
@@ -278,13 +286,14 @@ function Panggil({ pilih, luas, tambah }) {
   };
   const kirim = () => {
     if (!periksa(2)) return;
+    const tukang = tukangBebas(rows, namaHari(tgl), sesi === "pagi");
+    if (!tukang) { setLangkah(0); setG({ tgl: `Sesi ${sesi} hari itu sudah penuh. Pilih sesi atau tanggal lain.` }); return fokusGalat("#panggil"); }
     setSibuk(true);
     setTimeout(() => {
       const no = String(urut.current++);
-      const hari = tgl.toLocaleDateString("id-ID", { weekday: "long" });
-      const jam = `${hari} ${sesi === "pagi" ? "08.00" : "13.00"}`;
-      tambah({ id: Date.now(), no, jam, alamat: f.alamat.trim(), kerja: pilih.map((k) => KERJA[k].nama).join(", "), tukang: "Mbak Wiwin", status: "nanti" });
-      setNota(`KUNJUNGAN ${no}\n${f.nama.trim()}, ${f.alamat.trim()}, ${desa}\n${jam} (${tgl.getDate()} Des)\n${pilih.map((k) => KERJA[k].nama).join(", ")}\nOngkos ${rp(h.biaya)}${hewan ? "\nHewan: " + hewan : ""}`);
+      const jam = `${namaHari(tgl)} ${sesi === "pagi" ? "08.00" : "13.00"}`;
+      tambah({ id: Date.now(), no, jam, alamat: f.alamat.trim(), kerja: pilih.map((k) => KERJA[k].nama).join(", "), tukang, status: "nanti" });
+      setNota(`KUNJUNGAN ${no}\n${f.nama.trim()}, ${f.alamat.trim()}, ${desa}\n${jam} (${tgl.getDate()} Des), ${tukang}\n${pilih.map((k) => KERJA[k].nama).join(", ")}\nOngkos ${rp(h.biaya)}${hewan ? "\nHewan: " + hewan : ""}`);
       setSibuk(false); toast.success(`Kunjungan ${no} masuk rute`);
     }, 700);
   };
@@ -293,7 +302,7 @@ function Panggil({ pilih, luas, tambah }) {
     <h2>Pesan hari datang</h2>
     ${nota ? html`<div className="mt-5">
       <${P.CodeBlock}><${P.CodeBlockHeader}><${P.CodeBlockTitle}>Nota kunjungan<//><${P.CodeBlockActions}><${P.CodeBlockCopyButton} value=${nota} data-aksi="Menyalin nota" /><//><//><${P.CodeBlockContent} wrap>${nota}<//><//>
-      <${K.Button} variant="outline" className="mt-3" data-aksi="Memesan kunjungan lagi" onClick=${() => { setNota(""); setLangkah(0); setF(awal); setHadir(false); }}>Pesan kunjungan lain<//>
+      <${K.Button} variant="outline" className="mt-3" data-aksi="Memesan kunjungan lagi" onClick=${() => { setNota(""); setLangkah(0); setF(awal); setHadir(false); setDesa(""); setTgl(); setSesi("pagi"); setHewan(""); setG({}); }}>Pesan kunjungan lain<//>
     </div>` : html`<div className="mt-4">
       <p className="text-sm font-bold">Langkah ${langkah + 1} dari 3: ${LANGKAH[langkah]}</p>
       <${K.Progress} className="mt-2" value=${(langkah + 1) * 33.4} aria-label="Kemajuan pemesanan" />
@@ -301,16 +310,17 @@ function Panggil({ pilih, luas, tambah }) {
         ${langkah === 0 && html`<${P.FieldGroup}>
           <${P.Field}><${P.FieldLabel}>Kelurahan<//><div ref=${tandai(g.desa)}><${K.Combobox} aria-label="Kelurahan" className="w-full sm:w-full" value=${desa} onValueChange=${(v) => { setDesa(v); setG({ ...g, desa: "" }); }} placeholder="Pilih kelurahan" searchPlaceholder="Cari kelurahan" options=${DESA.map((d) => ({ value: d, label: d }))} /></div><${Keluh} t=${g.desa} /><//>
           <${P.Field}><${P.FieldLabel}>Tanggal<//><div ref=${tandai(g.tgl)}><${K.DatePicker} value=${tgl} onChange=${(v) => { setTgl(v); setG({}); }} aria-label="Tanggal datang" placeholder="Pilih 15 sampai 19 Desember" className="w-full sm:w-full" /></div><${Keluh} t=${g.tgl} /><//>
-          <${K.RadioGroup} value=${sesi} onValueChange=${setSesi} aria-label="Sesi kedatangan" className="flex flex-wrap gap-5">
+          <${K.RadioGroup} value=${sesi} onValueChange=${(v) => { setSesi(v); setG({}); }} aria-label="Sesi kedatangan" className="flex flex-wrap gap-5">
             ${[["pagi", "Pagi, mulai 08.00"], ["siang", "Siang, mulai 13.00"]].map(([v, t]) => html`<label key=${v} className="flex items-center gap-2"><${K.RadioGroupItem} value=${v} />${t}</label>`)}
           <//>
-          <${AI.Questionnaire} items=${[{ name: "hewan", required: false, choices: [{ value: "Tidak ada" }, { value: "Ayam atau kucing lepas" }, { value: "Anjing" }] }]} defaultItem="hewan" onSubmit=${(e) => { e.preventDefault(); const v = new FormData(e.currentTarget).get("hewan"); if (!v) return toast.message("Boleh dilewati kalau tidak mau mengisi"); setHewan(v); toast.success("Catatan hewan masuk nota"); }}>
+        <//>`}
+        <div key=${urut.current} hidden=${langkah !== 0} className="mt-4" onChange=${(e) => setHewan(e.target.value)}>
+          <${AI.Questionnaire} items=${[{ name: "hewan", required: false, choices: [{ value: "Tidak ada" }, { value: "Ayam atau kucing lepas" }, { value: "Anjing" }] }]} defaultItem="hewan" onSubmit=${(e) => e.preventDefault()}>
             <${AI.QuestionnaireItem} name="hewan"><${AI.QuestionnaireTitle} className="text-sm">Ada hewan di halaman? (boleh dilewati)<//>
               <${AI.QuestionnaireChoices}><${AI.QuestionnaireChoice} value="Tidak ada">Tidak ada<//><${AI.QuestionnaireChoice} value="Ayam atau kucing lepas">Ayam atau kucing lepas<//><${AI.QuestionnaireChoice} value="Anjing">Anjing<//><//>
             <//>
-            <${AI.QuestionnaireActions}><${AI.QuestionnaireSubmit} variant="outline" data-aksi="Mencatat hewan di halaman">Catat di nota<//><//>
           <//>
-        <//>`}
+        </div>
         ${langkah === 1 && html`<${P.FieldGroup}>
           <${P.Field}><${P.FieldLabel} htmlFor="ha-nama">Nama<//><${K.Input} id="ha-nama" value=${f.nama} onChange=${ubah("nama")} aria-invalid=${!!g.nama} placeholder="Contoh: Ibu Ratna" /><${Keluh} t=${g.nama} /><//>
           <${P.Field}><${P.FieldLabel} htmlFor="ha-alamat">Gang dan nomor rumah<//><${K.Input} id="ha-alamat" value=${f.alamat} onChange=${ubah("alamat")} aria-invalid=${!!g.alamat} placeholder="Contoh: Gang Dahlia 7" /><${Keluh} t=${g.alamat} /><//>
@@ -504,7 +514,7 @@ function Beranda() {
     <main>
       <${Muka} pilih=${pilih} ganti=${setPilih} luas=${luas} setLuas=${setLuas} />
       <${Rute} d=${rute} />
-      <${Panggil} pilih=${pilih} luas=${luas} tambah=${rute.add} />
+      <${Panggil} pilih=${pilih} luas=${luas} rows=${rute.rows} tambah=${rute.add} />
       <${Ongkos} luas=${luas} />
       <${Hasil} pilih=${pilih} />
       <${Kaki} />

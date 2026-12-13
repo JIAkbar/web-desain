@@ -122,6 +122,7 @@ const UMUR = {
 };
 
 /* ---------- pembuka: rak dan kotak ---------- */
+const tersedia = (stok, nama) => stok.some((r) => r.nama === nama && !r.archived && r.status === "siap");
 function Kardus({ isi, muat }) {
   const lebar = 320 / muat;
   return html`<svg viewBox="0 0 360 190" className="mx-auto block w-full max-w-xl" role="img" aria-label=${`Kotak berisi ${isi.length} dari ${muat} mainan`}>
@@ -133,7 +134,7 @@ function Kardus({ isi, muat }) {
   </svg>`;
 }
 
-function Rak({ umur, setUmur, pilih, setPilih, muat, setMuat }) {
+function Rak({ umur, setUmur, pilih, setPilih, muat, setMuat, stok }) {
   const [cari, setCari] = useState(false);
   const rak = UMUR[umur].isi;
   const isi = pilih.map((n) => rak.find((r) => r[1] === n)?.[0]).filter(Boolean);
@@ -151,7 +152,7 @@ function Rak({ umur, setUmur, pilih, setPilih, muat, setMuat }) {
       <${K.TabsList}>${Object.keys(UMUR).map((u) => html`<${K.TabsTrigger} key=${u} value=${u}>${u.replace("-", " sampai ")} th<//>`)}<//>
       <${K.TabsContent} value=${umur} className="w-full">
         <${K.ToggleGroup} type="multiple" variant="outline" spacing=${2} className="rak mt-4 grid w-full grid-cols-2 sm:grid-cols-4" aria-label=${"Mainan umur " + UMUR[umur].label} value=${pilih} onValueChange=${atur}>
-          ${rak.map(([k, n]) => html`<${K.ToggleGroupItem} key=${n} value=${n} data-aksi=${"Memasukkan atau mengeluarkan " + n}><${Gambar} k=${k} />${n}<//>`)}
+          ${rak.map(([k, n]) => { const s = stok.find((r) => r.nama === n); const bisa = tersedia(stok, n); return html`<${K.ToggleGroupItem} key=${n} value=${n} disabled=${!bisa} data-aksi=${"Memasukkan atau mengeluarkan " + n}><${Gambar} k=${k} />${n}${!bisa && html`<span className="text-xs">${s ? POSISI[s.status].label : "Dihapus dari stok"}</span>`}<//>`; })}
         <//>
       <//>
     <//>
@@ -167,7 +168,7 @@ function Rak({ umur, setUmur, pilih, setPilih, muat, setMuat }) {
     <${K.CommandDialog} open=${cari} onOpenChange=${setCari} title="Cari mainan" description="Ketik nama mainannya">
       <${K.CommandInput} placeholder="Contoh: kereta" />
       <${K.CommandList}><${K.CommandEmpty}>Mainan itu belum ada di rak.<//>
-        ${Object.entries(UMUR).map(([u, v]) => html`<${K.CommandGroup} key=${u} heading=${v.label}>${v.isi.map(([, n]) => html`<${K.CommandItem} key=${n} value=${n + " " + u} onSelect=${() => { setUmur(u); setPilih([n]); setCari(false); }}>${n}<//>`)}<//>`)}
+        ${Object.entries(UMUR).map(([u, v]) => html`<${K.CommandGroup} key=${u} heading=${v.label}>${v.isi.map(([, n]) => html`<${K.CommandItem} key=${n} value=${n + " " + u} onSelect=${() => { setCari(false); setUmur(u); if (!tersedia(stok, n)) return toast.message(`${n} sedang tidak bisa dipinjam`); setPilih([n]); }}>${n}<//>`)}<//>`)}
       <//>
     <//>
   </div></section>`;
@@ -216,7 +217,7 @@ function Iuran({ muat }) {
 /* ---------- putaran mainan ---------- */
 const POSISI = {
   rumah: { label: "Di rumah anggota", tone: "info", Icon: K.FrameIcon },
-  cuci: { label: "Sedang dicuci", tone: "warning", Icon: K.Loader2Icon },
+  cuci: { label: "Proses cuci dan jemur", tone: "warning", Icon: K.Loader2Icon },
   siap: { label: "Siap dipinjam", tone: "success", Icon: K.CircleCheckIcon },
   pensiun: { label: "Diarsipkan", tone: "neutral", Icon: K.ArchiveIcon },
 };
@@ -227,12 +228,19 @@ const STOK = [
   { id: 4, nama: "Cincin susun", gb: "cincin", status: "siap", ket: "Sejak Jumat 11 Des" },
   { id: 5, nama: "Tas dokter", gb: "dokter", status: "rumah", ket: "Kembali Sabtu 26 Des" },
   { id: 6, nama: "Xilofon kayu", gb: "xilofon", status: "cuci", ket: "Kering hari ini" },
+  { id: 8, nama: "Bola kain", gb: "bola", status: "siap", ket: "Sejak Jumat 11 Des" },
+  { id: 9, nama: "Balok besar", gb: "balok", status: "siap", ket: "Sejak Jumat 11 Des" },
+  { id: 10, nama: "Balok bentuk", gb: "balok", status: "siap", ket: "Sejak Sabtu 12 Des" },
+  { id: 11, nama: "Domino angka", gb: "domino", status: "siap", ket: "Sejak Sabtu 12 Des" },
+  { id: 12, nama: "Puzzle peta", gb: "puzzle", status: "rumah", ket: "Kembali Sabtu 19 Des" },
+  { id: 13, nama: "Xilofon 8 nada", gb: "xilofon", status: "siap", ket: "Sejak Jumat 11 Des" },
   { id: 7, nama: "Domino lama", gb: "domino", status: "pensiun", ket: "Kepingnya kurang banyak", archived: true },
 ];
 function Giliran({ d, baru }) {
   const [saring, setSaring] = useState("semua");
   const [hapus, setHapus] = useState(null);
   const [lama, setLama] = useState(false);
+  const [buang, setBuang] = useState(null);
   const [kode, setKode] = useState("");
   const usang = d.rows.filter((r) => r.archived);
   const pindah = (r, status, archived, ket) => { d.remove([r.id]); d.add({ ...r, status, archived, ket }); };
@@ -262,12 +270,16 @@ function Giliran({ d, baru }) {
       </div>
       <${K.Collapsible} open=${lama} onOpenChange=${setLama}>
         <${K.CollapsibleTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka rak arsip">Rak arsip (${usang.length})<${K.ChevronDownIcon} /><//><//>
-        <${K.CollapsibleContent}><${P.ItemGroup}>${usang.map((r) => html`<${P.Item} key=${r.id} size="sm"><${P.ItemContent}><${P.ItemTitle}>${r.nama}<//><${P.ItemDescription}>${r.ket}<//><//><${K.Button} size="sm" variant="outline" aria-label=${"Pulihkan " + r.nama} data-aksi="Memulihkan mainan ke rak" onClick=${() => { pindah(r, "siap", false, "Dipulihkan hari ini"); toast.success(`${r.nama} kembali ke rak`); }}>Pulihkan<//><//>`)}<//><//>
+        <${K.CollapsibleContent}><${P.ItemGroup}>${usang.map((r) => html`<${P.Item} key=${r.id} size="sm"><${P.ItemContent}><${P.ItemTitle}>${r.nama}<//><${P.ItemDescription}>${r.ket}<//><//><div className="flex flex-wrap gap-2"><${K.Button} size="sm" variant="outline" aria-label=${"Pulihkan " + r.nama} data-aksi="Memulihkan mainan ke rak" onClick=${() => { pindah(r, "siap", false, "Dipulihkan hari ini"); toast.success(`${r.nama} kembali ke rak`); }}>Pulihkan<//><${K.Button} size="sm" variant="ghost" aria-label=${"Hapus permanen " + r.nama} data-aksi="Membuka konfirmasi hapus permanen" onClick=${() => setBuang(r)}>Hapus permanen<//></div><//>`)}<//><//>
       <//>
     </div>
     <${K.AlertDialog} open=${!!hapus} onOpenChange=${(v) => { if (!v) setHapus(null); }}><${K.AlertDialogContent}>
       <${K.AlertDialogHeader}><${K.AlertDialogTitle}>Arsipkan ${hapus?.nama}?<//><${K.AlertDialogDescription}>Mainan tidak bisa dipilih lagi sampai dipulihkan dari rak arsip.<//><//>
       <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Membiarkan mainan di rak">Biarkan<//><${K.AlertDialogAction} data-aksi="Mengarsipkan mainan" onClick=${() => { pindah(hapus, "pensiun", true, "Rusak, menunggu diperiksa"); setHapus(null); toast.success("Mainan masuk rak arsip"); }}>Arsipkan<//><//>
+    <//><//>
+    <${K.AlertDialog} open=${!!buang} onOpenChange=${(v) => { if (!v) setBuang(null); }}><${K.AlertDialogContent}>
+      <${K.AlertDialogHeader}><${K.AlertDialogTitle}>Hapus permanen ${buang?.nama}?<//><${K.AlertDialogDescription}>Catatan mainan ini hilang dan tidak bisa dipulihkan.<//><//>
+      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Membatalkan hapus permanen">Simpan di arsip<//><${K.AlertDialogAction} variant="destructive" data-aksi="Menghapus permanen mainan" onClick=${() => { d.remove([buang.id]); setBuang(null); toast.success("Mainan dihapus permanen"); }}>Hapus permanen<//><//>
     <//><//>
   </div></section>`;
 }
@@ -452,7 +464,7 @@ function Penutup() {
             <//>
           <//>
         <//>
-        <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka hari layanan">Hari layanan<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-sm px-4 pb-6"><${P.DrawerHeader}><${P.DrawerTitle}>Hari layanan<//><${P.DrawerDescription}>Ahad dan Senin rak tutup.<//><//><p>Cuci: Selasa dan Jumat.</p><p>Antar dan jemput: Sabtu.</p></div><//><//>
+        <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka hari layanan">Hari layanan<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-sm px-4 pb-6"><${P.DrawerHeader}><${P.DrawerTitle}>Hari layanan<//><${P.DrawerDescription}>Ahad tutup.<//><//><p>Cuci: Selasa dan Jumat. Senin: pencatatan dan jemur.</p><p>Antar dan jemput: Sabtu.</p></div><//><//>
       </div>
       <${K.Separator} />
       <${K.Breadcrumb}><${K.BreadcrumbList}><${K.BreadcrumbItem}><${K.BreadcrumbLink} href="#rak" className="text-secondary-foreground">Kotak Main<//><//><${K.BreadcrumbSeparator} /><${K.BreadcrumbItem}><${K.BreadcrumbPage} className="text-secondary-foreground">Pinjam mainan<//><//><//><//>
@@ -466,6 +478,7 @@ function Situs() {
   const [pilih, setPilih] = useState([]);
   const [muat, setMuat] = useState(3);
   const stok = K.useDataRows(STOK);
+  const pilihSah = pilih.filter((n) => tersedia(stok.rows, n));
   const [baru, setBaru] = useState(0);
   return html`<${P.DirectionProvider} dir="ltr"><div>
     <${K.SiteHeader} brand="Kotak Main" sub="Pinjam mainan bergilir, contoh" themeKey="kotakmain-theme" width="max-w-[1120px]"
@@ -473,11 +486,11 @@ function Situs() {
       nav=${[{ label: "Rak", href: "#rak" }, { label: "Iuran", href: "#iuran" }, { label: "Putaran", href: "#putaran" }, { label: "Cuci", href: "#cuci" }]}
       cta=${{ label: "Pesan kotak", href: "#antar", aksi: "Menuju formulir antar dari kop" }} />
     <main>
-      <${Rak} umur=${umur} setUmur=${setUmur} pilih=${pilih} setPilih=${setPilih} muat=${muat} setMuat=${setMuat} />
+      <${Rak} stok=${stok.rows} umur=${umur} setUmur=${setUmur} pilih=${pilihSah} setPilih=${setPilih} muat=${muat} setMuat=${setMuat} />
       <${Iuran} muat=${muat} />
       <${Giliran} d=${stok} baru=${baru} />
       <${Cuci} />
-      <${Antar} umur=${umur} pilih=${pilih} muat=${muat} catat=${setBaru} />
+      <${Antar} umur=${umur} pilih=${pilihSah} muat=${muat} catat=${setBaru} />
       <${Obrol} />
     </main>
     <${Penutup} />
