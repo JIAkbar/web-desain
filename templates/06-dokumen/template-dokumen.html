@@ -1,728 +1,416 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ArsipCerdas — Sistem Arsip Dokumen Digital</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --ink:       #070D1A;
-      --ink2:      #0E1825;
-      --ink3:      #162032;
-      --cyan:      #06B6D4;
-      --cyan-light:#22D3EE;
-      --cyan-dim:  rgba(6,182,212,0.1);
-      --amber:     #F59E0B;
-      --amber-light:#FCD34D;
-      --amber-dim: rgba(245,158,11,0.1);
-      --emerald:   #10B981;
-      --emerald-dim:rgba(16,185,129,0.1);
-      --rose:      #F43F5E;
-      --white:     #FAFCFE;
-      --slate:     #94A3B8;
-      --slate2:    #64748B;
-      --slate3:    #334155;
-      --border:    rgba(255,255,255,0.06);
-      --border2:   rgba(255,255,255,0.1);
-      --glass:     rgba(255,255,255,0.04);
-      --shadow-sm: 0 2px 12px rgba(6,182,212,0.08);
-      --shadow-md: 0 8px 32px rgba(0,0,0,0.4);
-      --shadow-lg: 0 24px 64px rgba(0,0,0,0.6);
-      --nav-h:     72px;
-      --font-d:    'DM Serif Display', Georgia, serif;
-      --font-b:    'Plus Jakarta Sans', system-ui, sans-serif;
-      --font-m:    'Space Grotesk', sans-serif;
-    }
-    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-    html{scroll-behavior:smooth;font-size:16px;}
-    body{font-family:var(--font-b);background:var(--ink);color:var(--white);overflow-x:hidden;line-height:1.6;}
-    a{text-decoration:none;color:inherit;}
-    ::selection{background:var(--cyan);color:var(--ink);}
-    ::-webkit-scrollbar{width:5px;}::-webkit-scrollbar-track{background:var(--ink2);}::-webkit-scrollbar-thumb{background:var(--cyan);border-radius:3px;}
-
-    /* ─── NAV ─── */
-    .nav{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav-h);display:flex;align-items:center;padding:0 clamp(1.25rem,5vw,4rem);transition:all 0.3s;}
-    .nav.scrolled{background:rgba(7,13,26,0.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);}
-    .nav-inner{display:flex;align-items:center;width:100%;}
-    .nav-brand{display:flex;align-items:center;gap:0.7rem;margin-right:auto;}
-    .nav-logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--cyan),var(--emerald));display:flex;align-items:center;justify-content:center;}
-    .nav-logo svg{width:18px;height:18px;fill:white;}
-    .nav-name{font-family:var(--font-d);font-size:1.15rem;color:white;letter-spacing:-0.01em;}
-    .nav-name em{font-style:italic;color:var(--cyan-light);}
-    .nav-links{display:flex;gap:0.1rem;list-style:none;margin:0 2rem;}
-    .nav-links a{font-size:0.83rem;font-weight:500;color:var(--slate);padding:0.4rem 0.85rem;border-radius:7px;transition:all 0.2s;}
-    .nav-links a:hover{color:white;background:var(--glass);}
-    .nav-cta{font-family:var(--font-b);font-size:0.82rem;font-weight:700;padding:0.48rem 1.2rem;border-radius:8px;background:var(--cyan);color:var(--ink);border:none;cursor:pointer;transition:all 0.2s;}
-    .nav-cta:hover{background:var(--cyan-light);}
-    .ham{display:none;flex-direction:column;gap:4px;background:none;border:none;cursor:pointer;padding:4px;margin-left:1rem;}
-    .ham span{display:block;width:20px;height:2px;background:var(--slate);border-radius:2px;}
-
-    /* ─── HERO ─── */
-    .hero{min-height:100vh;padding-top:var(--nav-h);background:var(--ink);position:relative;overflow:hidden;display:flex;align-items:center;}
-    /* Mesh background */
-    .hero-mesh{position:absolute;inset:0;pointer-events:none;}
-    .hm1{position:absolute;width:700px;height:700px;top:-200px;right:-150px;border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,0.12) 0%,transparent 65%);animation:breathe 9s ease-in-out infinite;}
-    .hm2{position:absolute;width:500px;height:500px;bottom:-150px;left:-100px;border-radius:50%;background:radial-gradient(circle,rgba(16,185,129,0.1) 0%,transparent 65%);animation:breathe 12s ease-in-out infinite reverse;}
-    .hm3{position:absolute;width:300px;height:300px;top:40%;left:35%;border-radius:50%;background:radial-gradient(circle,rgba(245,158,11,0.08) 0%,transparent 65%);animation:breathe 7s ease-in-out infinite 2s;}
-    .hm-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,0.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.025) 1px,transparent 1px);background-size:48px 48px;}
-    @keyframes breathe{0%,100%{transform:scale(1) translate(0,0);opacity:0.7}50%{transform:scale(1.08) translate(10px,-10px);opacity:1}}
-
-    .hero-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1.1fr;gap:4rem;align-items:center;max-width:1240px;margin:0 auto;padding:4rem clamp(1.25rem,5vw,4rem);}
-    .hero-tag{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(6,182,212,0.08);border:1px solid rgba(6,182,212,0.2);border-radius:100px;padding:0.35rem 0.9rem;margin-bottom:1.75rem;}
-    .hero-tag-dot{width:6px;height:6px;border-radius:50%;background:var(--cyan);animation:pulse-dot 1.5s ease-in-out infinite;}
-    @keyframes pulse-dot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.4;transform:scale(0.7)}}
-    .hero-tag span{font-family:var(--font-m);font-size:0.65rem;color:var(--cyan-light);letter-spacing:0.12em;}
-    .hero h1{font-family:var(--font-d);font-size:clamp(2.8rem,5.5vw,5rem);line-height:1.06;letter-spacing:-0.02em;color:white;margin-bottom:1.5rem;}
-    .hero h1 em{font-style:italic;color:var(--cyan-light);}
-    .hero h1 .am{color:var(--amber-light);}
-    .hero-sub{font-size:1rem;color:var(--slate);line-height:1.75;max-width:480px;margin-bottom:2.5rem;}
-    .hero-actions{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:3rem;}
-    .btn-primary{display:inline-flex;align-items:center;gap:0.5rem;font-family:var(--font-b);font-size:0.9rem;font-weight:700;background:var(--cyan);color:var(--ink);padding:0.85rem 1.85rem;border-radius:10px;border:none;cursor:pointer;transition:all 0.22s;box-shadow:0 4px 20px rgba(6,182,212,0.3);}
-    .btn-primary:hover{background:var(--cyan-light);transform:translateY(-2px);box-shadow:0 8px 28px rgba(6,182,212,0.4);}
-    .btn-ghost{display:inline-flex;align-items:center;gap:0.5rem;font-size:0.9rem;font-weight:600;color:var(--slate);padding:0.85rem 1.6rem;border-radius:10px;border:1px solid var(--border2);transition:all 0.2s;}
-    .btn-ghost:hover{color:white;border-color:rgba(255,255,255,0.2);}
-    .hero-trust{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;}
-    .trust-item{display:flex;align-items:center;gap:0.45rem;font-size:0.78rem;color:var(--slate2);}
-    .trust-item svg{width:14px;height:14px;fill:var(--emerald);}
-    .trust-div{width:1px;height:12px;background:var(--slate3);}
-
-    /* ─── DASHBOARD MOCKUP ─── */
-    .mock{background:var(--ink2);border:1px solid var(--border2);border-radius:16px;overflow:hidden;box-shadow:var(--shadow-lg);}
-    .mock-bar{background:var(--ink3);padding:10px 16px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);}
-    .mock-dots{display:flex;gap:5px;}
-    .mock-dots span{width:9px;height:9px;border-radius:50%;}
-    .mock-dots span:nth-child(1){background:#FF5F57}
-    .mock-dots span:nth-child(2){background:#FFBD2E}
-    .mock-dots span:nth-child(3){background:#28CA41}
-    .mock-title{font-family:var(--font-m);font-size:0.68rem;color:var(--slate2);margin-left:6px;}
-    .mock-body{padding:16px;display:flex;flex-direction:column;gap:10px;}
-    /* Stats row */
-    .mock-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-    .ms{background:var(--ink3);border:1px solid var(--border);border-radius:10px;padding:12px;}
-    .ms-lbl{font-family:var(--font-m);font-size:0.55rem;color:var(--slate2);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:4px;}
-    .ms-val{font-family:var(--font-m);font-size:1.3rem;font-weight:600;line-height:1;}
-    .ms-val.c{color:var(--cyan-light)}.ms-val.a{color:var(--amber-light)}.ms-val.e{color:#6EE7B7}
-    .ms-chg{font-size:0.6rem;color:var(--emerald);margin-top:3px;}
-    /* File list */
-    .mock-files{background:var(--ink3);border:1px solid var(--border);border-radius:10px;overflow:hidden;}
-    .mf-header{padding:10px 14px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;}
-    .mf-header span{font-family:var(--font-m);font-size:0.6rem;color:var(--slate2);}
-    .mf-search{display:flex;align-items:center;gap:6px;background:var(--ink2);border:1px solid var(--border);border-radius:6px;padding:4px 10px;}
-    .mf-search span{font-family:var(--font-m);font-size:0.6rem;color:var(--slate2);}
-    .file-row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-bottom:1px solid var(--border);transition:background 0.15s;}
-    .file-row:last-child{border-bottom:none;}
-    .file-row:hover{background:rgba(255,255,255,0.02);}
-    .file-icon{width:26px;height:26px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.7rem;flex-shrink:0;}
-    .fi-xl{background:rgba(16,185,129,0.15);color:#6EE7B7}
-    .fi-pdf{background:rgba(245,158,11,0.15);color:var(--amber-light)}
-    .file-info{flex:1;min-width:0;}
-    .fi-name{font-size:0.7rem;color:rgba(255,255,255,0.8);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-    .fi-meta{font-family:var(--font-m);font-size:0.55rem;color:var(--slate2);margin-top:1px;}
-    .fi-badge{font-size:0.55rem;font-weight:600;padding:2px 7px;border-radius:4px;flex-shrink:0;}
-    .fb-done{background:rgba(16,185,129,0.15);color:#6EE7B7}
-    .fb-ai{background:rgba(6,182,212,0.15);color:var(--cyan-light)}
-    .fb-proc{background:rgba(245,158,11,0.15);color:var(--amber-light)}
-    /* AI summary strip */
-    .mock-ai{background:linear-gradient(135deg,rgba(6,182,212,0.08),rgba(16,185,129,0.08));border:1px solid rgba(6,182,212,0.15);border-radius:10px;padding:12px 14px;display:flex;gap:10px;align-items:flex-start;}
-    .ai-icon{font-size:1rem;flex-shrink:0;}
-    .ai-label{font-family:var(--font-m);font-size:0.55rem;color:var(--cyan-light);letter-spacing:0.08em;margin-bottom:4px;}
-    .ai-text{font-size:0.65rem;color:var(--slate);line-height:1.55;}
-    .ai-typing{display:inline-block;width:2px;height:9px;background:var(--cyan);margin-left:2px;animation:blink 0.8s infinite;}
-    @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
-
-    /* ─── STATS BAND ─── */
-    .stats-band{background:var(--ink2);border-top:1px solid var(--border);border-bottom:1px solid var(--border);padding:2.5rem clamp(1.25rem,5vw,4rem);}
-    .stats-band-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;text-align:center;}
-    .sb-num{font-family:var(--font-d);font-size:2.5rem;color:white;line-height:1;margin-bottom:0.35rem;}
-    .sb-num span{color:var(--cyan-light);font-style:italic;}
-    .sb-lbl{font-size:0.8rem;color:var(--slate);}
-
-    /* ─── FEATURES ─── */
-    .features{padding:clamp(4rem,7vw,6rem) clamp(1.25rem,5vw,4rem);}
-    .features-inner{max-width:1240px;margin:0 auto;}
-    .sec-eyebrow{font-family:var(--font-m);font-size:0.65rem;color:var(--cyan);letter-spacing:0.15em;text-transform:uppercase;margin-bottom:0.75rem;display:flex;align-items:center;gap:0.5rem;}
-    .sec-eyebrow::before{content:'';width:16px;height:1px;background:var(--cyan);}
-    .sec-h2{font-family:var(--font-d);font-size:clamp(2rem,3.5vw,3rem);line-height:1.1;letter-spacing:-0.02em;color:white;margin-bottom:1rem;}
-    .sec-sub{font-size:0.95rem;color:var(--slate);line-height:1.75;max-width:540px;}
-    .feat-header{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:end;margin-bottom:3.5rem;}
-    .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;}
-    .feat-card{background:var(--ink2);border:1px solid var(--border);border-radius:14px;padding:2rem;position:relative;overflow:hidden;transition:all 0.25s;}
-    .feat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;transform:scaleX(0);transform-origin:left;transition:transform 0.3s;border-radius:2px 2px 0 0;}
-    .feat-card:hover{border-color:rgba(255,255,255,0.12);transform:translateY(-4px);box-shadow:var(--shadow-md);}
-    .feat-card:hover::after{transform:scaleX(1);}
-    .feat-card:nth-child(1)::after,.feat-card:nth-child(4)::after{background:var(--cyan);}
-    .feat-card:nth-child(2)::after,.feat-card:nth-child(5)::after{background:var(--amber);}
-    .feat-card:nth-child(3)::after,.feat-card:nth-child(6)::after{background:var(--emerald);}
-    .fc-icon{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:1.25rem;font-size:1.3rem;}
-    .ic{background:var(--cyan-dim)}.ia{background:var(--amber-dim)}.ie{background:var(--emerald-dim)}
-    .fc-title{font-size:0.95rem;font-weight:700;color:white;margin-bottom:0.5rem;}
-    .fc-desc{font-size:0.82rem;color:var(--slate);line-height:1.65;}
-
-    /* ─── HOW IT WORKS ─── */
-    .how{padding:clamp(4rem,7vw,6rem) clamp(1.25rem,5vw,4rem);background:var(--ink2);}
-    .how-inner{max-width:1240px;margin:0 auto;}
-    .how-header{text-align:center;margin-bottom:4rem;}
-    .how-header .sec-eyebrow{justify-content:center;}
-    .how-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;position:relative;}
-    .how-steps::before{content:'';position:absolute;top:32px;left:10%;right:10%;height:1px;background:linear-gradient(90deg,transparent,var(--border2) 20%,var(--border2) 80%,transparent);}
-    .how-step{display:flex;flex-direction:column;align-items:center;text-align:center;padding:1.5rem 1rem;}
-    .hs-num{width:60px;height:60px;border-radius:50%;border:1.5px solid var(--border2);background:var(--ink);display:flex;align-items:center;justify-content:center;font-family:var(--font-m);font-size:0.75rem;font-weight:600;color:var(--cyan-light);margin-bottom:1.25rem;position:relative;z-index:1;}
-    .how-step:hover .hs-num{background:var(--cyan-dim);border-color:var(--cyan);}
-    .hs-emoji{font-size:1.4rem;position:absolute;}
-    .hs-title{font-size:0.9rem;font-weight:700;color:white;margin-bottom:0.4rem;}
-    .hs-desc{font-size:0.78rem;color:var(--slate);line-height:1.6;}
-
-    /* ─── UPLOAD SECTION ─── */
-    .upload-sec{padding:clamp(4rem,7vw,6rem) clamp(1.25rem,5vw,4rem);}
-    .upload-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;}
-    .upload-zone{border:1.5px dashed rgba(6,182,212,0.25);border-radius:16px;padding:3rem 2rem;text-align:center;background:rgba(6,182,212,0.03);transition:all 0.25s;cursor:pointer;position:relative;overflow:hidden;}
-    .upload-zone::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(6,182,212,0.04),rgba(16,185,129,0.04));opacity:0;transition:opacity 0.3s;}
-    .upload-zone:hover{border-color:var(--cyan);box-shadow:0 0 30px rgba(6,182,212,0.1);}
-    .upload-zone:hover::before{opacity:1;}
-    .uz-icon{font-size:3rem;margin-bottom:1rem;display:block;}
-    .upload-zone h3{font-family:var(--font-d);font-size:1.3rem;color:white;margin-bottom:0.5rem;}
-    .upload-zone p{font-size:0.83rem;color:var(--slate);margin-bottom:1.5rem;line-height:1.65;}
-    .uz-types{display:flex;justify-content:center;gap:0.75rem;}
-    .uz-type{display:flex;align-items:center;gap:0.4rem;font-size:0.75rem;font-weight:700;padding:0.4rem 1rem;border-radius:8px;}
-    .uz-xl{background:var(--emerald-dim);color:#6EE7B7;border:1px solid rgba(16,185,129,0.2);}
-    .uz-pdf{background:var(--amber-dim);color:var(--amber-light);border:1px solid rgba(245,158,11,0.2);}
-    .upload-features{display:flex;flex-direction:column;gap:1.25rem;}
-    .uf{display:flex;gap:1rem;align-items:flex-start;padding:1.5rem;border-radius:12px;border:1px solid var(--border);background:var(--ink2);transition:border-color 0.2s;}
-    .uf:hover{border-color:var(--border2);}
-    .uf-num{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--font-m);font-size:0.75rem;font-weight:600;color:var(--ink);flex-shrink:0;}
-    .uf-num.c{background:var(--cyan)}.uf-num.a{background:var(--amber)}.uf-num.e{background:var(--emerald)}
-    .uf h4{font-size:0.9rem;font-weight:700;color:white;margin-bottom:0.3rem;}
-    .uf p{font-size:0.8rem;color:var(--slate);line-height:1.6;}
-
-    /* ─── SEARCH SECTION ─── */
-    .search-sec{padding:clamp(4rem,7vw,6rem) clamp(1.25rem,5vw,4rem);background:var(--ink2);position:relative;overflow:hidden;}
-    .ss-glow{position:absolute;width:600px;height:400px;top:50%;right:-100px;transform:translateY(-50%);border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,0.07) 0%,transparent 65%);pointer-events:none;}
-    .search-inner{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;position:relative;}
-    .search-demo{background:var(--ink);border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:var(--shadow-md);}
-    .sd-top{padding:12px 16px;background:var(--ink3);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;}
-    .sd-top-dots{display:flex;gap:4px;}
-    .sd-top-dots span{width:8px;height:8px;border-radius:50%;}
-    .sd-top-dots span:nth-child(1){background:#FF5F57}
-    .sd-top-dots span:nth-child(2){background:#FFBD2E}
-    .sd-top-dots span:nth-child(3){background:#28CA41}
-    .sd-label{font-family:var(--font-m);font-size:0.6rem;color:var(--slate2);margin-left:4px;}
-    .sd-search{display:flex;align-items:center;gap:8px;padding:14px 16px;background:rgba(255,255,255,0.03);border-bottom:1px solid var(--border);}
-    .sd-search-icon{font-size:0.9rem;flex-shrink:0;}
-    .sd-search-text{font-family:var(--font-m);font-size:0.72rem;color:rgba(255,255,255,0.5);flex:1;}
-    .sd-search-text strong{color:var(--cyan-light);}
-    .sd-search-cursor{display:inline-block;width:2px;height:11px;background:var(--cyan);margin-left:2px;animation:blink 0.8s infinite;vertical-align:middle;}
-    .sd-results{display:flex;flex-direction:column;gap:0;}
-    .sd-result{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-bottom:1px solid var(--border);transition:background 0.15s;}
-    .sd-result:last-child{border-bottom:none;}
-    .sd-result:hover{background:rgba(255,255,255,0.02);}
-    .sdr-icon{width:28px;height:28px;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;flex-shrink:0;margin-top:1px;}
-    .sdr-body{flex:1;min-width:0;}
-    .sdr-title{font-size:0.72rem;color:white;margin-bottom:3px;}
-    .sdr-title mark{background:rgba(6,182,212,0.25);color:var(--cyan-light);border-radius:2px;padding:0 2px;}
-    .sdr-meta{font-family:var(--font-m);font-size:0.58rem;color:var(--slate2);}
-    .sdr-score{font-family:var(--font-m);font-size:0.6rem;color:var(--emerald);flex-shrink:0;}
-    .sd-footer{padding:10px 16px;background:rgba(6,182,212,0.04);border-top:1px solid var(--border);text-align:center;}
-    .sd-footer span{font-family:var(--font-m);font-size:0.6rem;color:var(--slate2);}
-    .sd-footer strong{color:var(--cyan-light);}
-
-    /* ─── AI SECTION ─── */
-    .ai-sec{padding:clamp(4rem,7vw,6rem) clamp(1.25rem,5vw,4rem);}
-    .ai-inner{max-width:1240px;margin:0 auto;}
-    .ai-card-big{background:linear-gradient(135deg,var(--ink2),var(--ink3));border:1px solid var(--border);border-radius:20px;overflow:hidden;display:grid;grid-template-columns:1fr 1fr;}
-    .ai-left{padding:3rem;}
-    .ai-right{background:linear-gradient(135deg,rgba(6,182,212,0.05),rgba(16,185,129,0.05));border-left:1px solid var(--border);padding:2rem;display:flex;flex-direction:column;gap:1rem;}
-    .ai-tag-small{display:inline-flex;align-items:center;gap:0.4rem;background:var(--cyan-dim);border:1px solid rgba(6,182,212,0.2);border-radius:6px;padding:0.25rem 0.65rem;margin-bottom:1.25rem;}
-    .ai-tag-small span{font-family:var(--font-m);font-size:0.58rem;color:var(--cyan-light);letter-spacing:0.1em;}
-    .ai-block{background:var(--ink2);border:1px solid var(--border);border-radius:10px;padding:1rem;}
-    .ab-label{font-family:var(--font-m);font-size:0.55rem;color:var(--slate2);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.5rem;}
-    .ab-text{font-size:0.75rem;color:rgba(255,255,255,0.7);line-height:1.65;}
-    .ab-tag-row{display:flex;gap:0.4rem;margin-top:0.6rem;flex-wrap:wrap;}
-    .ab-tag{font-size:0.6rem;font-weight:600;padding:2px 8px;border-radius:4px;background:var(--cyan-dim);color:var(--cyan-light);border:1px solid rgba(6,182,212,0.15);}
-    .ab-tag.a{background:var(--amber-dim);color:var(--amber-light);border-color:rgba(245,158,11,0.15);}
-    .ab-tag.e{background:var(--emerald-dim);color:#6EE7B7;border-color:rgba(16,185,129,0.15);}
-
-    /* ─── TESTIMONIALS ─── */
-    .testi{padding:clamp(4rem,7vw,6rem) clamp(1.25rem,5vw,4rem);background:var(--ink2);}
-    .testi-inner{max-width:1240px;margin:0 auto;}
-    .testi-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:2.5rem;flex-wrap:wrap;gap:1rem;}
-    .testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;}
-    .testi-card{background:var(--ink);border:1px solid var(--border);border-radius:14px;padding:1.75rem;transition:border-color 0.2s;}
-    .testi-card:hover{border-color:var(--border2);}
-    .tc-stars{display:flex;gap:2px;color:var(--amber-light);font-size:0.75rem;margin-bottom:1rem;}
-    .tc-text{font-size:0.85rem;color:rgba(255,255,255,0.7);line-height:1.7;margin-bottom:1.25rem;font-style:italic;}
-    .tc-text::before{content:'"';font-family:var(--font-d);font-size:1.5rem;color:var(--cyan);line-height:0;vertical-align:-0.4em;margin-right:3px;}
-    .tc-avatar{display:flex;align-items:center;gap:0.75rem;}
-    .ta-img{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--cyan),var(--emerald));display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:0.9rem;font-style:italic;color:white;flex-shrink:0;}
-    .ta-name{font-size:0.82rem;font-weight:700;color:white;}
-    .ta-role{font-size:0.72rem;color:var(--slate2);}
-
-    /* ─── CTA ─── */
-    .cta{padding:clamp(4rem,7vw,6rem) clamp(1.25rem,5vw,4rem);position:relative;overflow:hidden;}
-    .cta-glow{position:absolute;width:600px;height:400px;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,rgba(6,182,212,0.12) 0%,transparent 70%);pointer-events:none;}
-    .cta-inner{max-width:700px;margin:0 auto;text-align:center;position:relative;}
-    .cta h2{font-family:var(--font-d);font-size:clamp(2rem,4vw,3.5rem);line-height:1.1;color:white;margin-bottom:1.25rem;}
-    .cta h2 em{font-style:italic;color:var(--cyan-light);}
-    .cta p{font-size:0.95rem;color:var(--slate);line-height:1.75;margin-bottom:2.5rem;}
-    .cta-actions{display:flex;justify-content:center;gap:1rem;flex-wrap:wrap;}
-    .cta-box{margin-top:3rem;background:var(--ink2);border:1px solid var(--border);border-radius:14px;padding:1.5rem;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;text-align:center;}
-    .cta-box-item .val{font-family:var(--font-m);font-size:1.2rem;font-weight:600;color:white;margin-bottom:0.2rem;}
-    .cta-box-item .lbl{font-size:0.72rem;color:var(--slate2);}
-
-    /* ─── FOOTER ─── */
-    footer{background:var(--ink);border-top:1px solid var(--border);padding:3rem clamp(1.25rem,5vw,4rem) 2rem;}
-    .footer-top{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:3rem;margin-bottom:2.5rem;padding-bottom:2rem;border-bottom:1px solid var(--border);}
-    .footer-brand-name{font-family:var(--font-d);font-size:1.1rem;color:white;margin-bottom:0.6rem;}
-    .footer-brand-name em{font-style:italic;color:var(--cyan-light);}
-    .footer-brand-desc{font-size:0.8rem;color:var(--slate2);line-height:1.7;max-width:200px;}
-    .footer-col h4{font-family:var(--font-m);font-size:0.6rem;color:var(--slate2);letter-spacing:0.12em;text-transform:uppercase;margin-bottom:1rem;}
-    .footer-col ul{list-style:none;display:flex;flex-direction:column;gap:0.55rem;}
-    .footer-col ul li a{font-size:0.82rem;color:var(--slate2);transition:color 0.2s;}
-    .footer-col ul li a:hover{color:var(--cyan-light);}
-    .footer-bottom{max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;}
-    .footer-bottom p{font-family:var(--font-m);font-size:0.65rem;color:var(--slate2);}
-    .tech-badges{display:flex;gap:0.5rem;}
-    .tb{font-family:var(--font-m);font-size:0.58rem;padding:2px 8px;border-radius:4px;border:1px solid var(--border);color:var(--slate2);}
-
-    /* ─── MOBILE ─── */
-    .mob-menu{display:none;position:fixed;inset:0;z-index:99;background:rgba(7,13,26,0.98);backdrop-filter:blur(20px);padding:calc(var(--nav-h)+1.5rem) 1.5rem 2rem;flex-direction:column;gap:0.35rem;}
-    .mob-menu.open{display:flex;}
-    .mob-menu a{font-family:var(--font-d);font-size:1.75rem;color:white;padding:0.65rem 0;border-bottom:1px solid var(--border);}
-
-    .reveal{opacity:0;transform:translateY(20px);transition:opacity 0.55s cubic-bezier(0.4,0,0.2,1),transform 0.55s cubic-bezier(0.4,0,0.2,1);}
-    .reveal.visible{opacity:1;transform:none;}
-    .d1{transition-delay:0.1s}.d2{transition-delay:0.2s}.d3{transition-delay:0.3s}.d4{transition-delay:0.4s}
-
-    @media(max-width:900px){
-      .hero-inner{grid-template-columns:1fr}.hero-right-mock{display:none}
-      .feat-grid{grid-template-columns:1fr 1fr}
-      .how-steps{grid-template-columns:1fr 1fr}
-      .how-steps::before{display:none}
-      .upload-inner{grid-template-columns:1fr}
-      .search-inner{grid-template-columns:1fr}
-      .ai-card-big{grid-template-columns:1fr}
-      .ai-right{border-left:none;border-top:1px solid var(--border)}
-      .testi-grid{grid-template-columns:1fr}
-      .footer-top{grid-template-columns:1fr 1fr;gap:2rem}
-      .stats-band-inner{grid-template-columns:1fr 1fr;gap:1.5rem}
-      .nav-links{display:none}.ham{display:flex}
-    }
-    @media(max-width:600px){
-      .feat-grid{grid-template-columns:1fr}
-      .how-steps{grid-template-columns:1fr}
-      .footer-top{grid-template-columns:1fr}
-      .cta-box{grid-template-columns:1fr}
-      .feat-header{grid-template-columns:1fr;gap:1.5rem}
-    }
-  </style>
-<style>/* fon angka: nol polos */code,kbd,pre,samp{font-family:inherit}</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArsipCerdas Contoh: rak dokumen yang bisa disaring (halaman contoh)</title>
+<meta name="description" content="Halaman contoh ArsipCerdas, sistem arsip dokumen fiktif. Rak dokumen yang menata ulang diri saat disaring, laci kartu katalog, dan paket berbentuk pohon folder. Semua nama, berkas, dan harga fiktif.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Libraries: React 19.2.9 (MIT) · htm 3.1.1 (Apache-2.0) · radix-ui 1.8.2 · tailwind-merge 3.7.3 · clsx 2.1.1 · sonner 2.0.8 · cmdk 1.1.1 · react-day-picker 9.14.0 · embla-carousel-react 8.6.0 (semua MIT) · class-variance-authority 0.7.1 (Apache-2.0) · lucide-react 1.88.0 (ISC) · @tailwindcss/browser 4.3.5 (MIT) · Shuffle.js 6.1.0 (MIT, tata ulang rak dokumen) · fon Inter, Sora, dan Special Elite (SIL OFL 1.1) · kode komponen shadcn/ui (MIT) -->
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@19.2.9",
+  "react/jsx-runtime": "https://esm.sh/react@19.2.9/jsx-runtime",
+  "react-dom": "https://esm.sh/react-dom@19.2.9?external=react",
+  "react-dom/client": "https://esm.sh/react-dom@19.2.9/client?external=react",
+  "htm": "https://esm.sh/htm@3.1.1",
+  "clsx": "https://esm.sh/clsx@2.1.1",
+  "tailwind-merge": "https://esm.sh/tailwind-merge@3.7.3",
+  "class-variance-authority": "https://esm.sh/class-variance-authority@0.7.1",
+  "radix-ui": "https://esm.sh/radix-ui@1.8.2?external=react,react-dom",
+  "lucide-react": "https://esm.sh/lucide-react@1.88.0?external=react&exports=ArchiveIcon,ArchiveRestoreIcon,MinusIcon,ArrowLeft,ArrowRight,CalendarIcon,CheckIcon,ChevronDownIcon,ChevronLeftIcon,ChevronRight,ChevronRightIcon,ChevronUpIcon,ChevronsUpDownIcon,CircleCheckIcon,CircleIcon,DownloadIcon,ExternalLinkIcon,EyeIcon,EyeOffIcon,FrameIcon,InboxIcon,InfoIcon,Loader2Icon,MoonIcon,MoreHorizontal,MoreHorizontalIcon,OctagonXIcon,PlusIcon,SearchIcon,SunIcon,Trash2Icon,TriangleAlertIcon,XIcon",
+  "sonner": "https://esm.sh/sonner@2.0.8?external=react,react-dom",
+  "cmdk": "https://esm.sh/cmdk@1.1.1?external=react,react-dom",
+  "react-day-picker": "https://esm.sh/react-day-picker@9.14.0?external=react",
+  "react-day-picker/locale": "https://esm.sh/react-day-picker@9.14.0/locale?external=react",
+  "embla-carousel-react": "https://esm.sh/embla-carousel-react@8.6.0?external=react",
+  "shufflejs": "https://esm.sh/shufflejs@6.1.0"
+} }
+</script>
+<link rel="preconnect" href="https://esm.sh" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Sora:wght@600..800&family=Special+Elite&display=swap" rel="stylesheet">
+<script>
+  (function(){var t;try{t=localStorage.getItem('arsipcerdas-dokumen-theme')}catch(e){}
+  var c=document.documentElement.classList;c.remove('light','dark');c.add(t==='dark'?'dark':'light');})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<link rel="stylesheet" href="../_shadcn/kit.css">
+<!-- Palet merek "zaitun dan map manila". Dua blok menyetel token yang sama (WEB-260). -->
+<style id="merek">
+:root{
+  --background:#f6f4ea;--foreground:#22271a;--card:#fffefa;--card-foreground:#22271a;
+  --popover:#fffefa;--popover-foreground:#22271a;
+  --primary:#4d5d2a;--primary-foreground:#ffffff;
+  --secondary:#e8e9d6;--secondary-foreground:#22271a;
+  --muted:#eeecde;--muted-foreground:#58604a;
+  --accent:#f1d9a3;--accent-foreground:#3b2a00;
+  --destructive:#b42318;--border:#d6d3bd;--input:#a09d86;--ring:#4d5d2a;
+  --chart-1:#4d5d2a;--chart-2:#a8541a;--chart-3:#1f6f8b;--chart-4:#8a3fb3;--chart-5:#9a6b00;
+  --sidebar:#eeecde;--sidebar-foreground:#22271a;--sidebar-primary:#4d5d2a;--sidebar-primary-foreground:#ffffff;
+  --sidebar-accent:#f1d9a3;--sidebar-accent-foreground:#3b2a00;--sidebar-border:#d6d3bd;--sidebar-ring:#4d5d2a;
+  --radius:0.5rem;--kayu1:#c79a62;--kayu2:#a97c46;--kuningan:#c9a227;--garis-kartu:rgba(31,111,139,.22);
+}
+.dark{
+  --background:#12150c;--foreground:#eef0e0;--card:#1b2013;--card-foreground:#eef0e0;
+  --popover:#1b2013;--popover-foreground:#eef0e0;
+  --primary:#c8d98a;--primary-foreground:#1c2408;
+  --secondary:#262c1a;--secondary-foreground:#eef0e0;
+  --muted:#212717;--muted-foreground:#b9bfa4;
+  --accent:#4a3b12;--accent-foreground:#f1d9a3;
+  --destructive:#e5685c;--border:rgba(238,240,224,.26);--input:rgba(238,240,224,.38);--ring:#c8d98a;
+  --chart-1:#c8d98a;--chart-2:#fb923c;--chart-3:#7cc9e6;--chart-4:#d8b4fe;--chart-5:#fbbf24;
+  --sidebar:#1b2013;--sidebar-foreground:#eef0e0;--sidebar-primary:#c8d98a;--sidebar-primary-foreground:#1c2408;
+  --sidebar-accent:#4a3b12;--sidebar-accent-foreground:#f1d9a3;--sidebar-border:rgba(238,240,224,.26);--sidebar-ring:#c8d98a;
+  --radius:0.5rem;--kayu1:#6b4c2a;--kayu2:#533a1f;--kuningan:#d9b441;--garis-kartu:rgba(124,201,230,.25);
+}
+</style>
+<style>
+html:not([data-ready]) #root{visibility:hidden}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+code,kbd,pre,button,input,textarea,select{font-family:inherit}
+.dk-judul{font-family:"Sora","Inter",system-ui,sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.1}
+/* Rak dokumen: lebar kolom Shuffle.js dari elemen pengukur; tiap berkas punya padding sebagai jarak. */
+.dk-item,.dk-sizer{width:50%}
+@media (min-width:640px){.dk-item,.dk-sizer{width:33.3333%}}
+@media (min-width:1024px){.dk-item,.dk-sizer{width:25%}}
+@media (min-width:1280px){.dk-item,.dk-sizer{width:20%}}
+.dk-sizer{position:absolute;visibility:hidden;height:0;padding:0}
+.dk-item{padding:6px}
+.dk-kertas{clip-path:polygon(0 0,calc(100% - 18px) 0,100% 18px,100% 100%,0 100%)}
+/* Laci katalog kartu: panel kayu, pemegang label kuningan, kartu indeks bergaris kotak. */
+.dk-laci{background:linear-gradient(180deg,var(--kayu1),var(--kayu2));border:2px solid rgba(0,0,0,.35)}
+.dk-kuningan{background:linear-gradient(180deg,#f3dc85,var(--kuningan));color:#2b2000}
+.dk-kisi{background-image:repeating-linear-gradient(0deg,var(--garis-kartu) 0 1px,transparent 1px 16px),repeating-linear-gradient(90deg,var(--garis-kartu) 0 1px,transparent 1px 16px)}
+/* Kartu indeks: isi tabel ikut tema (krem, bergaris biru tipis, huruf mesin tik); token dibatasi ke bingkai ini. */
+.dk-kartu{--card:#f6ecd0;--card-foreground:#2a2212;--background:#f6ecd0;--foreground:#2a2212;--muted:#eddfb8;--muted-foreground:#65552f;--secondary:#e9dab0;--secondary-foreground:#2a2212;--border:#b8a676;--input:#8b7a4f;background-color:var(--card);background-image:repeating-linear-gradient(0deg,transparent 0 27px,var(--garis-kartu) 27px 28px);color:var(--card-foreground)}
+.dark .dk-kartu{--card:#272114;--card-foreground:#f2e7c9;--background:#272114;--foreground:#f2e7c9;--muted:#31291a;--muted-foreground:#cdbd93;--secondary:#3a311f;--secondary-foreground:#f2e7c9;--border:rgba(242,231,201,.3);--input:rgba(242,231,201,.45)}
+.dk-kartu [data-slot=table-cell],.dk-kartu [data-slot=table-head],.dk-ketik{font-family:"Special Elite","Courier New",monospace;font-variant-numeric:tabular-nums}
+/* Transisi masuk khas halaman ini: laci ditarik, bagian muncul dari tepi kanan ke kiri. */
+@keyframes dk-tarik{from{opacity:0;translate:48px 0;clip-path:inset(0 0 0 100%)}to{opacity:1;translate:0 0;clip-path:inset(0 0 0 0)}}
+.dk-masuk{animation:dk-tarik .8s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i,0)*110ms)}
+@media (prefers-reduced-motion:reduce){.dk-masuk{animation:none}}
+</style>
+<script>
+  setTimeout(function(){ if(!document.documentElement.dataset.ready && !document.querySelector('[data-kit-gagal]')){
+    var p=document.createElement('p');p.setAttribute('role','alert');p.setAttribute('data-kit-gagal','');
+    p.textContent='Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.';
+    p.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111;font:16px/1.5 system-ui,sans-serif';
+    document.body.appendChild(p);} },25000);
+</script>
 </head>
 <body>
+<div id="root"></div>
+<noscript>Halaman ini membutuhkan JavaScript.</noscript>
+<script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
+import * as K from "../_shadcn/kit.js";
+import Shuffle from "shufflejs";
+const { React, html, toast, mountPage } = K;
+const { useState, useEffect, useRef, useId } = React;
+const {
+  Accordion, AccordionContent, AccordionItem, AccordionTrigger, Alert, AlertDescription, AlertTitle,
+  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
+  Avatar, AvatarFallback, Badge, Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator,
+  Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle,
+  Carousel, CarouselContent, CarouselItem, CarouselNext, CarouselPrevious, Checkbox, Collapsible, CollapsibleContent, CollapsibleTrigger,
+  Combobox, DataTable, DatePicker,
+  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+  HoverCard, HoverCardContent, HoverCardTrigger, Input, Label,
+  NavigationMenu, NavigationMenuContent, NavigationMenuItem, NavigationMenuLink, NavigationMenuList, NavigationMenuTrigger,
+  PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem,
+  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
+  Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, Slider, StatCard, StatusBadge, Switch,
+  Tabs, TabsContent, TabsList, TabsTrigger, Textarea, SiteHeader, ToggleGroup, ToggleGroupItem,
+  Tooltip, TooltipContent, TooltipTrigger,
+  CircleCheckIcon, CircleIcon, OctagonXIcon, Loader2Icon, InfoIcon, CheckIcon, ArrowRight, ChevronDownIcon, ChevronRightIcon,
+} = K;
 
-<!-- NAV -->
-<nav class="nav" id="mainNav">
-  <div class="nav-inner">
-    <div class="nav-brand">
-      <div class="nav-logo"><svg viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-2 .9-2 2v16c0 1.1.89 2 2 2h12c1.1 0 2-.9 2-2V8l-6-6zM16 18H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg></div>
-      <div class="nav-name">Arsip<em>Cerdas</em></div>
-    </div>
-    <ul class="nav-links">
-      <li><a href="#fitur">Fitur</a></li>
-      <li><a href="#upload">Upload</a></li>
-      <li><a href="#pencarian">Pencarian</a></li>
-      <li><a href="#ai">AI Summary</a></li>
-    </ul>
-    <button class="nav-cta">Mulai Gratis →</button>
-    <button class="ham" id="hamBtn"><span></span><span></span><span></span></button>
-  </div>
-</nav>
+const rp = (n) => (n ? "Rp " + n.toLocaleString("id-ID") : "Gratis");
+const inisial = (s) => s.split(" ").filter((x) => !/^(Pak|Bu|Contoh)$/.test(x)).map((x) => x[0]).join("").slice(0, 2).toUpperCase() || "CP";
+const reduce = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-<div class="mob-menu" id="mobMenu">
-  <a href="#fitur">Fitur</a><a href="#upload">Upload</a><a href="#pencarian">Pencarian</a><a href="#ai">AI Summary</a>
-</div>
+/* ---------- Data contoh ---------- */
+const KAT = [
+  { k: "Kontrak", h: 205, judul: ["Kontrak sewa gedung", "Perjanjian vendor", "Kontrak jasa kebersihan", "Kesepakatan kerja sama", "Kontrak pengadaan"] },
+  { k: "Keuangan", h: 28, judul: ["Laporan kas bulanan", "Rekap pajak", "Anggaran tahunan", "Bukti setoran", "Neraca percobaan"] },
+  { k: "SDM", h: 275, judul: ["Daftar hadir pegawai", "Penilaian kinerja", "Surat cuti", "Data pelatihan", "Struktur organisasi"] },
+  { k: "Surat", h: 150, judul: ["Surat masuk instansi", "Surat keluar bidang", "Nota dinas", "Undangan rapat", "Surat edaran"] },
+  { k: "Laporan", h: 340, judul: ["Laporan triwulan", "Laporan audit internal", "Laporan kegiatan", "Evaluasi program", "Ringkasan tahunan"] },
+];
+const TIPE = ["PDF", "DOCX", "XLSX"];
+const BERKAS = [];
+KAT.forEach((kt, a) => kt.judul.forEach((j, b) => { const th = 2019 + ((a * 3 + b * 2) % 8); BERKAS.push({ id: BERKAS.length + 1, kat: kt.k, h: kt.h, judul: j, th, tipe: TIPE[(a + b) % 3], kb: 120 + ((a * 97 + b * 53) % 900) }); }));
+const KAT_OPT = [...KAT.map((x) => x.k), "Legal"].map((l) => ({ value: l, label: l }));
+const RAHASIA = ["Umum", "Internal", "Rahasia"];
+const STATUS = {
+  draf: { label: "Draf", tone: "neutral", Icon: CircleIcon },
+  ditinjau: { label: "Ditinjau", tone: "warning", Icon: Loader2Icon },
+  disetujui: { label: "Disetujui", tone: "success", Icon: CircleCheckIcon },
+  final: { label: "Dikunci", tone: "accent", Icon: CheckIcon },
+  kedaluwarsa: { label: "Kedaluwarsa", tone: "danger", Icon: OctagonXIcon },
+};
+const dt = (n) => new Date(2026, 11, n);
+const fmtS = (t) => t.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+const fmt = (t) => t.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+const SEED = [
+  ["Kontrak sewa gedung cabang", 0, 1, 2, "disetujui"], ["Rekap pajak November", 1, 1, 2, "ditinjau"], ["Penilaian kinerja Q4", 2, 2, 3, "draf"], ["Surat edaran libur akhir tahun", 3, 0, 3, "final"],
+  ["Laporan audit internal", 4, 2, 4, "ditinjau"], ["Perjanjian vendor percetakan", 0, 1, 4, "kedaluwarsa"], ["Anggaran tahunan 2027", 1, 2, 7, "draf"], ["Daftar hadir Desember", 2, 1, 7, "final"],
+  ["Nota dinas rapat koordinasi", 3, 1, 8, "disetujui"], ["Evaluasi program pelatihan", 4, 0, 8, "ditinjau"], ["Anggaran kebersihan", 5, 2, 9, "draf"], ["Surat cuti bersama", 2, 0, 10, "disetujui"],
+].map(([nama, k, r, tg, status], i) => ({ id: i + 1, nama, kat: KAT_OPT[k].value, rahasia: RAHASIA[r], tgl: dt(tg), jadwal: fmtS(dt(tg)), status }));
 
-<!-- HERO -->
-<section class="hero">
-  <div class="hero-mesh"><div class="hm1"></div><div class="hm2"></div><div class="hm3"></div><div class="hm-grid"></div></div>
-  <div class="hero-inner">
-    <div class="hero-left">
-      <div class="hero-tag"><div class="hero-tag-dot"></div><span>Platform Arsip Digital v2.0</span></div>
-      <h1>Kelola Arsip<br><em>Lebih Cerdas,</em><br>Lebih <span class="am">Efisien</span></h1>
-      <p class="hero-sub">Unggah, analisis, dan temukan dokumen Excel & PDF dalam hitungan detik. Didukung kecerdasan buatan untuk ringkasan otomatis dan pencarian semantik.</p>
-      <div class="hero-actions">
-        <button class="btn-primary">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z"/></svg>
-          Upload Dokumen
-        </button>
-        <button class="btn-ghost">Lihat Demo →</button>
-      </div>
-      <div class="hero-trust">
-        <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Excel & PDF</div>
-        <div class="trust-div"></div>
-        <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>AI Summary</div>
-        <div class="trust-div"></div>
-        <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Pencarian Cepat</div>
-        <div class="trust-div"></div>
-        <div class="trust-item"><svg viewBox="0 0 24 24"><path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/></svg>Multi Dokumen</div>
+/* ---------- Panggung gerak: rak dokumen, tata ulang animasi Shuffle.js (kendali dari kit shadcn) ---------- */
+function Rak({ onBuat }) {
+  const [kat, setKat] = useState("semua");
+  const [tahun, setTahun] = useState(2019);
+  const [baru, setBaru] = useState(false);
+  const wadah = useRef(null), sizer = useRef(null), sh = useRef(null);
+  useEffect(() => {
+    sh.current = new Shuffle(wadah.current, { itemSelector: ".dk-item", sizer: sizer.current, speed: reduce() ? 0 : 420, easing: "cubic-bezier(.2,.8,.2,1)", staggerAmount: reduce() ? 0 : 14, staggerAmountMax: 320 });
+    return () => sh.current && sh.current.destroy();
+  }, []);
+  useEffect(() => { sh.current && sh.current.filter((el) => (kat === "semua" || el.dataset.kat === kat) && Number(el.dataset.th) >= tahun); }, [kat, tahun]);
+  useEffect(() => { sh.current && sh.current.sort(baru ? { reverse: true, by: (el) => Number(el.dataset.th) } : { by: (el) => Number(el.dataset.id) }); }, [baru]);
+  const tampil = BERKAS.filter((b) => (kat === "semua" || b.kat === kat) && b.th >= tahun);
+  return html`<div className="dk-laci rounded-xl p-3 shadow-lg sm:p-5">
+    <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+      <h1 className="dk-kuningan dk-judul max-w-3xl rounded-sm border-2 border-black/30 px-3 py-2 text-xl sm:px-5 sm:text-3xl">Dokumen kantor, ketemu dalam hitungan detik.</h1>
+      <${Tooltip}><${TooltipTrigger} asChild><${Button} data-aksi="Membuka dialog Unggah dokumen" onClick=${onBuat}>Unggah dokumen<//><//><${TooltipContent}>Isi formulir contoh<//><//>
+    </div>
+    <div className="dark mb-3 flex items-center gap-2 rounded-md bg-[#2a1c0e] p-2 text-foreground">
+      <${Badge} variant="secondary" className="shrink-0">Laci A<//>
+      <${ToggleGroup} type="single" variant="outline" value=${kat} onValueChange=${(v) => setKat(v || "semua")} className="flex w-fit max-w-full min-w-0 flex-nowrap justify-start overflow-x-auto pb-1" aria-label="Pelat label kategori">
+        <${ToggleGroupItem} className="shrink-0" value="semua" aria-label="Semua kategori" data-aksi="Menampilkan semua berkas di rak">Semua<//>
+        ${KAT.map((x) => html`<${ToggleGroupItem} className="shrink-0" key=${x.k} value=${x.k} aria-label=${`Kategori ${x.k}`} data-aksi=${`Menyaring rak ke kategori ${x.k}`}>${x.k}<//>`)}
+      <//>
+    </div>
+    <div data-panggung="rak" className="rounded-lg border-2 border-black/30 bg-secondary/60 p-1 sm:p-2" role="group" aria-label=${`Rak dokumen contoh, ${tampil.length} berkas tampil`}>
+      <div ref=${wadah} className="relative">
+        <div ref=${sizer} className="dk-sizer"></div>
+        ${BERKAS.map((b) => html`<div key=${b.id} className="dk-item" data-kat=${b.kat} data-th=${b.th} data-id=${b.id}>
+          <${Button} variant="outline" className="dk-kertas relative h-32 w-full flex-col items-start justify-start gap-1 overflow-hidden whitespace-normal rounded-sm bg-card p-3 pt-5 text-left" data-aksi=${`Membuka pratinjau contoh berkas ${b.judul}`} onClick=${() => toast.message(`${b.judul} (${b.tipe}, ${b.th}): pratinjau contoh, tanpa berkas`)}>
+            <span className="absolute inset-x-0 top-0 h-2" style=${{ background: `hsl(${b.h} 55% 36%)` }}></span>
+            <span className="text-sm leading-tight font-semibold">${b.judul}</span>
+            <span className="mt-auto flex w-full items-center justify-between text-xs font-normal text-muted-foreground"><span className="tabular-nums">${b.th} · ${b.kb} KB</span><span className="rounded-sm border px-1">${b.tipe}</span></span>
+          <//>
+        </div>`)}
       </div>
     </div>
-    <div class="hero-right-mock">
-      <div class="mock">
-        <div class="mock-bar">
-          <div class="mock-dots"><span></span><span></span><span></span></div>
-          <div class="mock-title">arsip-cerdas / dashboard</div>
-        </div>
-        <div class="mock-body">
-          <div class="mock-stats">
-            <div class="ms"><div class="ms-lbl">Total Arsip</div><div class="ms-val c">2,481</div><div class="ms-chg">↑ +128 minggu ini</div></div>
-            <div class="ms"><div class="ms-lbl">Excel</div><div class="ms-val a">1,047</div><div class="ms-chg">↑ +42 baru</div></div>
-            <div class="ms"><div class="ms-lbl">PDF</div><div class="ms-val e">1,434</div><div class="ms-chg">↑ +86 baru</div></div>
-          </div>
-          <div class="mock-files">
-            <div class="mf-header">
-              <span>ARSIP TERBARU</span>
-              <div class="mf-search"><span>🔍</span><span>Cari dokumen...</span></div>
-            </div>
-            <div class="file-row">
-              <div class="file-icon fi-xl">📊</div>
-              <div class="file-info"><div class="fi-name">Rekam_Medis_Nov2025.xlsx</div><div class="fi-meta">2.4 MB · 1.247 baris · 2 jam lalu</div></div>
-              <div class="fi-badge fb-done">Selesai</div>
-            </div>
-            <div class="file-row">
-              <div class="file-icon fi-pdf">📄</div>
-              <div class="file-info"><div class="fi-name">Laporan_Rawat_Inap_Q4.pdf</div><div class="fi-meta">5.1 MB · 38 hal · 4 jam lalu</div></div>
-              <div class="fi-badge fb-ai">AI ✦</div>
-            </div>
-            <div class="file-row">
-              <div class="file-icon fi-xl">📊</div>
-              <div class="file-info"><div class="fi-name">Data_Pasien_Bedah_2025.xlsx</div><div class="fi-meta">1.8 MB · 842 baris · kemarin</div></div>
-              <div class="fi-badge fb-done">Selesai</div>
-            </div>
-            <div class="file-row">
-              <div class="file-icon fi-pdf">📄</div>
-              <div class="file-info"><div class="fi-name">Surat_Rujukan_Batch_Nov.pdf</div><div class="fi-meta">890 KB · 12 hal · diproses</div></div>
-              <div class="fi-badge fb-proc">Proses…</div>
-            </div>
-          </div>
-          <div class="mock-ai">
-            <div class="ai-icon">✦</div>
-            <div>
-              <div class="ai-label">AI SUMMARY</div>
-              <div class="ai-text">Laporan Rawat Inap Q4 mencatat <strong style="color:#6EE7B7">847 pasien</strong> dengan rata-rata masa rawat 3.2 hari. Tingkat BOR mencapai <strong style="color:#FCD34D">78.4%</strong>, meningkat 6% dari Q3. Rekomendasi: perlu penambahan kapasitas bangsal bedah.<div class="ai-typing"></div></div>
-            </div>
-          </div>
-        </div>
-      </div>
+    <div className="dark mt-3 grid gap-3 rounded-md bg-[#2a1c0e] p-3 text-foreground sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
+      <div className="flex flex-col gap-2"><div className="flex items-center justify-between gap-3 text-sm"><${Label}>Dari tahun<//><span className="tabular-nums text-muted-foreground">${tahun} sampai 2026</span></div>
+        <${Slider} value=${[tahun]} min=${2019} max=${2026} step=${1} aria-label="Tahun paling awal" onValueChange=${(v) => setTahun(v[0])} /></div>
+      <div className="flex items-center gap-2"><${Switch} id="sw-baru" checked=${baru} onCheckedChange=${setBaru} /><${Label} htmlFor="sw-baru">Terbaru dulu<//></div>
+      <p className="dk-ketik text-sm text-muted-foreground sm:col-span-2" aria-live="polite"><strong className="tabular-nums text-foreground">${tampil.length}</strong> dari ${BERKAS.length} map contoh terlihat di rak.</p>
     </div>
-  </div>
-</section>
+  </div>`;
+}
 
-<!-- STATS BAND -->
-<div class="stats-band">
-  <div class="stats-band-inner">
-    <div class="reveal"><div class="sb-num"><span>12.4</span>rb+</div><div class="sb-lbl">Dokumen Diproses</div></div>
-    <div class="reveal d1"><div class="sb-num"><span>99.8</span>%</div><div class="sb-lbl">Akurasi Parsing</div></div>
-    <div class="reveal d2"><div class="sb-num"><span>0.3</span>dtk</div><div class="sb-lbl">Rata-rata Waktu Cari</div></div>
-    <div class="reveal d3"><div class="sb-num"><span>140</span>+</div><div class="sb-lbl">Institusi Aktif</div></div>
-  </div>
-</div>
+/* ---------- Dialog unggah ---------- */
+function Unggah({ open, setOpen, onTambah }) {
+  const uid = useId();
+  const [err, setErr] = useState({});
+  const [kat, setKat] = useState("");
+  const [tgl, setTgl] = useState();
+  const [rh, setRh] = useState("Internal");
+  const [simpan, setSimpan] = useState("5");
+  const tutup = (v) => { setOpen(v); if (!v) { setErr({}); setKat(""); setTgl(undefined); } };
+  const kirim = (e) => {
+    e.preventDefault();
+    const f = new FormData(e.currentTarget), er = {}, nama = String(f.get("judul") || "").trim();
+    if (nama.length < 3) er.judul = "Judul minimal 3 huruf.";
+    if (!kat) er.kat = "Pilih kategori.";
+    if (!tgl) er.tgl = "Pilih tanggal dokumen.";
+    if (String(f.get("sandi") || "").length < 6) er.sandi = "Kata sandi berkas minimal 6 karakter.";
+    if (!f.get("setuju")) er.setuju = "Centang dulu bahwa ini data contoh.";
+    setErr(er);
+    if (Object.keys(er).length) return;
+    onTambah({ id: Date.now(), nama, kat, rahasia: rh, tgl, jadwal: fmtS(tgl), status: "draf" });
+    toast.success("Dokumen contoh tercatat di laci kartu. Tidak ada berkas yang diunggah.");
+    tutup(false);
+  };
+  const g = (t) => t && html`<p role="alert" className="text-sm text-destructive">${t}</p>`;
+  return html`<${Dialog} open=${open} onOpenChange=${tutup}>
+    <${DialogContent}>
+      <form onSubmit=${kirim} noValidate className="grid gap-3">
+        <${DialogHeader}><${DialogTitle}>Unggah dokumen contoh<//><${DialogDescription}>Formulir contoh. Isian fiktif, tidak ada berkas yang dikirim.<//><//>
+        <div className="grid gap-1.5"><${Label} htmlFor=${uid + "n"}>Judul dokumen<//><${Input} id=${uid + "n"} name="judul" placeholder="Contoh: Kontrak sewa gedung" aria-invalid=${!!err.judul} />${g(err.judul)}</div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-1.5"><${Label}>Kategori<//><${Combobox} options=${KAT_OPT} value=${kat} onValueChange=${setKat} placeholder="Pilih kategori" aria-label="Kategori dokumen" searchPlaceholder="Cari kategori…" className="w-full" />${g(err.kat)}</div>
+          <div className="grid gap-1.5"><${Label}>Tanggal dokumen<//><${DatePicker} value=${tgl} onChange=${setTgl} placeholder="Pilih tanggal" aria-label="Tanggal dokumen" className="w-full" />${g(err.tgl)}</div>
+        </div>
+        <div className="grid grid-cols-2 gap-3">
+          <div className="grid gap-1.5"><${Label}>Kerahasiaan<//>
+            <${Select} value=${rh} onValueChange=${setRh}><${SelectTrigger} className="w-full" aria-label="Tingkat kerahasiaan" data-aksi="Membuka pilihan tingkat kerahasiaan"><${SelectValue} /><//>
+              <${SelectContent}>${RAHASIA.map((x) => html`<${SelectItem} key=${x} value=${x}>${x}<//>`)}<//>
+            <//></div>
+          <div className="grid gap-1.5"><${Label}>Simpan selama<//>
+            <${RadioGroup} value=${simpan} onValueChange=${setSimpan} className="flex gap-3 pt-1.5" aria-label="Lama penyimpanan">${["1", "5", "10"].map((y) => html`<div key=${y} className="flex items-center gap-1.5"><${RadioGroupItem} value=${y} id=${uid + "y" + y} /><${Label} htmlFor=${uid + "y" + y}>${y} th<//></div>`)}<//></div>
+        </div>
+        <div className="grid gap-1.5"><${Label} htmlFor=${uid + "p"}>Kata sandi berkas<//><${PasswordInput} id=${uid + "p"} name="sandi" aria-invalid=${!!err.sandi} />${g(err.sandi)}</div>
+        <div className="grid gap-1.5"><${Label} htmlFor=${uid + "c"}>Catatan<//><${Textarea} id=${uid + "c"} rows="2" placeholder="Opsional" /></div>
+        <div className="flex items-center gap-2"><${Switch} id=${uid + "s"} /><${Label} htmlFor=${uid + "s"}>Baca isi dengan OCR<//></div>
+        <div className="grid gap-1"><div className="flex items-center gap-2"><${Checkbox} id=${uid + "z"} name="setuju" /><${Label} htmlFor=${uid + "z"}>Saya paham ini data contoh<//></div>${g(err.setuju)}</div>
+        <${DialogFooter}><${Button} type="button" variant="outline" data-aksi="Membatalkan dan menutup formulir unggah" onClick=${() => tutup(false)}>Batal<//><${Button} type="submit" data-aksi="Mengirim dokumen contoh dan menambah baris ke laci kartu">Simpan dokumen<//><//>
+      </form>
+    <//>
+  <//>`;
+}
 
-<!-- FEATURES -->
-<section class="features" id="fitur">
-  <div class="features-inner">
-    <div class="feat-header">
-      <div>
-        <div class="sec-eyebrow reveal">Fitur Unggulan</div>
-        <h2 class="sec-h2 reveal d1">Semua yang Anda<br>Butuhkan, Satu Platform</h2>
-      </div>
-      <p class="sec-sub reveal d2">Dari unggah dokumen hingga analisis AI, semua tersedia tanpa perlu berpindah aplikasi.</p>
-    </div>
-    <div class="feat-grid">
-      <div class="feat-card reveal">
-        <div class="fc-icon ic">📊</div>
-        <div class="fc-title">Parser Excel Canggih</div>
-        <div class="fc-desc">Baca ribuan baris data Excel secara otomatis. Deteksi tipe dokumen, ekstrak nilai kunci, dan tampilkan dalam tabel interaktif.</div>
-      </div>
-      <div class="feat-card reveal d1">
-        <div class="fc-icon ia">📄</div>
-        <div class="fc-title">Ekstraksi Teks PDF</div>
-        <div class="fc-desc">Parsing PDF multi-halaman dengan akurasi tinggi. Mendukung dokumen scanned dan PDF berisi tabel kompleks.</div>
-      </div>
-      <div class="feat-card reveal d2">
-        <div class="fc-icon ie">✦</div>
-        <div class="fc-title">Ringkasan AI Otomatis</div>
-        <div class="fc-desc">Setiap dokumen dianalisis oleh AI untuk menghasilkan ringkasan, insight penting, dan rekomendasi dalam Bahasa Indonesia.</div>
-      </div>
-      <div class="feat-card reveal d1">
-        <div class="fc-icon ic">🔍</div>
-        <div class="fc-title">Pencarian Semantik</div>
-        <div class="fc-desc">Cari berdasarkan makna, bukan hanya kata kunci. Temukan dokumen relevan meski tidak mengingat nama file persisnya.</div>
-      </div>
-      <div class="feat-card reveal d2">
-        <div class="fc-icon ia">🗂️</div>
-        <div class="fc-title">Multi-Dokumen Archive</div>
-        <div class="fc-desc">Simpan, kelola, dan bandingkan banyak versi dokumen sekaligus. Setiap file punya ID unik dan riwayat lengkap.</div>
-      </div>
-      <div class="feat-card reveal d3">
-        <div class="fc-icon ie">📤</div>
-        <div class="fc-title">Ekspor Fleksibel</div>
-        <div class="fc-desc">Ekspor hasil analisis ke Excel, PDF, atau JSON. Bagikan laporan langsung ke tim tanpa repot format ulang.</div>
-      </div>
-    </div>
-  </div>
-</section>
+function Bagian({ id, label, judul, i = 0, children }) {
+  return html`<section id=${id} data-bagian=${id} className="dk-masuk flex scroll-mt-24 flex-col gap-6" style=${{ "--i": i }}>
+    <header className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b-4 border-double pb-2"><h2 className="dk-judul text-3xl sm:text-5xl">${judul}</h2><span className="dk-ketik text-sm text-muted-foreground">No. register: ${label}</span></header>
+    ${children}
+  </section>`;
+}
 
-<!-- HOW IT WORKS -->
-<section class="how">
-  <div class="how-inner">
-    <div class="how-header">
-      <div class="sec-eyebrow reveal">Cara Kerja</div>
-      <h2 class="sec-h2 reveal d1">Empat Langkah Mudah</h2>
-    </div>
-    <div class="how-steps">
-      <div class="how-step reveal">
-        <div class="hs-num"><span class="hs-emoji">📁</span></div>
-        <div class="hs-title">Upload Dokumen</div>
-        <div class="hs-desc">Drag & drop file Excel atau PDF. Mendukung batch upload hingga 50 file sekaligus.</div>
-      </div>
-      <div class="how-step reveal d1">
-        <div class="hs-num"><span class="hs-emoji">⚙️</span></div>
-        <div class="hs-title">Parsing Otomatis</div>
-        <div class="hs-desc">Sistem membaca, mengekstrak, dan mengklasifikasi konten dokumen secara real-time.</div>
-      </div>
-      <div class="how-step reveal d2">
-        <div class="hs-num"><span class="hs-emoji">✦</span></div>
-        <div class="hs-title">Analisis AI</div>
-        <div class="hs-desc">AI menghasilkan ringkasan, insight, dan tag otomatis untuk setiap dokumen yang diunggah.</div>
-      </div>
-      <div class="how-step reveal d3">
-        <div class="hs-num"><span class="hs-emoji">🔍</span></div>
-        <div class="hs-title">Cari & Ekspor</div>
-        <div class="hs-desc">Gunakan pencarian cerdas atau filter untuk menemukan dokumen dan ekspor hasilnya.</div>
-      </div>
-    </div>
-  </div>
-</section>
+const PLAN = [
+  { k: "mandiri", nama: "mandiri", harga: 0, isi: ["kuota-5-GB", "pencarian-judul", "satu-pengguna"] },
+  { k: "tim", nama: "tim", harga: 149000, isi: ["kuota-100-GB", "pencarian-judul-dan-isi", "sepuluh-pengguna", "riwayat-versi-30-hari"] },
+  { k: "instansi", nama: "instansi", harga: 590000, isi: ["kuota-1-TB", "pencarian-isi-lanjutan", "pengguna-tanpa-batas", "riwayat-versi-1-tahun", "log-audit"] },
+];
+const TAMBAH = [["ocr", "baca-isi-OCR", 39000], ["ttd", "tanda-tangan-digital", 59000], ["cad", "cadangan-dua-lokasi", 29000]];
 
-<!-- UPLOAD SECTION -->
-<section class="upload-sec" id="upload">
-  <div class="upload-inner">
-    <div>
-      <div class="sec-eyebrow reveal">Upload</div>
-      <h2 class="sec-h2 reveal d1">Unggah dalam<br>Hitungan Detik</h2>
-      <p class="sec-sub reveal d2" style="margin-bottom:2rem">Drag & drop atau klik untuk memilih file. Sistem langsung memproses tanpa konfigurasi tambahan.</p>
-      <div class="upload-features">
-        <div class="uf reveal d1"><div class="uf-num c">01</div><div><h4>Deteksi Format Otomatis</h4><p>Sistem mengenali tipe dokumen (rekam medis, laporan, surat) tanpa perlu label manual.</p></div></div>
-        <div class="uf reveal d2"><div class="uf-num a">02</div><div><h4>Validasi & Preview</h4><p>Lihat preview konten sebelum disimpan. Data korup terdeteksi sejak awal dan dilaporkan langsung.</p></div></div>
-        <div class="uf reveal d3"><div class="uf-num e">03</div><div><h4>Multi-Versi per File</h4><p>Setiap upload tersimpan dengan ID unik. Bandingkan versi lama dan baru dokumen yang sama kapan saja.</p></div></div>
-      </div>
-    </div>
-    <div class="upload-zone reveal d1">
-      <span class="uz-icon">📂</span>
-      <h3>Taruh File di Sini</h3>
-      <p>Drag & drop file Excel atau PDF Anda ke sini, atau klik untuk memilih dari komputer. Maksimal 50 MB per file.</p>
-      <div class="uz-types">
-        <div class="uz-type uz-xl">📊 .xlsx / .xls</div>
-        <div class="uz-type uz-pdf">📄 .pdf</div>
-      </div>
-    </div>
-  </div>
-</section>
+function App() {
+  const [rows, setRows] = useState(SEED);
+  const [detail, setDetail] = useState(null);
+  const [buka, setBuka] = useState(false);
+  const [katF, setKatF] = useState("");
+  const [rhF, setRhF] = useState("semua");
+  const [rentang, setRentang] = useState();
+  const [plan, setPlan] = useState("tim");
+  const [tambah, setTambah] = useState({ ocr: true });
+  const [tahunan, setTahunan] = useState(false);
+  const aktif = rows.filter((r) => !r.archived);
+  const extra = (r) => (!katF || r.kat === katF) && (rhF === "semua" || r.rahasia === rhF) && (!rentang?.from || (r.tgl >= rentang.from && r.tgl <= (rentang.to || rentang.from)));
+  const cols = [
+    { key: "nama", header: "Dokumen", width: "34%", cell: (r) => html`<${Button} variant="link" className="h-auto max-w-full justify-start p-0 text-left" data-aksi="Membuka laci detail dokumen" onClick=${() => setDetail(r)}><span className="truncate">${r.nama}</span><//>` },
+    { key: "kat", header: "Kategori", width: "16%" },
+    { key: "rahasia", header: "Akses", width: "14%", cell: (r) => html`<${Badge} variant=${r.rahasia === "Rahasia" ? "default" : "outline"}>${r.rahasia}<//>` },
+    { key: "status", header: "Status", width: "26%" },
+  ];
+  const pl = PLAN.find((p) => p.k === plan);
+  const tm = TAMBAH.filter(([k]) => tambah[k]);
+  const bulanan = pl.harga + tm.reduce((a, [, , h]) => a + h, 0);
+  const total = tahunan ? bulanan * 10 : bulanan;
+  const itemN = 1 + pl.isi.length + tm.length;
+  return html`<div id="atas">
+    <${SiteHeader} brand="ArsipCerdas" sub="Arsip dokumen digital" themeKey="arsipcerdas-dokumen-theme"
+      logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" fill="currentColor"/></svg>`}
+      nav=${[
+        { label: "Produk", items: [{ label: "Rak dokumen", href: "#rak" }, { label: "Cara kerja", href: "#cara" }, { label: "Laci kartu", href: "#laci" }] },
+        { label: "Paket", href: "#paket" },
+        { label: "Kata pengguna", href: "#ulasan" },
+        { label: "Tanya jawab", href: "#tanya" },
+      ]}
+      cta=${{ label: "Unggah", onClick: () => setBuka(true), aksi: "Membuka dialog Unggah dokumen" }} />
+    <${Unggah} open=${buka} setOpen=${setBuka} onTambah=${(r) => setRows((p) => [r, ...p])} />
 
-<!-- SEARCH -->
-<section class="search-sec" id="pencarian">
-  <div class="ss-glow"></div>
-  <div class="search-inner">
-    <div class="search-demo reveal">
-      <div class="sd-top">
-        <div class="sd-top-dots"><span></span><span></span><span></span></div>
-        <div class="sd-label">Pencarian Arsip</div>
-      </div>
-      <div class="sd-search">
-        <span class="sd-search-icon">🔍</span>
-        <span class="sd-search-text">rekam medis <strong>pasien rawat inap</strong><span class="sd-search-cursor"></span></span>
-      </div>
-      <div class="sd-results">
-        <div class="sd-result">
-          <div class="sdr-icon fi-xl">📊</div>
-          <div class="sdr-body">
-            <div class="sdr-title">Rekam_Medis_<mark>Rawat_Inap</mark>_Nov2025.xlsx</div>
-            <div class="sdr-meta">Excel · 1.247 baris · 2 jam lalu</div>
-          </div>
-          <div class="sdr-score">98%</div>
-        </div>
-        <div class="sd-result">
-          <div class="sdr-icon fi-pdf">📄</div>
-          <div class="sdr-body">
-            <div class="sdr-title">Laporan_<mark>Rawat_Inap</mark>_Q4_2025.pdf</div>
-            <div class="sdr-meta">PDF · 38 halaman · 4 jam lalu</div>
-          </div>
-          <div class="sdr-score">94%</div>
-        </div>
-        <div class="sd-result">
-          <div class="sdr-icon fi-xl">📊</div>
-          <div class="sdr-body">
-            <div class="sdr-title">Data_<mark>Pasien</mark>_Bedah_2025.xlsx</div>
-            <div class="sdr-meta">Excel · 842 baris · kemarin</div>
-          </div>
-          <div class="sdr-score">87%</div>
-        </div>
-        <div class="sd-result">
-          <div class="sdr-icon fi-pdf">📄</div>
-          <div class="sdr-body">
-            <div class="sdr-title">Surat_Rujukan_<mark>Rawat_Inap</mark>_Batch.pdf</div>
-            <div class="sdr-meta">PDF · 12 halaman · 2 hari lalu</div>
-          </div>
-          <div class="sdr-score">82%</div>
-        </div>
-      </div>
-      <div class="sd-footer"><span>Menampilkan <strong>4 dari 128 hasil</strong> dalam 0.28 detik</span></div>
-    </div>
-    <div>
-      <div class="sec-eyebrow reveal">Pencarian</div>
-      <h2 class="sec-h2 reveal d1">Temukan Dokumen<br><em>Dalam Detik</em></h2>
-      <p class="sec-sub reveal d2" style="margin-bottom:2rem">Tidak perlu hafal nama file. Cukup ketik apa yang Anda cari — sistem kami memahami konteks dan makna.</p>
-      <div style="display:flex;flex-direction:column;gap:0.75rem;" class="reveal d3">
-        <div style="display:flex;align-items:center;gap:0.75rem;padding:0.9rem;border:1px solid var(--border);border-radius:10px;background:var(--ink3);">
-          <span style="font-size:1.1rem">🎯</span>
-          <div><div style="font-size:0.85rem;font-weight:700;color:white;margin-bottom:2px">Pencarian Semantik</div><div style="font-size:0.78rem;color:var(--slate2)">Mengerti makna, bukan hanya kata kunci persis</div></div>
-        </div>
-        <div style="display:flex;align-items:center;gap:0.75rem;padding:0.9rem;border:1px solid var(--border);border-radius:10px;background:var(--ink3);">
-          <span style="font-size:1.1rem">⚡</span>
-          <div><div style="font-size:0.85rem;font-weight:700;color:white;margin-bottom:2px">Hasil Real-time</div><div style="font-size:0.78rem;color:var(--slate2)">Rata-rata 0.3 detik bahkan untuk 10.000+ dokumen</div></div>
-        </div>
-        <div style="display:flex;align-items:center;gap:0.75rem;padding:0.9rem;border:1px solid var(--border);border-radius:10px;background:var(--ink3);">
-          <span style="font-size:1.1rem">🏷️</span>
-          <div><div style="font-size:0.85rem;font-weight:700;color:white;margin-bottom:2px">Filter Canggih</div><div style="font-size:0.78rem;color:var(--slate2)">Filter by tanggal, tipe file, jenis dokumen, tag AI</div></div>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
+    <main className="mx-auto flex max-w-6xl flex-col gap-20 px-4 py-8">
+      <section id="rak" data-bagian="rak" className="dk-masuk flex scroll-mt-24 flex-col gap-6" style=${{ "--i": 0 }}>
+        <${Rak} onBuat=${() => setBuka(true)} />
+      </section>
 
-<!-- AI SECTION -->
-<section class="ai-sec" id="ai">
-  <div class="ai-inner">
-    <div style="text-align:center;margin-bottom:2.5rem">
-      <div class="sec-eyebrow reveal" style="justify-content:center">AI Summary</div>
-      <h2 class="sec-h2 reveal d1">Setiap Dokumen Punya <em>Ceritanya Sendiri</em></h2>
-    </div>
-    <div class="ai-card-big reveal">
-      <div class="ai-left">
-        <div class="ai-tag-small"><span>✦ POWERED BY AI</span></div>
-        <h3 style="font-family:var(--font-d);font-size:1.6rem;line-height:1.15;color:white;margin-bottom:1rem;letter-spacing:-0.02em">Ringkasan Cerdas,<br><em style="color:var(--cyan-light)">Rekomendasi Nyata</em></h3>
-        <p style="font-size:0.88rem;color:var(--slate);line-height:1.75;margin-bottom:2rem">AI kami membaca seluruh konten dokumen — tabel, teks, angka — lalu menghasilkan ringkasan kontekstual dalam Bahasa Indonesia. Tidak hanya merangkum, tapi juga memberikan insight dan rekomendasi tindakan.</p>
-        <div style="display:flex;flex-direction:column;gap:0.75rem">
-          <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;color:var(--slate)"><span style="color:var(--emerald)">✓</span> Deteksi otomatis jenis & kategori dokumen</div>
-          <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;color:var(--slate)"><span style="color:var(--emerald)">✓</span> Ringkasan 3-5 kalimat per dokumen</div>
-          <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;color:var(--slate)"><span style="color:var(--emerald)">✓</span> Highlight informasi kritis & anomali data</div>
-          <div style="display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;color:var(--slate)"><span style="color:var(--emerald)">✓</span> Tag & label otomatis untuk klasifikasi arsip</div>
-        </div>
-      </div>
-      <div class="ai-right">
-        <div class="ai-block">
-          <div class="ab-label">Dokumen Dianalisis</div>
-          <div class="ab-text" style="font-size:0.7rem;color:var(--slate2);margin-bottom:4px">📊 Rekam_Medis_Nov2025.xlsx</div>
-          <div class="ab-text">Dokumen rekam medis bulan November 2025 mencatat <strong style="color:white">1.247 pasien</strong> dengan 14 kategori diagnosis. Terdapat peningkatan kasus ISPA sebesar <strong style="color:#FCD34D">23%</strong> dibanding Oktober. Rata-rata LoS: 3.2 hari.</div>
-          <div class="ab-tag-row"><span class="ab-tag">Rekam Medis</span><span class="ab-tag a">Nov 2025</span><span class="ab-tag e">1.247 baris</span></div>
-        </div>
-        <div class="ai-block">
-          <div class="ab-label">Rekomendasi AI</div>
-          <div class="ab-text">Perlu perhatian pada kolom <strong style="color:var(--cyan-light)">No. RM</strong> — ditemukan 12 entri duplikat. Disarankan verifikasi manual sebelum pengarsipan final.</div>
-        </div>
-        <div class="ai-block">
-          <div class="ab-label">Distribusi Diagnosis</div>
-          <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
-            <div><div style="display:flex;justify-content:space-between;font-family:var(--font-m);font-size:0.6rem;color:var(--slate2);margin-bottom:3px"><span>ISPA</span><span style="color:var(--cyan-light)">34%</span></div><div style="height:4px;background:var(--ink);border-radius:2px;overflow:hidden"><div style="width:34%;height:100%;background:var(--cyan);border-radius:2px"></div></div></div>
-            <div><div style="display:flex;justify-content:space-between;font-family:var(--font-m);font-size:0.6rem;color:var(--slate2);margin-bottom:3px"><span>Hipertensi</span><span style="color:var(--amber-light)">21%</span></div><div style="height:4px;background:var(--ink);border-radius:2px;overflow:hidden"><div style="width:21%;height:100%;background:var(--amber);border-radius:2px"></div></div></div>
-            <div><div style="display:flex;justify-content:space-between;font-family:var(--font-m);font-size:0.6rem;color:var(--slate2);margin-bottom:3px"><span>Diabetes</span><span style="color:#6EE7B7">18%</span></div><div style="height:4px;background:var(--ink);border-radius:2px;overflow:hidden"><div style="width:18%;height:100%;background:var(--emerald);border-radius:2px"></div></div></div>
+      <${Bagian} id="cara" label="Cara kerja" judul="Tiga langkah, satu rak." i=${1}>
+        <${Tabs} defaultValue="unggah">
+          <${TabsList}><${TabsTrigger} value="unggah" data-aksi="Menampilkan langkah Unggah">Unggah<//><${TabsTrigger} value="cari" data-aksi="Menampilkan langkah Cari">Cari<//><${TabsTrigger} value="bagi" data-aksi="Menampilkan langkah Bagikan">Bagikan<//><//>
+          ${[["unggah", "Unggah dan beri label", "Tarik berkas ke rak. Sistem menyarankan kategori, tahun, dan tingkat kerahasiaan.", 90], ["cari", "Cari dari judul atau isi", "Ketik kata kunci; hasil tampil di rak dengan penyaring kategori dan tahun.", 70], ["bagi", "Bagikan dengan batas akses", "Pilih siapa yang boleh membuka, kapan tautan kedaluwarsa, dan catat siapa yang membukanya.", 55]].map(([k, t, d, p]) => html`<${TabsContent} key=${k} value=${k} className="mt-4"><${Card}><${CardHeader}><${CardTitle} className="dk-judul text-2xl">${t}<//><${CardDescription}>${d}<//><//><${CardContent} className="grid gap-1"><div className="flex justify-between text-sm text-muted-foreground"><span>Waktu terhemat (contoh)</span><span className="tabular-nums">${p}%</span></div><${Progress} value=${p} aria-label=${`Waktu terhemat langkah ${t}`} /><//><//><//>`)}
+        <//>
+        <${Collapsible}><${CollapsibleTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka atau menutup catatan tentang angka contoh">Tentang angka<${ChevronDownIcon} /><//><//>
+          <${CollapsibleContent} className="pt-3 text-sm text-muted-foreground">Semua persentase di halaman ini fiktif dan hanya menguji tampilan.<//><//>
+      <//>
+
+      <${Bagian} id="laci" label="Coba langsung" judul="Laci kartu katalog dokumen." i=${1}>
+        <p className="text-lg" aria-live="polite"><strong className="tabular-nums">${aktif.length} kartu</strong> di laci, <strong className="tabular-nums">${aktif.filter((r) => r.status === "disetujui").length}</strong> sudah disetujui.</p>
+        <div className="dk-laci rounded-xl p-3 pt-4 shadow-lg sm:p-5 sm:pt-5" role="group" aria-label="Laci kartu katalog kayu dengan daftar dokumen contoh">
+          <div className="mx-auto mb-4 flex w-fit items-center gap-3" aria-hidden="true"><span className="dk-kuningan rounded-sm border-2 border-black/30 px-4 py-1 text-xs font-bold tracking-widest uppercase sm:text-sm">Surat dan kontrak · 2026</span></div>
+          <div className="dk-kartu flex flex-col gap-3 border-t-4 border-destructive p-3 shadow-md sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-dashed p-2 pb-3"><div className="dk-ketik text-xl uppercase tracking-wider">Kartu indeks dokumen</div>
+              <${AlertDialog}>
+                <${AlertDialogTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka konfirmasi atur ulang kartu di laci">Atur ulang laci<//><//>
+                <${AlertDialogContent}><${AlertDialogHeader}><${AlertDialogTitle}>Atur ulang laci kartu?<//><${AlertDialogDescription}>Tabel kembali ke 12 dokumen awal.<//><//>
+                  <${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Membatalkan atur ulang laci">Batal<//><${AlertDialogAction} data-aksi="Mengembalikan tabel ke data awal" onClick=${() => { setRows(SEED); toast.success("Laci kartu dikembalikan"); }}>Atur ulang<//><//><//>
+              <//></div>
+            <${DataTable} columns=${cols} rows=${rows} statusMap=${STATUS} rowLabel=${(r) => r.nama} itemName="dokumen" countText=${({ from, to, total, tab }) => (total ? `Kartu ${from} sampai ${to} dari ${total} di laci ${tab === "arsip" ? "arsip" : "aktif"}` : "Laci ini kosong")} searchKeys=${["nama", "kat"]} searchPlaceholder="Cari judul atau kategori…" extraFilter=${extra}
+              toolbar=${html`<${Combobox} options=${KAT_OPT} value=${katF} onValueChange=${setKatF} placeholder="Semua kategori" aria-label="Filter kategori" searchPlaceholder="Cari kategori…" />
+                <${Select} value=${rhF} onValueChange=${setRhF}><${SelectTrigger} className="w-full sm:w-[150px]" aria-label="Filter akses" data-aksi="Membuka pilihan filter akses"><${SelectValue} /><//>
+                  <${SelectContent}><${SelectItem} value="semua">Semua akses<//>${RAHASIA.map((x) => html`<${SelectItem} key=${x} value=${x}>${x}<//>`)}<//><//>
+                <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} placeholder="Rentang tanggal" aria-label="Rentang tanggal dokumen" />`}
+              onArchive=${(ids) => setRows((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: true } : r)))} onRestore=${(ids) => setRows((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: false } : r)))}
+              onDelete=${(ids) => setRows((p) => p.filter((r) => !ids.includes(r.id)))} onOpenRow=${setDetail} />
           </div>
         </div>
-      </div>
-    </div>
-  </div>
-</section>
+      <//>
 
-<!-- TESTIMONIALS -->
-<section class="testi">
-  <div class="testi-inner">
-    <div class="testi-header">
-      <div>
-        <div class="sec-eyebrow reveal">Testimoni</div>
-        <h2 class="sec-h2 reveal d1">Dipercaya Ratusan<br>Institusi Kesehatan</h2>
-      </div>
-    </div>
-    <div class="testi-grid">
-      <div class="testi-card reveal">
-        <div class="tc-stars">★★★★★</div>
-        <div class="tc-text">Sebelumnya kami butuh 2 hari untuk merekap laporan bulanan. Sekarang dengan ArsipCerdas, cukup 15 menit dan hasilnya jauh lebih akurat.</div>
-        <div class="tc-avatar"><div class="ta-img">Dr</div><div><div class="ta-name">dr. Ratna Dewi, Sp.A</div><div class="ta-role">Kepala Instalasi RM — RSUD Kota Malang</div></div></div>
-      </div>
-      <div class="testi-card reveal d1">
-        <div class="tc-stars">★★★★★</div>
-        <div class="tc-text">Fitur AI Summary luar biasa. Saya bisa langsung tahu poin penting dokumen tanpa harus membaca semuanya. Hemat waktu sangat signifikan.</div>
-        <div class="tc-avatar"><div class="ta-img">Bu</div><div><div class="ta-name">Budi Santoso, S.Kom</div><div class="ta-role">IT Manager — Klinik Pratama Sehat Bersama</div></div></div>
-      </div>
-      <div class="testi-card reveal d2">
-        <div class="tc-stars">★★★★★</div>
-        <div class="tc-text">Pencarian semantiknya benar-benar membantu. Tidak perlu ingat nama file — cukup ketik apa yang kita cari dan dokumennya langsung muncul.</div>
-        <div class="tc-avatar"><div class="ta-img">Su</div><div><div class="ta-name">Susi Rahayu, AMd.PK</div><div class="ta-role">Perekam Medis — Puskesmas Blimbing</div></div></div>
-      </div>
-    </div>
-  </div>
-</section>
+      <${Bagian} id="paket" label="Paket langganan" judul="Pilih folder, tambah isinya." i=${1}>
+        <div className="overflow-hidden rounded-xl border-2 bg-card">
+          <div className="border-b bg-muted px-4 py-2 text-sm text-muted-foreground">Paket ArsipCerdas Contoh / pilih satu folder</div>
+          <${RadioGroup} value=${plan} onValueChange=${setPlan} className="gap-0" aria-label="Pilih paket">
+            ${PLAN.map((p) => html`<${Collapsible} key=${p.k} open=${plan === p.k} className="border-b last:border-b-0">
+              <div className=${"flex items-center gap-3 p-3 " + (plan === p.k ? "bg-accent text-accent-foreground" : "")}>
+                <${RadioGroupItem} value=${p.k} id=${"pl-" + p.k} data-aksi=${`Memilih folder paket ${p.nama}`} />
+                <${Label} htmlFor=${"pl-" + p.k} className="min-w-0 flex-1 cursor-pointer"><span className="dk-judul text-lg">${p.nama}/</span>${p.k === "tim" && html`<${Badge} className="ml-2">Paling laris<//>`}<//>
+                <span className="dk-judul shrink-0 tabular-nums">${rp(p.harga)}</span>
+              </div>
+              <${CollapsibleContent}><ul className="ml-6 border-l-2 py-1 pl-4 text-sm">${p.isi.map((f) => html`<li key=${f} className="flex items-center gap-2 py-1"><${ChevronRightIcon} className="size-3 text-muted-foreground" />${f}</li>`)}</ul><//>
+            <//>`)}
+          <//>
+          <div className="border-t bg-muted/60 p-3"><p className="mb-2 text-sm font-semibold">tambahan/</p>
+            <div className="grid gap-2 sm:grid-cols-3">${TAMBAH.map(([k, n, h]) => html`<div key=${k} className="flex items-center gap-2 rounded-md border bg-card p-2"><${Checkbox} id=${"tb-" + k} checked=${!!tambah[k]} onCheckedChange=${(v) => setTambah((o) => ({ ...o, [k]: v === true }))} data-aksi=${`Menambah atau melepas ${n} dari paket`} /><${Label} htmlFor=${"tb-" + k} className="min-w-0 flex-1 flex-col items-start gap-0 font-normal"><span className="text-sm break-words">${n}</span><span className="text-xs text-muted-foreground tabular-nums">+${rp(h)}</span><//></div>`)}</div></div>
+          <div className="flex flex-wrap items-center gap-3 border-t-2 bg-secondary p-3 text-sm" aria-live="polite">
+            <span className="tabular-nums">${itemN} item dipilih</span>
+            <div className="flex items-center gap-2"><${Switch} id="sw-th" checked=${tahunan} onCheckedChange=${setTahunan} /><${Label} htmlFor="sw-th">Bayar tahunan (10 bulan)<//></div>
+            <span className="dk-judul ml-auto text-xl tabular-nums">${rp(total)}<span className="text-sm font-normal text-muted-foreground"> / ${tahunan ? "tahun" : "bulan"}</span></span>
+            <${Button} data-aksi="Menampilkan kabar paket contoh dipilih" onClick=${() => toast.success(`Paket ${pl.nama} dengan ${tm.length} tambahan dipilih (contoh, tanpa pembayaran)`)}>Pilih paket<//>
+          </div>
+        </div>
+        <p className="text-sm text-muted-foreground">Harga fiktif. Tidak ada pembayaran yang diproses.</p>
+      <//>
 
-<!-- CTA -->
-<section class="cta">
-  <div class="cta-glow"></div>
-  <div class="cta-inner">
-    <div class="sec-eyebrow reveal" style="justify-content:center">Mulai Sekarang</div>
-    <h2 class="reveal d1">Siap Arsip<br>Lebih <em>Cerdas?</em></h2>
-    <p class="reveal d2">Daftar gratis dan mulai unggah dokumen pertama Anda hari ini. Tidak perlu kartu kredit. Tidak ada konfigurasi rumit.</p>
-    <div class="cta-actions reveal d3">
-      <button class="btn-primary" style="font-size:0.95rem;padding:1rem 2rem">Mulai Gratis — Tidak Ada Kartu Kredit</button>
-      <button class="btn-ghost">Lihat Dokumentasi →</button>
-    </div>
-    <div class="cta-box reveal d4">
-      <div class="cta-box-item"><div class="val">Gratis</div><div class="lbl">Selama 30 hari pertama</div></div>
-      <div class="cta-box-item"><div class="val">&lt; 5 mnt</div><div class="lbl">Waktu setup awal</div></div>
-      <div class="cta-box-item"><div class="val">24/7</div><div class="lbl">Dukungan teknis</div></div>
-    </div>
-  </div>
-</section>
+      <${Bagian} id="ulasan" label="Kata pengguna contoh" judul="Setelah rak ditata." i=${1}>
+        <div><${Carousel} className="mx-auto w-full max-w-xl" opts=${{ loop: true }}><${CarouselContent}>
+          ${[["Rina Amelia", "Staf tata usaha (fiktif)", "Mencari kontrak lama tidak lagi membongkar lemari, cukup saring tahun dan kategori."], ["Doni Pratama", "Kepala keuangan (fiktif)", "Status dokumen terlihat jelas, jadi saya tahu mana yang masih ditinjau."], ["Sari Melati", "Pengelola arsip (fiktif)", "Batas akses per dokumen membuat berkas rahasia tidak tercecer."]].map(([n, p, q], i) => html`<${CarouselItem} key=${n}>
+            <${Card}><${CardContent} className="flex flex-col gap-4 px-14 pt-6"><p className="dk-judul text-xl leading-snug">"${q}"</p>
+              <div className="flex items-center gap-3"><${Avatar}><${AvatarFallback} className=${["bg-primary text-primary-foreground", "bg-secondary text-secondary-foreground", "bg-accent text-accent-foreground"][i]}>${inisial(n)}<//><//><div className="text-sm"><p className="font-medium">${n}</p><p className="text-muted-foreground">${p}</p></div></div><//><//>
+          <//>`)}
+        <//><${CarouselPrevious} /><${CarouselNext} /><//></div>
+      <//>
 
-<!-- FOOTER -->
-<footer>
-  <div class="footer-top">
-    <div>
-      <div class="footer-brand-name">Arsip<em>Cerdas</em></div>
-      <div class="footer-brand-desc">Platform arsip dokumen digital dengan kecerdasan buatan. Dibangun untuk institusi kesehatan Indonesia.</div>
-    </div>
-    <div class="footer-col"><h4>Produk</h4><ul><li><a href="#">Excel Viewer</a></li><li><a href="#">PDF Viewer</a></li><li><a href="#">AI Summary</a></li><li><a href="#">Pencarian</a></li></ul></div>
-    <div class="footer-col"><h4>Dukungan</h4><ul><li><a href="#">Dokumentasi</a></li><li><a href="#">Tutorial</a></li><li><a href="#">FAQ</a></li><li><a href="#">Kontak</a></li></ul></div>
-    <div class="footer-col"><h4>Perusahaan</h4><ul><li><a href="#">Tentang</a></li><li><a href="#">Karier</a></li><li><a href="#">Privasi</a></li><li><a href="#">Syarat & Ketentuan</a></li></ul></div>
-  </div>
-  <div class="footer-bottom">
-    <p>© 2025 ArsipCerdas. Dibuat dengan ❤ di Indonesia.</p>
-    <div class="tech-badges"><span class="tb">Flask</span><span class="tb">Python</span><span class="tb">AI-Powered</span></div>
-  </div>
-</footer>
+      <${Bagian} id="tanya" label="Tanya jawab" judul="Sebelum memindahkan arsip." i=${1}>
+        <${Accordion} type="single" collapsible defaultValue="q1">
+          <${AccordionItem} value="q1"><${AccordionTrigger}>Apakah rak dokumen di atas berisi berkas nyata?<//><${AccordionContent}>Tidak. Semua judul, tahun, dan ukuran berkas fiktif untuk menguji tampilan.<//><//>
+          <${AccordionItem} value="q2"><${AccordionTrigger}>Bagaimana dokumen rahasia dilindungi?<//><${AccordionContent}>Pada versi nyata, berkas rahasia dienkripsi dan aksesnya dicatat. Di halaman ini hanya peragaan.<//><//>
+          <${AccordionItem} value="q3"><${AccordionTrigger}>Apakah formulir menyimpan data saya?<//><${AccordionContent}>Tidak. Formulir contoh tidak mengirim apa pun ke mana pun.<//><//>
+          <${AccordionItem} value="q4"><${AccordionTrigger}>Apakah ArsipCerdas produk sungguhan?<//><${AccordionContent}>Bukan. Ini halaman contoh dengan nama, berkas, dan harga fiktif.<//><//>
+        <//>
+        <${Card} className="border-2 border-foreground"><${CardHeader}><${CardTitle} className="dk-judul text-3xl">Mau mencoba menata rak?<//><${CardDescription}>Pilih satu cara untuk lanjut.<//><//>
+          <${CardFooter} className="flex flex-wrap gap-2"><${Button} data-aksi="Membuka dialog Unggah dokumen" onClick=${() => setBuka(true)}>Unggah dokumen<//>
+            <${DropdownMenu}><${DropdownMenuTrigger} asChild><${Button} variant="outline" data-aksi="Membuka menu Unduh panduan">Unduh panduan<${ChevronDownIcon} /><//><//>
+              <${DropdownMenuContent}><${DropdownMenuLabel}>Pilih panduan<//><${DropdownMenuSeparator} />
+                <${DropdownMenuItem} data-aksi="Menampilkan kabar panduan penamaan berkas diunduh" onSelect=${() => toast("Panduan penamaan berkas diunduh (contoh, tanpa berkas)")}>Penamaan berkas<//>
+                <${DropdownMenuItem} data-aksi="Menampilkan kabar jadwal retensi diunduh" onSelect=${() => toast("Jadwal retensi diunduh (contoh, tanpa berkas)")}>Jadwal retensi<//><//><//>
+            <${Popover}><${PopoverTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka popover jam dukungan">Jam dukungan<//><//><${PopoverContent} className="text-sm"><p className="font-medium">Senin sampai Jumat</p><p className="text-muted-foreground">08.00 sampai 17.00 WIB (fiktif).</p><//><//>
+            <${HoverCard}><${HoverCardTrigger} asChild><${Button} variant="link" data-aksi="Menampilkan kabar tentang uji coba gratis" onClick=${() => toast.message("Uji coba 14 hari (contoh)")}>Uji coba gratis<//><//><${HoverCardContent} className="text-sm">Uji coba 14 hari, tanpa kartu. Fiktif.<//><//>
+          <//><//>
+      <//>
 
-<script>
-  const nav = document.getElementById('mainNav');
-  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 30));
+      <footer className="flex flex-col gap-3 text-sm text-muted-foreground"><${Separator} />
+        <${Breadcrumb}><${BreadcrumbList}><${BreadcrumbItem}><${BreadcrumbLink} href="#atas" data-aksi="Menggulir ke bagian atas halaman">Beranda<//><//><${BreadcrumbSeparator} /><${BreadcrumbItem}><${BreadcrumbPage}>Tanya jawab<//><//><//><//>
+        <p>Halaman contoh. ArsipCerdas fiktif; semua nama, berkas, dan harga di sini contoh.</p></footer>
+    </main>
 
-  document.getElementById('hamBtn').addEventListener('click', () =>
-    document.getElementById('mobMenu').classList.toggle('open'));
-  document.querySelectorAll('.mob-menu a').forEach(a =>
-    a.addEventListener('click', () => document.getElementById('mobMenu').classList.remove('open')));
+    <${Sheet} open=${!!detail} onOpenChange=${(v) => { if (!v) setDetail(null); }}>
+      <${SheetContent}><${SheetHeader}><${SheetTitle}>${detail?.nama}<//><${SheetDescription}>Rincian dokumen contoh.<//><//>
+        ${detail && html`<div className="grid gap-3 px-4 text-sm"><p>Kategori: ${detail.kat}</p><p>Akses: ${detail.rahasia}</p><p className="tabular-nums">Tanggal: ${fmt(detail.tgl)}</p><${StatusBadge} status=${detail.status} map=${STATUS} /><${Separator} />
+          <div className="flex gap-2"><${Button} data-aksi="Menandai dokumen ini disetujui" onClick=${() => { setRows((p) => p.map((r) => (r.id === detail.id ? { ...r, status: "disetujui" } : r))); toast.success("Dokumen ditandai disetujui (contoh)"); setDetail(null); }}>Setujui<//>
+            <${Button} variant="outline" data-aksi="Menutup laci detail dokumen" onClick=${() => setDetail(null)}>Tutup<//></div></div>`}
+      <//>
+    <//>
+  </div>`;
+}
 
-  const obs = new IntersectionObserver(entries =>
-    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }),
-    { threshold: 0.07 });
-  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+mountPage("arsipcerdas-dokumen", App);
 </script>
 </body>
 </html>

@@ -1,702 +1,430 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ShipAPI — Developer-first API Infrastructure</title>
-<meta name="description" content="Platform manajemen & gateway API untuk tim developer — rate limiting, webhook, analytics, dan SDK generator dalam satu tempat.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShipAPI Contoh: kiriman webhook yang sampai atau tercatat gagal</title>
+<meta name="description" content="Halaman contoh ShipAPI, layanan kiriman webhook fiktif. Atur percobaan ulang, lihat jalur tiap kiriman, baca buku resi, dan hitung biaya. Semua nama, angka, dan harga fiktif.">
+<meta name="theme-color" content="#b3261e">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<!-- Libraries: React 19.2.9 (MIT), htm 3.1.1 (Apache-2.0), radix-ui 1.8.2, tailwind-merge, clsx, sonner, cmdk, react-day-picker, embla-carousel-react, recharts 3.8.0, vaul, input-otp, react-resizable-panels, @shadcn/react (MIT), class-variance-authority (Apache-2.0), lucide-react (ISC), @tailwindcss/browser 4.3.5 (MIT), fon Zilla Slab dan Hanken Grotesk (SIL OFL 1.1), kode komponen shadcn/ui (MIT). Gambar hero SVG buatan tangan. -->
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@19.2.9",
+  "react/jsx-runtime": "https://esm.sh/react@19.2.9/jsx-runtime",
+  "react-dom": "https://esm.sh/react-dom@19.2.9?external=react",
+  "react-dom/client": "https://esm.sh/react-dom@19.2.9/client?external=react",
+  "htm": "https://esm.sh/htm@3.1.1",
+  "clsx": "https://esm.sh/clsx@2.1.1",
+  "tailwind-merge": "https://esm.sh/tailwind-merge@3.7.3",
+  "class-variance-authority": "https://esm.sh/class-variance-authority@0.7.1",
+  "radix-ui": "https://esm.sh/radix-ui@1.8.2?external=react,react-dom",
+  "lucide-react": "https://esm.sh/lucide-react@1.88.0?external=react&exports=ArchiveIcon,ArchiveRestoreIcon,MinusIcon,ArrowLeft,ArrowRight,CalendarIcon,CheckIcon,ChevronDownIcon,ChevronLeftIcon,ChevronRight,ChevronRightIcon,ChevronUpIcon,ChevronsUpDownIcon,CircleCheckIcon,CircleIcon,DownloadIcon,ExternalLinkIcon,EyeIcon,EyeOffIcon,FrameIcon,InboxIcon,InfoIcon,Loader2Icon,MoonIcon,MoreHorizontal,MoreHorizontalIcon,OctagonXIcon,PlusIcon,SearchIcon,SunIcon,Trash2Icon,TriangleAlertIcon,XIcon",
+  "sonner": "https://esm.sh/sonner@2.0.8?external=react,react-dom",
+  "cmdk": "https://esm.sh/cmdk@1.1.1?external=react,react-dom",
+  "react-day-picker": "https://esm.sh/react-day-picker@9.14.0?external=react",
+  "react-day-picker/locale": "https://esm.sh/react-day-picker@9.14.0/locale?external=react",
+  "embla-carousel-react": "https://esm.sh/embla-carousel-react@8.6.0?external=react",
+  "recharts": "https://esm.sh/recharts@3.8.0?external=react,react-dom",
+  "vaul": "https://esm.sh/vaul@1.1.2?external=react,react-dom",
+  "input-otp": "https://esm.sh/input-otp@1.4.2?external=react,react-dom",
+  "react-resizable-panels": "https://esm.sh/react-resizable-panels@4.27.1?external=react,react-dom",
+  "@shadcn/react/message-scroller": "https://esm.sh/@shadcn/react@0.3.1/message-scroller?external=react,react-dom",
+  "@shadcn/react/questionnaire": "https://esm.sh/@shadcn/react@0.3.1/questionnaire?external=react,react-dom"
+} }
+</script>
+<link rel="preconnect" href="https://esm.sh" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-/* ============================================================
-   PILOT — dibangun dari token desain Modal (Refero vault)
-   + konvensi struktural kemampuan-workflow.md
-   ============================================================ */
-:root{
-  /* -- warna, 1:1 dari Modal DESIGN.md -- */
-  --void:       #000000;
-  --ground:     #181818;
-  --carbon:     #212525;
-  --circuit:    #485346;
-  --hairline2:  #1f2a33;
-  --rust:       #231c1c;
-  --pine15:     #3e4a3c;
-  --lime:       #7fee64;
-  --phosphor:   #ddffdc;
-  --mint:       #def0dd;
-  --sage60:     #8cab87;
-  --sage40:     #677d64;
-  --moss70:     #9cbf93;
-  --moss80:     #aed2a4;
-  --fernlink:   #859984;
-  --deepfern:   #697368;
-
-  /* -- alias semantik -- */
-  --bg:         var(--void);
-  --surface:    var(--ground);
-  --surface-2:  var(--carbon);
-  --text:       var(--phosphor);
-  --text-body:  var(--sage60);
-  --text-muted: var(--sage40);
-  --border:     var(--circuit);
-  --border-2:   var(--hairline2);
-  --accent:     var(--lime);
-
-  /* -- tipografi -- */
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Hanken Grotesk', sans-serif;
-
-  /* -- radius (persis 2 nilai geometri, sesuai aturan Modal) -- */
-  --r-card: 8px;
-  --r-btn: 12px;
-  --r-pill: 9999px;
-
-  /* -- spacing -- */
-  --gap-section: 80px;
-  --pad-card: 32px;
-  --maxw: 1280px;
-
-  --shadow-nav: 0 10px 15px -3px rgba(0,0,0,.35), 0 4px 6px -4px rgba(0,0,0,.35);
-  --ease: cubic-bezier(.4,0,.2,1);
-}
-
-*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  font-family:var(--font-body);
-  background:var(--bg);
-  color:var(--text-body);
-  line-height:1.6;
-  overflow-x:hidden;
-  font-size:16px;
-}
-a{color:inherit;text-decoration:none}
-img{max-width:100%;display:block}
-ul{list-style:none}
-button{cursor:pointer;border:none;background:none;font-family:inherit;color:inherit}
-::selection{background:var(--lime);color:var(--void)}
-.wrap{max-width:var(--maxw);margin:0 auto;padding:0 2rem}
-@media(max-width:640px){.wrap{padding:0 1.25rem}}
-
-h1,h2,h3,h4{font-family:var(--font-display);color:var(--text);font-weight:500;letter-spacing:-.02em;line-height:1.1}
-
-.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
-.reveal.in{opacity:1;transform:none}
-
-/* ---------- status bar ---------- */
-.statusbar{
-  background:var(--surface);
-  border-bottom:1px solid var(--border-2);
-  padding:.5rem 0;
-  text-align:center;
-  font-family:var(--font-display);
-  font-size:.68rem;
-  letter-spacing:.05em;
-  color:var(--text-muted);
-  position:sticky;top:0;z-index:200;
-}
-.statusbar .dot{
-  display:inline-block;width:6px;height:6px;border-radius:50%;
-  background:var(--lime);margin-right:8px;
-  animation:pulse 2s infinite;
-}
-@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
-
-/* ---------- navbar ---------- */
-.nav{
-  position:sticky;top:29px;z-index:150;
-  background:rgba(0,0,0,.85);
-  backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--border-2);
-  box-shadow:var(--shadow-nav);
-}
-.nav-inner{
-  max-width:var(--maxw);margin:0 auto;padding:0 2rem;height:64px;
-  display:flex;align-items:center;justify-content:space-between;gap:1rem;
-}
-.nav-logo{font-family:var(--font-display);font-weight:700;font-size:1.05rem;color:var(--text)}
-.nav-logo span{color:var(--lime)}
-.nav-links{display:flex;gap:2rem;align-items:center}
-.nav-links a{font-size:.9rem;color:var(--text-muted);transition:color .2s}
-.nav-links a:hover{color:var(--text)}
-.nav-cta{
-  background:var(--lime);color:var(--void);font-weight:600;font-size:.85rem;
-  padding:.6rem 1.3rem;border-radius:var(--r-pill);
-  transition:transform .2s var(--ease),opacity .2s;
-}
-.nav-cta:hover{transform:translateY(-2px);opacity:.9}
-.nav-toggle{display:none;flex-direction:column;gap:5px;width:24px}
-.nav-toggle span{height:2px;background:var(--text);border-radius:2px;transition:.25s}
-@media(max-width:860px){
-  .nav-links{position:fixed;top:93px;left:0;right:0;bottom:0;background:var(--void);
-    flex-direction:column;justify-content:flex-start;padding:2.5rem;gap:1.5rem;
-    transform:translateX(100%);transition:transform .3s var(--ease);z-index:140}
-  .nav-links.open{transform:translateX(0)}
-  .nav-links a{font-size:1.1rem}
-  .nav-toggle{display:flex}
-  .nav-cta.desktop-only{display:none}
-}
-
-/* ---------- hero ---------- */
-.hero{padding:calc(var(--gap-section) + 20px) 0 var(--gap-section);position:relative}
-.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:3.5rem;align-items:center}
-@media(max-width:960px){.hero-grid{grid-template-columns:1fr}}
-.eyebrow{
-  display:inline-flex;align-items:center;gap:.5rem;
-  font-family:var(--font-display);font-size:.72rem;letter-spacing:.08em;
-  color:var(--moss70);text-transform:uppercase;
-  border:1px solid var(--border);border-radius:var(--r-pill);
-  padding:.4rem .9rem;margin-bottom:1.5rem;
-}
-.hero h1{font-size:clamp(2.1rem,4.6vw,3.6rem);letter-spacing:-.03em;margin-bottom:1.25rem}
-.hero h1 .accent{color:var(--lime)}
-.hero-lead{font-size:1.15rem;color:var(--moss80);max-width:46ch;margin-bottom:2rem}
-.hero-ctas{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:2.5rem}
-.btn-primary{
-  background:var(--lime);color:var(--void);font-weight:600;font-size:.95rem;
-  padding:.85rem 1.6rem;border-radius:var(--r-pill);
-  transition:transform .2s var(--ease);
-}
-.btn-primary:hover{transform:translateY(-2px)}
-.btn-ghost{
-  border:1px solid var(--border);color:var(--text);font-weight:500;font-size:.95rem;
-  padding:.85rem 1.6rem;border-radius:var(--r-btn);
-  transition:border-color .2s,color .2s;
-}
-.btn-ghost:hover{border-color:var(--sage60);color:var(--phosphor)}
-.hero-trust{display:flex;gap:1.5rem;font-size:.78rem;color:var(--deepfern);flex-wrap:wrap}
-.hero-trust b{color:var(--sage60);font-weight:600}
-
-/* terminal mockup card */
-.term{
-  background:var(--surface);border:1px solid var(--border-2);border-radius:var(--r-card);
-  overflow:hidden;
-}
-.term-head{
-  display:flex;align-items:center;gap:.4rem;padding:.75rem 1rem;
-  background:var(--surface-2);border-bottom:1px solid var(--border-2);
-}
-.term-dot{width:9px;height:9px;border-radius:50%;background:var(--pine15)}
-.term-title{margin-left:auto;font-family:var(--font-display);font-size:.68rem;color:var(--text-muted)}
-.term-body{padding:var(--pad-card);font-family:var(--font-display);font-size:.82rem;line-height:1.85}
-.term-body .k{color:var(--phosphor)}
-.term-body .s{color:var(--moss80)}
-.term-body .c{color:var(--sage40)}
-.term-body .method{color:var(--lime);font-weight:700}
-.term-body .num{color:var(--moss70)}
-
-/* ---------- section shared ---------- */
-section{padding:var(--gap-section) 0}
-.section-head{max-width:640px;margin:0 auto 3.5rem;text-align:center}
-.section-head .eyebrow{margin-bottom:1rem}
-.section-head h2{font-size:clamp(1.7rem,3.4vw,2.5rem);margin-bottom:1rem}
-.section-head p{color:var(--sage60);font-size:1.02rem}
-
-/* ---------- API explorer ---------- */
-.explorer{display:grid;grid-template-columns:260px 1fr;gap:0;border:1px solid var(--border-2);border-radius:var(--r-card);overflow:hidden}
-@media(max-width:820px){.explorer{grid-template-columns:1fr}}
-.explorer-side{background:var(--surface);border-right:1px solid var(--border-2);padding:1.25rem}
-@media(max-width:820px){.explorer-side{border-right:none;border-bottom:1px solid var(--border-2);display:flex;gap:.5rem;overflow-x:auto;padding:1rem}}
-.ep-item{
-  display:flex;align-items:center;gap:.6rem;padding:.7rem .75rem;border-radius:6px;
-  font-family:var(--font-display);font-size:.76rem;color:var(--text-muted);cursor:pointer;
-  border-left:2px solid transparent;transition:.2s;white-space:nowrap;
-}
-.ep-item:hover{color:var(--sage60)}
-.ep-item.active{color:var(--phosphor);background:var(--surface-2);border-left-color:var(--lime)}
-.ep-method{font-weight:700;font-size:.66rem;width:38px;flex-shrink:0}
-.ep-method.get{color:var(--moss70)}
-.ep-method.post{color:var(--lime)}
-.ep-method.put{color:var(--sage60)}
-.ep-method.delete{color:#d98c8c}
-.explorer-main{background:var(--void);padding:var(--pad-card);min-height:340px}
-.explorer-status{display:flex;align-items:center;gap:.75rem;margin-bottom:1.25rem;font-family:var(--font-display);font-size:.78rem}
-.status-pill{background:var(--surface-2);color:var(--lime);padding:.25rem .7rem;border-radius:var(--r-pill);font-weight:700}
-.explorer-main pre{font-family:var(--font-display);font-size:.82rem;line-height:1.8;color:var(--sage60);overflow-x:auto}
-
-/* ---------- features ---------- */
-.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
-@media(max-width:900px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){.feat-grid{grid-template-columns:1fr}}
-.feat-card{
-  background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);
-  padding:var(--pad-card);transition:border-color .25s;
-}
-.feat-card:hover{border-color:var(--sage40)}
-.feat-icon{width:38px;height:38px;margin-bottom:1.25rem;color:var(--lime)}
-.feat-card h3{font-size:1.05rem;margin-bottom:.6rem;font-weight:500}
-.feat-card p{color:var(--sage60);font-size:.92rem}
-
-/* ---------- code snippet ---------- */
-.snippet-tabs{display:flex;gap:.5rem;margin-bottom:0;border-bottom:1px solid var(--border-2)}
-.snippet-tab{padding:.8rem 1.3rem;font-family:var(--font-display);font-size:.78rem;color:var(--text-muted);border-bottom:2px solid transparent;margin-bottom:-1px}
-.snippet-tab.active{color:var(--phosphor);border-color:var(--lime)}
-.snippet-panel{display:none;position:relative}
-.snippet-panel.active{display:block}
-.snippet-box{background:var(--surface);border:1px solid var(--border-2);border-top:none;border-radius:0 0 var(--r-card) var(--r-card);padding:var(--pad-card);overflow-x:auto}
-.snippet-box pre{font-family:var(--font-display);font-size:.82rem;line-height:1.85;color:var(--sage60)}
-.snippet-box .k{color:var(--phosphor)}
-.snippet-box .s{color:var(--moss80)}
-.snippet-box .c{color:var(--sage40)}
-.copy-btn{
-  position:absolute;top:1rem;right:1rem;
-  border:1px solid var(--border);border-radius:6px;padding:.4rem .8rem;
-  font-size:.72rem;color:var(--text-muted);transition:.2s;
-}
-.copy-btn:hover{color:var(--phosphor);border-color:var(--sage60)}
-
-/* ---------- stats ---------- */
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;text-align:center}
-@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}}
-.stat h3{font-family:var(--font-display);font-size:clamp(1.8rem,3.6vw,2.6rem);color:var(--lime);font-weight:700;margin-bottom:.4rem}
-.stat p{font-size:.82rem;color:var(--deepfern);text-transform:uppercase;letter-spacing:.05em}
-
-/* ---------- pricing ---------- */
-.price-toggle{display:flex;align-items:center;justify-content:center;gap:.9rem;margin-bottom:3rem}
-.price-toggle span{font-size:.9rem;color:var(--text-muted)}
-.price-toggle span.active{color:var(--phosphor)}
-.switch{width:46px;height:26px;background:var(--surface-2);border:1px solid var(--border);border-radius:var(--r-pill);position:relative;transition:.2s}
-.switch::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;background:var(--sage60);border-radius:50%;transition:.25s}
-.switch.on::after{transform:translateX(20px);background:var(--lime)}
-.price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
-@media(max-width:900px){.price-grid{grid-template-columns:1fr}}
-.price-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r-card);padding:var(--pad-card)}
-.price-card.featured{border-color:var(--lime)}
-.price-tier{font-family:var(--font-display);font-size:.78rem;color:var(--moss70);text-transform:uppercase;letter-spacing:.06em;margin-bottom:.75rem}
-.price-amount{font-family:var(--font-display);font-size:2.4rem;color:var(--text);font-weight:700;margin-bottom:.25rem}
-.price-amount span{font-size:.95rem;color:var(--text-muted);font-weight:400}
-.price-desc{color:var(--sage60);font-size:.88rem;margin-bottom:1.5rem}
-.price-feat{margin-bottom:1.75rem}
-.price-feat li{display:flex;gap:.6rem;padding:.4rem 0;font-size:.88rem;color:var(--sage60)}
-.price-feat li::before{content:'—';color:var(--lime);flex-shrink:0}
-.price-btn{display:block;text-align:center;padding:.8rem;border-radius:var(--r-btn);border:1px solid var(--border);font-weight:600;font-size:.88rem;transition:.2s}
-.price-card.featured .price-btn{background:var(--lime);color:var(--void);border-color:var(--lime)}
-.price-btn:hover{border-color:var(--sage60)}
-
-/* ---------- FAQ ---------- */
-.faq{max-width:760px;margin:0 auto}
-.faq-item{border-bottom:1px solid var(--border-2)}
-.faq-q{display:flex;justify-content:space-between;align-items:center;padding:1.4rem 0;font-size:1rem;color:var(--text);width:100%;text-align:left}
-.faq-icon{font-family:var(--font-display);color:var(--lime);transition:transform .25s}
-.faq-item.open .faq-icon{transform:rotate(45deg)}
-.faq-a{max-height:0;overflow:hidden;transition:max-height .3s var(--ease)}
-.faq-a p{padding-bottom:1.4rem;color:var(--sage60);font-size:.92rem;max-width:60ch}
-
-/* ---------- CTA band ---------- */
-.cta-band{background:var(--surface);border-top:1px solid var(--border-2);border-bottom:1px solid var(--border-2);text-align:center}
-.cta-band h2{font-size:clamp(1.6rem,3.2vw,2.3rem);margin-bottom:1.75rem}
-
-/* ---------- footer ---------- */
-footer{padding:var(--gap-section) 0 2.5rem}
-.foot-grid{display:grid;grid-template-columns:1.4fr repeat(3,1fr);gap:2.5rem;margin-bottom:3rem}
-@media(max-width:760px){.foot-grid{grid-template-columns:1fr 1fr}}
-.foot-brand{font-family:var(--font-display);color:var(--text);font-weight:700;margin-bottom:.75rem}
-.foot-brand span{color:var(--lime)}
-.foot-col h4{font-family:var(--font-display);font-size:.78rem;color:var(--phosphor);text-transform:uppercase;letter-spacing:.05em;margin-bottom:1rem}
-.foot-col a{display:block;font-size:.88rem;color:var(--deepfern);padding:.35rem 0;transition:color .2s}
-.foot-col a:hover{color:var(--sage60)}
-.foot-bottom{display:flex;justify-content:space-between;flex-wrap:wrap;gap:1rem;padding-top:2rem;border-top:1px solid var(--border-2);font-size:.8rem;color:var(--deepfern)}
-
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+<script>
+  (function(){var t;try{t=localStorage.getItem('apidevpro-theme')}catch(e){}
+  var c=document.documentElement.classList;c.remove('light','dark');c.add(t==='dark'?'dark':'light');})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<link rel="stylesheet" href="../_shadcn/kit.css">
+<style id="merek">
+:root{--radius:0.375rem;--background:#fbf7ec;--foreground:#2a1f14;--card:#ffffff;--card-foreground:#2a1f14;--popover:#ffffff;--popover-foreground:#2a1f14;--primary:#b3261e;--primary-foreground:#ffffff;--secondary:#efe6d0;--secondary-foreground:#2a1f14;--muted:#f4eddc;--muted-foreground:#5b4a37;--accent:#d6e6d8;--accent-foreground:#1f3a2a;--destructive:#a3231b;--border:#e0d4b8;--input:#9a8866;--ring:#b3261e;--chart-1:#b3261e;--chart-2:#5b4a37;--chart-3:#1f3a2a;--chart-4:#a3231b;--chart-5:#2a1f14;--sidebar:#f4eddc;--sidebar-foreground:#2a1f14;--sidebar-primary:#b3261e;--sidebar-primary-foreground:#ffffff;--sidebar-accent:#d6e6d8;--sidebar-accent-foreground:#1f3a2a;--sidebar-border:#e0d4b8;--sidebar-ring:#b3261e;--judul:#2a1f14;}
+.dark{--background:#1d1710;--foreground:#f1e6cc;--card:#2a2118;--card-foreground:#f1e6cc;--popover:#2a2118;--popover-foreground:#f1e6cc;--primary:#ff8a7a;--primary-foreground:#2a0c08;--secondary:#3a2e20;--secondary-foreground:#f1e6cc;--muted:#251e15;--muted-foreground:#cdbb96;--accent:#2c4636;--accent-foreground:#cfe9d6;--destructive:#ff8b7d;--border:#453824;--input:#6b5a3e;--ring:#ff8a7a;--chart-1:#ff8a7a;--chart-2:#cdbb96;--chart-3:#cfe9d6;--chart-4:#ff8b7d;--chart-5:#f1e6cc;--sidebar:#251e15;--sidebar-foreground:#f1e6cc;--sidebar-primary:#ff8a7a;--sidebar-primary-foreground:#2a0c08;--sidebar-accent:#2c4636;--sidebar-accent-foreground:#cfe9d6;--sidebar-border:#453824;--sidebar-ring:#ff8a7a;--judul:#f1e6cc;}
 </style>
-<style>/* fon angka: nol polos */code,kbd,pre,samp{font-family:inherit}</style>
-<style>/* rapikan-hp */@media (max-width:640px){html,body{overflow-x:clip}table{display:block;max-width:100%;overflow-x:auto}}</style>
+<style id="gaya">
+html,body{font-family:"Hanken Grotesk",system-ui,sans-serif}
+h1,h2,h3,h4,.judul,[data-slot=card-title],[data-slot=dialog-title],[data-slot=alert-dialog-title],[data-slot=sheet-title]{font-family:"Zilla Slab",Georgia,serif;font-weight:700;letter-spacing:-.01em;color:var(--judul)}
+[data-slot=site-header]>div{max-width:1280px;padding-inline:1.25rem}
+[data-slot=card],[data-slot=stat-card]{box-shadow:none}
+[data-slot=attachment]{transition:none}
+code,kbd,samp,pre,button,input,textarea,[data-slot=questionnaire-choice-shortcut]{font-family:inherit}
+[data-slot=data-table] table,[data-slot=stat-card],.angka{font-variant-numeric:tabular-nums}
+[data-slot=dialog-content] [data-slot=textarea]{max-height:8rem;overflow-y:auto}
+.lb{border-color:transparent}
+.lb-hijau{background:#e3f4ea;color:#1b6640}.lb-biru{background:#e4edfb;color:#1f4b9c}.lb-kuning{background:#fbf0d2;color:#6e4b00}
+.lb-merah{background:#fdeceb;color:#a61f15}.lb-ungu{background:#efe8fb;color:#55349e}.lb-abu{background:#eeebe5;color:#514f49}
+.dark .lb-hijau{background:#1c3a2a;color:#8ddfae}.dark .lb-biru{background:#1f2f4d;color:#9cc0f5}.dark .lb-kuning{background:#44360f;color:#f0cf75}
+.dark .lb-merah{background:#4a2220;color:#f4a29b}.dark .lb-ungu{background:#35295a;color:#c5aef5}.dark .lb-abu{background:#2f2e2c;color:#c4c1bb}
+.gbr{display:block;width:100%;height:auto}
+.gbr text{font-family:inherit;font-size:13px;fill:var(--foreground);font-variant-numeric:tabular-nums}
+.gbr .redup{fill:var(--muted-foreground)}
+.gbr .gerak{transition:transform .25s ease,opacity .25s ease,height .25s ease,y .25s ease}
+@keyframes masuk{from{opacity:0;transform:translateY(6px)}}
+.masuk{animation:masuk .22s ease-out backwards;animation-delay:calc(min(var(--i,0),4)*30ms)}
+
+@media (prefers-reduced-motion:reduce){.masuk,.gbr .gerak{animation:none;transition:none}}
+</style>
+<style>html:not([data-ready]) #root{visibility:hidden}</style>
+<script>
+  setTimeout(function(){ if(!document.documentElement.dataset.ready && !document.querySelector('[data-kit-gagal]')){
+    var p=document.createElement('p');p.setAttribute('role','alert');p.setAttribute('data-kit-gagal','');
+    p.textContent='Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.';
+    p.style.cssText='position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111;font:16px/1.5 system-ui,sans-serif';
+    document.body.appendChild(p);} },25000);
+</script>
 </head>
 <body>
+<div id="root"></div>
+<noscript>Halaman ini membutuhkan JavaScript.</noscript>
+<script type="module" onerror="document.body.insertAdjacentHTML('beforeend','<p role=alert data-kit-gagal style=&quot;position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;background:#fff;color:#111&quot;>Komponen halaman gagal dimuat dari jaringan. Muat ulang halaman.</p>')">
+import * as K from "../_shadcn/kit.js";
+import * as P from "../_shadcn/kit-plus.js";
+import * as AI from "../_shadcn/kit-ai.js";
+const { React, html, toast, mountPage, cn, useDataRows } = K;
+const { useState } = React;
+const { SiteHeader, Button, Badge, Tabs, TabsList, TabsTrigger, TabsContent, Tooltip, TooltipTrigger, TooltipContent, Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter, Slider, Label, Separator, Switch, Checkbox } = K;
+const { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription, SheetFooter, Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } = K;
+const { DataTable, StatCard, StatusBadge, DatePicker, Combobox, Command, CommandInput, CommandList, CommandEmpty, CommandGroup, CommandItem, Input, Textarea, Select, SelectTrigger, SelectValue, SelectContent, SelectItem, RadioGroup, RadioGroupItem, PasswordInput } = K;
+const { Accordion, AccordionItem, AccordionTrigger, AccordionContent, Alert, AlertTitle, AlertDescription, Avatar, AvatarFallback, Breadcrumb, BreadcrumbList, BreadcrumbItem, BreadcrumbLink, BreadcrumbSeparator, BreadcrumbPage, Collapsible, CollapsibleTrigger, CollapsibleContent, ScrollArea, Progress, EmptyState } = K;
+const { Carousel, CarouselContent, CarouselItem, CarouselPrevious, CarouselNext, DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, HoverCard, HoverCardTrigger, HoverCardContent, Popover, PopoverTrigger, PopoverContent, Toggle, ToggleGroup, ToggleGroupItem } = K;
+const { Sidebar, SidebarProvider, SidebarHeader, SidebarContent, SidebarFooter, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarMenuBadge, SidebarInput, SidebarInset, SidebarTrigger, SidebarSeparator } = P;
+const { Menubar, MenubarMenu, MenubarTrigger, MenubarContent, MenubarItem, MenubarRadioGroup, MenubarRadioItem, ContextMenu, ContextMenuTrigger, ContextMenuContent, ContextMenuItem, ContextMenuSub, ContextMenuSubTrigger, ContextMenuSubContent, ResizablePanelGroup, ResizablePanel, ResizableHandle } = P;
+const { ButtonGroup, ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent, CodeBlock, CodeBlockHeader, CodeBlockTitle, CodeBlockActions, CodeBlockCopyButton, CodeBlockContent, CodeBlockLine, CodeBlockFooter, Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription, DrawerFooter, DrawerClose } = P;
+const { Field, FieldLabel, FieldError, FieldDescription, InputGroup, InputGroupAddon, InputGroupInput, InputGroupButton, InputGroupText, InputOTP, InputOTPGroup, InputOTPSlot, REGEXP_ONLY_DIGITS, Item, ItemGroup, ItemMedia, ItemContent, ItemTitle, ItemDescription, ItemActions, ItemSeparator } = P;
+const { Kbd, NativeSelect, NativeSelectOption, Spinner, AspectRatio, DirectionProvider, Typography, TypographyLead, TypographyH4, TypographyP, TypographyList, TypographyInlineCode, TypographyBlockquote, TypographyTable, TypographyMuted } = P;
+const { BarChart, Bar, XAxis, YAxis } = P.Recharts;
+const { Attachment, AttachmentMedia, AttachmentContent, AttachmentTitle, AttachmentDescription, AttachmentActions, AttachmentAction, AttachmentGroup, Trace, TraceLine, TraceIcon, TraceTitle, TraceDescription, TraceCollapsible, TraceCollapsibleTrigger, TraceCollapsibleContent } = AI;
+const { Message, MessageContent, MessageHeader, MessageFooter, Bubble, BubbleContent, BubbleGroup, Marker, MarkerIcon, MarkerContent, MessageScroller, MessageScrollerProvider, MessageScrollerViewport, MessageScrollerContent, MessageScrollerItem, MessageScrollerButton } = AI;
+const { Questionnaire, QuestionnaireItem, QuestionnaireTitle, QuestionnaireDescription, QuestionnaireChoices, QuestionnaireChoice, QuestionnaireChoiceDescription, QuestionnaireActions, QuestionnaireSkip, QuestionnaireNext, QuestionnaireSubmit, QuestionnaireError } = AI;
 
-<div class="statusbar"><span class="dot"></span>All systems operational · api.shipapi.dev · p95 latency 47ms</div>
-
-<nav class="nav">
-  <div class="nav-inner wrap" style="padding-left:0;padding-right:0">
-    <div class="nav-logo">Ship<span>API</span></div>
-    <ul class="nav-links" id="navLinks">
-      <li><a href="#explorer">Product</a></li>
-      <li><a href="#features">Fitur</a></li>
-      <li><a href="#pricing">Harga</a></li>
-      <li><a href="#faq">FAQ</a></li>
-    </ul>
-    <div style="display:flex;align-items:center;gap:1rem">
-      <a href="#pricing" class="nav-cta desktop-only">Get API Key</a>
-      <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
-    </div>
-  </div>
-</nav>
-
-<header class="hero">
-  <div class="wrap hero-grid">
-    <div>
-      <div class="eyebrow reveal">◆ Developer-first API infrastructure</div>
-      <h1 class="reveal">Ship integrasi API Anda <span class="accent">tanpa drama.</span></h1>
-      <p class="hero-lead reveal">Satu gateway untuk rate limiting, webhook, autentikasi, dan observability — dibangun untuk tim yang mengirim kode setiap hari, bukan sekali setahun.</p>
-      <div class="hero-ctas reveal">
-        <a href="#pricing" class="btn-primary">Mulai gratis</a>
-        <a href="#explorer" class="btn-ghost">Lihat API Explorer</a>
-      </div>
-      <div class="hero-trust reveal">
-        <span><b>2.4M+</b> request/hari</span>
-        <span><b>18.000+</b> developer</span>
-        <span><b>99.99%</b> uptime</span>
-      </div>
-    </div>
-    <div class="term reveal">
-      <div class="term-head"><span class="term-dot"></span><span class="term-dot"></span><span class="term-dot"></span><span class="term-title">request.sh</span></div>
-      <div class="term-body"><pre>$ curl <span class="method">POST</span> https://api.shipapi.dev/v1/webhooks \
-  -H <span class="s">"Authorization: Bearer flx_live_••••"</span> \
-  -d <span class="s">'{"event":"payment.success"}'</span>
-
-<span class="c">// response</span>
-{
-  <span class="k">"status"</span>: <span class="num">200</span>,
-  <span class="k">"id"</span>: <span class="s">"whk_8f2a91"</span>,
-  <span class="k">"delivered"</span>: <span class="method">true</span>,
-  <span class="k">"latency_ms"</span>: <span class="num">42</span>
-}</pre></div>
-    </div>
-  </div>
-</header>
-
-<section id="explorer">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <div class="eyebrow" style="margin:0 auto 1rem;width:max-content">API Explorer</div>
-      <h2>Coba endpoint-nya langsung</h2>
-      <p>Klik salah satu method di bawah untuk lihat contoh response asli dari sandbox kami.</p>
-    </div>
-    <div class="explorer reveal">
-      <div class="explorer-side" id="epList">
-        <div class="ep-item active" data-ep="0"><span class="ep-method get">GET</span> /v1/usage</div>
-        <div class="ep-item" data-ep="1"><span class="ep-method post">POST</span> /v1/webhooks</div>
-        <div class="ep-item" data-ep="2"><span class="ep-method put">PUT</span> /v1/keys/:id</div>
-        <div class="ep-item" data-ep="3"><span class="ep-method delete">DEL</span> /v1/keys/:id</div>
-      </div>
-      <div class="explorer-main">
-        <div class="explorer-status"><span class="status-pill" id="epStatusPill">200 OK</span><span id="epPath" style="color:var(--text-muted)">GET /v1/usage</span></div>
-        <pre id="epBody"></pre>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="features">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <h2>Semua yang dibutuhkan tim API</h2>
-      <p>Dari rate limiting sampai SDK generator, satu dashboard untuk seluruh siklus hidup API Anda.</p>
-    </div>
-    <div class="feat-grid">
-      <div class="feat-card reveal">
-        <svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2 3 14h8l-1 8 10-12h-8l1-8Z"/></svg>
-        <h3>Rate limiting adaptif</h3>
-        <p>Atur kuota per klien, per endpoint, atau per plan — otomatis menyesuaikan saat traffic melonjak.</p>
-      </div>
-      <div class="feat-card reveal">
-        <svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>
-        <h3>Webhook reliable</h3>
-        <p>Retry otomatis dengan backoff eksponensial dan log pengiriman lengkap untuk tiap event.</p>
-      </div>
-      <div class="feat-card reveal">
-        <svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 19V9M12 19V4M20 19v-6"/></svg>
-        <h3>Analytics real-time</h3>
-        <p>Pantau latency, error rate, dan volume request per endpoint dalam satu dashboard.</p>
-      </div>
-      <div class="feat-card reveal">
-        <svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <h3>Manajemen API key</h3>
-        <p>Rotasi key tanpa downtime, scope permission granular per tim atau proyek.</p>
-      </div>
-      <div class="feat-card reveal">
-        <svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 3H5a2 2 0 0 0-2 2v4M15 3h4a2 2 0 0 1 2 2v4M9 21H5a2 2 0 0 1-2-2v-4M15 21h4a2 2 0 0 0 2-2v-4"/></svg>
-        <h3>Versioning API</h3>
-        <p>Jalankan beberapa versi API sekaligus, deprecate dengan aman lewat sunset header.</p>
-      </div>
-      <div class="feat-card reveal">
-        <svg class="feat-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m18 16 4-4-4-4M6 8l-4 4 4 4M14.5 4l-5 16"/></svg>
-        <h3>SDK generator</h3>
-        <p>Generate client library untuk 8 bahasa langsung dari OpenAPI spec Anda.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap">
-    <div class="section-head reveal">
-      <h2>Integrasi dalam satu baris kode</h2>
-      <p>Salin, tempel, jalankan. Tersedia untuk semua bahasa populer.</p>
-    </div>
-    <div class="reveal">
-      <div class="snippet-tabs">
-        <button class="snippet-tab active" data-lang="0">cURL</button>
-        <button class="snippet-tab" data-lang="1">Node.js</button>
-        <button class="snippet-tab" data-lang="2">Python</button>
-      </div>
-      <div class="snippet-panel active" data-panel="0">
-        <div class="snippet-box"><button class="copy-btn">Copy</button><pre><span class="c">// autentikasi & panggil endpoint usage</span>
-curl <span class="k">-X</span> GET https://api.shipapi.dev/v1/usage \
-  <span class="k">-H</span> <span class="s">"Authorization: Bearer flx_live_••••"</span></pre></div>
-      </div>
-      <div class="snippet-panel" data-panel="1">
-        <div class="snippet-box"><button class="copy-btn">Copy</button><pre><span class="c">// Node.js — fetch usage</span>
-<span class="k">const</span> res = <span class="k">await</span> fetch(<span class="s">"https://api.shipapi.dev/v1/usage"</span>, {
-  headers: { Authorization: <span class="s">`Bearer ${process.env.SHIP_KEY}`</span> }
-});</pre></div>
-      </div>
-      <div class="snippet-panel" data-panel="2">
-        <div class="snippet-box"><button class="copy-btn">Copy</button><pre><span class="c"># Python — fetch usage</span>
-<span class="k">import</span> requests
-r = requests.get(
-    <span class="s">"https://api.shipapi.dev/v1/usage"</span>,
-    headers={<span class="s">"Authorization"</span>: <span class="s">f"Bearer {SHIP_KEY}"</span>}
-)</pre></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section>
-  <div class="wrap stats">
-    <div class="stat reveal"><h3 data-count="99.99" data-suffix="%">0</h3><p>Uptime SLA</p></div>
-    <div class="stat reveal"><h3 data-count="2.4" data-suffix="M+">0</h3><p>Request / hari</p></div>
-    <div class="stat reveal"><h3 data-count="47" data-suffix="ms">0</h3><p>Avg latency</p></div>
-    <div class="stat reveal"><h3 data-count="18" data-suffix="K+">0</h3><p>Developer aktif</p></div>
-  </div>
-</section>
-
-<section id="pricing">
-  <div class="wrap">
-    <div class="section-head reveal">
-      <h2>Harga yang tumbuh bareng Anda</h2>
-      <p>Mulai gratis, upgrade kapan saja tanpa migrasi data.</p>
-    </div>
-    <div class="price-toggle reveal">
-      <span class="active" id="labelMonthly">Bulanan</span>
-      <button class="switch" id="priceSwitch" aria-label="Toggle harga tahunan"></button>
-      <span id="labelYearly">Tahunan <small style="color:var(--lime)">(hemat 20%)</small></span>
-    </div>
-    <div class="price-grid">
-      <div class="price-card reveal">
-        <div class="price-tier">Starter</div>
-        <div class="price-amount"><span class="p-val" data-m="0" data-y="0">$0</span><span>/bln</span></div>
-        <p class="price-desc">Untuk eksperimen & proyek kecil</p>
-        <ul class="price-feat">
-          <li>10.000 request/bulan</li>
-          <li>2 API key</li>
-          <li>Community support</li>
-        </ul>
-        <a href="#" class="price-btn">Mulai gratis</a>
-      </div>
-      <div class="price-card featured reveal">
-        <div class="price-tier">Growth</div>
-        <div class="price-amount"><span class="p-val" data-m="49" data-y="39">$49</span><span>/bln</span></div>
-        <p class="price-desc">Untuk tim yang mulai scale</p>
-        <ul class="price-feat">
-          <li>1 juta request/bulan</li>
-          <li>Unlimited API key</li>
-          <li>Webhook + analytics</li>
-          <li>Priority support</li>
-        </ul>
-        <a href="#" class="price-btn">Pilih Growth</a>
-      </div>
-      <div class="price-card reveal">
-        <div class="price-tier">Scale</div>
-        <div class="price-amount"><span class="p-val" data-m="199" data-y="159">$199</span><span>/bln</span></div>
-        <p class="price-desc">Untuk trafik enterprise</p>
-        <ul class="price-feat">
-          <li>Unlimited request</li>
-          <li>SLA 99.99% terjamin</li>
-          <li>Dedicated infra</li>
-          <li>Onboarding khusus</li>
-        </ul>
-        <a href="#" class="price-btn">Hubungi sales</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section id="faq">
-  <div class="wrap">
-    <div class="section-head reveal"><h2>Pertanyaan umum</h2></div>
-    <div class="faq reveal">
-      <div class="faq-item">
-        <button class="faq-q"><span>Apakah ada free trial untuk plan Scale?</span><span class="faq-icon">+</span></button>
-        <div class="faq-a"><p>Ya, kami sediakan trial 14 hari dengan akses penuh ke fitur enterprise, termasuk dedicated infra dan SLA.</p></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q"><span>Bagaimana cara migrasi dari gateway lain?</span><span class="faq-icon">+</span></button>
-        <div class="faq-a"><p>Tim kami menyediakan import OpenAPI spec otomatis plus sesi onboarding 1-on-1 untuk plan Growth ke atas.</p></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q"><span>Apakah rate limit bisa disesuaikan per klien?</span><span class="faq-icon">+</span></button>
-        <div class="faq-a"><p>Bisa. Anda dapat menetapkan kuota berbeda per API key, per endpoint, bahkan per region.</p></div>
-      </div>
-      <div class="faq-item">
-        <button class="faq-q"><span>Bahasa apa saja yang didukung SDK generator?</span><span class="faq-icon">+</span></button>
-        <div class="faq-a"><p>Node.js, Python, Go, Ruby, PHP, Java, C#, dan Rust — digenerate langsung dari OpenAPI spec Anda.</p></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="cta-band">
-  <div class="wrap" style="text-align:center">
-    <h2 class="reveal">Siap ship API pertama Anda hari ini?</h2>
-    <a href="#pricing" class="btn-primary reveal">Buat akun gratis</a>
-  </div>
-</section>
-
-<footer>
-  <div class="wrap">
-    <div class="foot-grid">
-      <div>
-        <div class="foot-brand">Ship<span>API</span></div>
-        <p style="font-size:.85rem;color:var(--deepfern);max-width:32ch">Developer-first API infrastructure untuk tim yang serius soal reliability.</p>
-      </div>
-      <div class="foot-col"><h4>Product</h4><a href="#explorer">API Explorer</a><a href="#features">Fitur</a><a href="#pricing">Harga</a></div>
-      <div class="foot-col"><h4>Developers</h4><a href="#">Dokumentasi</a><a href="#">Changelog</a><a href="#">Status page</a></div>
-      <div class="foot-col"><h4>Company</h4><a href="#">Tentang</a><a href="#">Karier</a><a href="#">Kontak</a></div>
-    </div>
-    <div class="foot-bottom">
-      <span>© <span id="year"></span> ShipAPI. All rights reserved.</span>
-      <span>Dibangun dengan token desain Modal (Refero) + kemampuan-workflow.md</span>
-    </div>
-  </div>
-</footer>
-
-<script>
-document.getElementById('year').textContent = new Date().getFullYear();
-
-/* mobile nav */
-const navToggle = document.getElementById('navToggle');
-const navLinks = document.getElementById('navLinks');
-navToggle.addEventListener('click', () => {
-  navLinks.classList.toggle('open');
-});
-navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinks.classList.remove('open')));
-
-/* scroll reveal */
-const revealEls = document.querySelectorAll('.reveal');
-const io = new IntersectionObserver(entries => {
-  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-}, { threshold: 0.15 });
-revealEls.forEach(el => io.observe(el));
-
-/* API explorer */
-const epData = [
-  { method:'GET', path:'/v1/usage', status:'200 OK', body:
-`{
-  "period": "2026-07",
-  "requests": 842193,
-  "quota": 1000000,
-  "remaining": 157807
-}` },
-  { method:'POST', path:'/v1/webhooks', status:'201 Created', body:
-`{
-  "id": "whk_8f2a91",
-  "event": "payment.success",
-  "delivered": true,
-  "latency_ms": 42
-}` },
-  { method:'PUT', path:'/v1/keys/:id', status:'200 OK', body:
-`{
-  "id": "key_9d81ac",
-  "scopes": ["read:usage", "write:webhooks"],
-  "rotated_at": "2026-07-09T10:12:00Z"
-}` },
-  { method:'DEL', path:'/v1/keys/:id', status:'204 No Content', body:
-`{
-  "id": "key_9d81ac",
-  "revoked": true
-}` }
-];
-const epList = document.getElementById('epList');
-const epPath = document.getElementById('epPath');
-const epStatusPill = document.getElementById('epStatusPill');
-const epBody = document.getElementById('epBody');
-function renderEp(i){
-  const d = epData[i];
-  epPath.textContent = `${d.method} ${d.path}`;
-  epStatusPill.textContent = d.status;
-  epBody.textContent = d.body;
+const Ikon = ({ d, className }) => html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className=${cn("size-5", className)}><path d=${d} /></svg>`;
+const SURAT = "M3 6h18v12H3z M3 7l9 6 9-6";
+const rp = (n) => (n === 0 ? "Gratis" : "Rp " + Math.round(n).toLocaleString("id-ID"));
+const goto = (id) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+function Bagian({ id, tint, sempit, children }) {
+  return html`<section id=${id} className=${cn("scroll-mt-16 py-14 md:py-16", tint && "bg-muted")}><div className=${cn("mx-auto px-5", sempit ? "max-w-3xl" : "max-w-[1280px]")}>${children}</div></section>`;
 }
-epList.querySelectorAll('.ep-item').forEach(item => {
-  item.addEventListener('click', () => {
-    epList.querySelectorAll('.ep-item').forEach(i => i.classList.remove('active'));
-    item.classList.add('active');
-    renderEp(Number(item.dataset.ep));
-  });
-});
-renderEp(0);
+const D = { form: { aksi: "Membuka lembar pendaftaran endpoint" } };
 
-/* code snippet tabs */
-document.querySelectorAll('.snippet-tab').forEach(tab => {
-  tab.addEventListener('click', () => {
-    document.querySelectorAll('.snippet-tab').forEach(t => t.classList.remove('active'));
-    document.querySelectorAll('.snippet-panel').forEach(p => p.classList.remove('active'));
-    tab.classList.add('active');
-    document.querySelector(`.snippet-panel[data-panel="${tab.dataset.lang}"]`).classList.add('active');
-  });
+/* buku resi */
+const STATUS = {
+  terkirim: { label: "Terkirim", tone: "success", Icon: K.CircleCheckIcon, cls: "lb lb-hijau" },
+  diulang: { label: "Diulang", tone: "warning", Icon: K.TriangleAlertIcon, cls: "lb lb-kuning" },
+  ditunda: { label: "Di baki", tone: "neutral", Icon: K.CircleIcon, cls: "lb lb-abu" },
+  gagal: { label: "Sekat gagal", tone: "danger", Icon: K.OctagonXIcon, cls: "lb lb-merah" },
+};
+const TUJUAN_RESI = [["toko", "Toko", "M4 10h16v10H4z M3 10l2-6h14l2 6"], ["kurir", "Kurir", "M2 7h11v9H2z M13 10h5l3 3v3h-8 M6 18h.01 M17 18h.01"], ["gudang", "Gudang", "M3 21V9l9-5 9 5v12 M8 21v-7h8v7"], ["akun", "Akuntansi", "M5 3h14v18H5z M9 7h6 M9 12h.01 M15 12h.01 M9 16h6"], ["mitra", "Mitra", "M8 11a3 3 0 1 0 0-.01 M16 11a3 3 0 1 0 0-.01 M3 20c1-6 9-6 10 0 M14 16c3-2 6 0 7 4"], ["promo", "Kampanye", "M3 10v4h4l8 5V5l-8 5z M18 9a4 4 0 0 1 0 6"]];
+const PERISTIWA = ["pesanan.dibuat", "faktur.lunas", "stok.menipis", "kurir.berangkat", "refund.terbit"];
+const SEED = Array.from({ length: 26 }, (_, i) => {
+  const status = ["terkirim", "terkirim", "diulang", "terkirim", "ditunda", "terkirim", "gagal"][i % 7], t = TUJUAN_RESI[(i * 5) % 6];
+  return { id: i + 1, resi: `SA-${2480 - i}`, peristiwa: PERISTIWA[(i * 2) % 5], tujuan: t[0], tujuanNama: t[1], coba: status === "gagal" ? 5 : status === "diulang" ? 3 : status === "ditunda" ? 0 : 1, status, tgl: new Date(2026, 11, 13 - Math.floor(i / 3)), archived: [8, 14].includes(i) };
 });
-document.querySelectorAll('.copy-btn').forEach(btn => {
-  btn.addEventListener('click', () => {
-    const text = btn.parentElement.querySelector('pre').innerText;
-    navigator.clipboard.writeText(text).then(() => {
-      const original = btn.textContent;
-      btn.textContent = 'Copied!';
-      setTimeout(() => btn.textContent = original, 1500);
-    });
-  });
-});
+const Lencana = ({ s }) => html`<${StatusBadge} status=${s} map=${STATUS} className=${STATUS[s].cls} />`;
+const amplop = (r) => ["{", `  "resi": "${r.resi}",`, `  "peristiwa": "${r.peristiwa}",`, `  "percobaan": ${r.coba}`, "}"];
+function Isi({ judul, baris, kaki }) {
+  return html`<${CodeBlock}><${CodeBlockHeader}><${CodeBlockTitle}>${judul}<//><${CodeBlockActions}><${CodeBlockCopyButton} value=${baris.join("\n")} onClick=${() => toast.success("Isi disalin")} /><//><//><${CodeBlockContent}>${baris.map((b, i) => html`<${CodeBlockLine} key=${b + i}>${b}<//>`)}<//>${kaki && html`<${CodeBlockFooter}>${kaki}<//>`}<//>`;
+}
 
-/* stat counter */
-const statEls = document.querySelectorAll('.stat h3');
-const statIo = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (!e.isIntersecting) return;
-    const el = e.target;
-    const target = parseFloat(el.dataset.count);
-    const suffix = el.dataset.suffix || '';
-    const isDecimal = String(target).includes('.');
-    let cur = 0;
-    const step = target / 40;
-    const tick = () => {
-      cur += step;
-      if (cur >= target) { el.textContent = target + suffix; return; }
-      el.textContent = (isDecimal ? cur.toFixed(2) : Math.floor(cur)) + suffix;
-      requestAnimationFrame(tick);
-    };
-    tick();
-    statIo.unobserve(el);
-  });
-}, { threshold: 0.5 });
-statEls.forEach(el => statIo.observe(el));
+/* rincian resi: lembar samping berisi jejak percobaan dan lampiran */
+function Riwayat({ r, tutup, ulang }) {
+  const [buka, setBuka] = useState(false);
+  return html`<${Sheet} open=${!!r} onOpenChange=${(v) => !v && tutup()}><${SheetContent} className="overflow-y-auto">
+    <${SheetHeader}><${SheetTitle}>${r?.resi}<//><${SheetDescription}>${r && `${r.peristiwa} ke ${r.tujuanNama}`}<//><//>
+    ${r && html`<div className="grid gap-4 px-4">
+      <div><${Lencana} s=${r.status} /></div>
+      <${Trace}>${Array.from({ length: Math.max(r.coba, 1) }, (_, i) => { const akhir = i === Math.max(r.coba, 1) - 1; return html`<${TraceLine} key=${i} status=${!akhir ? "error" : r.status === "terkirim" ? undefined : r.status === "gagal" ? "error" : "pending"}><${TraceIcon}><${Ikon} d=${SURAT} /><//><${TraceTitle}>Percobaan ${i + 1}<//><${TraceDescription}>${akhir && r.status === "terkirim" ? "200" : r.coba ? "503" : "menunggu"}<//><//>`; })}
+        <${TraceCollapsible} open=${buka} onOpenChange=${setBuka}><${TraceCollapsibleTrigger} data-aksi="Membuka atau menutup jawaban penerima"><${TraceLine}><${TraceTitle}>Jawaban penerima<//><//><//><${TraceCollapsibleContent}><p>Service Unavailable (contoh).</p><//><//><//>
+      <${AttachmentGroup} className="flex-col items-stretch overflow-visible" aria-label="Lampiran resi"><${Attachment} className="w-full"><${AttachmentMedia}><${Ikon} d="M14 3H6v18h12V7z M9 13h6" /><//><${AttachmentContent}><${AttachmentTitle}>amplop.json<//><${AttachmentDescription}>2 KB<//><//><${AttachmentActions}><${AttachmentAction} aria-label="Unduh amplop" data-aksi="Mengunduh amplop contoh" onClick=${() => toast("Amplop diunduh (contoh)")}><${Ikon} d="M12 4v12 M7 11l5 5 5-5 M5 20h14" /><//><//><//><//>
+    </div>`}
+    <${SheetFooter}><${Button} disabled=${r?.status === "terkirim"} data-aksi="Mengirim ulang resi" onClick=${() => ulang(r)}>Kirim ulang<//><//>
+  <//><//>`;
+}
+function Resi({ data, ulang }) {
+  const [lihat, setLihat] = useState(null);
+  const [tgl, setTgl] = useState();
+  const [tab, setTab] = useState("semua");
+  const saring = (r) => (tab === "semua" || r.status === tab) && (!tgl || r.tgl.toDateString() === tgl.toDateString());
+  const cols = [
+    { key: "resi", header: "Resi", width: "16%", cell: (r) => html`<${Button} variant="link" className="h-auto p-0 font-semibold" data-aksi="Membuka lembar rincian resi" onClick=${() => setLihat(r)}>${r.resi}<//>` },
+    { key: "tujuanNama", header: "Sekat", width: "20%" },
+    { key: "peristiwa", header: "Peristiwa", width: "28%" },
+    { key: "coba", header: "Coba", width: "12%", className: "angka", cell: (r) => `${r.coba} kali` },
+    { key: "status", header: "Status", width: "24%", cell: (r) => html`<${Lencana} s=${r.status} />` },
+  ];
+  const n = (s) => data.rows.filter((r) => !r.archived && r.status === s).length;
+  return html`<${Bagian} id="coba" tint><div className="grid grid-cols-1 gap-6 xl:grid-cols-[220px_1fr]">
+    <div className="grid content-start gap-3 sm:grid-cols-3 xl:grid-cols-1"><h2 className="text-3xl sm:col-span-3 xl:col-span-1">Buku resi</h2>
+      <${StatCard} label="Terkirim" value=${n("terkirim")} Icon=${K.CircleCheckIcon} tone="success" /><${StatCard} label="Diulang" value=${n("diulang")} Icon=${K.TriangleAlertIcon} /><${StatCard} label="Sekat gagal" value=${n("gagal")} Icon=${K.OctagonXIcon} /></div>
+    <div className="min-w-0"><${Tabs} value=${tab} onValueChange=${setTab} className="mb-3"><${TabsList}>${[["semua", "Semua"], ["terkirim", "Terkirim"], ["gagal", "Gagal"]].map(([v, l]) => html`<${TabsTrigger} key=${v} value=${v} data-aksi=${"Menampilkan resi " + l}>${l}<//>`)}<//><//>
+      <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.resi} itemName="resi" pageSize=${6} searchKeys=${["resi", "peristiwa", "tujuanNama"]} searchPlaceholder="Cari nomor resi atau peristiwa" extraFilter=${saring} onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${setLihat}
+        toolbar=${html`<${AlertDialog}><${AlertDialogTrigger} asChild><${Button} variant="outline" data-aksi="Membuka konfirmasi arsipkan sekat gagal">Arsipkan gagal<//><//><${AlertDialogContent}><${AlertDialogHeader}><${AlertDialogTitle}>Arsipkan semua resi gagal?<//><${AlertDialogDescription}>Resi bisa dipulihkan dari tab Arsip.<//><//><${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Membatalkan pengarsipan">Batal<//><${AlertDialogAction} data-aksi="Mengarsipkan resi gagal" onClick=${() => { data.archive(data.rows.filter((r) => r.status === "gagal").map((r) => r.id)); toast.success("Resi gagal diarsipkan"); }}>Arsipkan<//><//><//><//>
+          <${DatePicker} value=${tgl} onChange=${setTgl} placeholder="Tanggal kirim" aria-label="Tanggal kirim" />`} /></div></div>
+    <${Riwayat} r=${lihat} tutup=${() => setLihat(null)} ulang=${(r) => { ulang(r); setLihat(null); }} />
+  <//>`;
+}
 
-/* pricing toggle */
-const priceSwitch = document.getElementById('priceSwitch');
-const labelMonthly = document.getElementById('labelMonthly');
-const labelYearly = document.getElementById('labelYearly');
-let yearly = false;
-priceSwitch.addEventListener('click', () => {
-  yearly = !yearly;
-  priceSwitch.classList.toggle('on', yearly);
-  labelMonthly.classList.toggle('active', !yearly);
-  labelYearly.classList.toggle('active', yearly);
-  document.querySelectorAll('.p-val').forEach(el => {
-    const val = yearly ? el.dataset.y : el.dataset.m;
-    el.textContent = val === '0' ? '$0' : `$${val}`;
-  });
-});
+/* meja sortir: sekat endpoint di kiri, batang mendatar per sekat, daftar | isi amplop */
+function Sortir({ data, ulang, bukaForm }) {
+  const [sekat, setSekat] = useState("");
+  const [sel, setSel] = useState(1);
+  const [cari, setCari] = useState("");
+  const [urut, setUrut] = useState("baru");
+  const [mode, setMode] = useState("semua");
+  const tampil = data.rows.filter((r) => !r.archived && (!sekat || r.tujuan === sekat) && (mode === "semua" || r.status !== "terkirim") && `${r.resi} ${r.peristiwa}`.toLowerCase().includes(cari.toLowerCase())).sort((a, b) => (urut === "baru" ? b.tgl - a.tgl : b.coba - a.coba));
+  const r = data.rows.find((x) => x.id === sel) || tampil[0];
+  const batang = TUJUAN_RESI.map(([k, nama]) => ({ nama, beres: data.rows.filter((x) => x.tujuan === k && x.status === "terkirim").length, tahan: data.rows.filter((x) => x.tujuan === k && x.status !== "terkirim").length }));
+  return html`<${Bagian} id="konsol"><h2 className="text-3xl md:text-4xl">Meja sortir</h2><p className="mb-6 mt-2 text-muted-foreground">Pilih sekat di kiri, lalu resi. Isi amplopnya tampil di sebelah.</p>
+    <div className="relative overflow-hidden rounded-xl border-2">
+      <${SidebarProvider} defaultOpen=${innerWidth >= 1000} className="min-h-0">
+        <${Sidebar} className="absolute h-full" collapsible="icon">
+          <${SidebarHeader}><${SidebarInput} value=${cari} onChange=${(e) => setCari(e.target.value)} placeholder="Cari resi" aria-label="Cari resi di meja" className="group-data-[collapsible=icon]:hidden" /><//>
+          <${SidebarContent}><${SidebarMenu} className="p-2">
+            <${SidebarMenuItem}><${SidebarMenuButton} isActive=${!sekat} tooltip="Semua sekat" onClick=${() => setSekat("")}><${Ikon} d=${SURAT} /><span>Semua sekat</span><//><//>
+            <${SidebarSeparator} />
+            ${TUJUAN_RESI.map(([k, n, d]) => html`<${SidebarMenuItem} key=${k}><${SidebarMenuButton} isActive=${sekat === k} tooltip=${n} onClick=${() => setSekat(k)}><${Ikon} d=${d} /><span>${n}</span><//><${SidebarMenuBadge}>${data.rows.filter((x) => !x.archived && x.tujuan === k).length}<//><//>`)}
+          <//><//>
+          <${SidebarFooter}><${Button} size="sm" variant="outline" className="group-data-[collapsible=icon]:hidden" data-aksi=${D.form.aksi} onClick=${bukaForm}>Sekat baru<//><//>
+        <//>
+        <${SidebarInset} className="min-w-0" role="region" aria-label="Isi meja sortir">
+          <div className="flex flex-wrap items-center gap-2 border-b bg-muted p-2"><${SidebarTrigger} />
+            <${Menubar}><${MenubarMenu}><${MenubarTrigger} data-aksi="Membuka menu Urutkan">Urutkan<//><${MenubarContent}><${MenubarRadioGroup} value=${urut} onValueChange=${setUrut}><${MenubarRadioItem} value="baru">Terbaru<//><${MenubarRadioItem} value="coba">Paling sering diulang<//><//><//><//>
+              <${MenubarMenu}><${MenubarTrigger} data-aksi="Membuka menu Baki">Baki<//><${MenubarContent}><${MenubarItem} onSelect=${() => toast("Kiriman malam dilepas (contoh)")}>Lepas kiriman malam<//><//><//><//>
+            <${ButtonGroup} className="ml-auto" aria-label="Saring kiriman">${[["semua", "Semua"], ["tahan", "Belum beres"]].map(([v, l]) => html`<${Button} key=${v} size="sm" variant=${mode === v ? "default" : "outline"} aria-pressed=${mode === v} data-aksi=${"Menampilkan " + l} onClick=${() => setMode(v)}>${l}<//>`)}<//>
+          </div>
+          <${ChartContainer} config=${{ beres: { label: "Terkirim", color: "var(--chart-1)" }, tahan: { label: "Belum beres", color: "var(--chart-2)" } }} className="aspect-auto h-[210px] w-full p-2">
+            <${BarChart} layout="vertical" data=${batang} margin=${{ left: 8 }}><${XAxis} type="number" hide /><${YAxis} type="category" dataKey="nama" width=${70} tickLine=${false} axisLine=${false} /><${ChartTooltip} content=${html`<${ChartTooltipContent} />`} /><${ChartLegend} content=${html`<${ChartLegendContent} />`} />
+              <${Bar} dataKey="beres" stackId="s" fill="var(--color-beres)" /><${Bar} dataKey="tahan" stackId="s" fill="var(--color-tahan)" /><//><//>
+          <div className="border-t md:h-[380px]"><${ResizablePanelGroup} orientation=${innerWidth < 768 ? "vertical" : "horizontal"} className="max-md:!h-[620px]">
+            <${ResizablePanel} defaultSize="44%" minSize="30%"><${ScrollArea} className="h-full [&_[data-slot=scroll-area-viewport]>div]:!block">
+              ${!tampil.length ? html`<${EmptyState} title="Sekat kosong" description="Tidak ada amplop di saringan ini." />` : html`<div className="grid grid-cols-2 gap-2 p-2">${tampil.slice(0, 12).map((x) => html`<${ContextMenu} key=${x.id}><${ContextMenuTrigger} asChild>
+                <button type="button" data-aksi="Memilih amplop" aria-pressed=${r?.id === x.id} onClick=${() => setSel(x.id)} className=${cn("grid justify-items-start gap-1 rounded-md border bg-card p-2 text-left text-sm", r?.id === x.id && "border-2 border-primary")}>
+                  <${Ikon} d=${TUJUAN_RESI.find((t) => t[0] === x.tujuan)[2]} className="size-4" /><span className="angka font-semibold">${x.resi}</span><span className="max-w-full truncate text-xs text-muted-foreground">${x.peristiwa}</span><${Lencana} s=${x.status} /></button><//>
+                <${ContextMenuContent}><${ContextMenuItem} onSelect=${() => ulang(x)}>Kirim ulang<//><${ContextMenuSub}><${ContextMenuSubTrigger}>Arsip<//><${ContextMenuSubContent}><${ContextMenuItem} onSelect=${() => data.archive([x.id])}>Arsipkan amplop<//><//><//><//><//>`)}</div>`}
+            <//><//>
+            <${ResizableHandle} withHandle aria-label="Geser batas daftar dan amplop" />
+            <${ResizablePanel} defaultSize="56%" minSize="35%">${r && html`<div className="grid h-full content-start gap-3 overflow-auto p-3"><p className="font-semibold">${r.peristiwa} untuk ${r.tujuanNama}</p><${Isi} judul=${r.resi + ".json"} baris=${amplop(r)} kaki="Nilai contoh" />
+              <div><${Button} disabled=${r.status === "terkirim"} data-aksi="Mengantar ulang amplop terpilih" onClick=${() => ulang(r)}>Antar ulang<//></div></div>`}<//>
+          <//></div>
+        <//>
+      <//>
+    </div>
+  <//>`;
+}
 
-/* FAQ accordion */
-document.querySelectorAll('.faq-item').forEach(item => {
-  const q = item.querySelector('.faq-q');
-  const a = item.querySelector('.faq-a');
-  q.addEventListener('click', () => {
-    const isOpen = item.classList.contains('open');
-    document.querySelectorAll('.faq-item').forEach(i => { i.classList.remove('open'); i.querySelector('.faq-a').style.maxHeight = null; });
-    if (!isOpen) { item.classList.add('open'); a.style.maxHeight = a.scrollHeight + 'px'; }
-  });
-});
+/* pendaftaran endpoint: lembar samping, bukan dialog */
+const AWALAN = ["pesanan", "faktur", "stok", "kurir", "refund", "akun", "pembayaran", "promo"];
+function Daftar({ open, setOpen, onDaftar }) {
+  const [url, setUrl] = useState("");
+  const [galat, setGalat] = useState("");
+  const [jenis, setJenis] = useState("");
+  const [cara, setCara] = useState("json");
+  const [kirim, setKirim] = useState(false);
+  const simpan = (e) => {
+    e.preventDefault();
+    if (!/^[a-z0-9.-]+\.[a-z]{2,}(\/\S*)?$/i.test(url)) return setGalat("Tulis alamat seperti toko.example/hook.");
+    setGalat(""); setKirim(true);
+    setTimeout(() => { setKirim(false); setOpen(false); onDaftar(url); setUrl(""); }, 600);
+  };
+  return html`<${Sheet} open=${open} onOpenChange=${setOpen}><${SheetContent} className="overflow-y-auto"><form onSubmit=${simpan} noValidate className="flex h-full flex-col gap-4">
+    <${SheetHeader}><${SheetTitle}>Daftarkan endpoint<//><${SheetDescription}>Contoh, alamat tidak dihubungi.<//><//>
+    <div className="grid gap-4 px-4">
+      <${Field} data-invalid=${!!galat}><${FieldLabel} htmlFor="e-url">Alamat penerima<//><${InputGroup}><${InputGroupAddon}><${InputGroupText}>https://<//><//><${InputGroupInput} id="e-url" value=${url} onChange=${(e) => setUrl(e.target.value)} aria-invalid=${!!galat} placeholder="toko.example/hook" /><//>${galat && html`<${FieldError}>${galat}<//>`}<//>
+      <${Field}><${FieldLabel}>Kelompok peristiwa<//><${Combobox} options=${AWALAN.map((a) => ({ value: a, label: a + ".*" }))} value=${jenis} onValueChange=${setJenis} placeholder="Semua peristiwa" aria-label="Kelompok peristiwa" className="w-full sm:w-full" /><//>
+      <${Field}><${FieldLabel}>Jatah percobaan<//><${Select} defaultValue="4"><${SelectTrigger} className="w-full" aria-label="Jatah percobaan" data-aksi="Memilih jatah percobaan"><${SelectValue} /><//><${SelectContent}>${["0", "2", "4"].map((v) => html`<${SelectItem} key=${v} value=${v}>${v} kali<//>`)}<//><//><//>
+      <${Field} orientation="horizontal"><${Switch} id="e-otomatis" defaultChecked /><${FieldLabel} htmlFor="e-otomatis">Ulangi otomatis<//><//>
+      <${Field}><${FieldLabel}>Bentuk isi<//><${RadioGroup} value=${cara} onValueChange=${setCara} className="flex gap-5">${["json", "formulir"].map((v) => html`<div key=${v} className="flex items-center gap-2"><${RadioGroupItem} value=${v} id=${"b-" + v} /><${Label} htmlFor=${"b-" + v}>${v}<//></div>`)}<//><//>
+      <${Field}><${FieldLabel} htmlFor="e-zona">Jeda malam<//><${NativeSelect} id="e-zona"><${NativeSelectOption}>Tanpa jeda<//><${NativeSelectOption}>22.00 sampai 05.00 WIB<//><//><//>
+      <${Field}><${FieldLabel} htmlFor="e-cat">Catatan<//><${Textarea} id="e-cat" rows="2" /><//>
+    </div>
+    <${SheetFooter}><${Button} type="submit" disabled=${kirim} data-aksi="Menyimpan endpoint contoh">${kirim && html`<${Spinner} />`}Simpan endpoint<//><//>
+  </form><//><//>`;
+}
+
+/* rahasia endpoint: konfirmasi sandi dan kode sebelum ditampilkan */
+function Rahasia() {
+  const [sandi, setSandi] = useState("");
+  const [kode, setKode] = useState("");
+  const [tampil, setTampil] = useState(false);
+  const [galat, setGalat] = useState("");
+  const buka = () => { if (sandi.length < 8 || kode !== "123456") return setGalat("Sandi minimal 8 karakter dan kode contoh 123456."); setGalat(""); setTampil(true); };
+  return html`<${Card} className="gap-4 py-5"><${CardHeader}><${CardTitle} className="text-lg">Lihat rahasia tanda tangan<//><${CardDescription}>Perlu kata sandi dan kode sekali pakai.<//><//>
+    <${CardContent} className="grid gap-3">
+      ${tampil ? html`<${Isi} judul="rahasia.env" baris=${["SHIP_RAHASIA=whsec_contoh_bukan_asli"]} />` : html`<${React.Fragment}>
+        <${Field}><${FieldLabel} htmlFor="r-sandi">Kata sandi<//><${PasswordInput} id="r-sandi" value=${sandi} onChange=${(e) => setSandi(e.target.value)} /><//>
+        <${Field}><${FieldLabel}>Kode sekali pakai<//><${InputOTP} maxLength=${6} pattern=${REGEXP_ONLY_DIGITS} value=${kode} onChange=${setKode} aria-label="Kode sekali pakai"><${InputOTPGroup}>${[0, 1, 2, 3, 4, 5].map((i) => html`<${InputOTPSlot} key=${i} index=${i} />`)}<//><//><${FieldDescription}>Kode contoh: 123456.<//><//>
+        ${galat && html`<${FieldError}>${galat}<//>`}<//>`}
+    <//>
+    <${CardFooter}><${Button} variant="outline" data-aksi=${tampil ? "Menyembunyikan rahasia" : "Membuka rahasia"} onClick=${() => (tampil ? (setTampil(false), setSandi(""), setKode("")) : buka())}>${tampil ? "Sembunyikan" : "Tampilkan"}<//><//><//>`;
+}
+
+/* panduan: daftar pertanyaan bernomor di kiri, contoh amplop berputar */
+const PANDUAN = [["Periksa tanda tangan", 'if (cap !== header["x-ship-tanda"]) return 401;'], ["Kirim peristiwa", "curl -X POST https://api.shipapi.example/kirim"], ["Atur percobaan ulang", "percobaan: 4"], ["Kirim ulang dari resi", "ship resi kirim-ulang SA-2474"], ["Uji di komputer sendiri", "ship teruskan --ke localhost:3000"], ["Ganti rahasia", "ship rahasia putar toko"]];
+function Panduan() {
+  const [p, setP] = useState(PANDUAN[0]);
+  const [syarat, setSyarat] = useState(false);
+  const [bahasa, setBahasa] = useState("node");
+  return html`<${Bagian} id="dok" tint><h2 className="mb-6 text-3xl md:text-4xl">Terima amplop dengan benar</h2>
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      <div className="min-w-0"><${Command} className="h-auto rounded-lg border"><${CommandInput} placeholder="Cari langkah" /><${CommandList}><${CommandEmpty}>Tidak ada<//><${CommandGroup}>${PANDUAN.map((x) => html`<${CommandItem} key=${x[0]} value=${x[0]} data-aksi=${"Menampilkan " + x[0]} onSelect=${() => setP(x)}>${x[0]}<//>`)}<//><//><//>
+        <div className="mt-3"><${Isi} judul=${p[0]} baris=${[p[1]]} /></div>
+        <${ToggleGroup} type="single" variant="outline" className="mt-3" value=${bahasa} onValueChange=${(v) => v && setBahasa(v)} aria-label="Pustaka"><${ToggleGroupItem} value="node" data-aksi="Menampilkan perintah pasang Node">Node<//><${ToggleGroupItem} value="php" data-aksi="Menampilkan perintah pasang PHP">PHP<//><//>
+        <${Collapsible} className="mt-2"><${CollapsibleTrigger} asChild><${Button} variant="ghost" size="sm" data-aksi="Membuka atau menutup perintah pasang">Perintah pasang<//><//><${CollapsibleContent} className="text-sm text-muted-foreground">${bahasa === "node" ? "npm install shipapi" : "composer require shipapi/shipapi"} (contoh)<//><//></div>
+      <div className="min-w-0"><${Carousel} opts=${{ loop: true }} className="px-10"><${CarouselContent}>${["pesanan.dibuat", "faktur.lunas", "stok.menipis"].map((n) => html`<${CarouselItem} key=${n}><${AspectRatio} ratio=${4 / 3} className="grid place-items-center rounded-lg border bg-card text-center"><div><${Ikon} d=${SURAT} className="mx-auto size-16 text-primary" /><p className="mt-2 font-semibold">${n}</p></div><//><//>`)}<//><${CarouselPrevious} className="left-0" /><${CarouselNext} className="right-0" /><//>
+        <div className="mt-3 flex justify-center gap-2"><${HoverCard}><${HoverCardTrigger} asChild><${Button} variant="link" data-aksi="Menjelaskan sekat gagal" onClick=${() => toast.message("Sekat gagal menyimpan kiriman yang habis percobaannya selama 30 hari.")}>Apa itu sekat gagal?<//><//><${HoverCardContent} className="text-sm">Simpanan 30 hari untuk kiriman yang habis percobaannya.<//><//>
+          <${Button} variant="outline" data-aksi="Membuka ketentuan layanan" onClick=${() => setSyarat(true)}>Ketentuan<//></div></div>
+      <${Rahasia} />
+    </div>
+    <${Drawer} open=${syarat} onOpenChange=${setSyarat}><${DrawerContent}><div className="mx-auto w-full max-w-2xl overflow-y-auto"><${DrawerHeader}><${DrawerTitle}>Ketentuan layanan<//><${DrawerDescription}>Teks fiktif.<//><//>
+      <div className="px-4"><${Typography}><${TypographyLead}>ShipAPI mengantar peristiwa ke endpoint yang Anda daftarkan.<//><${TypographyH4}>Kewajiban<//><${TypographyList}><li>Daftarkan hanya alamat milik sendiri.</li><li>Jangan masukkan data kartu ke amplop.</li><//><${TypographyP}>Resi berawalan <${TypographyInlineCode}>SA-<//>.<//><${TypographyBlockquote}>Di halaman contoh ini tidak ada amplop yang dikirim.<//><${TypographyTable} head=${["Simpanan", "Lama"]} rows=${[["Resi", "7 hari"], ["Sekat gagal", "30 hari"]]} /><${TypographyMuted}>Desember 2026 (contoh).<//><//></div>
+      <${DrawerFooter}><${DrawerClose} asChild><${Button} variant="outline" data-aksi="Menutup ketentuan">Tutup<//><//><//></div><//><//>
+  <//>`;
+}
+
+/* cerita: satu percakapan loket, ditambah pertanyaan kesiapan di dialog */
+function Loket() {
+  const [pesan, setPesan] = useState(["Kiriman pembayaran yang hilang sekarang punya resi."]);
+  const [q, setQ] = useState(false);
+  const [teks, setTeks] = useState("");
+  const [skor, setSkor] = useState(0);
+  const tambah = (e) => { e.preventDefault(); if (!teks.trim()) return toast("Tulis dulu pertanyaannya"); setPesan([...pesan, teks.trim()]); setTeks(""); };
+  return html`<${Bagian} id="cerita" sempit><div className="text-center"><h2 className="text-3xl md:text-4xl">Suara dari loket</h2></div>
+    <div className="mt-6 h-[360px] rounded-xl border"><${MessageScrollerProvider} autoScroll><${MessageScroller}><${MessageScrollerViewport} className="p-4" tabIndex=${0} aria-label="Suara pemakai"><${MessageScrollerContent} className="gap-5">
+      <${MessageScrollerItem} messageId="m"><${Marker}><${MarkerIcon}><${Ikon} d=${SURAT} /><//><${MarkerContent}>Kutipan fiktif pemakai<//><//><//>
+      ${[["Sari Mulyani, toko daring", "Server kami mati dua jam, semua amplop masuk sendiri sesudah pulih."], ["Maya Rahayu, akuntan", "Faktur lunas sampai ke pembukuan tanpa ekspor manual."]].map(([n, t]) => html`<${MessageScrollerItem} key=${n} messageId=${n}><${Message}><${Avatar} className="size-8 self-end"><${AvatarFallback} className="lb lb-kuning">${n.slice(0, 2)}<//><//><${MessageContent}><${MessageHeader}>${n}<//><${BubbleGroup}><${Bubble} variant="outline"><${BubbleContent}>${t}<//><//><//><//><//><//>`)}
+      ${pesan.map((t, i) => html`<${MessageScrollerItem} key=${"a" + i} messageId=${"a" + i}><${Message} align="end"><${MessageContent}><${Bubble} align="end"><${BubbleContent}>${t}<//><//><${MessageFooter}>Anda (contoh)<//><//><//><//>`)}
+    <//><//><${MessageScrollerButton} data-aksi="Menggulir ke bawah" /><//><//></div>
+    <form onSubmit=${tambah} className="mt-3 flex gap-2"><${Input} value=${teks} onChange=${(e) => setTeks(e.target.value)} placeholder="Tambahkan cerita Anda" aria-label="Cerita Anda" /><${Button} type="submit" data-aksi="Menambahkan cerita">Kirim<//><//>
+    <div className="mt-4 flex flex-wrap items-center justify-between gap-3"><${Button} variant="outline" data-aksi="Membuka cek kesiapan endpoint" onClick=${() => setQ(true)}>Cek kesiapan endpoint<//><div className="w-48"><${Progress} value=${skor} aria-label="Skor kesiapan" /></div></div>
+    <${Dialog} open=${q} onOpenChange=${setQ}><${DialogContent}><${DialogHeader}><${DialogTitle}>Siap menerima?<//><${DialogDescription}>Dua pertanyaan.<//><//>
+      <${Questionnaire} className="w-full" defaultItem="cepat" shortcuts="numbers" items=${[{ name: "cepat", required: true, choices: [{ value: "ya" }, { value: "tidak" }] }, { name: "kembar", choices: [{ value: "ya" }, { value: "tidak" }] }]} onSubmit=${(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); setSkor((f.get("cepat") === "ya" ? 50 : 0) + (f.get("kembar") === "ya" ? 50 : 0)); setQ(false); toast.success("Skor kesiapan diperbarui"); }}>
+        <${QuestionnaireItem} name="cepat" required><${QuestionnaireTitle}>Endpoint menjawab di bawah 10 detik?<//><${QuestionnaireChoices}><${QuestionnaireChoice} value="ya">Ya<${QuestionnaireChoiceDescription}>Pekerjaan berat masuk antrean.<//><//><${QuestionnaireChoice} value="tidak">Belum<//><//><${QuestionnaireError} /><//>
+        <${QuestionnaireItem} name="kembar"><${QuestionnaireTitle}>Kiriman kembar aman diproses?<//><${QuestionnaireDescription}>Boleh dilewati.<//><${QuestionnaireChoices}><${QuestionnaireChoice} value="ya">Ya<//><${QuestionnaireChoice} value="tidak">Belum<//><//><//>
+        <${QuestionnaireActions}><${QuestionnaireSkip} data-aksi="Melewati pertanyaan" /><${QuestionnaireNext} data-aksi="Lanjut" /><${QuestionnaireSubmit} data-aksi="Menghitung kesiapan">Hitung<//><//>
+      <//><//><//>
+  <//>`;
+}
+
+/* tanya jawab: satu kolom di tengah, saringan teks */
+const TJ = [["Apakah percobaan ulang menambah tagihan?", "Tidak. Satu kiriman dihitung satu kali."], ["Bagaimana penerima tahu amplop itu asli?", "Lewat tanda tangan HMAC di header."], ["Berapa lama resi disimpan?", "Tujuh hari, sekat gagal 30 hari."], ["Apakah ShipAPI sungguhan?", "Bukan. Ini halaman contoh."]];
+function Tanya() {
+  const [c, setC] = useState("");
+  const isi = TJ.filter((x) => x[0].toLowerCase().includes(c.toLowerCase()));
+  return html`<${Bagian} id="faq" tint sempit><h2 className="text-center text-2xl md:text-3xl">Loket tanya jawab</h2>
+    <${InputGroup} className="my-4"><${InputGroupAddon}><${Ikon} d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14z M21 21l-4.3-4.3" className="size-4" /><//><${InputGroupInput} value=${c} onChange=${(e) => setC(e.target.value)} placeholder="Ketik kata kunci" aria-label="Cari pertanyaan" /><${InputGroupAddon} align="inline-end"><${Kbd}>${isi.length}<//><//><//>
+    ${isi.length ? html`<${Accordion} type="single" collapsible className="rounded-xl border bg-card px-4">${isi.map(([q, a]) => html`<${AccordionItem} key=${q} value=${q}><${AccordionTrigger}>${q}<//><${AccordionContent}>${a}<//><//>`)}<//>` : html`<${EmptyState} title="Tidak ada yang cocok" description="Coba kata lain." />`}<//>`;
+}
+
+/* ajakan: dua pintu berdampingan */
+function Ajakan({ bukaForm }) {
+  return html`<${Bagian} id="ajakan"><${ItemGroup} className="rounded-xl border-2 border-dashed border-primary md:grid md:grid-cols-2">
+    ${[["Saya penerima", "Daftarkan alamat lalu baca resinya.", "Daftar endpoint", "M12 4v12 M7 11l5 5 5-5 M5 20h14", bukaForm], ["Saya pengirim", "Terbitkan satu peristiwa uji.", "Buka buku resi", "M12 20V8 M7 13l5-5 5 5 M5 4h14", () => goto("coba")]].map(([t, d, l, i, f]) => html`<${Item} key=${t} className="items-start p-6"><${ItemMedia} variant="icon"><${Ikon} d=${i} /><//><${ItemContent}><${ItemTitle} className="judul text-2xl">${t}<//><${ItemDescription}>${d}<//><//><${ItemActions} className="basis-full"><${Button} data-aksi=${l} onClick=${f}>${l}<//><//><//>`)}
+  <//>
+    <${Alert} className="mt-4"><${Ikon} d=${SURAT} /><${AlertTitle}>Halaman contoh<//><${AlertDescription}>Tidak ada server yang dihubungi dan tidak ada pembayaran.<//><//><//>`;
+}
+function Kaki() {
+  const [suara, setSuara] = useState(false);
+  return html`<footer className="border-t-4 border-primary bg-muted"><div className="mx-auto grid max-w-[1280px] gap-6 px-5 py-10 sm:grid-cols-2 lg:grid-cols-4 text-sm">
+    <div><p className="judul text-2xl">ShipAPI</p><p className="mt-2 text-muted-foreground">Contoh layanan kiriman webhook.</p></div>
+    ${[["Meja", [["Sortir", "#konsol"], ["Resi", "#coba"]]], ["Bantuan", [["Panduan", "#dok"], ["Tanya jawab", "#faq"]]]].map(([t, l]) => html`<nav key=${t} aria-label=${t} className="grid content-start gap-2"><p className="font-semibold">${t}</p>${l.map(([a, h]) => html`<a key=${h} href=${h} className="underline-offset-4 hover:underline">${a}</a>`)}</nav>`)}
+    <div className="grid content-start gap-3">
+      <${Popover}><${PopoverTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka jam loket">Jam loket<//><//><${PopoverContent} className="text-sm">08.00 sampai 17.00 WIB, hari kerja (fiktif).<//><//>
+      <${DropdownMenu}><${DropdownMenuTrigger} asChild><${Button} variant="outline" size="sm" data-aksi="Membuka menu hubungi">Hubungi<//><//><${DropdownMenuContent}><${DropdownMenuItem} onSelect=${() => toast("Surel loket (contoh)")}>Surel<//><${DropdownMenuItem} onSelect=${() => toast("Obrolan loket (contoh)")}>Obrolan<//><//><//>
+      <${Toggle} variant="outline" size="sm" pressed=${suara} onPressedChange=${setSuara} aria-label="Kabar gangguan" data-aksi="Menyalakan kabar gangguan">Kabar gangguan<//>
+    </div>
+    <${Breadcrumb} className="sm:col-span-2 lg:col-span-4"><${BreadcrumbList}><${BreadcrumbItem}><${BreadcrumbLink} href="#atas" data-aksi="Menggulir ke atas">Beranda<//><//><${BreadcrumbSeparator} /><${BreadcrumbItem}><${BreadcrumbPage}>ShipAPI<//><//><//><//>
+  </div></footer>`;
+}
+const Judul = ({ judul, isi }) => html`<header className="masuk mb-8 border-l-4 border-primary pl-4"><h2 className="text-3xl md:text-4xl">${judul}</h2>${isi && html`<p className="mt-2 max-w-xl text-muted-foreground">${isi}</p>`}</header>`;
+/* ---------- khas ShipAPI: jalur satu amplop ---------- */
+const TUJUAN = [["toko", "Toko", 0], ["kurir", "Kurir", 2], ["gudang", "Gudang", 4]];
+const JEDA = ["0 dtk", "10 dtk", "1 mnt", "5 mnt", "30 mnt"];
+function Sketsa() {
+  return html`<svg viewBox="0 0 160 100" className="gbr h-full" role="img" aria-label="Sketsa amplop">
+    <rect x="35" y="22" width="90" height="56" rx="4" fill="var(--secondary)" stroke="var(--primary)" strokeWidth="2" /><path d="M36 24l44 32 44-32" fill="none" stroke="var(--primary)" strokeWidth="2" />
+  </svg>`;
+}
+function Hero({ bukaForm }) {
+  const [t, setT] = useState("kurir");
+  const [ulang, setUlang] = useState([3]);
+  const tolak = TUJUAN.find((x) => x[0] === t)[2];
+  const coba = Math.min(tolak, ulang[0]) + 1;
+  const sampai = tolak <= ulang[0];
+  return html`<section className="py-10 md:py-16"><div className="mx-auto max-w-[1280px] px-5">
+    <div className="mx-auto flex max-w-3xl flex-col items-center gap-5 text-center">
+      <${Badge} variant="secondary" className="masuk">Layanan contoh, data fiktif<//>
+      <h1 className="masuk text-4xl leading-[1.1] md:text-5xl">Tiap kiriman webhook sampai, atau tercatat gagal</h1>
+      <p className="masuk text-lg text-muted-foreground">Anda menerbitkan peristiwa sekali. ShipAPI mengantar, mengulang, dan menyimpan resinya.</p>
+      <div className="masuk flex flex-wrap justify-center gap-3">
+        <${Button} size="lg" data-aksi=${D.form.aksi} onClick=${bukaForm}>Daftar endpoint<//>
+        <${Tooltip}><${TooltipTrigger} asChild><${Button} size="lg" variant="outline" data-aksi="Menggulir ke buku resi" onClick=${() => goto("coba")}>Buka buku resi<//><//><${TooltipContent}>Contoh isi 24 kiriman<//><//>
+      </div>
+    </div>
+    <${Card} className="masuk mt-10 min-w-0 gap-4 py-5">
+      <${CardContent} className="flex flex-col gap-5">
+        <div className="grid gap-4 md:grid-cols-2 md:items-end">
+          <${Tabs} value=${t} onValueChange=${setT}><${TabsList} className="w-full">${TUJUAN.map(([k, n]) => html`<${TabsTrigger} key=${k} value=${k} data-aksi=${`Memilih endpoint ${n}`}>${n}<//>`)}<//><//>
+          <div className="grid gap-2"><${Label}>Jatah percobaan ulang: <span className="angka font-semibold">${ulang[0]}</span><//><${Slider} value=${ulang} onValueChange=${setUlang} min=${0} max=${4} step=${1} aria-label="Jatah percobaan ulang" /></div>
+        </div>
+        <ol className="grid grid-cols-1 gap-2 sm:grid-cols-5" aria-label="Urutan percobaan">
+          ${JEDA.map((j, i) => {
+            const dipakai = i < coba, akhir = i === coba - 1;
+            const ket = !dipakai ? "tidak dipakai" : akhir && sampai ? "diterima 200" : "ditolak 503";
+            return html`<li key=${j} className=${cn("flex items-center justify-between gap-2 rounded-lg border p-3 sm:flex-col sm:items-start", !dipakai && "border-dashed text-muted-foreground", akhir && "border-primary border-2")}>
+              <span className="judul">Percobaan ${i + 1}</span><span className="angka text-sm text-muted-foreground">${i === 0 ? "langsung" : "sesudah " + j}</span>
+              <span className="text-sm font-medium">${ket}</span></li>`;
+          })}
+        </ol>
+        <p aria-live="polite" className="text-sm font-medium">${sampai ? `Sampai pada percobaan ke-${coba}.` : `Jatah habis sesudah ${coba} percobaan. Amplop masuk sekat Gagal.`}</p>
+      <//>
+    <//>
+  </div></section>`;
+}
+function Fitur() {
+  const L = [["Terbitkan", "Aplikasi Anda mengirim satu peristiwa ke ShipAPI."], ["Bubuhkan", "Amplop diberi tanda tangan HMAC memakai rahasia endpoint."], ["Antar", "Penerima punya 10 detik untuk menjawab 2xx."], ["Ulangi", "Yang ditolak dicoba lagi dengan jeda yang makin panjang."]];
+  return html`<${Bagian} id="fitur" tint><${Judul} kicker="Alur" judul="Empat langkah dari peristiwa sampai resi" />
+    <ol className="masuk grid gap-x-8 gap-y-6 md:grid-cols-4">${L.map(([t, d], i) => html`<li key=${t} className="border-t-2 border-primary pt-4"><p className="angka text-sm text-muted-foreground">Langkah ${i + 1}</p><h3 className="mt-1 text-xl">${t}</h3><p className="mt-2 text-muted-foreground">${d}</p></li>`)}</ol>
+  <//>`;
+}
+function Harga() {
+  const [ribu, setRibu] = useState([150]);
+  const [simpan, setSimpan] = useState(false);
+  const dasar = ribu[0] <= 20 ? 0 : 99000, lebih = Math.max(ribu[0] - 100, 0) * 1500, extra = simpan ? 89000 : 0;
+  const baris = [["Biaya dasar", dasar], ["Kiriman di atas 100 ribu", lebih], ["Simpan resi 90 hari", extra]];
+  return html`<${Bagian} id="harga"><div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+    <div><${Judul} kicker="Biaya" judul="Hitung dari jumlah kiriman" isi="Sampai 20 ribu kiriman gratis. Semua harga fiktif." />
+      <div className="masuk grid gap-4"><${Label}>Kiriman per bulan: <span className="angka font-semibold">${(ribu[0] * 1000).toLocaleString("id-ID")}</span><//>
+        <${Slider} value=${ribu} onValueChange=${setRibu} min=${10} max=${1000} step=${10} aria-label="Ribu kiriman per bulan" />
+        <${Field} orientation="horizontal" className="w-auto"><${Checkbox} id="simpan" checked=${simpan} onCheckedChange=${(v) => setSimpan(v === true)} /><${FieldLabel} htmlFor="simpan">Simpan resi 90 hari<//><//></div></div>
+    <${Card} className="masuk gap-4 py-6"><${CardHeader}><${CardTitle} className="text-lg">Perkiraan tagihan<//><${CardDescription}>Per bulan<//><//>
+      <${CardContent} className="flex flex-col gap-3">
+        ${baris.map(([a, b]) => html`<div key=${a} className="flex justify-between gap-3 text-sm"><span>${a}</span><span className="angka">${b === 0 ? "Rp 0" : rp(b)}</span></div>`)}
+        <${Separator} />
+        <div className="flex items-baseline justify-between gap-3"><span className="font-medium">Jumlah</span><span className="judul angka text-3xl" aria-live="polite">${rp(dasar + lebih + extra)}</span></div>
+      <//>
+      <${CardFooter}><${Button} className="w-full" data-aksi="Menampilkan kabar paket kiriman dipilih" onClick=${() => toast.success("Paket dicatat (contoh, tanpa tagihan)")}>Pakai perkiraan ini<//><//>
+    <//>
+  </div><//>`;
+}
+function App() {
+  const data = useDataRows(SEED);
+  const [form, setForm] = useState(false);
+  const bukaForm = () => setForm(true);
+  const ulang = (r) => { data.remove([r.id]); data.add({ ...r, coba: r.coba + 1, status: "terkirim" }); toast.success(`${r.resi} terkirim pada percobaan ke-${r.coba + 1} (contoh)`); };
+  const daftar = (url) => { data.add({ id: Date.now(), resi: `SA-${2455 + data.rows.length}`, peristiwa: "uji.sambungan", tujuan: "toko", tujuanNama: "Toko", coba: 1, status: "terkirim", tgl: new Date(2026, 11, 13) }); toast.success(`${url} terdaftar, satu amplop uji dicatat`); };
+  return html`<${DirectionProvider} direction="ltr"><div id="atas">
+    <${SiteHeader} brand="ShipAPI" sub="Kiriman webhook" themeKey="apidevpro-theme" logo=${html`<${Ikon} d=${SURAT} className="size-7 text-primary" />`}
+      nav=${[{ label: "Alur", href: "#fitur" }, { label: "Sortir", href: "#konsol" }, { label: "Buku resi", href: "#coba" }, { label: "Biaya", href: "#harga" }]} cta=${{ label: "Daftar endpoint", aksi: D.form.aksi, onClick: bukaForm }} />
+    <main><${Hero} bukaForm=${bukaForm} /><${Fitur} /><${Sortir} data=${data} ulang=${ulang} bukaForm=${bukaForm} /><${Resi} data=${data} ulang=${ulang} /><${Harga} /><${Panduan} /><${Loket} /><${Tanya} /><${Ajakan} bukaForm=${bukaForm} /></main>
+    <${Kaki} /><${Daftar} open=${form} setOpen=${setForm} onDaftar=${daftar} />
+  </div><//>`;
+}
+mountPage("apidevpro", App);
 </script>
 </body>
 </html>
