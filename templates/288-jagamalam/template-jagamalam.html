@@ -216,16 +216,21 @@ function Tukar({ warga, ubah }) {
   const [dari, setDari] = useState("");
   const [ganti, setGanti] = useState("");
   const [tanggal, setTanggal] = useState(undefined);
-  const [g, setG] = useState("");
+  const [g, setG] = useState({});
   const [muat, setMuat] = useState(false);
   const aktif = warga.filter((w) => !w.archived);
   const i = tanggal ? Math.round((tanggal - SENIN) / 864e5) : -1;
   const kirim = (e) => {
     e.preventDefault();
     const a = aktif.find((w) => String(w.id) === dari), b = aktif.find((w) => w.nama === ganti);
-    const salah = !a ? ["dari", "Pilih nama Anda."] : i < 0 || i > 6 ? ["tanggal", "Pilih malam antara 14 dan 20 Desember."] : !a.jaga[i] ? ["tanggal", `${a.nama} tidak jaga ${MALAM[i]}.`] : !b ? ["ganti", "Pilih pengganti."] : b.jaga[i] ? ["ganti", `${b.nama} sudah jaga malam itu.`] : null;
-    setG(salah || "");
-    if (salah) return keGalat();
+    const x = {};
+    if (!a) x.dari = "Pilih nama Anda.";
+    if (i < 0 || i > 6) x.tanggal = "Pilih malam antara 14 dan 20 Desember.";
+    else if (a && !a.jaga[i]) x.tanggal = `${a.nama} tidak jaga ${MALAM[i]}.`;
+    if (!b) x.ganti = "Pilih pengganti.";
+    else if (b.jaga[i]) x.ganti = `${b.nama} sudah jaga malam itu.`;
+    setG(x);
+    if (Object.keys(x).length) return keGalat();
     setMuat(true);
     const form = e.target;
     setTimeout(() => { ubah(a.id, i, 0); ubah(b.id, i, 1); setMuat(false); setDari(""); setGanti(""); setTanggal(undefined); form.reset(); toast.success(`${b.nama} menggantikan ${a.nama}, ${MALAM[i]}`); }, 600);
@@ -233,11 +238,10 @@ function Tukar({ warga, ubah }) {
   return html`<section id="tukar" className="seksi scroll-mt-16 bg-secondary"><div className="isi max-w-3xl!">
     <h2>Tidak bisa jaga? Tukar di sini</h2>
     <form noValidate onSubmit=${kirim} className="mt-4 grid gap-4 sm:grid-cols-3">
-      <${P.Field}><${P.FieldLabel} htmlFor="rr-dari">Saya<//><${P.NativeSelect} id="rr-dari" className="w-full" value=${dari} onChange=${(e) => setDari(e.target.value)} aria-invalid=${g[0] === "dari"}><${P.NativeSelectOption} value="">pilih nama<//>${aktif.map((w) => html`<${P.NativeSelectOption} key=${w.id} value=${w.id}>${w.nama}<//>`)}<//><//>
-      <${P.Field}><${P.FieldLabel}>tidak bisa pada<//><div ref=${tanda(g[0] === "tanggal")}><${K.DatePicker} value=${tanggal} onChange=${setTanggal} aria-label="Malam yang ditukar" className="w-full sm:w-full" /></div><//>
-      <${P.Field}><${P.FieldLabel}>digantikan oleh<//><div ref=${tanda(g[0] === "ganti")}><${K.Combobox} aria-label="Pengganti" className="w-full sm:w-full" value=${ganti} onValueChange=${setGanti} placeholder="pilih warga" searchPlaceholder="Cari nama" options=${aktif.filter((w) => String(w.id) !== dari).map((w) => ({ value: w.nama, label: w.nama }))} /></div><//>
+      <${P.Field}><${P.FieldLabel}>Saya<//><div ref=${tanda(g.dari)}><${K.Combobox} aria-label="Nama saya" className="w-full sm:w-full" value=${dari} onValueChange=${setDari} placeholder="pilih nama" searchPlaceholder="Cari nama" options=${aktif.map((w) => ({ value: String(w.id), label: w.nama }))} /></div>${g.dari && html`<${P.FieldError}>${g.dari}<//>`}<//>
+      <${P.Field}><${P.FieldLabel}>tidak bisa pada<//><div ref=${tanda(g.tanggal)}><${K.DatePicker} value=${tanggal} onChange=${setTanggal} aria-label="Malam yang ditukar" className="w-full sm:w-full" /></div>${g.tanggal && html`<${P.FieldError}>${g.tanggal}<//>`}<//>
+      <${P.Field}><${P.FieldLabel}>digantikan oleh<//><div ref=${tanda(g.ganti)}><${K.Combobox} aria-label="Pengganti" className="w-full sm:w-full" value=${ganti} onValueChange=${setGanti} placeholder="pilih warga" searchPlaceholder="Cari nama" options=${aktif.filter((w) => String(w.id) !== dari).map((w) => ({ value: w.nama, label: w.nama }))} /></div>${g.ganti && html`<${P.FieldError}>${g.ganti}<//>`}<//>
       <${P.Field} className="sm:col-span-3"><${P.FieldLabel} htmlFor="rr-alasan">Alasan (boleh kosong)<//><${K.Textarea} id="rr-alasan" rows="2" placeholder="mis. antar anak periksa" /><//>
-      ${g && html`<${P.FieldError} role="alert" className="sm:col-span-3">${g[1]}<//>`}
       <${K.Button} type="submit" disabled=${muat} className="w-fit" data-aksi="Menyimpan tukar giliran">${muat && html`<${P.Spinner} />`}Tukar giliran<//>
     </form>
   </div></section>`;

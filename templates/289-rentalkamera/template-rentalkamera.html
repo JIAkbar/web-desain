@@ -176,7 +176,7 @@ function Bidik({ pilih, setPilih, mm, setMm, rows }) {
   }, []);
   const daftar = [...LENSA].sort((a, b) => (urut === "tarif" ? a.tarif - b.tarif : a.mm[0] - b.mm[0]));
   const ambil = (id) => { setPilih(id); setMm(alat(id).mm[0]); toast.message(`${alat(id).nama} di jendela bidik`); };
-  const hariIni = (a) => (bentrok(rows, a.id, 14, 14) ? "keluar hari ini" : "kosong hari ini");
+  const hariIni = (a) => { const r = bentrok(rows, a.id, 14, 14); return !r ? "kosong hari ini" : r.st === "pegang" ? `dipegang ${r.siapa} sampai ${tgl(r.sampai)}` : `dipesan ${r.siapa}, ${r.dari} sampai ${tgl(r.sampai)}`; };
   return html`<section id="bidik" className="scroll-mt-16 pt-8 pb-12"><div className="lebar">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <h1 className="max-w-2xl text-3xl leading-tight md:text-5xl">Intip dulu lewat lensanya, baru pinjam</h1>
@@ -263,9 +263,9 @@ function Hari({ rows, rentang, setRentang }) {
 
 const TEMU = ["Balai Kota", "Kecamatan Lor", "Kecamatan Kidul", "Stasiun", "Kampus Timur", "Alun-alun", "Terminal"];
 function Ajukan({ rentang, setRentang, rows, tambah }) {
-  const [id, setId] = useState("p50");
-  const [a, setA] = useState(keTanggal(18));
-  const [b, setB] = useState(keTanggal(18));
+  const [id, setId] = useState("");
+  const [a, setA] = useState(null);
+  const [b, setB] = useState(null);
   const [temu, setTemu] = useState("");
   const [jam, setJam] = useState("17.00");
   const [nama, setNama] = useState("");
@@ -277,17 +277,25 @@ function Ajukan({ rentang, setRentang, rows, tambah }) {
   const [muat, setMuat] = useState(false);
   const [kode, setKode] = useState(null);
   const [rinci, setRinci] = useState(false);
-  useEffect(() => { if (rentang) { setId(rentang.alat); setA(keTanggal(rentang.a)); setB(keTanggal(rentang.b)); setKode(null); } }, [rentang]);
+  useEffect(() => { setId(rentang ? rentang.alat : ""); setA(rentang ? keTanggal(rentang.a) : null); setB(rentang ? keTanggal(rentang.b) : null); if (rentang) setKode(null); }, [rentang]);
+  /* isian manual ikut menandai papan hari, supaya keduanya sama */
+  useEffect(() => {
+    if (!id || !a || !b || b < a || a.getMonth() !== 11 || b.getMonth() !== 11) return;
+    const x = { alat: id, a: a.getDate(), b: b.getDate() };
+    if (!rentang || rentang.alat !== x.alat || rentang.a !== x.a || rentang.b !== x.b) setRentang(x);
+  }, [id, a, b]);
   const lama = a && b && b >= a ? Math.round((b - a) / 864e5) + 1 : 0;
-  const total = alat(id).tarif * lama + (baterai ? 15000 : 0);
-  const terisi = [temu, nama.trim(), hp.trim(), setuju].filter(Boolean).length;
+  const total = (alat(id)?.tarif || 0) * lama + (baterai ? 15000 : 0);
+  const terisi = [id, a, b, temu, nama.trim(), hp.trim(), setuju].filter(Boolean).length;
   const kirim = (e) => {
     e.preventDefault();
     const x = {};
     const dari = a?.getMonth() === 11 ? a.getDate() : 0;
+    if (!id) x.alat = "Pilih alat yang dipinjam.";
     if (!a || a < keTanggal(14) || !dari) x.a = "Pilih hari di bulan Desember, mulai 14.";
-    if (!lama) x.b = "Hari kembali tidak boleh sebelum hari ambil.";
-    else if (dari) { const r = bentrok(rows, id, dari, dari + lama - 1); if (r) x.a = `Sudah dipakai ${r.siapa}, ${r.dari} sampai ${tgl(r.sampai)}.`; }
+    if (!b) x.b = "Pilih hari kembali.";
+    else if (a && !lama) x.b = "Hari kembali tidak boleh sebelum hari ambil.";
+    else if (id && dari && lama) { const r = bentrok(rows, id, dari, dari + lama - 1); if (r) x.a = `Sudah dipakai ${r.siapa}, ${r.dari} sampai ${tgl(r.sampai)}.`; }
     if (!temu) x.temu = "Pilih tempat serah terima.";
     if (nama.trim().length < 2) x.nama = "Siapa yang meminjam?";
     if (!/^8\d{8,11}$/.test(hp.replace(/[\s-]/g, ""))) x.hp = "Awali angka 8, total 9 sampai 12 angka.";
@@ -306,10 +314,10 @@ function Ajukan({ rentang, setRentang, rows, tambah }) {
   const salah = (k) => g[k] && html`<${P.FieldError}>${g[k]}<//>`;
   return html`<section id="ajukan" className="bagian scroll-mt-16 bg-muted"><div className="lebar max-w-3xl!">
     <h2>Ajukan pinjam</h2><p className="mt-1 text-muted-foreground">Pemilik menyetujui lewat WhatsApp. Uang dan jaminan diserahkan saat bertemu.</p>
-    <${K.Progress} className="mt-4" value=${terisi * 25} aria-label="Kelengkapan pengajuan" /><p className="mt-1 text-sm text-muted-foreground">${terisi} dari 4 isian wajib</p>
+    <${K.Progress} className="mt-4" value=${(terisi / 7) * 100} aria-label="Kelengkapan pengajuan" /><p className="mt-1 text-sm text-muted-foreground">${terisi} dari 7 isian wajib</p>
     <form noValidate onSubmit=${kirim} className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-6">
       <fieldset className="grid gap-4 sm:grid-cols-3"><legend className="judul mb-3 text-lg">Alat dan hari</legend>
-        <${P.Field} className="sm:col-span-3"><${P.FieldLabel}>Alat<//><${K.Combobox} aria-label="Alat yang dipinjam" className="w-full sm:w-full" value=${id} onValueChange=${(v) => v && setId(v)} searchPlaceholder="Cari alat" options=${ALAT.map((x) => ({ value: x.id, label: `${x.nama} (${x.milik})` }))} /><//>
+        <${P.Field} className="sm:col-span-3"><${P.FieldLabel}>Alat<//><div ref=${tanda(g.alat)}><${K.Combobox} aria-label="Alat yang dipinjam" className="w-full sm:w-full" value=${id} onValueChange=${(v) => v && setId(v)} placeholder="Pilih alat" searchPlaceholder="Cari alat" options=${ALAT.map((x) => ({ value: x.id, label: `${x.nama} (${x.milik})` }))} /></div>${salah("alat")}<//>
         <${P.Field}><${P.FieldLabel}>Hari ambil<//><div ref=${tanda(g.a)}><${K.DatePicker} value=${a} onChange=${setA} aria-label="Hari ambil" className="w-full sm:w-full" /></div>${salah("a")}<//>
         <${P.Field}><${P.FieldLabel}>Hari kembali<//><div ref=${tanda(g.b)}><${K.DatePicker} value=${b} onChange=${setB} aria-label="Hari kembali" className="w-full sm:w-full" /></div>${salah("b")}<//>
         <${P.Field}><${P.FieldLabel} htmlFor="bp-jam">Jam bertemu<//><${K.Select} value=${jam} onValueChange=${setJam}><${K.SelectTrigger} id="bp-jam" className="w-full" data-aksi="Membuka pilihan jam bertemu"><${K.SelectValue} /><//><${K.SelectContent}>${["07.00", "12.00", "17.00", "19.00"].map((j) => html`<${K.SelectItem} key=${j} value=${j}>${j}<//>`)}<//><//><//>
@@ -328,7 +336,7 @@ function Ajukan({ rentang, setRentang, rows, tambah }) {
       </fieldset>
       <${K.Separator} />
       <${K.Collapsible} open=${rinci} onOpenChange=${setRinci}><div className="flex flex-wrap items-center justify-between gap-2"><p className="judul text-2xl">${uang(total)}</p><${K.CollapsibleTrigger} asChild><${K.Button} type="button" variant="ghost" size="sm" data-aksi="Membuka rincian biaya">Rincian<${K.ChevronDownIcon} /><//><//></div>
-        <${K.CollapsibleContent}><p className="text-sm">${lama} hari x ${uang(alat(id).tarif)}${baterai ? " + baterai Rp15.000" : ""}</p><//><//>
+        <${K.CollapsibleContent}><p className="text-sm">${id && lama ? `${lama} hari x ${uang(alat(id).tarif)}` : "Pilih alat dan hari dulu"}${baterai ? " + baterai Rp15.000" : ""}</p><//><//>
       <${K.Button} type="submit" size="lg" disabled=${muat} data-aksi="Mengirim pengajuan pinjam">${muat && html`<${P.Spinner} />`}Kirim pengajuan<//>
       <${K.AlertDialog}><${K.AlertDialogTrigger} asChild><${K.Button} type="button" variant="ghost" data-aksi="Membuka konfirmasi kosongkan pengajuan">Kosongkan isian<//><//><${K.AlertDialogContent}>
         <${K.AlertDialogHeader}><${K.AlertDialogTitle}>Kosongkan pengajuan?<//><${K.AlertDialogDescription}>Nama, nomor, tempat, dan persetujuan dihapus. Hari yang dipilih tetap.<//><//>
