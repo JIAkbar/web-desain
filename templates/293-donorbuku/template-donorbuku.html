@@ -238,7 +238,7 @@ function Kirim({ tujuan, setTujuan, jumlah, tambah }) {
 }
 
 /* ---- kartu kardus, pelacakan, jejak yang sudah sampai ---- */
-function Lacak({ d, sampai }) {
+function Lacak({ d }) {
   const [saring, setSaring] = useState("semua");
   const [batal, setBatal] = useState(null);
   const [lama, setLama] = useState(false);
@@ -250,7 +250,6 @@ function Lacak({ d, sampai }) {
     <p className="mt-1">${r.siapa}: ${r.n} buku ${GENRE[r.genre].toLowerCase()}</p>
     <p className="text-sm text-muted-foreground">Ke <${K.HoverCard}><${K.HoverCardTrigger} asChild><button type="button" className="underline underline-offset-4" data-aksi="Melihat penjaga pojok" onClick=${() => toast.message(POJOK.find((p) => p.id === r.pojok).jaga + " yang menerima")}>${nama(r.pojok)}<//><//><${K.HoverCardContent} className="text-sm">Dijaga ${POJOK.find((p) => p.id === r.pojok).jaga}. ${POJOK.find((p) => p.id === r.pojok).buka}.<//><//>. ${r.kabar}.</p>
     <div className="mt-3 flex flex-wrap gap-2">
-      ${r.st === "siap" && html`<${K.Button} size="sm" data-aksi="Menandai kardus sudah sampai" onClick=${() => sampai(r.id)}>Tandai sudah sampai<//>`}
       ${r.st === "jemput" && html`<${K.Button} size="sm" variant="outline" data-aksi="Membuka konfirmasi batal jemput" onClick=${() => setBatal(r)}>Batal jemput<//>`}
     </div>
   </div>` }];
@@ -295,10 +294,10 @@ function Pojok({ setTujuan }) {
   return html`<section id="pojok" className="bagian bg-muted"><div className="isi">
     <div className="flex flex-wrap items-end justify-between gap-3"><h2>Buka lembar pojoknya</h2>
       <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu daftar buku">Daftar buku<//><${P.MenubarContent}>
-        <${P.MenubarItem} onSelect=${() => setJudul(true)}>Cari judul yang diminta <${P.Kbd}>J<//><//><${P.MenubarItem} onSelect=${() => setNav(true)}>Rak per jenis<//><${P.MenubarSeparator} />
+        <${P.MenubarItem} onSelect=${() => setJudul(true)}>Cari judul yang diminta ${!sentuh && html`<${P.Kbd}>J<//>`}<//><${P.MenubarItem} onSelect=${() => setNav(true)}>Rak per jenis<//><${P.MenubarSeparator} />
         <${P.MenubarCheckboxItem} checked=${tabel} onCheckedChange=${(v) => setTabel(v === true)}>Angka grafik sebagai tabel<//><//><//><//></div>
     <${K.Card} className="mt-5"><${K.CardContent} className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-[14rem_minmax(0,1fr)]">
-      <${P.AspectRatio} ratio=${4 / 3} className="self-start rounded-md bg-secondary"><div className="flex size-full items-end p-3"><div className="papan w-full" style=${{ height: "100%" }}>${Array.from({ length: 14 }, (_, i) => html`<span key=${i} className=${cn("buku", i >= Math.round((p.ada / p.butuh) * 14) && "kosong")} style=${{ height: 45 + ((i * 11 + hal * 7) % 45) + "%" }} />`)}</div></div><//>
+      <${P.AspectRatio} ratio=${16 / 7} className="self-start rounded-md bg-secondary"><div className="flex size-full items-center p-3"><div className="papan w-full">${Array.from({ length: 14 }, (_, i) => html`<span key=${i} className=${cn("buku", i >= Math.round((p.ada / p.butuh) * 14) && "kosong")} style=${{ height: 45 + ((i * 11 + hal * 7) % 45) + "%" }} />`)}</div></div><//>
       <div><div className="flex items-center gap-3"><${K.Avatar}><${K.AvatarFallback}>${p.jaga.split(" ").pop().slice(0, 2).toUpperCase()}<//><//><div><h3 className="text-xl">${p.nama}</h3><p className="text-sm text-muted-foreground">${p.kampung}, dijaga ${p.jaga}</p></div></div>
         <p className="mt-3">${p.buka}. Saat ini ${p.ada} buku, targetnya ${p.butuh}. Paling dicari: ${GENRE[p.minta].toLowerCase()}.</p>
         <${K.Button} className="mt-3" data-aksi="Memilih pojok ini sebagai tujuan" onClick=${() => { setTujuan(p.id); ke("kardus")(); }}>Isi kardus untuk pojok ini<//></div>
@@ -333,9 +332,9 @@ function Relawan() {
   return html`<section id="sabtu" className="bagian"><div className="isi grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-2">
     <div className="min-w-0">
       <h2>Antaran Sabtu 19 Des</h2>
-      <${K.Tabs} defaultValue="depan" className="mt-4"><${K.TabsList}><${K.TabsTrigger} value="depan">Rute 19 Des<//><${K.TabsTrigger} value="lalu">Rute 12 Des<//><//>
+      <${K.Tabs} defaultValue="depan" className="mt-4"><${K.TabsList}><${K.TabsTrigger} value="depan">Rute 19 Des<//><${K.TabsTrigger} value="lalu">Rute 5 Des<//><//>
         <${K.TabsContent} value="depan"><${P.ItemGroup}>${RUTE.map(([j, t], i) => html`<${React.Fragment} key=${j}>${i > 0 && html`<${K.Separator} />`}<${P.Item} size="sm"><${P.ItemMedia}><b>${j}</b><//><${P.ItemContent}><${P.ItemTitle}>${t}<//><//><//><//>`)}<//><//>
-        <${K.TabsContent} value="lalu" className="py-2 text-sm">Sabtu lalu 17 buku sampai, semuanya masuk hitungan grafik 1 sampai 13 Des.<//><//>
+        <${K.TabsContent} value="lalu" className="py-2 text-sm">Sabtu 5 Des 17 buku sampai di Teras Posyandu. Sabtu 12 Des dipakai menerima kardus.<//><//>
       <div className="mt-4 flex flex-wrap gap-2">
         <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka jadwal relawan">Ikut mengantar<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-sm px-4 pb-6"><${P.DrawerHeader}><${P.DrawerTitle}>Kursi relawan Sabtu 19<//><${P.DrawerDescription}>Dua motor bak, butuh dua orang lagi.<//><//><${K.Button} className="w-full" data-aksi="Mendaftar jadi pengantar" onClick=${() => toast.success("Namamu dicatat, kumpul 08.00")}>Saya ikut<//></div><//><//>
         <${K.Toggle} variant="outline" pressed=${pelan} onPressedChange=${setPelan} data-aksi="Menampilkan catatan rute hujan">Kalau hujan<//>
@@ -383,8 +382,6 @@ function Halaman() {
   const [tujuan, setTujuan] = useState("pos");
   const [jumlah, setJumlah] = useState(8);
   const d = K.useDataRows(KARDUS);
-  const [ubah, setUbah] = useState({});
-  const data = { ...d, rows: d.rows.map((r) => (ubah[r.id] ? { ...r, st: "sampai", kabar: "Sampai hari ini", archived: true } : r)) };
   return html`<${P.DirectionProvider} dir="ltr"><div>
     <${K.SiteHeader} brand="Rak Berjalan" sub="Buku bekas ke pojok baca, contoh" themeKey="rakberjalan-theme"
       logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 4h4v13H4zM9 7h4v10H9zM15 5l4-1 2 12-4 1zM3 20h18" /></svg>`}
@@ -393,7 +390,7 @@ function Halaman() {
     <main>
       <${Pembuka} tujuan=${tujuan} setTujuan=${setTujuan} jumlah=${jumlah} setJumlah=${setJumlah} />
       <${Kirim} tujuan=${tujuan} setTujuan=${setTujuan} jumlah=${jumlah} tambah=${d.add} />
-      <${Lacak} d=${data} sampai=${(id) => { setUbah((u) => ({ ...u, [id]: true })); toast.success("Ditandai sudah sampai"); }} />
+      <${Lacak} d=${d} />
       <${Pojok} setTujuan=${setTujuan} />
       <${Relawan} />
     </main>

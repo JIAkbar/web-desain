@@ -98,6 +98,7 @@ import * as AI from "../_shadcn/kit-ai.js";
 const { React, html, toast } = K;
 const { useState } = React;
 
+const SENTUH = navigator.maxTouchPoints > 0 || matchMedia("(hover:none),(pointer:coarse)").matches;
 const rp = (n) => "Rp" + n.toLocaleString("id-ID");
 const ke = (id) => () => document.getElementById(id).scrollIntoView();
 const tgl = (d) => d.toLocaleDateString("id-ID", { weekday: "short", day: "numeric", month: "short" });
@@ -123,20 +124,21 @@ const TAHAP = ["Potong", "Rakit", "Amplas", "Cat"];
 const STATUS = {
   dp: { label: "Menunggu uang muka", tone: "warning", Icon: K.TriangleAlertIcon },
   jalan: { label: "Dikerjakan", tone: "info", Icon: K.InfoIcon },
+  antre: { label: "Menunggu giliran", tone: "neutral", Icon: K.CalendarIcon },
   antar: { label: "Sudah diantar", tone: "success", Icon: K.CircleCheckIcon },
 };
 const PESANAN = [
   { id: 1, siapa: "Mas Rizal", barang: "Bangku teras 120 cm, jati", tahap: 3, st: "jalan", selesai: new Date(2026, 11, 15), kode: "3184" },
-  { id: 2, siapa: "Pak Darto", barang: "Rak buku 80 cm, mahoni", tahap: 2, st: "jalan", selesai: new Date(2026, 11, 16), kode: "5527" },
-  { id: 3, siapa: "Bu Siti", barang: "Meja makan 160 cm, mahoni", tahap: 1, st: "jalan", selesai: new Date(2026, 11, 18), kode: "7206" },
-  { id: 4, siapa: "Bu Nur", barang: "Dipan 200 x 120 cm, sengon", tahap: 0, st: "jalan", selesai: new Date(2026, 11, 23), kode: "9043" },
+  { id: 2, siapa: "Pak Darto", barang: "Rak buku 80 cm, mahoni", tahap: -1, st: "antre", selesai: new Date(2026, 11, 19), kode: "5527" },
+  { id: 3, siapa: "Bu Siti", barang: "Meja makan 160 cm, mahoni", tahap: -1, st: "antre", selesai: new Date(2026, 11, 28), kode: "7206" },
+  { id: 4, siapa: "Bu Nur", barang: "Dipan 200 x 120 cm, sengon", tahap: -1, st: "antre", selesai: new Date(2027, 0, 7), kode: "9043" },
   { id: 5, siapa: "Pak Hadi", barang: "Rak buku 100 cm, sengon", tahap: -1, st: "dp", selesai: null, kode: "1650" },
   { id: 6, siapa: "Bu Ana", barang: "Meja belajar 100 cm, mahoni", tahap: 4, st: "antar", selesai: new Date(2026, 11, 10), kode: "4418", archived: true },
 ];
-/* hari kerja sesudah Dipan selesai (Rabu 23 Des); libur Minggu dan 25 Des */
+/* hari kerja sesudah Dipan selesai (Kamis 7 Jan); libur Minggu, 25 Des, 1 Jan */
 function selesaiBaru(hari) {
-  const d = new Date(2026, 11, 23);
-  for (let n = 0; n < hari;) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0 && !(d.getMonth() === 11 && d.getDate() === 25)) n++; }
+  const d = new Date(2027, 0, 7);
+  for (let n = 0; n < hari;) { d.setDate(d.getDate() + 1); if (d.getDay() !== 0) n++; }
   return d;
 }
 
@@ -326,11 +328,11 @@ function Giliran({ data }) {
   const r0 = kode.length === 4 && data.rows.find((r) => r.kode === kode);
   const kolom = [{ key: "siapa", header: "Pesanan", cell: (r) => html`<div className="grid gap-2 md:grid-cols-[minmax(0,1fr)_18rem_9rem] md:items-center md:gap-4">
     <div><p className="font-bold">${r.barang}</p><p className="text-sm text-muted-foreground">${r.siapa}, ${r.selesai ? "jadi " + tgl(r.selesai) : "tanggal jadi sesudah uang muka"}</p></div>
-    <ol className="grid grid-cols-4 gap-1 text-xs" aria-label="Tahap kerja">${TAHAP.map((t, i) => html`<li key=${t} aria-current=${i === r.tahap ? "step" : undefined} className=${`border-t-4 pt-1 ${i <= r.tahap ? "border-primary font-bold" : "border-border text-muted-foreground"}`}>${t}</li>`)}</ol>
+    <ol className="grid grid-cols-4 gap-1 text-xs" aria-label="Tahap kerja">${TAHAP.map((t, i) => html`<li key=${t} aria-current=${i === r.tahap ? "step" : undefined} className=${`border-t-4 pt-1 ${i < r.tahap ? "border-primary" : i === r.tahap ? "border-dashed border-primary font-bold" : "border-border text-muted-foreground"}`}>${t}</li>`)}</ol>
     <div className="flex flex-wrap items-center gap-2 md:justify-end"><${K.StatusBadge} status=${r.st} map=${STATUS} />${r.st === "dp" && html`<${K.Button} size="sm" variant="outline" data-aksi="Membuka konfirmasi batal pesanan" onClick=${() => setTanya(r)}>Batalkan<//>`}</div>
   </div>` }];
   return html`<section id="giliran" className="blok scroll-mt-16"><div className="wadah">
-    <div className="flex flex-wrap items-end justify-between gap-3"><div><h2>Papan giliran bengkel</h2><p className="mt-1 text-muted-foreground">Satu tukang, satu pembantu. Dikerjakan berurutan.</p></div>
+    <div className="flex flex-wrap items-end justify-between gap-3"><div><h2>Papan giliran bengkel</h2><p className="mt-1 text-muted-foreground">Satu tukang, satu pembantu. Satu barang dikerjakan, sisanya menunggu urutan. Garis putus: tahap yang sedang berjalan.</p></div>
       <${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka urutan papan">${urut === "jadi" ? "Urut tanggal jadi" : "Urut nama"}<${K.ChevronDownIcon} /><//><//><${K.DropdownMenuContent} align="end"><${K.DropdownMenuItem} onSelect=${() => setUrut("jadi")}>Tanggal jadi<//><${K.DropdownMenuItem} onSelect=${() => setUrut("nama")}>Nama pemesan<//><//><//></div>
     <div className="giliran mt-4 border-t"><${K.DataTable} columns=${kolom} rows=${rows} itemName="pesanan" loadMs=${250} pageSize=${40} /></div>
     <${K.Button} variant="link" className="px-0" aria-expanded=${lama} data-aksi="Membuka pesanan yang sudah diantar" onClick=${() => setLama(!lama)}>Sudah diantar (${arsip.length})<//>
@@ -338,7 +340,7 @@ function Giliran({ data }) {
     <div className="mt-6 flex flex-wrap items-center gap-4 border-2 border-dashed p-4">
       <div><p className="font-bold">Lacak dengan kode pesanan</p><p className="text-sm text-muted-foreground">Empat angka. Contoh: 7206.</p></div>
       <${P.InputOTP} maxLength=${4} value=${kode} onChange=${(v) => { setKode(v); if (v.length === 4) { setMuat(true); setTimeout(() => setMuat(false), 350); } }} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode pesanan" aria-invalid=${kode.length === 4 && !r0}><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
-      ${muat ? html`<${K.Skeleton} className="h-10 w-56" />` : r0 ? html`<div role="status" className="min-w-0 basis-full sm:basis-auto"><p className="font-bold">${r0.barang}</p><p className="text-sm">${r0.tahap < 0 ? "Belum dipotong." : r0.tahap > 3 ? "Sudah diantar." : "Sedang tahap " + TAHAP[r0.tahap].toLowerCase() + "."}</p><${K.Progress} value=${Math.max(0, Math.min(4, r0.tahap + 1)) * 25} aria-label="Kemajuan pesanan" className="mt-1 w-56" /></div>` : kode.length === 4 ? html`<div role="alert"><${K.EmptyState} className="p-2" title="Kode tidak ditemukan" description="Periksa lagi angkanya." /></div>` : null}
+      ${muat ? html`<${K.Skeleton} className="h-10 w-56" />` : r0 ? html`<div role="status" className="min-w-0 basis-full sm:basis-auto"><p className="font-bold">${r0.barang}</p><p className="text-sm">${r0.tahap < 0 ? "Belum dipotong." : r0.tahap > 3 ? "Sudah diantar." : "Sedang tahap " + TAHAP[r0.tahap].toLowerCase() + "."}</p><${K.Progress} value=${Math.max(0, Math.min(4, r0.tahap)) * 25} aria-label="Kemajuan pesanan" className="mt-1 w-56" /></div>` : kode.length === 4 ? html`<div role="alert"><${K.EmptyState} className="p-2" title="Kode tidak ditemukan" description="Periksa lagi angkanya." /></div>` : null}
     </div>
     <${K.AlertDialog} open=${!!tanya} onOpenChange=${(v) => !v && setTanya(null)}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>Batalkan pesanan ${tanya?.siapa}?<//><${K.AlertDialogDescription}>Papan belum dipotong, jadi tidak ada biaya.<//><//><${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Tidak jadi membatalkan">Biarkan<//><${K.AlertDialogAction} data-aksi="Membatalkan pesanan" onClick=${() => { data.remove([tanya.id]); setTanya(null); toast.success("Pesanan dibatalkan"); }}>Batalkan<//><//><//><//>
   </div></section>`;
@@ -405,7 +407,7 @@ function Kaki() {
       <div className=${sel}><p className="text-xs text-muted-foreground">Jam bengkel</p><p className="text-sm">Senin sampai Sabtu<br />07.30 sampai 16.00</p></div>
       <div className=${sel}><p className="text-xs text-muted-foreground">Penggambar</p><p className="text-sm"><${K.HoverCard}><${K.HoverCardTrigger} asChild><button type="button" className="underline underline-offset-4" data-aksi="Melihat tentang Pak Warno" onClick=${() => toast.message("Pak Warno, tukang kayu contoh")}>Pak Warno<//><//><${K.HoverCardContent} className="text-sm">Menyerut dan menggambar sendiri. Dibantu satu orang untuk amplas.<//><//></p></div>
       <div className=${sel + " sm:col-span-4 flex flex-wrap items-center gap-2"}>
-        <${K.Button} variant="outline" data-aksi="Membuka pencari halaman" onClick=${() => setCari(true)}><${K.SearchIcon} />Lompat ke bagian <${P.Kbd}>/<//><//>
+        <${K.Button} variant="outline" data-aksi="Membuka pencari halaman" onClick=${() => setCari(true)}><${K.SearchIcon} />Lompat ke bagian ${!SENTUH && html`<${P.Kbd} className="max-md:hidden">/<//>`}<//>
         <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka harga dasar">Harga dasar<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md px-4 pb-6"><${P.DrawerHeader}><${P.DrawerTitle}>Harga dasar, kayu mahoni<//><${P.DrawerDescription}>Ukuran baku, belum termasuk melamin dan antar.<//><//><${P.Typography}><${P.TypographyTable} head=${["Barang", "Harga"]} rows=${Object.entries(MODEL).map(([k, v]) => [v.nama, rp(harga(k, "mahoni", v.u))])} /><//></div><//><//>
         <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu cetak">Lembar<//><${P.MenubarContent}><${P.MenubarItem} onSelect=${() => toast.message("Cetak belum disambungkan di contoh ini")}>Cetak gambar<//><${P.MenubarItem} onSelect=${ke("gambar")}>Kembali ke gambar<//><//><//><//>
         <${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka buku langganan" onClick=${() => setAkun(true)}>Buku langganan<//><//><${K.TooltipContent}>Simpan ukuran rumah Anda<//><//>

@@ -101,6 +101,7 @@ import * as AI from "../_shadcn/kit-ai.js";
 const { React, html, toast } = K;
 const { useState, useEffect } = React;
 
+const SENTUH = navigator.maxTouchPoints > 0 || matchMedia("(hover:none),(pointer:coarse)").matches;
 const uang = (n) => "Rp" + n.toLocaleString("id-ID");
 const kg = (n) => n.toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " kg";
 const gulir = (id) => () => document.getElementById(id).scrollIntoView();
@@ -163,6 +164,22 @@ function Penampang({ ikan, setIkan, dalam, setDalam }) {
   </section>`;
 }
 
+/* kolam dilihat dari atas: saung di utara, enam dermaga tiap sisi; titik jingga = terisi */
+function Kolamnya({ terisi, no }) {
+  return html`<svg viewBox="0 0 300 330" className="size-full" role="img" aria-label="Gambar kolam dengan saung di utara dan dua belas dermaga">
+    <g stroke="var(--air-teks)" strokeWidth="2" strokeLinejoin="round"><path d="M92 52L150 14L208 52Z" fill="#a8400c" /><path d="M104 52H196V82H104Z" fill="#6b5636" /><path d="M138 82V62H162V82" fill="var(--air)" /></g>
+    <text x="150" y="102" textAnchor="middle" fill="var(--air-teks)" fontSize="14" fontWeight="700">saung</text>
+    ${Array.from({ length: 12 }, (_, i) => { const n = i + 1, kiri = n <= 6, y = 56 + (i % 6) * 46; return html`<g key=${n}>
+      <rect x=${kiri ? 0 : 248} y=${y} width="52" height="22" fill="#6b5636" stroke=${no === n ? "#ff7a2f" : "var(--air-garis)"} strokeWidth=${no === n ? 4 : 1} />
+      <text x=${kiri ? 16 : 284} y=${y + 16} textAnchor="middle" fill="#f0f7f3" fontSize="13" fontWeight="700">${n}</text>
+      ${terisi.has(n) && html`<circle cx=${kiri ? 40 : 260} cy=${y + 11} r="8" fill="#ff7a2f" />`}
+    </g>`; })}
+    ${[[110, 150, 1], [186, 208, -1], [128, 272, 1], [196, 302, -1]].map(([x, y, a]) => html`<path key=${y} d="M0 0q16-14 32 0q-16 14-32 0zM30 0l13-9v18z" transform=${`translate(${x} ${y}) scale(${a} 1)`} fill="var(--air-garis)" />`)}
+    ${[[82, 228], [96, 240], [214, 142]].map(([x, y]) => html`<circle key=${x} cx=${x} cy=${y} r="9" fill="none" stroke="var(--air-garis)" strokeWidth="3" />`)}
+    <text x="150" y="188" textAnchor="middle" fill="var(--air-teks)" fontSize="22" className="papan">Kolam</text>
+  </svg>`;
+}
+
 /* ---- denah lapak dan karcis ---- */
 function Lapak({ ikan, tiket, simpan }) {
   const [hari, setHari] = useState(new Date(2026, 11, 14));
@@ -172,7 +189,7 @@ function Lapak({ ikan, tiket, simpan }) {
   const [nama, setNama] = useState("");
   const [hp, setHp] = useState("");
   const [joran, setJoran] = useState(false);
-  const [umpan, setUmpan] = useState("pelet");
+  const [umpan, setUmpan] = useState("");
   const [asal, setAsal] = useState("");
   const [setuju, setSetuju] = useState(false);
   const [pesan, setPesan] = useState("");
@@ -182,7 +199,7 @@ function Lapak({ ikan, tiket, simpan }) {
   const terisi = new Set([...(TERISI[`${tg}-${sesi}`] || []), ...tiket.filter((t) => t.tg === tg && t.sesi === sesi).map((t) => t.no)]);
   const lewat = tg === 14 && sesi === "pagi";
   const info = no ? lapakInfo(no) : null;
-  const total = info ? info.harga + SESI[sesi].plus + (joran ? 10000 : 0) + UMPAN[umpan][1] : 0;
+  const total = info ? info.harga + SESI[sesi].plus + (joran ? 10000 : 0) + (umpan ? UMPAN[umpan][1] : 0) : 0;
   const segar = () => { setNo(0); setMuat(true); setTimeout(() => setMuat(false), 350); };
   const salah = (k) => g[k] && html`<${P.FieldError}>${g[k]}<//>`;
   const beli = () => {
@@ -210,7 +227,7 @@ function Lapak({ ikan, tiket, simpan }) {
     ${g.no && html`<p role="alert" className="mt-3 font-bold text-destructive">${g.no}</p>`}
     <div id="denah" className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1fr)]">
       ${sisi("barat", [1, 2, 3, 4, 5, 6])}
-      <div className="hidden place-items-center rounded-[3rem] md:grid" style=${{ background: "var(--air)", color: "var(--air-teks)" }}><p className="papan text-center text-2xl">Kolam<span className="block text-base">saung di utara</span></p></div>
+      <div className="hidden overflow-hidden rounded-[3rem] md:grid" style=${{ background: "var(--air)" }}><${Kolamnya} terisi=${terisi} no=${no} /></div>
       ${sisi("timur", [7, 8, 9, 10, 11, 12])}
     </div>
     <div className="mt-6">
@@ -220,7 +237,7 @@ function Lapak({ ikan, tiket, simpan }) {
         <${P.Field}><${P.FieldLabel} htmlFor="sk-hp">Nomor WhatsApp<//><${P.InputGroup}><${P.InputGroupAddon}><${P.InputGroupText}>WA<//><//><${P.InputGroupInput} id="sk-hp" inputMode="numeric" value=${hp} onChange=${(e) => setHp(e.target.value)} placeholder="Contoh: 0812 0000 3344" aria-invalid=${!!g.hp} /><//>${salah("hp")}<//>
         <${P.Field}><${P.FieldLabel}>Kampung asal (boleh kosong)<//><${K.Combobox} aria-label="Kampung asal" className="w-full sm:w-full" value=${asal} onValueChange=${setAsal} placeholder="Pilih kampung" searchPlaceholder="Cari kampung" options=${["Cibogo", "Sukamaju", "Pasir Angin", "Rawa Bebek", "Kebon Kopi", "Babakan", "Luar desa"].map((x) => ({ value: x, label: x }))} /><//>
         <div onChange=${(e) => e.target.name === "umpan" && setUmpan(e.target.value)}><${AI.Questionnaire} items=${[{ name: "umpan", required: false, choices: Object.keys(UMPAN).map((value) => ({ value })) }]} defaultItem="umpan" onSubmit=${(e) => e.preventDefault()}>
-          <${AI.QuestionnaireItem} name="umpan"><${AI.QuestionnaireTitle} className="text-sm">Umpan dari warung: ${UMPAN[umpan][0].toLowerCase()}, ${uang(UMPAN[umpan][1])}<//><${AI.QuestionnaireChoices} className="grid grid-cols-2">${Object.entries(UMPAN).map(([k, [n]]) => html`<${AI.QuestionnaireChoice} key=${k} value=${k}>${n}<//>`)}<//><//><//><p className="mt-1 text-sm text-muted-foreground">${IKAN[ikan].nama} paling suka ${UMPAN[IKAN[ikan].umpan][0].toLowerCase()}.</p></div>
+          <${AI.QuestionnaireItem} name="umpan"><${AI.QuestionnaireTitle} className="text-sm">${umpan ? `Umpan dari warung: ${UMPAN[umpan][0].toLowerCase()}, ${uang(UMPAN[umpan][1])}` : "Umpan dari warung (kosong berarti bawa sendiri)"}<//><${AI.QuestionnaireChoices} className="grid grid-cols-2">${Object.entries(UMPAN).map(([k, [n]]) => html`<${AI.QuestionnaireChoice} key=${k} value=${k}>${n}<//>`)}<//><//><//><p className="mt-1 text-sm text-muted-foreground">${IKAN[ikan].nama} paling suka ${UMPAN[IKAN[ikan].umpan][0].toLowerCase()}.</p></div>
         <label className="flex items-center gap-2"><${K.Switch} checked=${joran} onCheckedChange=${setJoran} />Pinjam joran (+${uang(10000)})</label>
         <label className="flex items-start gap-2"><${K.Checkbox} checked=${setuju} onCheckedChange=${(v) => setSetuju(v === true)} aria-invalid=${!!g.setuju} className="mt-1" /><span>Saya setuju aturan kolam.${salah("setuju")}</span></label>
         <${P.Field} className="md:col-span-2"><${P.FieldLabel} htmlFor="sk-pesan">Pesan untuk penjaga<//><${K.Textarea} id="sk-pesan" rows="2" value=${pesan} onChange=${(e) => setPesan(e.target.value)} placeholder="Contoh: datang agak telat" /><//>
@@ -354,7 +371,7 @@ function Kaki() {
     <div className="mt-5 flex flex-wrap justify-center gap-2 text-foreground">
       <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="secondary" data-aksi="Membuka jam sesi">Jam sesi<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md px-4 pb-6"><${P.DrawerHeader}><${P.DrawerTitle}>Jam sesi<//><${P.DrawerDescription}>Lapak dikosongkan sebelum sesi berikutnya.<//><//><${P.Typography}><${P.TypographyTable} head=${["Sesi", "Jam"]} rows=${Object.values(SESI).map((s) => [s.nama, s.jam])} /><//></div><//><//>
       <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu loncat">Loncat<//><${P.MenubarContent}>${[["Kedalaman", "air"], ["Denah lapak", "lapak"], ["Timbangan", "timbang"]].map(([t, id]) => html`<${P.MenubarItem} key=${id} onSelect=${gulir(id)}>${t}<//>`)}<//><//><//>
-      <${K.Button} variant="secondary" data-aksi="Membuka pencari lapak" onClick=${() => setCari(true)}><${K.SearchIcon} />Cari lapak <${P.Kbd}>/<//><//>
+      <${K.Button} variant="secondary" data-aksi="Membuka pencari lapak" onClick=${() => setCari(true)}><${K.SearchIcon} />Cari lapak ${!SENTUH && html`<${P.Kbd} className="max-md:hidden">/<//>`}<//>
       <${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} data-aksi="Membuka kartu anggota" onClick=${() => setAkun(true)}>Kartu anggota<//><//><${K.TooltipContent}>Kabar jadwal tebar ikan<//><//>
     </div>
     <${K.NavigationMenu} viewport=${false} aria-label="Tautan kaki" className="mx-auto mt-4 text-foreground"><${K.NavigationMenuList} className="flex-wrap">${[["Ikan dan tarif", "#harga"], ["Warung", "#warung"]].map(([t, h]) => html`<${K.NavigationMenuItem} key=${h}><${K.NavigationMenuLink} href=${h} className="bg-background">${t}<//><//>`)}<//><//>

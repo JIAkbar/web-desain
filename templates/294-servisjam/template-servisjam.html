@@ -118,7 +118,11 @@ const KERJA = {
   patri: { nama: "Sambung gagang patah", jenis: "Kacamata", menit: 40, ongkos: 35000, garansi: "1 bulan" },
   lensa: { nama: "Pasang lensa baru", jenis: "Kacamata", menit: 1440, ongkos: 180000, garansi: "3 bulan" },
 };
-const selesai = (mulai, k) => (k.menit >= 1440 ? `${k.menit === 1440 ? "Selasa 15" : "Rabu 16"} Des` : mulai + k.menit > 960 ? "Selasa 15 Des pagi" : `pukul ${jamTeks(mulai + k.menit)}`);
+/* barang baru dikerjakan sesudah janji hari ini yang terakhir di meja */
+const ujungAntrean = (rows) => Math.max(0, ...rows.map((r) => { const m = !r.archived && r.status !== "siap" && /Hari ini (\d\d)\.(\d\d)/.exec(r.janji); return m ? +m[1] * 60 + +m[2] : 0; }));
+const beres = (mulai, k, ujung) => Math.max(mulai, ujung) + k.menit;
+const hariJadi = (mulai, k, ujung) => (k.menit >= 2880 ? 16 : k.menit >= 1440 || beres(mulai, k, ujung) > 960 ? 15 : 14);
+const selesai = (mulai, k, ujung) => (k.menit >= 1440 ? `${k.menit === 1440 ? "Selasa 15" : "Rabu 16"} Des` : hariJadi(mulai, k, ujung) > 14 ? "Selasa 15 Des pagi" : `pukul ${jamTeks(beres(mulai, k, ujung))}`);
 const KEADAAN = {
   dikerjakan: { label: "Di meja kerja", tone: "info", Icon: K.SearchIcon },
   tunggu: { label: "Menunggu giliran", tone: "warning", Icon: K.InfoIcon },
@@ -152,7 +156,7 @@ function MukaJam({ mulai, menit }) {
   </svg>`;
 }
 
-function Depan({ kode, setKode, mulai, setMulai }) {
+function Depan({ kode, setKode, mulai, setMulai, ujung }) {
   const k = KERJA[kode];
   const [cari, setCari] = useState(false);
   useEffect(() => {
@@ -162,7 +166,7 @@ function Depan({ kode, setKode, mulai, setMulai }) {
   }, []);
   return html`<section id="jadi" className="py-10"><div className="kolom grid grid-cols-[minmax(0,1fr)] items-center gap-8 md:grid-cols-2">
     <div>
-      <${MukaJam} mulai=${mulai} menit=${k.menit} />
+      <${MukaJam} mulai=${mulai} menit=${k.menit >= 1440 ? k.menit : beres(mulai, k, ujung) - mulai} />
       <${K.Slider} className="mx-auto mt-5 max-w-sm" min=${480} max=${930} step=${15} value=${[mulai]} onValueChange=${(v) => setMulai(v[0])} aria-label="Jam barang dititipkan" />
       <p className="mt-2 text-center text-sm text-muted-foreground">Geser jam titip: ${jamTeks(mulai)}</p>
     </div>
@@ -174,11 +178,11 @@ function Depan({ kode, setKode, mulai, setMulai }) {
           ${["baterai", "kaca", "patri", "lensa"].map((x) => html`<${K.ToggleGroupItem} key=${x} value=${x} data-aksi=${"Menghitung " + KERJA[x].nama}>${KERJA[x].nama}<//>`)}
         <//>
       </div>
-      <p className="tebal mt-5 text-2xl" aria-live="polite">Jadi ${selesai(mulai, k)}, ${uang(k.ongkos)}</p>
-      <p className="text-muted-foreground">${k.nama}. Garansi ${k.garansi}.</p>
+      <p className="tebal mt-5 text-2xl" aria-live="polite">Jadi ${selesai(mulai, k, ujung)}, ${uang(k.ongkos)}</p>
+      <p className="text-muted-foreground">${k.nama}. Garansi ${k.garansi}.${k.menit < 1440 && ujung > mulai ? ` Antrean di meja sampai ${jamTeks(ujung)}.` : ""}</p>
       <div className="mt-4 flex flex-wrap gap-2">
         <${K.Button} size="lg" data-aksi="Menuju nota titip" onClick=${gulir("nota")}>Tulis nota titip<//>
-        <${K.Button} size="lg" variant="outline" data-aksi="Membuka pencari pekerjaan" onClick=${() => setCari(true)}><${K.SearchIcon} />Kerusakan lain <${P.Kbd}>/<//><//>
+        <${K.Button} size="lg" variant="outline" data-aksi="Membuka pencari pekerjaan" onClick=${() => setCari(true)}><${K.SearchIcon} />Kerusakan lain ${!layarSentuh && html`<${P.Kbd}>/<//>`}<//>
       </div>
     </div>
     <${K.CommandDialog} open=${cari} onOpenChange=${setCari} title="Cari pekerjaan" description="Ketik kerusakannya">
@@ -225,7 +229,7 @@ function Ongkos({ pakai }) {
 
 /* ---------- nota titip ---------- */
 const HP_MEREK = ["Tanpa merek", "Seiko", "Casio", "Alba", "Citizen", "Mirage", "Lokal lain"];
-function Nota({ kode, setKode, mulai, tambah }) {
+function Nota({ kode, setKode, mulai, tambah, ujung }) {
   const kosong = { pemilik: "", hp: "", barang: "", cacat: "" };
   const [f, setF] = useState(kosong);
   const [merek, setMerek] = useState("");
@@ -245,15 +249,15 @@ function Nota({ kode, setKode, mulai, tambah }) {
     if (f.barang.trim().length < 4) g.barang = "Sebut ciri barangnya, misalnya warna tali.";
     if (f.pemilik.trim().length < 2) g.pemilik = "Tulis nama pemilik.";
     if (!/^08\d{8,11}$/.test(f.hp.replace(/\D/g, ""))) g.hp = "Nomor 10 sampai 13 angka, diawali 08.";
-    if (ambil && (ambil.getMonth() !== 11 || ambil.getDate() < (k.menit >= 2880 ? 16 : k.menit >= 1440 || mulai + k.menit > 960 ? 15 : 14))) g.ambil = "Belum jadi pada tanggal itu.";
+    if (ambil && (ambil.getMonth() !== 11 || ambil.getDate() < hariJadi(mulai, k, ujung))) g.ambil = "Belum jadi pada tanggal itu.";
     if (!paham) g.paham = "Centang dulu soal cacat yang sudah ada.";
     setSalah(g);
     if (Object.keys(g).length) return keGalat("#nota");
     setProses(true);
     setTimeout(() => {
       const no = String(17 + Math.floor(Math.random() * 70));
-      tambah({ id: Date.now(), no, pemilik: f.pemilik.trim(), barang: f.barang.trim(), kerja: kode, status: "tunggu", janji: selesai(mulai, k) });
-      setStruk(`NOTA ${no} - Detik Teliti\n${f.pemilik.trim()}: ${f.barang.trim()}\n${k.nama}, ${uang(k.ongkos)}\nJadi ${selesai(mulai, k)}`);
+      tambah({ id: Date.now(), no, pemilik: f.pemilik.trim(), barang: f.barang.trim(), kerja: kode, status: "tunggu", janji: hariJadi(mulai, k, ujung) === 14 ? `Hari ini ${jamTeks(beres(mulai, k, ujung))}` : selesai(mulai, k, ujung) });
+      setStruk(`NOTA ${no} - Detik Teliti\n${f.pemilik.trim()}: ${f.barang.trim()}\n${k.nama}, ${uang(k.ongkos)}\nJadi ${selesai(mulai, k, ujung)}`);
       setF(kosong); setPaham(false); setProses(false);
       toast.success(`Nomor nota ${no} masuk antrean`);
     }, 700);
@@ -286,7 +290,7 @@ function Nota({ kode, setKode, mulai, tambah }) {
         : html`<dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
           <dt>Kerja</dt><dd className="text-right font-bold">${k.nama}</dd>
           <dt>Ongkos</dt><dd className="text-right font-bold">${uang(k.ongkos)}</dd>
-          <dt>Jadi</dt><dd className="text-right font-bold">${selesai(mulai, k)}</dd>
+          <dt>Jadi</dt><dd className="text-right font-bold">${selesai(mulai, k, ujung)}</dd>
           <dt>Garansi</dt><dd className="text-right">${k.garansi}</dd>
         </dl>`}
         <${K.Popover}><${K.PopoverTrigger} asChild><${K.Button} variant="link" className="mt-2 px-0" data-aksi="Membuka arti garansi">Garansi mencakup apa?<//><//><${K.PopoverContent} className="w-64 text-sm">Kerusakan yang sama pada bagian yang kami ganti. Kemasukan air tidak termasuk.<//><//>
@@ -507,9 +511,9 @@ function Aplikasi() {
       nav=${[{ label: "Kapan jadi", href: "#jadi" }, { label: "Ongkos", href: "#ongkos" }, { label: "Antrean", href: "#meja" }, { label: "Kios", href: "#kios" }]}
       cta=${{ label: "Titip barang", href: "#nota", aksi: "Menuju nota titip dari kop" }} />
     <main>
-      <${Depan} kode=${kode} setKode=${setKode} mulai=${mulai} setMulai=${setMulai} />
+      <${Depan} kode=${kode} setKode=${setKode} mulai=${mulai} setMulai=${setMulai} ujung=${ujungAntrean(d.rows)} />
       <${Ongkos} pakai=${pakai} />
-      <${Nota} kode=${kode} setKode=${setKode} mulai=${mulai} tambah=${antre.add} />
+      <${Nota} kode=${kode} setKode=${setKode} mulai=${mulai} tambah=${antre.add} ujung=${ujungAntrean(d.rows)} />
       <${Meja} d=${d} pindah=${pindah} />
       <${Kios} />
       <${Tanya} setKode=${setKode} />

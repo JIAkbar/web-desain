@@ -57,3 +57,9 @@
 - 14 Des: ukuran otomatis 223-290 (sapu63.js di scratchpad) di 1536+412: tanpa luapan/galat; 30 landing masih menampilkan "klik kanan"/"Tekan Tab" di sentuh -> agen 43 menyapu. Berjalan juga pemeriksa 287-290. Landing di bawah 223 belum disapu untuk pola ini.
 - 14 Des: semua pemeriksa 223-290 selesai dan diperbaiki (perbaikan tak diperiksa ulang). Menunggu Johan: NativeSelect (A ganti Select / B pengecualian). Commit 3ebcc7d + commit kedua, tanpa push.
 - 14 Des (kuota 80%, sebelum 83%): lanjut 2 pembangun 291-294 (port 8856, 8857) sesuai instruksi "sampai 83%"; sesudahnya pemeriksa + perbaikan, entri galeri (galeri63.py: tambah BIDANG 291-294), judul.py, commit. Berhenti menambah di 82%.
+
+## Keadaan 14 Des, konteks 455k (baca ini sesudah ringkasan)
+- Commit: 3ebcc7d, c108ea2, f9ec446 (291-294 + galeri 294). Tanpa push. Kuota 80%, batas stop 83%.
+- Sesudah f9ec446: kirim pemeriksa opus 291-294 (port 8858) + pembangun sonnet 295/296 (port 8859) dan 297/298 (port 8860). Slug: 295-tukangkebun, 296-sewamainan, 297-warungkopi, 298-angkotdesa.
+- Sesudah selesai: perbaiki temuan, galeri63.py (tambah BIDANG), judul.py (ganti angka statis lama), commit. Berhenti menambah di 82%. Tanya Johan: NativeSelect (A ganti Select disarankan / B biarkan).
+- Sesudah ringkasan (kuota 81%): perbaikan 291-294 selesai menurut agen, belum di-commit. Menunggu a25ca9d7bc1798118 (arsip 295/296) dan aee77f4e5270aa5e5 (297/298). Tidak ada landing baru lagi.
