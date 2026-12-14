@@ -179,6 +179,7 @@ function Buka() {
   const buat = (e) => {
     e.preventDefault();
     const s = String(new FormData(e.currentTarget).get("sandi") || "");
+    if (habis && habis < new Date(2026, 11, 14)) { toast.error("Tanggal berlaku sudah lewat. Pilih hari ini atau sesudahnya."); return; }
     if (sandi && s.length < 8) { setGalat("Sandi tautan minimal 8 karakter."); return; }
     setGalat("");
     setTautan(`https://cdn.contoh.test/${berkas}${habis ? "?sampai=" + habis.getDate() + "-" + (habis.getMonth() + 1) : ""}`);
@@ -209,7 +210,7 @@ function Buka() {
   </section>`;
 }
 
-function Unggah({ open, set, bucketAwal, tambah }) {
+function Unggah({ open, set, bucketAwal, tambah, rows = [] }) {
   const [file, setFile] = useState(null);
   const [galat, setGalat] = useState("");
   const [jalan, setJalan] = useState(0);
@@ -217,6 +218,7 @@ function Unggah({ open, set, bucketAwal, tambah }) {
   useEffect(() => { if (open) { setBucket(bucketAwal); setFile(null); setGalat(""); setJalan(0); } }, [open]);
   const mulai = () => {
     if (!file) { setGalat("Pilih satu berkas dulu."); return; }
+    if (rows.some((r) => r.bucket === bucket && r.nama === file.name)) { setGalat(`${file.name} sudah ada di bucket ${bucket}, termasuk di arsip. Ganti nama berkasnya.`); return; }
     setJalan(40);
     setTimeout(() => setJalan(90), 300);
     setTimeout(() => { tambah({ nama: file.name, bucket, mb: Math.max(1, Math.round(file.size / 1e6)) }); set(false); }, 700);
@@ -291,7 +293,7 @@ function Penjelajah({ data, buka }) {
         <//>
       <//>
     </div>
-    <${Unggah} open=${unggah} set=${setUnggah} bucketAwal=${bucket} tambah=${(b) => { data.add({ id: Date.now(), ...b, Ik: IDok }); setBucket(b.bucket); toast.success(`${b.nama} tercatat di ${b.bucket} (contoh)`); }} />
+    <${Unggah} rows=${data.rows} open=${unggah} set=${setUnggah} bucketAwal=${bucket} tambah=${(b) => { data.add({ id: Date.now(), ...b, Ik: IDok }); setBucket(b.bucket); toast.success(`${b.nama} tercatat di ${b.bucket} (contoh)`); }} />
   </section>`;
 }
 

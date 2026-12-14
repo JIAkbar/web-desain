@@ -139,7 +139,7 @@ function Topologi({ mati, pilih, setPilih }) {
 }
 
 function Pembuka() {
-  const [mati, setMati] = useState([]);
+  const [mati, setMati] = useState(["web-3"]); /* sama dengan inventaris: web-3 tidak sehat */
   const [pilih, setPilih] = useState("web-1");
   const [cara, setCara] = useState("giliran");
   const sehat = 3 - mati.length;
@@ -174,7 +174,8 @@ function Tembok() {
     ev.preventDefault();
     const port = String(new FormData(ev.currentTarget).get("port"));
     if (!(Number(port) >= 1 && Number(port) <= 65535)) { setGalat("Port antara 1 dan 65535."); return; }
-    setGalat(""); setAturan((a) => [...a, { id: Date.now(), port, proto, dari, on: true }]); toast.success(`Port ${port} dibuka untuk ${dari}`);
+    if (aturan.some((x) => x.port === String(Number(port)) && x.proto === proto && x.dari === dari)) { setGalat("Aturan yang sama sudah ada."); return; }
+    setGalat(""); setAturan((a) => [...a, { id: Date.now(), port: String(Number(port)), proto, dari, on: true }]); toast.success(`Port ${port} dibuka untuk ${dari}`);
   };
   const geser = (i, n) => setAturan((a) => { const b = [...a]; const j = i + n; if (j < 0 || j >= b.length) return a; [b[i], b[j]] = [b[j], b[i]]; return b; });
   const tampil = aturan.filter((r) => saring === "semua" || r.proto === saring);
@@ -222,7 +223,7 @@ function Pantau({ data, rinci }) {
           <${SidebarContent}><${SidebarGroup}><${SidebarGroupLabel}>Jaringan klinik<//><${SidebarMenu}>
             ${SUBNET.map((s) => html`<${Collapsible} key=${s} open=${buka === s} onOpenChange=${(v) => { setBuka(v ? s : ""); setSubnet(s); }}><${SidebarMenuItem}>
               <${CollapsibleTrigger} asChild><${SidebarMenuButton} isActive=${s === subnet} data-aksi=${`Membuka subnet ${s}`}>${Ik(s === "data" ? "db" : s === "kantor" ? "vpn" : s === "depan" ? "lb" : "nat")}<span>${s}</span><//><//>
-              <${CollapsibleContent}><${SidebarMenuSub}>${data.rows.filter((r) => r.subnet === s).map((r) => html`<${SidebarMenuSubItem} key=${r.id}><${SidebarMenuSubButton} href="#pantau" onClick=${(ev) => { ev.preventDefault(); rinci(r); }}>${r.nama}<//><//>`)}<//><//>
+              <${CollapsibleContent}><${SidebarMenuSub}>${data.rows.filter((r) => !r.archived && r.subnet === s).map((r) => html`<${SidebarMenuSubItem} key=${r.id}><${SidebarMenuSubButton} href="#pantau" onClick=${(ev) => { ev.preventDefault(); rinci(r); }}>${r.nama}<//><//>`)}<//><//>
             <//><//>`)}
           <//><//><//>
           <${SidebarFooter}><p className="px-2 text-xs text-muted-foreground">10.0.0.0/16</p><//>
@@ -368,25 +369,27 @@ function Ujung({ data }) {
   return html`<footer className="blok !border-b-0">
     <${Alert}><${InfoIcon} /><${AlertTitle}>Uji pemulihan sebelum percaya<//><${AlertDescription}>Matikan satu server di jam sepi dan pastikan situs tetap menjawab.<//><//>
     <div className="my-5 flex flex-wrap items-center gap-2">
-      <${ButtonGroup}><${ButtonGroupText}>Proyek<//><${Popover}><${PopoverTrigger} asChild><${Button} variant="outline" data-aksi="Membuka info proyek">Klinik Contoh<//><//><${PopoverContent}>Satu wilayah, ${data.rows.length} sumber daya.<//><//><//>
+      <${ButtonGroup}><${ButtonGroupText}>Proyek<//><${Popover}><${PopoverTrigger} asChild><${Button} variant="outline" data-aksi="Membuka info proyek">Klinik Contoh<//><//><${PopoverContent}>Satu wilayah, ${data.rows.filter((x) => !x.archived).length} sumber daya.<//><//><//>
       <${DropdownMenu}><${DropdownMenuTrigger} asChild><${Button} variant="outline" data-aksi="Membuka menu unduh">Unduh<${ChevronDownIcon} /><//><//><${DropdownMenuContent}><${DropdownMenuItem} onSelect=${() => toast("Konfigurasi VPN disiapkan")}>${Ik("vpn")}Konfigurasi VPN<//><${DropdownMenuItem} onSelect=${() => toast("Topologi disiapkan")}>${Ik("awan")}Gambar topologi<//><//><//>
       <${Tooltip}><${TooltipTrigger} asChild><${Button} variant="ghost" size="icon" aria-label="Cari sumber daya" data-aksi="Membuka pencarian" onClick=${() => setCari(true)}><${SearchIcon} /><//><//><${TooltipContent}>Cari sumber daya<//><//>
       <${AlertDialog}><${AlertDialogTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka konfirmasi hapus penyeimbang">Hapus penyeimbang<//><//><${AlertDialogContent}><${AlertDialogHeader}><${AlertDialogTitle}>Hapus penyeimbang-web?<//><${AlertDialogDescription}>Situs tidak bisa diakses sampai penyeimbang baru dipasang.<//><//><${AlertDialogFooter}><${AlertDialogCancel} data-aksi="Batal">Batal<//><${AlertDialogAction} variant="destructive" data-aksi="Menghapus penyeimbang" onClick=${() => { data.archive([1]); toast.success("Penyeimbang diarsipkan (contoh)"); }}>Hapus<//><//><//><//>
     </div>
     <${Separator} />
     <p className="mt-4 text-sm text-muted-foreground">Jaring Lapis adalah merek fiktif untuk contoh desain. Alamat, harga, dan angka tidak merujuk ke layanan sungguhan.</p>
-    <${Dialog} open=${cari} onOpenChange=${setCari}><${DialogContent}><${DialogHeader}><${DialogTitle}>Cari sumber daya<//><${DialogDescription}>Nama atau jenis.<//><//><${Command}><${CommandInput} placeholder="Ketik nama" /><${CommandList}><${CommandEmpty}>Tidak ada<//><${CommandGroup}>${data.rows.map((r) => html`<${CommandItem} key=${r.id} onSelect=${() => { setCari(false); toast(`${r.nama}: ${r.ip}`); }}>${Ik(r.jenis)}${r.nama}<//>`)}<//><//><//><//><//>
+    <${Dialog} open=${cari} onOpenChange=${setCari}><${DialogContent}><${DialogHeader}><${DialogTitle}>Cari sumber daya<//><${DialogDescription}>Nama atau jenis.<//><//><${Command}><${CommandInput} placeholder="Ketik nama" /><${CommandList}><${CommandEmpty}>Tidak ada<//><${CommandGroup}>${data.rows.filter((x) => !x.archived).map((r) => html`<${CommandItem} key=${r.id} onSelect=${() => { setCari(false); toast(`${r.nama}: ${r.ip}`); }}>${Ik(r.jenis)}${r.nama}<//>`)}<//><//><//><//><//>
   </footer>`;
 }
 
-function Baru({ open, set, tambah }) {
+function Baru({ open, set, tambah, rows = [] }) {
   const [galat, setGalat] = useState("");
   const [jenis, setJenis] = useState("server");
   const kirim = (ev) => {
     ev.preventDefault();
     const nama = String(new FormData(ev.currentTarget).get("nama")).trim();
     if (nama.length < 3) { setGalat("Nama minimal 3 huruf."); return; }
-    tambah({ id: Date.now(), nama, jenis, subnet: "depan", ip: "10.0.1.30", status: "jadwal" }); setGalat(""); set(false);
+    if (rows.some((r) => r.nama === nama)) { setGalat("Nama ini sudah dipakai, termasuk di arsip."); return; }
+    const ip = "10.0.1." + (Math.max(29, ...rows.filter((r) => r.ip.startsWith("10.0.1.")).map((r) => +r.ip.split(".")[3])) + 1);
+    tambah({ id: Date.now(), nama, jenis, subnet: "depan", ip, status: "jadwal" }); setGalat(""); set(false);
   };
   return html`<${Dialog} open=${open} onOpenChange=${set}><${DialogContent} className="sm:max-w-sm"><form noValidate onSubmit=${kirim} className="grid gap-4">
     <${DialogHeader}><${DialogTitle}>Sumber daya baru<//><${DialogDescription}>Dipasang di subnet depan.<//><//>
@@ -428,7 +431,7 @@ function App() {
       <${Meja} />
     </main>
     <${Ujung} data=${data} />
-    <${Baru} open=${baru} set=${setBaru} tambah=${(x) => { data.add(x); toast.success(`${x.nama} dijadwalkan`); }} />
+    <${Baru} rows=${data.rows} open=${baru} set=${setBaru} tambah=${(x) => { data.add(x); toast.success(`${x.nama} dijadwalkan`); }} />
     ${kecil ? html`<${Drawer} open=${!!r} onOpenChange=${tutup}><${DrawerContent}><${DrawerHeader}><${DrawerTitle}>${r?.nama}<//><${DrawerDescription}>Rincian sumber daya<//><//>${badan}<${DrawerFooter}><${DrawerClose} asChild><${Button} variant="outline" data-aksi="Menutup rincian">Tutup<//><//><//><//><//>`
       : html`<${Sheet} open=${!!r} onOpenChange=${tutup}><${SheetContent}><${SheetHeader}><${SheetTitle}>${r?.nama}<//><${SheetDescription}>Rincian sumber daya<//><//>${badan}<//><//>`}
   </div><//>`;

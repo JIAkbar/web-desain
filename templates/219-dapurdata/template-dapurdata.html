@@ -126,7 +126,8 @@ const hariIso = (d) => new Intl.DateTimeFormat("sv-SE").format(d);
 const tanggalId = (s) => new Date(s + "T00:00").toLocaleDateString("id-ID", { day: "numeric", month: "short" });
 const uang = (n) => "Rp " + new Intl.NumberFormat("id-ID").format(n);
 const keBagian = (id) => document.getElementById(id)?.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-const alamat = (n) => `postgres://app@${n}.dapurdata.test:5432/${n.replace(/-/g, "_")}`;
+const PROTO = { PostgreSQL: "postgres://app@{h}:5432/{d}", MySQL: "mysql://app@{h}:3306/{d}", SQLite: "libsql://{h}", Redis: "redis://app@{h}:6379/0", MongoDB: "mongodb://app@{h}:27017/{d}" };
+const alamat = (n, m = "PostgreSQL 17") => PROTO[m.split(" ")[0]].replace("{h}", `${n}.dapurdata.test`).replace("{d}", n.replace(/-/g, "_"));
 function useLayar(lebar) {
   const tanya = `(max-width:${lebar}px)`;
   const [kecil, set] = useState(() => matchMedia(tanya).matches);
@@ -456,7 +457,7 @@ function Peta() {
 }
 
 /* ---------- dialog buat, dialog berkas, sambungan ---------- */
-function Buat({ open, tutup, simpan }) {
+function Buat({ open, tutup, simpan, rows = [] }) {
   const [salah, setSalah] = useState({});
   const [mesin, setMesin] = useState("");
   const [kota, setKota] = useState(KOTA[0]);
@@ -469,12 +470,13 @@ function Buat({ open, tutup, simpan }) {
     const f = new FormData(e.currentTarget), nama = String(f.get("db") || "").trim(), s = {};
     if (!mesin) s.mesin = "Pilih mesin.";
     if (!/^[a-z0-9-]{3,30}$/.test(nama)) s.db = "3-30 huruf kecil, angka, strip.";
+    else if (rows.some((r) => r.nama === nama)) s.db = "Nama ini sudah dipakai, termasuk di arsip.";
     if (String(f.get("sandi") || "").length < 8) s.sandi = "Minimal 8 karakter.";
     if (!f.get("paham")) s.paham = "Centang dulu.";
     setSalah(s);
     if (Object.keys(s).length) return;
     setSibuk(true);
-    setTimeout(() => { setSibuk(false); tutup(); setMesin(""); simpan({ nama, mesin, kota, kelas, isi: 1, tabel: ["tabel_baru"], sejak: hariIso(mulai || new Date(2026, 11, 13)) }); }, 700);
+    setTimeout(() => { setSibuk(false); tutup(); setMesin(""); simpan({ nama, mesin, kota, kelas, isi: 1, tabel: ["tabel_baru"], sejak: hariIso(mulai || new Date(2026, 11, 14)) }); }, 700);
   };
   return html`<${Dialog} open=${open} onOpenChange=${(v) => { if (!v) { tutup(); setSalah({}); } }}><${DialogContent} className="max-h-[94dvh] overflow-y-auto sm:max-w-lg">
     <form noValidate onSubmit=${kirim}><${FieldGroup} className="gap-2 [&_[data-slot=field]]:gap-1">
@@ -502,7 +504,7 @@ function Rinci({ db, tutup }) {
   const badan = db && html`<div className="grid gap-3 px-4 text-sm">
     <${AspectRatio} ratio=${3} className="grid place-items-center rounded-lg bg-muted"><${Garis} d=${D.db} className="size-12" /><//>
     <${StatusBadge} status=${db.status} map=${KEADAAN} />
-    <p className="break-all rounded-lg border p-3">${alamat(db.nama)}?sslmode=${ssl}</p>
+    <p className="break-all rounded-lg border p-3">${alamat(db.nama, db.mesin)}${db.mesin.startsWith("PostgreSQL") ? `?sslmode=${ssl}` : ""}</p>
     <${Field}><${FieldLabel} htmlFor="ssl">Mode SSL<//>${kecil /* aturan 27: komponen resmi Native Select, hanya di Drawer telepon */
       ? html`<${NativeSelect} id="ssl" value=${ssl} onChange=${(e) => setSsl(e.target.value)}><${NativeSelectOption} value="require">require<//><${NativeSelectOption} value="verify-full">verify-full<//><//>`
       : html`<${Select} value=${ssl} onValueChange=${setSsl}><${SelectTrigger} id="ssl" className="w-full" data-aksi="Membuka pilihan mode SSL"><${SelectValue} /><//><${SelectContent}><${SelectItem} value="require">require<//><${SelectItem} value="verify-full">verify-full<//><//><//>`}<//></div>`;
@@ -526,7 +528,7 @@ function Halaman() {
       nav=${[{ label: "Produk", items: PETA[0][1].map(([label, href]) => ({ label, href })) }, { label: "Basis data", href: "#daftar" }, { label: "Paket", href: "#paket" }, { label: "Bantuan", items: PETA[2][1].map(([label, href]) => ({ label, href })) }]} />
     <main><${Skema} /><${Kueri} /><${Layanan} /><${Akun} data=${data} buka=${setDb} tambah=${tambah} /><${Penjelajah} data=${data} tambah=${tambah} ekspor=${() => setBerkas(true)} /><${Jawaban} /><${Kutipan} /><${Paket} /><${Tiket} /><${Penutup} tambah=${tambah} /></main>
     <${Peta} />
-    <${Buat} open=${baru} tutup=${() => setBaru(false)} simpan=${(b) => { data.add({ id: Date.now(), status: "proses", ...b }); toast.success(`${b.nama} disiapkan (contoh)`); }} />
+    <${Buat} rows=${data.rows} open=${baru} tutup=${() => setBaru(false)} simpan=${(b) => { data.add({ id: Date.now(), status: "proses", ...b }); toast.success(`${b.nama} disiapkan (contoh)`); }} />
     <${Dialog} open=${berkas} onOpenChange=${setBerkas}><${DialogContent}><${DialogHeader}><${DialogTitle}>dapur.toml<//><${DialogDescription}>Contoh berkas pengaturan.<//><//><${Potongan} nama="dapur.toml" isi=${TOML} kaki="Contoh" /><${DialogFooter}><${Button} variant="outline" data-aksi="Menutup dialog berkas" onClick=${() => setBerkas(false)}>Tutup<//><//><//><//>
     <${Rinci} db=${db} tutup=${() => setDb(null)} />
   </div><//>`;

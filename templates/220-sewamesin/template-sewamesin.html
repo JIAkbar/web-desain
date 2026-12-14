@@ -118,7 +118,7 @@ const STATUS = {
   penuh: { label: "Disk penuh", tone: "danger", Icon: TriangleAlertIcon },
 };
 const MESIN = [["web-toko-01", "s4", "Jakarta", "nyala", "10.20.1.4", Web], ["web-toko-02", "s4", "Surabaya", "nyala", "10.21.1.4", Web], ["db-utama", "s8", "Jakarta", "nyala", "10.20.2.9", Basis], ["antrean-surel", "s1", "Medan", "penuh", "10.22.1.7", Kerja], ["uji-bayar", "s1", "Jakarta", "pasang", "10.20.9.2", Uji], ["olah-laporan", "s8", "Makassar", "mati", "10.23.4.1", Kerja], ["staging-web", "s4", "Jakarta", "nyala", "10.20.9.8", Uji], ["cadangan-db", "s4", "Surabaya", "mati", "10.21.2.3", Basis], ["bot-ingat", "s1", "Medan", "nyala", "10.22.1.12", Kerja], ["api-mitra", "s4", "Jakarta", "nyala", "10.20.1.19", Web], ["render-video", "s8", "Makassar", "penuh", "10.23.4.6", Kerja], ["log-arsip", "s1", "Surabaya", "nyala", "10.21.7.2", Basis]]
-  .map(([nama, ukuran, wilayah, status, ip, Ik], i) => ({ id: i + 1, nama, ukuran, wilayah, status, ip, Ik, biaya: UKURAN.find((u) => u.id === ukuran).jam * 720 }));
+  .map(([nama, ukuran, wilayah, status, ip, Ik], i) => ({ id: i + 1, dibuat: `2026-12-${String(i + 1).padStart(2, "0")}`, nama, ukuran, wilayah, status, ip, Ik, biaya: UKURAN.find((u) => u.id === ukuran).jam * 720 }));
 
 function Rak({ pilih, setPilih }) {
   return html`<svg className="rak block h-auto w-full" viewBox="0 0 360 300" role="group" aria-label="Rak server, pilih ukuran">
@@ -169,7 +169,7 @@ function Susun({ pilih, setPilih, buka }) {
   </section>`;
 }
 
-function DialogBuat({ awal, tutup, tambah }) {
+function DialogBuat({ awal, tutup, tambah, rows = [] }) {
   const [akses, setAkses] = useState("kunci");
   const [err, setErr] = useState({});
   const [sibuk, setSibuk] = useState(false);
@@ -178,6 +178,7 @@ function DialogBuat({ awal, tutup, tambah }) {
     const f = new FormData(e.currentTarget), nama = String(f.get("nama")).trim(), rahasia = String(f.get("rahasia") || "");
     const er = {};
     if (!/^[a-z0-9-]{3,}$/.test(nama)) er.nama = "Huruf kecil, angka, strip; minimal 3.";
+    else if (rows.some((r) => r.nama === nama)) er.nama = "Nama ini sudah dipakai, termasuk di arsip.";
     if (akses === "kunci" && !rahasia.startsWith("ssh-")) er.rahasia = "Kunci publik diawali ssh-.";
     if (akses === "sandi" && rahasia.length < 10) er.rahasia = "Sandi root minimal 10 karakter.";
     setErr(er);
@@ -222,7 +223,7 @@ function Armada({ data, rinci }) {
     <${Card} className="p-4">
       <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} searchKeys=${["nama", "ip", "wilayah"]} searchPlaceholder="Cari nama atau IP" itemName="mesin" rowLabel=${(r) => r.nama}
         countText=${({ from, to, total }) => total ? `${from}-${to} dari ${total} mesin` : "Tidak ada mesin"}
-        extraFilter=${(r) => !sejak || r.id >= sejak.getDate()}
+        extraFilter=${(r) => !sejak || r.dibuat >= new Intl.DateTimeFormat("sv-SE").format(sejak)}
         toolbar=${html`<${DatePicker} value=${sejak} onChange=${setSejak} aria-label="Dibuat sejak tanggal" placeholder="Dibuat sejak" className="w-full sm:w-[200px]" />`}
         onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${rinci} />
     <//>
@@ -404,7 +405,7 @@ function App() {
   const [palet, setPalet] = useState(false);
   const [jam, setJam] = useState("02.00");
   useEffect(() => { const f = (e) => { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setPalet(true); } }; addEventListener("keydown", f); return () => removeEventListener("keydown", f); }, []);
-  const tambah = ({ nama, ukuran }) => { data.add({ id: Date.now(), nama, ukuran, wilayah: "Jakarta", status: "pasang", ip: "10.20.9.30", Ik: Uji, biaya: UKURAN.find((u) => u.id === ukuran).jam * 720 }); toast.success(`${nama} sedang dipasang (contoh)`); };
+  const tambah = ({ nama, ukuran }) => { data.add({ id: Date.now(), nama, ukuran, wilayah: "Jakarta", status: "pasang", dibuat: "2026-12-14", ip: "10.20.9." + (Math.max(29, ...data.rows.filter((r) => r.ip.startsWith("10.20.9.")).map((r) => +r.ip.split(".")[3])) + 1), Ik: Uji, biaya: UKURAN.find((u) => u.id === ukuran).jam * 720 }); toast.success(`${nama} sedang dipasang (contoh)`); };
   const JAM = ["00.00", "02.00", "04.00"];
   const isi = detail && html`<div className="grid gap-3 px-4 text-sm">
     <div><${StatusBadge} status=${detail.status} map=${STATUS} /></div>
@@ -430,7 +431,7 @@ function App() {
       <${Penutup} data=${data} palet=${() => setPalet(true)} />
       ${!data.rows.length && html`<${EmptyState} title="Armada kosong" description="Belum ada mesin." />`}
     </main>
-    <${DialogBuat} awal=${baru} tutup=${() => setBaru("")} tambah=${tambah} />
+    <${DialogBuat} rows=${data.rows} awal=${baru} tutup=${() => setBaru("")} tambah=${tambah} />
     <${Dialog} open=${palet} onOpenChange=${setPalet}><${DialogContent}><${DialogHeader}><${DialogTitle}>Perintah<//><${DialogDescription}>Ketik nama bagian atau mesin.<//><//>
       <${Command} className="rounded-md border"><${CommandInput} placeholder="Cari" /><${CommandList}><${CommandEmpty}>Tidak ada yang cocok<//><${CommandGroup} heading="Mesin">${data.rows.slice(0, 8).map((r) => html`<${CommandItem} key=${r.id} onSelect=${() => { setPalet(false); setDetail(r); }}><${r.Ik} />${r.nama}<//>`)}<//><//><//>
     <//><//>

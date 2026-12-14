@@ -273,7 +273,7 @@ const rincianDari = (r) => ({ judul: r.nama, deskripsi: `${C.butir} milik ${r.pe
 /* ---------- formulir ---------- */
 const { Checkbox, Combobox, DatePicker, Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, PasswordInput, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea } = K;
 const { Field, FieldContent, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet, InputGroup, InputGroupAddon, InputGroupInput, InputGroupText, Spinner } = P;
-function FormBaru({ open, setOpen, onSubmit }) {
+function FormBaru({ open, setOpen, onSubmit, rows = [] }) {
   const [err, setErr] = useState({});
   const [opsi, setOpsi] = useState("");
   const [tgl, setTgl] = useState();
@@ -286,6 +286,7 @@ function FormBaru({ open, setOpen, onSubmit }) {
     const nama = String(f.get("nama") || "").trim();
     const er = {};
     if (!/^[a-z0-9-]{3,30}$/.test(nama)) er.nama = "3-30 huruf kecil, angka, strip.";
+    else if (rows.some((r) => r.nama === nama)) er.nama = "Nama ini sudah dipakai, termasuk di arsip.";
     if (!opsi) er.opsi = `Pilih ${C.opsiLabel.toLowerCase()}.`;
     if (String(f.get("sandi") || "").length < 8) er.sandi = "Minimal 8 karakter.";
     if (!f.get("setuju")) er.setuju = "Centang dulu ketentuan pemakaian.";
@@ -293,7 +294,7 @@ function FormBaru({ open, setOpen, onSubmit }) {
     if (Object.keys(er).length) return;
     setSimpan(true);
     setTimeout(() => {
-      onSubmit({ nama, pemilik: "Anda", opsi, wilayah: wil, ukuran, tanggal: iso(tgl || new Date(2026, 11, 13)) });
+      onSubmit({ nama, pemilik: "Anda", opsi, wilayah: wil, ukuran, tanggal: iso(tgl || new Date(2026, 11, 14)) });
       setSimpan(false); setOpen(false); setErr({}); setOpsi(""); setTgl(undefined);
     }, 700);
   };
@@ -363,7 +364,7 @@ function Daftar({ data, buka, bukaForm, pita }) {
             <${SelectTrigger} className="w-full sm:w-[150px]" aria-label="Filter wilayah" data-aksi="Membuka pilihan filter wilayah"><${SelectValue} /><//>
             <${SelectContent}><${SelectItem} value="semua">Semua wilayah<//>${C.wilayah.map((x) => html`<${SelectItem} key=${x} value=${x}>${x}<//>`)}<//><//>
           <${DatePicker} mode="range" value=${rentang} onChange=${setRentang} aria-label="Rentang tanggal dibuat" placeholder="Rentang tanggal" className="w-full sm:w-[240px]" />`}
-        onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${(r) => buka(rincianDari(r))} />
+        onArchive=${data.archive} onRestore=${(ids) => { const ok = ids.filter((id) => { const r = data.rows.find((x) => x.id === id); return !data.rows.some((x) => !x.archived && x.id !== id && x.nama === r?.nama); }); if (ok.length < ids.length) toast.error("Sebagian tidak dipulihkan: namanya sudah dipakai layanan aktif"); if (ok.length) data.restore(ok); }} onDelete=${data.remove} onOpenRow=${(r) => buka(rincianDari(r))} />
     <//>
   <//>`;
 }
@@ -717,7 +718,7 @@ function App() {
     <${SiteHeader} brand=${C.merek} sub=${C.sub} themeKey=${C.tema} width="max-w-[1280px]" logo=${C.logo} nav=${C.nav} cta=${C.cta} />
     <main><${Isi} ...${P_} /></main>
     <${Kaki} tautan=${C.tautan} />
-    <${FormBaru} open=${form} setOpen=${setForm} onSubmit=${tambah} />
+    <${FormBaru} open=${form} setOpen=${setForm} onSubmit=${tambah} rows=${data.rows} />
     <${DialogKode} open=${kode} setOpen=${setKode} />
     ${telepon
       ? html`<${Drawer} open=${!!detail} onOpenChange=${tutup}><${DrawerContent}>
