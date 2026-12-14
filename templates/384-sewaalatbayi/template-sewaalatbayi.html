@@ -125,7 +125,7 @@ const STATUS = {
 };
 const AWAL = [
   { id: 1, barang: "stroller", mulai: new Date(2026, 11, 7), minggu: 2, sewa: 85000, status: "dipakai" },
-  { id: 2, barang: "kursi", mulai: new Date(2026, 11, 15), minggu: 1, sewa: 35000, status: "besok" },
+  { id: 2, barang: "bouncer", mulai: new Date(2026, 11, 15), minggu: 1, sewa: 30000, status: "besok" },
   { id: 3, barang: "boks", mulai: new Date(2026, 10, 2), minggu: 4, sewa: 160000, status: "kembali", archived: true },
 ];
 /* stok = unit bebas saat halaman dibuka; sewa baru dan yang dipulihkan menguranginya */
@@ -163,7 +163,7 @@ function Rak({ rows, tas, setTas, minggu, setMinggu }) {
       <p role="status">${tas.length ? html`<b>${tas.map((id) => cari(id).nama).join(", ")}</b>, ${minggu} minggu: <b className="tabular-nums">${rp(total)}</b>` : "Belum ada barang dipilih."}</p>
       <div className="flex flex-wrap gap-2">
         <${K.Popover}><${K.PopoverTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka penjelasan deposit">Soal deposit<//><//><${K.PopoverContent} className="w-72 text-sm">Deposit dititipkan saat barang diterima dan kembali penuh bila barang pulang tanpa rusak. Kotor biasa tidak dipotong.<//><//>
-        <${K.Button} data-aksi="Menuju isian antar" onClick=${() => turun("pinjam")}>Isi alamat antar<//></div>
+        <${K.Button} data-aksi="Menuju isian antar" onClick=${() => { turun("pinjam"); document.querySelector("#pinjam input")?.focus({ preventScroll: true }); }}>Isi alamat antar<//></div>
     </div>
   </div></section>`;
 }
@@ -259,7 +259,7 @@ function Pinjam({ data, tas, setTas, minggu }) {
 function Kartu({ r, data, minta, setTas }) {
   const b = cari(r.barang);
   const akhir = plus(r.mulai, r.minggu * 7);
-  const lewat = Math.max(0, Math.round((HARI_INI - r.mulai) / 864e5));
+  const lewat = Math.max(0, Math.round((HARI_INI - r.mulai) / 864e5) + 1);
   const [kode, setKode] = useState("");
   const panjang = () => { if (r.minggu >= 8) return toast.error("Paling lama 8 minggu."); data.ubah(r.id, { minggu: r.minggu + 1, sewa: r.sewa + b.harga[1] }); toast.success(`${b.nama} kembali ${tgl(plus(akhir, 7))}`); };
   const jemput = (v) => { setKode(v); if (v.length < 4) return; if (v !== "3840") return toast.error("Kode tidak cocok. Kode contoh: 3840."); data.ubah(r.id, { status: "kembali", archived: true }); toast.success(`${b.nama} sudah kembali, deposit ${rp(b.deposit)} dikembalikan`); };

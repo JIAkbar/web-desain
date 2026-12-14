@@ -36,6 +36,7 @@ main{font-size:1.0625rem}
 button,input,textarea,select,pre,code,kbd,[data-slot=questionnaire-choice-shortcut]{font-family:inherit}
 h1,h2,h3,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=drawer-title],[data-slot=alert-dialog-title]{font-family:"Bricolage Grotesque",ui-sans-serif,sans-serif;font-weight:800;letter-spacing:-.01em}
 [data-slot=card]{box-shadow:none}
+[data-slot=message-scroller-item]{content-visibility:visible}
 .isi{width:100%;max-width:1180px;margin-inline:auto;padding-inline:1.25rem}
 .petak{margin-block:1rem;border-radius:1.5rem;padding:1.75rem 1.25rem;scroll-margin-top:4.5rem}
 .petak>h2,.petak h2.t{font-size:1.9rem;line-height:1.15}
@@ -98,7 +99,7 @@ const { useState, useEffect } = React;
 const lompat = (id) => () => document.getElementById(id)?.scrollIntoView();
 const kg = (n) => n.toLocaleString("id-ID", { maximumFractionDigits: 1 }) + " kg";
 const Keliru = ({ pesan }) => pesan ? html`<${P.FieldError}>${pesan}<//>` : null;
-const keGalat = (wadah) => setTimeout(() => { const el = document.querySelector(wadah + " [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 70);
+const keGalat = (wadah) => setTimeout(() => { const el = document.querySelector(wadah + " [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); (el?.matches("input,button") ? el : el?.querySelector("input,button") || el)?.focus({ preventScroll: true }); }, 70);
 
 /* Hari ini Senin 14 Des 2026. Bedeng boleh dipanen bila tanggal panennya sudah lewat atau hari ini. */
 const BEDENG = [
@@ -127,6 +128,9 @@ const BUKU_AWAL = [
 ];
 const bedeng = (id) => BEDENG.find((b) => b.id === id);
 const TARGET = 20;
+/* aturan yang sama dipakai saat mencatat dan saat memulihkan dari arsip */
+const bentrok = (r, rows) => r.b === "B2" && r.tgl < 11 ? "Bayam B2 baru mulai dipetik 11 Des."
+  : rows.some((x) => !x.archived && x.id !== r.id && x.b === r.b && x.tgl === r.tgl && x.regu === r.regu) ? "Regu ini sudah mencatat bedeng itu di tanggal tersebut." : "";
 
 function Tunas({ n }) {
   return html`<svg viewBox="0 0 60 90" aria-hidden="true" preserveAspectRatio="xMidYMid meet">
@@ -220,8 +224,8 @@ function Catat({ data }) {
     if (!(berat > 0 && berat <= 20)) x.berat = "Isi berat 0,1 sampai 20 kg.";
     if (!f.tgl) x.tgl = "Pilih tanggal petik.";
     else if (f.tgl.getFullYear() !== 2026 || f.tgl.getMonth() !== 11 || tgl > 14) x.tgl = "Isi tanggal 1 sampai 14 Des.";
-    else if (f.b === "B2" && tgl < 11) x.tgl = "Bayam B2 baru mulai dipetik 11 Des.";
-    else if (data.rows.some((r) => !r.archived && r.b === f.b && r.tgl === tgl && r.regu === f.regu)) x.tgl = "Regu ini sudah mencatat bedeng itu di tanggal tersebut.";
+    else x.tgl = bentrok({ b: f.b, tgl, regu: f.regu }, data.rows);
+    if (!x.tgl) delete x.tgl;
     if (!f.tujuan) x.tujuan = "Pilih hasilnya dibawa ke mana.";
     if (!f.regu) x.regu = "Pilih regu pemetik.";
     setE(x);
@@ -268,7 +272,7 @@ function Buku({ data }) {
   const ubah = (r, x, kabar) => { data.remove([r.id]); data.add({ ...r, ...x }); toast.success(kabar); };
   const Catatan = (r) => html`<${P.ContextMenu} key=${r.id}><${P.ContextMenuTrigger} asChild><${P.Item} variant="outline" className="bg-card">
     <${P.ItemContent} className="min-w-0"><${P.ItemTitle}>${bedeng(r.b).tanaman} ${kg(r.berat)}<//><${P.ItemDescription}>${r.no}, ${r.tgl} Des, ${r.regu}, ${r.tujuan}<//><${K.StatusBadge} status=${r.status} map=${STATUS} /><//>
-    <${P.ItemActions}>${r.archived ? html`<${K.Button} size="sm" variant="outline" data-aksi=${"Memulihkan " + r.no} onClick=${() => ubah(r, { archived: false }, r.no + " kembali ke buku")}><${K.ArchiveRestoreIcon} />Pulihkan<//><${K.Button} size="icon" variant="ghost" aria-label=${"Hapus permanen " + r.no} data-aksi=${"Meminta hapus permanen " + r.no} onClick=${() => setHapus([r])}><${K.Trash2Icon} /><//>`
+    <${P.ItemActions}>${r.archived ? html`<${K.Button} size="sm" variant="outline" data-aksi=${"Memulihkan " + r.no} onClick=${() => { const m = bentrok(r, data.rows); m ? toast.error(r.no + " tidak bisa dipulihkan. " + m) : ubah(r, { archived: false }, r.no + " kembali ke buku"); }}><${K.ArchiveRestoreIcon} />Pulihkan<//><${K.Button} size="icon" variant="ghost" aria-label=${"Hapus permanen " + r.no} data-aksi=${"Meminta hapus permanen " + r.no} onClick=${() => setHapus([r])}><${K.Trash2Icon} /><//>`
       : html`<${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="icon" variant="outline" aria-label=${"Atur " + r.no} data-aksi=${"Membuka pilihan " + r.no}><${K.MoreHorizontalIcon} /><//><//><${K.DropdownMenuContent} align="end"><${K.DropdownMenuItem} disabled=${r.status === "sah"} onSelect=${() => setSah([r])}>${r.status === "sah" ? "Sudah disahkan" : "Sahkan (guru)"}<//><${K.DropdownMenuItem} onSelect=${() => ubah(r, { archived: true }, r.no + " pindah ke arsip")}>Arsipkan<//><//><//>`}<//><//><//>
     <${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => r.archived ? setHapus([r]) : ubah(r, { archived: true }, r.no + " pindah ke arsip")}>${r.archived ? "Hapus permanen" : "Arsipkan"}<//><//><//>`;
   const halIni = aktif.slice((h - 1) * 4, h * 4);
@@ -306,7 +310,7 @@ function Panduan({ setPilih }) {
   return html`<section id="panduan" className="isi petak"><h2>Kalender tanam dan cara merawat</h2>
     <div className="kalender-tanam mt-4"><${K.DataTable} columns=${[{ key: "bedeng", header: "Bedeng" }, { key: "kelas", header: "Kelas" }, { key: "tanam", header: "Tanam" }, { key: "panen", header: "Petik" }]} rows=${KALENDER} pageSize=${6} loadMs=${600} itemName="bedeng" /></div>
     <div className="dua mt-6">
-      <div className="min-w-0 px-12"><${K.Carousel}><${K.CarouselContent}>${LANGKAH.map(([j, c, d], i) => html`<${K.CarouselItem} key=${j}><${P.AspectRatio} ratio=${innerWidth < 600 ? 3 / 4 : 16 / 10} className="flex flex-col items-center justify-center rounded-2xl bg-secondary p-4 text-center text-secondary-foreground"><svg viewBox="0 0 48 48" className="h-1/3" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round"><path d=${d} /></svg><b className="mt-2 text-xl">${i + 1}. ${j}</b><span>${c}</span><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//></div>
+      <div className="min-w-0"><${K.Carousel}><${K.CarouselContent}>${LANGKAH.map(([j, c, d], i) => html`<${K.CarouselItem} key=${j}><${P.AspectRatio} ratio=${innerWidth < 600 ? 3 / 4 : 16 / 10} className="flex flex-col items-center justify-center rounded-2xl bg-secondary p-4 text-center text-secondary-foreground"><svg viewBox="0 0 48 48" className="h-1/3" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinejoin="round"><path d=${d} /></svg><b className="mt-2 text-xl">${i + 1}. ${j}</b><span>${c}</span><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//></div>
       <div className="min-w-0"><${K.Command} className="h-auto! rounded-2xl border"><${K.CommandInput} placeholder="Cari tanaman di denah" /><${K.CommandList}><${K.CommandEmpty}>Tanaman itu belum ada di kebun.<//><${K.CommandGroup}>${BEDENG.filter((b) => b.daun).map((b) => html`<${K.CommandItem} key=${b.id} value=${b.tanaman} onSelect=${() => { setPilih(b.id); lompat("denah")(); toast.message(b.tanaman + " ada di " + b.id); }}>${b.tanaman}, ${b.id}<//>`)}<//><//><//>
         <${K.Sheet} open=${buka} onOpenChange=${setBuka}><${K.SheetTrigger} asChild><${K.Button} className="mt-3 w-full" variant="outline" data-aksi="Membuka buku panduan tanaman">Buka buku panduan<//><//><${K.SheetContent}><${K.SheetHeader}><${K.SheetTitle}>Buku panduan<//><${K.SheetDescription}>Pilih tanaman.<//><//>
           <${P.SidebarProvider} className="min-h-0 flex-col overflow-y-auto"><${P.Sidebar} collapsible="none" className="w-full"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Tanaman<//><${P.SidebarMenu}>${Object.keys(PANDUAN).map((k) => html`<${P.SidebarMenuItem} key=${k}><${P.SidebarMenuButton} isActive=${bab === k} data-aksi=${"Membaca panduan " + k} onClick=${() => setBab(k)}>${k}<//><//>`)}<//><//><//><//>
@@ -317,7 +321,7 @@ function Panduan({ setPilih }) {
 }
 
 function Obrolan() {
-  const [pesan, setPesan] = useState([["guru", "Anak-anak, bayam di B2 sudah boleh dipetik bertahap."], ["regu", "Siap, Bu. Ditimbang di teras ya?"], ["guru", "Ya. Daftar alatnya saya kirim."]]);
+  const [pesan, setPesan] = useState([["guru", "Anak-anak, bayam B2 sudah sampai tanggal petik. Sisanya dipetik hari ini."], ["regu", "Siap, Bu. Ditimbang di teras ya?"], ["guru", "Ya. Daftar alatnya saya kirim."]]);
   const [ketik, setKetik] = useState("");
   const [kosong, setKosong] = useState(false);
   const [kode, setKode] = useState("");
@@ -356,7 +360,7 @@ function Kaki() {
       <span className="ketikan text-sm"><${P.Kbd}>Esc<//> menutup jendela</span>
     </div>
     <${K.NavigationMenu} viewport=${false} aria-label="Peta halaman" className="max-w-full justify-start"><${K.NavigationMenuList} className="flex-wrap justify-start">${MENU.map(([h, t]) => html`<${K.NavigationMenuItem} key=${h}><${K.NavigationMenuLink} href=${h}>${t}<//><//>`)}<//><//>
-    <${K.Breadcrumb}><${K.BreadcrumbList}><${K.BreadcrumbItem}><${K.BreadcrumbLink} href="#denah">Bedeng Murid<//><//><${K.BreadcrumbSeparator} /><${K.BreadcrumbItem}><${K.BreadcrumbPage}>Minggu 14 Des<//><//><//><//>
+    <${K.Breadcrumb}><${K.BreadcrumbList}><${K.BreadcrumbItem}><${K.BreadcrumbLink} href="#denah">Bedeng Murid<//><//><${K.BreadcrumbSeparator} /><${K.BreadcrumbItem}><${K.BreadcrumbPage}>Pekan 14 sampai 19 Des<//><//><//><//>
     <p className="text-sm text-muted-foreground">Sekolah, regu, nama, dan angka panen di halaman ini fiktif, dibuat untuk contoh desain.</p>
   </footer>`;
 }

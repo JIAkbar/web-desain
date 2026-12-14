@@ -42,6 +42,8 @@ h1,h2,h3,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=drawer-titl
 .pasal h2{font-size:1.75rem;line-height:1.2;margin-bottom:.4rem}
 .belah{display:grid;grid-template-columns:minmax(0,1fr);gap:1.75rem}
 @media (min-width:860px){.belah{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* satu kolom: judul Tanya teknisi di atas obrolan */
+@media (max-width:859px){#tanya .belah>:first-child{order:2}}
 .kain{display:block;width:100%;height:auto;max-height:230px;background:var(--kain);border-block:6px double var(--input)}
 .gejala{width:100%;flex-wrap:wrap}
 .tanya [data-slot=questionnaire-choices]{display:flex;flex-wrap:wrap;gap:.5rem}
@@ -171,7 +173,7 @@ function Periksa({ gejala, pilih }) {
         <div className="min-w-0"><h3 className="text-xl">Kemungkinan sebab</h3><p className="mt-1">${g.sebab}</p>
           <p className="mt-5 text-sm font-medium" id="jm-tegang">Angka penegang benang: ${tegang}${tegang < 3 ? " (terlalu kendur, muncul bulatan)" : tegang > 5 ? " (terlalu kencang, kain berkerut)" : " (wajar)"}</p>
           <div className="mt-2 flex items-center gap-3"><${K.Slider} min=${0} max=${8} step=${1} value=${[tegang]} onValueChange=${([v]) => setTegang(v)} aria-labelledby="jm-tegang" />
-            <${K.Button} variant="outline" size="sm" data-aksi="Mengembalikan penegang ke angka empat" onClick=${() => { setTegang(4); toast.message("Penegang di angka 4"); }}>Ke angka 4<//></div>
+            <${K.Button} variant="outline" size="sm" disabled=${tegang === 4} data-aksi="Mengembalikan penegang ke angka empat" onClick=${() => { setTegang(4); toast.message("Penegang di angka 4"); }}>Ke angka 4<//></div>
         </div>
         <div className="min-w-0"><h3 className="text-xl">Coba sendiri dulu</h3>
           <ul className="my-2">${g.coba.map((c) => html`<li key=${c}><label className="flex min-h-11 items-center gap-3 border-b"><${K.Checkbox} checked=${!!dicoba[c]} onCheckedChange=${(v) => setDicoba((d) => ({ ...d, [c]: v === true }))} />${c}</label></li>`)}</ul>
@@ -237,7 +239,7 @@ function Panggil({ buku, gejala, kerja, mesin, total }) {
     setKirimkan(true);
     setTimeout(() => {
       const nota = String(6400 + (Date.now() % 3000));
-      buku.add({ id: Date.now(), nota, tgl: tgl.getDate(), jendela: jam, isi: `${GEJALA[gejala].nama}, ${mesin} mesin ${f.merek || f.jenis}`, biaya: total, keadaan: "janji" });
+      buku.add({ id: Date.now(), nota, tgl: tgl.getDate(), jendela: jam, isi: `${GEJALA[gejala].nama}, ${mesin} × ${f.jenis}${f.merek ? " " + f.merek : ""}`, biaya: total, keadaan: "janji" });
       setHasil([`Nota    : ${nota}`, `Datang  : ${tulis(tgl)}, ${JENDELA[jam]}`, `Untuk   : ${nama} (${nomor})`, `Alamat  : ${f.alamat.trim()}`, `Mesin   : ${mesin} unit, ${f.jenis}${f.merek ? ", " + f.merek : ""}`, `Keluhan : ${GEJALA[gejala].nama}, ${f.sejak}`, `Kira    : ${uang(total)}`, f.bawa ? "Boleh dibawa ke bengkel bila perlu" : "Dikerjakan di rumah saja"].join("\n"));
       setKirimkan(false); setF(AWAL); setTgl(undefined); setJam(""); setKe((v) => v + 1);
       toast.success("Janji teknisi tersimpan");

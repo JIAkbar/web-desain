@@ -227,7 +227,7 @@ function Karcis({ pilih, setPilih, data }) {
     if (Object.keys(g).length) return keSalah("karcis");
     setSibuk(true);
     setTimeout(() => {
-      const r = { id: Date.now(), kode: "SS-" + (215 + data.rows.filter((x) => x.id > 100).length), hari, asal, menit, orang: isi.orang, bawa: isi.bawa, nama: isi.nama.trim(), wa, status: "pesan" };
+      const r = { id: Date.now(), kode: "SS-" + (Math.max(214, ...data.rows.map((x) => +x.kode.slice(3))) + 1), hari, asal, menit, orang: isi.orang, bawa: isi.bawa, nama: isi.nama.trim(), wa, status: "pesan" };
       data.add(r); setTerbit(r); setSibuk(false); setIsi(BARU); setPilih({ hari, asal, menit: 0 });
       toast.success(`Karcis ${r.kode} terbit`);
     }, 600);
@@ -268,7 +268,10 @@ function Milik({ data }) {
     r.status = "batal"; data.archive([r.id]); toast.success(`${r.kode} dibatalkan, kursinya dilepas`);
   };
   const hidupkan = (r) => {
-    if (keadaan(r.hari, r.asal, r.menit, data.rows) !== "buka" || isiPerahu(r.hari, r.asal, r.menit, data.rows)[0] + r.orang > KURSI) return toast.error("Perahu itu sudah penuh atau sudah berangkat.");
+    const [o, m] = isiPerahu(r.hari, r.asal, r.menit, data.rows);
+    if (keadaan(r.hari, r.asal, r.menit, data.rows) !== "buka" || o + r.orang > KURSI) return toast.error("Perahu itu sudah penuh atau sudah berangkat.");
+    if (r.bawa === "motor" && m >= MOTOR) return toast.error("Tempat motor di perahu itu sudah habis.");
+    if (data.rows.some((x) => !x.archived && x.wa === r.wa && x.hari === r.hari && x.asal === r.asal && x.menit === r.menit)) return toast.error("Nomor ini sudah punya karcis lain di perahu itu.");
     r.status = "pesan"; data.restore([r.id]); toast.success(`${r.kode} dipakai lagi`);
   };
   return html`<section id="milik" className="ruas"><div className="wadah">
@@ -347,10 +350,11 @@ function Kondisi() {
       <${P.ResizableHandle} withHandle aria-label="Geser pembatas grafik dan catatan" />
       <${P.ResizablePanel} defaultSize="38%" minSize="25%"><${K.ScrollArea} className="h-full"><div className="p-4">
         <${AI.Trace}><${AI.TraceCollapsible} open=${urai} onOpenChange=${setUrai}><${AI.TraceCollapsibleTrigger} data-aksi="Membuka catatan penjaga hari ini"><${AI.TraceLine}><${AI.TraceTitle}>Catatan penjaga hari ini<//><//><//><${AI.TraceCollapsibleContent}><ul className="ml-4 list-disc text-sm"><li>05.45 tali dan pelampung diperiksa</li><li>06.00 perahu pertama jalan</li><li>08.00 air 2,0 m, hujan di hulu</li><li>09.00 diputuskan: sore ditahan</li></ul><//><//><//>
+        <p className="mt-3 border-t pt-3 text-sm">Perkiraan puncak 2,7 m pukul 18.00. Batas 2,5 m terlewati sekitar pukul 16.00, jadi perahu 16.00 dan 17.00 ditahan.</p>
       </div><//><//><//>
     <div className="sisi mt-6">
       <${P.SidebarProvider} className="min-h-0 flex-col border sm:flex-row"><${P.Sidebar} collapsible="none" className="w-full sm:w-44"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Aturan perahu<//><${P.SidebarMenu}>${Object.entries(SOAL).map(([k, [j]]) => html`<${P.SidebarMenuItem} key=${k}><${P.SidebarMenuButton} isActive=${soal === k} data-aksi=${"Membaca aturan " + j} onClick=${() => setSoal(k)}>${j}<//><//>`)}<//><//><//><//><div className="min-w-0 flex-1 bg-card p-4"><${P.Typography}><${P.TypographyH4}>${SOAL[soal][0]}<//><${P.TypographyP}>${SOAL[soal][1]}<//><//></div><//>
-      <${K.Carousel} className="mx-11 min-w-0" opts=${{ loop: true }}><${K.CarouselContent}>${[["Pelampung", "Ada 14 buah di kotak tengah perahu, enam ukuran anak."], ["Naik motor", "Mesin dimatikan, motor dituntun, standar tengah."], ["Turun", "Tunggu tali diikat dan papan diturunkan."]].map(([j, t], i) => html`<${K.CarouselItem} key=${j}><${P.AspectRatio} ratio=${innerWidth < 640 ? 4 / 5 : 16 / 7} className="flex flex-col justify-center bg-secondary px-5"><p className="papan-judul text-xl">${i + 1}. ${j}</p><p>${t}</p><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//>
+      <${K.Carousel} className="min-w-0" opts=${{ loop: true }}><${K.CarouselContent}>${[["Pelampung", "Ada 14 buah di kotak tengah perahu, enam ukuran anak."], ["Naik motor", "Mesin dimatikan, motor dituntun, standar tengah."], ["Turun", "Tunggu tali diikat dan papan diturunkan."]].map(([j, t], i) => html`<${K.CarouselItem} key=${j}><${P.AspectRatio} ratio=${innerWidth < 640 ? 4 / 5 : 16 / 7} className="flex flex-col justify-center bg-secondary px-5"><p className="papan-judul text-xl">${i + 1}. ${j}</p><p>${t}</p><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//>
     </div>
   </div></section>`;
 }

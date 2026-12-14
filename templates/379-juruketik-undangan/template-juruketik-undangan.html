@@ -35,6 +35,7 @@ html,body{font-family:"Karla",ui-sans-serif,system-ui,sans-serif}
 button,input,textarea,select,pre,code,kbd,[data-slot=questionnaire-choice-shortcut]{font-family:inherit}
 h1,h2,h3,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=drawer-title],[data-slot=alert-dialog-title]{font-family:"Fraunces",ui-serif,serif;font-weight:700}
 [data-slot=card]{box-shadow:none}
+[data-slot=message-scroller-item]{content-visibility:visible}
 .wadah{width:100%;max-width:1120px;margin-inline:auto;padding-inline:1.25rem}
 .bab{padding-block:3rem;scroll-margin-top:4.5rem}
 .bab>h2,.bab h2.j{font-size:2.1rem;line-height:1.1}
@@ -160,7 +161,7 @@ const HARGA_BARIS = KERTAS.map((k) => ({ id: k.id, barang: k.nama, harga: rp(k.h
 function Kertas({ kertas, setKertas }) {
   return html`<section id="kertas" className="wadah bab"><h2>Tiga kertas, harga per lembar</h2>
     <div className="belah mt-5">
-      <div className="min-w-0 px-12"><${K.Carousel}><${K.CarouselContent}>${KERTAS.map((k) => html`<${K.CarouselItem} key=${k.id}><${P.AspectRatio} ratio=${innerWidth < 600 ? 4 / 5 : 16 / 10} className="flex flex-col items-center justify-center gap-2 border-2 bg-card p-4 text-center">
+      <div className="min-w-0"><${K.Carousel}><${K.CarouselContent}>${KERTAS.map((k) => html`<${K.CarouselItem} key=${k.id}><${P.AspectRatio} ratio=${innerWidth < 600 ? 4 / 5 : 16 / 10} className="flex flex-col items-center justify-center gap-2 border-2 bg-card p-4 text-center">
           <h3 className="text-2xl">${k.nama}</h3><p className="text-sm text-muted-foreground">${k.ket}</p><p className="text-xl font-bold">${rp(k.harga)}</p>
           <${K.Button} size="sm" variant=${kertas === k.id ? "default" : "outline"} data-aksi=${"Memakai kertas " + k.nama} onClick=${() => { setKertas(k.id); toast.success(k.nama + " dipakai di kartu dan pesanan"); }}>${kertas === k.id && html`<${K.CheckIcon} />`}${kertas === k.id ? "Dipakai" : "Pakai"}<//><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//></div>
       <div className="harga min-w-0"><${K.DataTable} columns=${[{ key: "barang", header: "Barang" }, { key: "harga", header: "Harga" }, { key: "min", header: "Minimal" }]} rows=${HARGA_BARIS} pageSize=${4} loadMs=${500} itemName="harga" />
@@ -179,6 +180,7 @@ function Pesan({ kertas, setKertas, jenis, nama, hajat }) {
   const [jadi, setJadi] = useState(null);
   const [putaran, setPutaran] = useState(0);
   const [ambil, setAmbil] = useState([]);
+  const [sampul, setSampul] = useState("");
   const n = +f.jumlah || 0, k = KERTAS.find((x) => x.id === kertas);
   const total = n * k.harga + (f.antar ? n * ANTAR : 0);
   const giliran = GILIRAN.map((g) => ambil.includes(g.id) ? { ...g, ambil: "pesanan Anda" } : g);
@@ -193,11 +195,13 @@ function Pesan({ kertas, setKertas, jenis, nama, hajat }) {
     if (!/^08\d{8,11}$/.test(wa)) x.wa = "Nomor WhatsApp diawali 08, 10 sampai 13 angka.";
     if (!f.setuju) x.setuju = "Centang dulu soal cek naskah.";
     setE(x);
-    if (Object.keys(x).length) return void setTimeout(() => { const el = document.querySelector("#pesan [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 80);
+    if (Object.keys(x).length) return void setTimeout(() => { const el = document.querySelector("#pesan [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); (el?.matches("input,button") ? el : el?.querySelector("input,button") || el)?.focus({ preventScroll: true }); }, 80);
     setSibuk(true);
     setTimeout(() => {
       const g = GILIRAN.find((x) => x.id === f.giliran);
-      setJadi({ kode: "N-" + (218 + putaran), teks: `${n} lembar ${k.nama}, ${HAJAT[jenis].judul} ${nama.trim() || HAJAT[jenis].nama}, ${f.antar ? "antar " + g.teks + " di " + f.dusun : "ambil sendiri di kios"}, ${rp(total)}` });
+      setJadi({ kode: "N-" + (218 + putaran), teks: `${n} lembar ${k.nama}, ${HAJAT[jenis].judul} ${nama.trim() || HAJAT[jenis].nama}, ${f.antar ? "antar " + g.teks + " di " + f.dusun : "ambil sendiri di kios"}${sampul ? (sampul === "tulis" ? ", nama tamu dicetak di sampul" : ", sampul dikosongkan") : ""}, ${rp(total)}` });
+      setSampul("");
+      setTimeout(() => document.getElementById("pesan")?.scrollIntoView(), 50);
       if (f.antar) setAmbil((a) => [...a, f.giliran]);
       setSibuk(false); setF(KOSONG); setE({}); setPutaran((v) => v + 1);
       toast.success("Pesanan dicatat, naskah dikirim untuk dicek");
@@ -205,7 +209,7 @@ function Pesan({ kertas, setKertas, jenis, nama, hajat }) {
   };
   return html`<section id="pesan" className="alur bab"><div className="wadah"><h2 className="j">Pesan cetak dan antar</h2>
     ${jadi ? html`<div className="mt-5 max-w-xl" role="status">
-      <${K.Alert}><${K.CircleCheckIcon} /><${K.AlertTitle}>Pesanan ${jadi.kode} masuk<//><${K.AlertDescription}>Naskah dikirim ke WhatsApp. Cetak mulai sesudah Anda setuju. Kode cek: 4021 (contoh).<//><//>
+      <${K.Alert}><${K.CircleCheckIcon} /><${K.AlertTitle}>Pesanan ${jadi.kode} masuk<//><${K.AlertDescription}>Naskah dikirim ke WhatsApp. Cetak mulai sesudah Anda setuju, lalu kode cek 4 angka menyusul.<//><//>
       <${P.CodeBlock} className="mt-3"><${P.CodeBlockHeader}><${P.CodeBlockTitle}>Ringkasan untuk keluarga<//><${P.CodeBlockActions}><${P.CodeBlockCopyButton} value=${jadi.kode + ": " + jadi.teks} data-aksi="Menyalin ringkasan pesanan" /><//><//><${P.CodeBlockContent} wrap>${jadi.kode}: ${jadi.teks}<//><//>
       <${K.Button} className="mt-4" data-aksi="Menulis pesanan baru" onClick=${() => setJadi(null)}>Pesan lagi<//></div>`
     : html`<form noValidate onSubmit=${kirim} className="belah lebar-kiri mt-5">
@@ -223,7 +227,7 @@ function Pesan({ kertas, setKertas, jenis, nama, hajat }) {
           <${P.Field}><${P.FieldLabel} htmlFor="kh-nama">Nama pemesan<//><${K.Input} id="kh-nama" value=${f.nama} aria-invalid=${!!e.nama} onChange=${(ev) => set({ nama: ev.target.value })} placeholder="cth. Pak Darto" /><${Galat} t=${e.nama} /><//>
           <${P.Field}><${P.FieldLabel} htmlFor="kh-wa">WhatsApp<//><${P.InputGroup}><${P.InputGroupAddon}>WA<//><${P.InputGroupInput} id="kh-wa" inputMode="numeric" value=${f.wa} aria-invalid=${!!e.wa} onChange=${(ev) => set({ wa: ev.target.value })} placeholder="cth. 081300001111" /><//><${Galat} t=${e.wa} /><//>
         </div>
-        <div className="pilihan" key=${putaran}><${AI.Questionnaire} items=${[{ name: "sampul", required: false, choices: [{ value: "tulis" }, { value: "kosong" }] }]} defaultItem="sampul" onSubmit=${(ev) => ev.preventDefault()}>
+        <div className="pilihan" key=${putaran} onChange=${(ev) => ["tulis", "kosong"].includes(ev.target.value) && setSampul(ev.target.value)}><${AI.Questionnaire} items=${[{ name: "sampul", required: false, choices: [{ value: "tulis" }, { value: "kosong" }] }]} defaultItem="sampul" onSubmit=${(ev) => ev.preventDefault()}>
           <${AI.QuestionnaireItem} name="sampul"><${AI.QuestionnaireTitle} className="text-base">Nama tamu di sampul? (boleh dilewati)<//><${AI.QuestionnaireChoices}><${AI.QuestionnaireChoice} value="tulis">Dicetak dari daftar tamu<//><${AI.QuestionnaireChoice} value="kosong">Dikosongkan, ditulis tangan<//><//><//><//></div>
         <${P.Field}><${P.FieldLabel} htmlFor="kh-cat">Catatan (boleh kosong)<//><${K.Textarea} id="kh-cat" rows="2" value=${f.catatan} onChange=${(ev) => set({ catatan: ev.target.value })} placeholder="cth. jangan antar sesudah magrib" /><//>
       <//>
@@ -259,7 +263,7 @@ function Tamu({ data }) {
     else if (data.rows.some((r) => r.nama.toLowerCase() === nm.toLowerCase() && r.dusun === baru.dusun)) x.nama = "Nama itu sudah ada di dusun ini, termasuk di arsip.";
     if (!baru.dusun) x.dusun = "Pilih dusun tamu.";
     setE(x);
-    if (Object.keys(x).length) return void setTimeout(() => { const el = document.querySelector("#tamu [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 60);
+    if (Object.keys(x).length) return void setTimeout(() => { const el = document.querySelector("#tamu [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); (el?.matches("input,button") ? el : el?.querySelector("input,button") || el)?.focus({ preventScroll: true }); }, 60);
     const id = Math.max(...data.rows.map((r) => r.id).filter((i) => i < 99), 8) + 1;
     data.add({ id: id >= 99 ? id + 1 : id, no: "KH-" + String(id).padStart(3, "0"), nama: nm, dusun: baru.dusun, status: "belum" });
     setBaru({ nama: "", dusun: "" }); setHal(99); toast.success(nm + " masuk daftar antar");
@@ -275,7 +279,7 @@ function Tamu({ data }) {
     <${K.Progress} className="mt-2" value=${aktif.length ? diterima / aktif.length * 100 : 0} aria-label="Bagian rumah yang sudah menerima" />
     <div className="belah lebar-kiri mt-5">
       <div className="min-w-0">
-        <${K.Tabs} value=${tab} onValueChange=${setTab}><${K.TabsList}><${K.TabsTrigger} value="aktif">Diantar (${aktif.length})<//><${K.TabsTrigger} value="arsip">Arsip (${arsip.length})<//><//>
+        <${K.Tabs} value=${tab} onValueChange=${setTab}><${K.TabsList}><${K.TabsTrigger} value="aktif">Daftar (${aktif.length})<//><${K.TabsTrigger} value="arsip">Arsip (${arsip.length})<//><//>
           <${K.TabsContent} value="aktif">${aktif.length ? html`<${P.ItemGroup}>${aktif.slice((h - 1) * 5, h * 5).map(Baris)}<//>
             <${K.Pagination} className="mt-3"><${K.PaginationContent} className="flex-wrap">${Array.from({ length: lembar }, (_, i) => html`<${K.PaginationItem} key=${i}><${K.PaginationLink} href="#tamu" isActive=${h === i + 1} aria-label=${"Halaman " + (i + 1)} onClick=${(ev) => { ev.preventDefault(); setHal(i + 1); }}>${i + 1}<//><//>`)}<//><//>` : html`<${K.EmptyState} title="Daftar kosong" description="Tambahkan tamu lewat formulir di samping." />`}<//>
           <${K.TabsContent} value="arsip">${arsip.length ? html`<${P.ItemGroup}>${arsip.map(Baris)}<//>` : html`<${K.EmptyState} title="Arsip kosong" description="Tamu yang diarsipkan tidak diantar." />`}<//><//>
@@ -316,7 +320,7 @@ function Kalimat() {
 }
 
 function Tanya() {
-  const [isi, setIsi] = useState([[0, "Pak Darto, naskah undangan syukuran sudah saya ketik. Tolong dicek."], [1, "Baik, Mas. Nama Mbah Karso sudah benar?"], [0, "Sudah. Contoh naskahnya saya lampirkan."]]);
+  const [isi, setIsi] = useState([[0, "Pak Darto, undangan syukuran dibawa kurir sejak pagi. Tiga rumah sudah menerima."], [1, "Rumah Pak RT Gimin kok belum, Mas?"], [0, "Rumahnya kosong waktu kurir datang. Diulang besok sore, ini fotonya."]]);
   const [t, setT] = useState("");
   const [kurang, setKurang] = useState(false);
   const tanya = (q, a) => setIsi((s) => [...s, [1, q], [0, a || "Saya balas sesudah mesin berhenti, sekitar jam empat."]]);
@@ -325,7 +329,7 @@ function Tanya() {
       <div className="mt-4 h-80 border bg-card"><${AI.MessageScrollerProvider} autoScroll><${AI.MessageScroller}><${AI.MessageScrollerViewport} tabIndex=${0} aria-label="Percakapan dengan Mas Tri"><${AI.MessageScrollerContent} className="gap-3 p-3">
         <${AI.MessageScrollerItem} messageId="hari"><${AI.Marker} variant="separator"><${AI.MarkerContent}>Hari ini, 14 Des<//><//><//>
         ${isi.map(([saya, teks], i) => html`<${AI.MessageScrollerItem} key=${i} messageId=${"m" + i} scrollAnchor=${i === isi.length - 1}><${AI.Message} align=${saya ? "end" : "start"}>${!saya && html`<${AI.MessageAvatar}><${K.Avatar}><${K.AvatarFallback}>MT<//><//><//>`}<${AI.MessageContent}><${AI.Bubble} variant=${saya ? "default" : "muted"} align=${saya ? "end" : "start"}><${AI.BubbleContent}>${teks}<//><//>
-          ${i === 2 && html`<${AI.Attachment}><${AI.AttachmentMedia}><${K.DownloadIcon} /><//><${AI.AttachmentContent}><${AI.AttachmentTitle}>naskah-syukuran.pdf<//><${AI.AttachmentDescription} className="text-foreground">Berkas contoh<//><//><//>`}<//><//><//>`)}
+          ${i === 2 && html`<${AI.Attachment}><${AI.AttachmentMedia}><${K.DownloadIcon} /><//><${AI.AttachmentContent}><${AI.AttachmentTitle}>rumah-pak-rt.jpg<//><${AI.AttachmentDescription} className="text-foreground">Foto contoh<//><//><//>`}<//><//><//>`)}
       <//><//><${AI.MessageScrollerButton} data-aksi="Ke pesan terbaru" /><//><//></div>
       <div className="mt-2 flex flex-wrap gap-2">${[["Bisa tambah foto?", "Bisa di kertas lipat, tambah Rp400 per lembar."], ["Kalau tamu tidak di rumah?", "Kurir menandai rumah kosong dan mengulang besok sore."]].map(([q, a]) => html`<${K.Button} key=${q} size="sm" variant="secondary" data-aksi=${"Bertanya: " + q} onClick=${() => tanya(q, a)}>${q}<//>`)}</div>
       <form noValidate className="mt-2" onSubmit=${(ev) => { ev.preventDefault(); if (!t.trim()) { setKurang(true); ev.currentTarget.elements.q.focus(); return; } tanya(t.trim()); setT(""); }}>
@@ -341,7 +345,7 @@ function Tanya() {
 function Lacak() {
   const [kode, setKode] = useState("");
   const ada = kode === "4021";
-  return html`<${P.ResizablePanelGroup} orientation="horizontal" className="mt-4 h-64! border bg-card"><${P.ResizablePanel} defaultSize="58%" minSize="45%"><div className="grid content-start gap-2 p-3"><p className="font-semibold">Kode cek, 4 angka</p>
+  return html`<${P.ResizablePanelGroup} orientation="horizontal" className="mt-4 h-48! border bg-card"><${P.ResizablePanel} defaultSize="58%" minSize="45%"><div className="grid content-start gap-2 p-3"><p className="font-semibold">Kode cek, 4 angka</p>
       <${P.InputOTP} maxLength=${4} value=${kode} onChange=${setKode} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode cek pesanan"><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
       <p className="text-sm" role="status">${kode.length < 4 ? "Coba kode contoh 4021." : ada ? "Syukuran Pak Darto: tercetak, sedang diantar." : "Kode tidak ditemukan."}</p></div><//>
     <${P.ResizableHandle} withHandle aria-label="Geser lebar panel" /><${P.ResizablePanel} defaultSize="42%" minSize="30%"><${K.ScrollArea} className="h-full"><div className="p-3"><${AI.Trace}><${AI.TraceCollapsible} defaultOpen><${AI.TraceCollapsibleTrigger} data-aksi="Melipat jejak pesanan"><${AI.TraceLine}><${AI.TraceTitle}>Jejak pesanan contoh<//><//><//><${AI.TraceCollapsibleContent}><ol className="space-y-1 text-sm"><li>7 Des naskah disetujui</li><li>9 Des naik cetak</li><li>12 Des dipotong</li><li>14 Des kurir berangkat</li></ol><//><//><//></div><//><//><//>`;
