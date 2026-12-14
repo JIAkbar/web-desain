@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layar Lapang: jadwal layar tancap antar dusun (contoh)</title>
+<meta name="description" content="Contoh halaman bioskop keliling desa: lihat layar singgah di dusun mana, pilih film, ajukan pemutaran di lapangan dusun Anda, dan pantau pengajuannya. Semua nama dan angka fiktif.">
+<meta name="theme-color" content="#1d2250">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Karla:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_shadcn/kit.css">
+<style>
+:root{--radius:.35rem;--background:#f2f3f8;--foreground:#171a33;--card:#fff;--card-foreground:#171a33;--popover:#fff;--popover-foreground:#171a33;--primary:#b3321d;--primary-foreground:#fff;--secondary:#ffd66b;--secondary-foreground:#2f2100;--muted:#e6e8f2;--muted-foreground:#4c5172;--accent:#e9ebf6;--accent-foreground:#171a33;--destructive:#a3171f;--border:#cfd3e6;--input:#8c92b5;--ring:#b3321d;--chart-1:#2b3280;--chart-2:#b3321d;--sidebar:#fff;--sidebar-foreground:#171a33;--sidebar-primary:#b3321d;--sidebar-primary-foreground:#fff;--sidebar-accent:#ffd66b;--sidebar-accent-foreground:#2f2100;--sidebar-border:#cfd3e6;--sidebar-ring:#b3321d;--malam:#1d2250}
+.dark{--background:#0e1022;--foreground:#eceefb;--card:#171a33;--card-foreground:#eceefb;--popover:#171a33;--popover-foreground:#eceefb;--primary:#ff9a80;--primary-foreground:#3a0b02;--secondary:#ffd66b;--secondary-foreground:#2f2100;--muted:#21254a;--muted-foreground:#b4b9dd;--accent:#2a2f5c;--accent-foreground:#eceefb;--destructive:#b8323a;--border:#343966;--input:#666ca0;--ring:#ff9a80;--chart-1:#a9b0f5;--chart-2:#ff9a80;--sidebar:#171a33;--sidebar-foreground:#eceefb;--sidebar-primary:#ff9a80;--sidebar-primary-foreground:#3a0b02;--sidebar-accent:#ffd66b;--sidebar-accent-foreground:#2f2100;--sidebar-border:#343966;--sidebar-ring:#ff9a80;--malam:#05060f}
+html,body{font-family:"Karla",system-ui,sans-serif;background:var(--background);color:var(--foreground)}
+h1,h2,h3{font-family:"Alfa Slab One",Georgia,serif;font-weight:400;letter-spacing:.005em}
+h2{font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.15}
+code,kbd,pre,button,input,textarea,select{font-family:inherit}
+section{scroll-margin-top:4.5rem}
+[data-slot=questionnaire-choice-shortcut]{display:none}
+[data-slot=message-scroller-item]{content-visibility:visible}
+[data-slot=attachment-description]{transition:none!important}
+.kolom{max-width:1100px;margin-inline:auto;padding-inline:1.25rem}
+.blok{padding-block:3rem}
+.malam{background:var(--malam);color:#f4f5ff}
+.malam .redup{color:#c3c8ee}
+.malam [data-slot=toggle-group-item]{border-color:#565c94;background:transparent;color:#f4f5ff}
+.malam [data-slot=toggle-group-item][data-state=on]{background:#ffd66b;color:#2f2100}
+.karcis{display:grid;grid-template-columns:minmax(0,1fr);background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}
+@media (min-width:640px){.karcis{grid-template-columns:7.5rem minmax(0,1fr)}}
+.tgl{background:var(--secondary);color:var(--secondary-foreground);border-radius:var(--radius) var(--radius) 0 0;display:flex;gap:.5rem;align-items:baseline;justify-content:center;padding:.5rem}
+@media (min-width:640px){.tgl{flex-direction:column;align-items:center;border-radius:var(--radius) 0 0 var(--radius);border-right:2px dashed #8a6a10}}
+.papan [data-slot=data-table-toolbar],.papan [data-slot=data-table]>[data-slot=tabs],.papan [data-slot=data-table]>div:last-child,.papan thead,.papan colgroup{display:none}
+.papan [data-slot=data-table] div:has(table){border:0;overflow:visible}
+.papan table,.papan tbody,.papan tr{display:block;width:100%;background:transparent!important}
+.papan tr{border:0!important;padding:0!important;border-top:1px solid var(--border)!important}
+.papan td{display:none!important;border:0;padding:0!important;white-space:normal;max-width:none}
+.papan td[data-judul=Pengajuan]{display:block!important}
+.papan td::before{display:none!important}
+html:not([data-ready]) #root{visibility:hidden}
+.sentuh{display:none}
+@media (hover:none),(pointer:coarse){.tik{display:none}.sentuh{display:inline}}
+</style>
+<script>try{if(localStorage.getItem('layarlapang-theme')==='dark')document.documentElement.className='dark'}catch(e){}</script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<!-- Pustaka MIT (htm dan cva Apache-2.0, lucide ISC). Fon Zilla Slab dan Figtree (OFL). -->
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@19.2.9","react/jsx-runtime":"https://esm.sh/react@19.2.9/jsx-runtime","react-dom":"https://esm.sh/react-dom@19.2.9?external=react","react-dom/client":"https://esm.sh/react-dom@19.2.9/client?external=react","htm":"https://esm.sh/htm@3.1.1","clsx":"https://esm.sh/clsx@2.1.1","tailwind-merge":"https://esm.sh/tailwind-merge@3.7.3","class-variance-authority":"https://esm.sh/class-variance-authority@0.7.1","radix-ui":"https://esm.sh/radix-ui@1.8.2?external=react,react-dom","lucide-react":"https://esm.sh/lucide-react@1.88.0?external=react&exports=ArchiveIcon,ArchiveRestoreIcon,MinusIcon,ArrowLeft,ArrowRight,CalendarIcon,CheckIcon,ChevronDownIcon,ChevronLeftIcon,ChevronRight,ChevronRightIcon,ChevronUpIcon,ChevronsUpDownIcon,CircleCheckIcon,CircleIcon,DownloadIcon,ExternalLinkIcon,EyeIcon,EyeOffIcon,FrameIcon,InboxIcon,InfoIcon,Loader2Icon,MoonIcon,MoreHorizontal,MoreHorizontalIcon,OctagonXIcon,PlusIcon,SearchIcon,SunIcon,Trash2Icon,TriangleAlertIcon,XIcon","sonner":"https://esm.sh/sonner@2.0.8?external=react,react-dom","cmdk":"https://esm.sh/cmdk@1.1.1?external=react,react-dom","react-day-picker":"https://esm.sh/react-day-picker@9.14.0?external=react","react-day-picker/locale":"https://esm.sh/react-day-picker@9.14.0/locale?external=react","embla-carousel-react":"https://esm.sh/embla-carousel-react@8.6.0?external=react","recharts":"https://esm.sh/recharts@3.8.0?external=react,react-dom","vaul":"https://esm.sh/vaul@1.1.2?external=react,react-dom","input-otp":"https://esm.sh/input-otp@1.4.2?external=react,react-dom","react-resizable-panels":"https://esm.sh/react-resizable-panels@4.27.1?external=react,react-dom","@shadcn/react/message-scroller":"https://esm.sh/@shadcn/react@0.3.1/message-scroller?external=react,react-dom","@shadcn/react/questionnaire":"https://esm.sh/@shadcn/react@0.3.1/questionnaire?external=react,react-dom"}}</script>
+</head>
+
+<body>
+<div id="root"></div>
+<noscript>Halaman ini membutuhkan JavaScript.</noscript>
+<script type="module">
+import * as K from "../_shadcn/kit.js";
+import * as P from "../_shadcn/kit-plus.js";
+import * as AI from "../_shadcn/kit-ai.js";
+const { React, html, toast } = K;
+const { useState } = React;
+
+const ke = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+const Keliru = ({ t }) => (t ? html`<p role="alert" className="text-sm font-medium text-destructive dark:text-red-300">${t}</p>` : null);
+const HR = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const tg = (t) => `${HR[new Date(2026, 11, t).getDay()]} ${t} Des`;
+
+// Hari ini Senin 14 Des 2026 (contoh). Semua tanggal di halaman ini bulan Desember 2026.
+const FILM = [
+  { id: "sepeda", judul: "Sepeda Merah Pak Darmo", menit: 92, umur: "Semua umur", jenis: "Keluarga", isi: "Tukang pos tua mencari pemilik surat terakhirnya.", warna: "#b3321d" },
+  { id: "bulan", judul: "Bulan di Atas Sawah", menit: 101, umur: "13 tahun ke atas", jenis: "Drama", isi: "Dua bersaudara berebut cara mengurus sawah warisan.", warna: "#2b3280" },
+  { id: "lumbung", judul: "Kucing Penjaga Lumbung", menit: 78, umur: "Semua umur", jenis: "Anak", isi: "Seekor kucing malas mendadak harus melawan tikus.", warna: "#1f6b4f" },
+  { id: "kali", judul: "Surat dari Seberang Kali", menit: 95, umur: "Semua umur", jenis: "Drama", isi: "Jembatan putus, kabar tetap harus sampai.", warna: "#7a3b7d" },
+  { id: "angin", judul: "Anak Angin", menit: 84, umur: "Semua umur", jenis: "Anak", isi: "Lomba layang-layang antar kampung di musim kemarau.", warna: "#8a5200" },
+  { id: "ronda", judul: "Ronda Tengah Malam", menit: 88, umur: "13 tahun ke atas", jenis: "Komedi", isi: "Empat peronda salah mengira suara di kebun.", warna: "#40506b", dipinjam: true },
+];
+const film = (id) => FILM.find((f) => f.id === id);
+const DUSUN = ["Krajan", "Sumberjo", "Kedawung", "Ngrejo", "Tegalsari", "Gunungsari"];
+const JADWAL = [
+  { t: 15, dusun: "Krajan", film: "sepeda", tempat: "Lapangan voli depan balai", solar: 150000 },
+  { t: 17, dusun: "Sumberjo", film: "lumbung", tempat: "Halaman SD lama", solar: 120000 },
+  { t: 19, dusun: "Kedawung", film: "bulan", tempat: "Lapangan bola", solar: 90000 },
+  { t: 26, dusun: "Ngrejo", film: "angin", tempat: "Pelataran lumbung", solar: 45000 },
+];
+const SOLAR = 150000;
+// Pemutaran yang sudah lewat, terbaru dulu.
+const LEWAT = [
+  { t: "Sab 12 Des", dusun: "Tegalsari", film: "Anak Angin", n: 165 },
+  { t: "Sab 5 Des", dusun: "Ngrejo", film: "Sepeda Merah Pak Darmo", n: 85 },
+  { t: "Sab 28 Nov", dusun: "Kedawung", film: "Kucing Penjaga Lumbung", n: 120 },
+  { t: "Sab 21 Nov", dusun: "Sumberjo", film: "Surat dari Seberang Kali", n: 96 },
+  { t: "Sab 14 Nov", dusun: "Krajan", film: "Bulan di Atas Sawah", n: 140 },
+  { t: "Sab 7 Nov", dusun: "Tegalsari", film: "Ronda Tengah Malam", n: 150 },
+];
+const PENGAJUAN = [
+  { id: "LL-21", dusun: "Gunungsari", t: 23, film: "kali", tempat: "lapangan", orang: 90, nama: "Pak Sumarno", status: "menunggu", kode: "5174" },
+  { id: "LL-17", dusun: "Tegalsari", t: 12, film: "angin", tempat: "lapangan", orang: 150, nama: "Bu Wahyuni", status: "selesai", kode: "2048" },
+];
+const STATUS = {
+  menunggu: { label: "Menunggu rapat panitia Rab 16 Des", tone: "warning", Icon: K.CalendarIcon },
+  selesai: { label: "Sudah diputar", tone: "success", Icon: K.CircleCheckIcon },
+};
+const terpakai = (rows) => [...JADWAL.map((j) => j.t), ...rows.filter((r) => !r.archived && r.status === "menunggu").map((r) => r.t)];
+
+function Layar({ pilih, setPilih }) {
+  const j = JADWAL.find((x) => x.t === pilih);
+  const f = film(j.film);
+  const [tikar, setTikar] = useState([3]);
+  return html`<section id="layar" className="malam"><div className="kolom grid grid-cols-[minmax(0,1fr)] gap-6 py-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:items-center">
+    <div>
+      <p className="mb-3"><${K.Badge} variant="secondary">Bioskop keliling Desa Sendang, contoh<//></p>
+      <h1 className="text-4xl leading-[1.12] md:text-5xl">Malam ini belum, besok layar berdiri</h1>
+      <p className="redup mt-3">Satu layar, satu proyektor, bergiliran dari dusun ke dusun. Gratis, bawa tikar sendiri. Pilih malamnya.</p>
+      <${K.ToggleGroup} type="single" variant="outline" value=${String(pilih)} onValueChange=${(v) => v && setPilih(+v)} aria-label="Pilih malam pemutaran" className="mt-4 grid w-full grid-cols-2">${JADWAL.map((x) => html`<${K.ToggleGroupItem} key=${x.t} value=${String(x.t)} className="h-auto flex-col py-1.5" data-aksi=${"Memilih " + x.dusun}><b>${tg(x.t)}</b><span className="text-sm">${x.dusun}</span><//>`)}<//>
+      <div className="mt-4 flex flex-wrap gap-2">
+        <${K.Button} variant="secondary" data-aksi="Menuju jadwal" onClick=${() => ke("jadwal")}>Jadwal lengkap<//>
+        <${K.Button} variant="outline" className="border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white dark:bg-transparent dark:hover:bg-white/10" data-aksi="Menuju formulir pengajuan" onClick=${() => ke("ajukan")}>Putar di dusun saya<//>
+      </div>
+    </div>
+    <div className="min-w-0">
+      <svg viewBox="0 0 320 210" className="w-full" role="img" aria-label=${`${f.judul} diputar di ${j.dusun}, ${tg(j.t)} pukul 19.30`}>
+        ${[[14, 14], [52, 30], [300, 18], [268, 36], [160, 8]].map(([x, y]) => html`<circle key=${x} cx=${x} cy=${y} r="1.6" fill="#f4f5ff" />`)}
+        <path d="M58 18h204v110H58z" fill="#f4f5ff" />
+        <path d="M66 26h188v94H66z" fill=${f.warna} />
+        <path d="M52 12v160M268 12v160" stroke="#8b90c4" strokeWidth="4" />
+        <text x="160" y="62" textAnchor="middle" fill="#fff" fontSize="13" fontFamily="'Alfa Slab One',serif">${f.judul}</text>
+        <text x="160" y="84" textAnchor="middle" fill="#fff" fontSize="11">${tg(j.t)}, 19.30</text>
+        <text x="160" y="102" textAnchor="middle" fill="#fff" fontSize="11">${j.tempat}</text>
+        <path d="M0 172h320" stroke="#565c94" strokeWidth="2" />
+        ${Array.from({ length: tikar[0] }, (_, i) => html`<g key=${i} transform=${`translate(${20 + (i % 6) * 50} ${178 + Math.floor(i / 6) * 16})`}><rect width="38" height="11" rx="2" fill="#ffd66b" /><circle cx="12" cy="-1" r="4" fill="#c3c8ee" /><circle cx="27" cy="-1" r="4" fill="#c3c8ee" /></g>`)}
+      </svg>
+      <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2">
+        <p className="text-sm">Keluarga Anda bawa <b>${tikar[0]} tikar</b>, cukup untuk ${tikar[0] * 2} orang.</p>
+        <${K.Slider} value=${tikar} onValueChange=${setTikar} min=${1} max=${12} step=${1} aria-label="Jumlah tikar" className="min-w-40 flex-1" />
+      </div>
+      <p className="redup mt-2 text-sm">${f.isi} ${f.menit} menit, ${f.umur.toLowerCase()}.</p>
+    </div>
+  </div></section>`;
+}
+
+function Jadwal({ pilih, setPilih }) {
+  const [hari, setHari] = useState();
+  const [ingat, setIngat] = useState({});
+  const [buka, setBuka] = useState(false);
+  const list = JADWAL.filter((j) => !hari || (hari.getMonth() === 11 && hari.getDate() === j.t));
+  const salin = (j) => { navigator.clipboard?.writeText(`${tg(j.t)} 19.30, ${film(j.film).judul}, ${j.tempat}, Dusun ${j.dusun}`).catch(() => {}); toast.success("Jadwal disalin, tinggal tempel di grup"); };
+  const toa = `Pengumuman. ${tg(pilih)} pukul 19.30, layar tancap di Dusun ${JADWAL.find((j) => j.t === pilih).dusun}. Filmnya ${film(JADWAL.find((j) => j.t === pilih).film).judul}. Gratis, silakan bawa tikar.`;
+  return html`<section id="jadwal" className="blok"><div className="kolom">
+    <div className="flex flex-wrap items-end justify-between gap-3"><div><h2>Empat malam berikutnya</h2><p className="text-muted-foreground">Mulai 19.30. Hujan deras: pindah ke balai dusun.</p></div><${K.DatePicker} value=${hari} onChange=${setHari} placeholder="Semua tanggal" aria-label="Saring jadwal menurut tanggal" /></div>
+    <div className="mt-5 grid gap-3">
+      ${list.map((j) => { const f = film(j.film), pct = Math.round((j.solar / SOLAR) * 100); return html`<${P.ContextMenu} key=${j.t}><${P.ContextMenuTrigger} asChild><article className=${"karcis " + (j.t === pilih ? "ring-2 ring-primary" : "")}>
+        <div className="tgl"><span>${HR[new Date(2026, 11, j.t).getDay()]}</span><b className="text-3xl">${j.t}</b><span>Des</span></div>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 p-4 md:grid-cols-[minmax(0,1fr)_13rem_auto] md:items-center">
+          <div><h3 className="text-xl">${f.judul}</h3><p className="text-sm text-muted-foreground">Dusun ${j.dusun}, ${j.tempat[0].toLowerCase() + j.tempat.slice(1)}</p></div>
+          <div><p className="mb-1 text-sm">Iuran solar <b className="whitespace-nowrap">${pct}%</b> dari Rp150.000</p><${K.Progress} value=${pct} aria-label=${"Iuran solar " + j.dusun} /></div>
+          <div className="flex flex-wrap items-center gap-2">
+            <${K.Toggle} variant="outline" pressed=${!!ingat[j.t]} onPressedChange=${(v) => { setIngat({ ...ingat, [j.t]: v }); toast.success(v ? "Pengingat dipasang di perangkat ini (contoh)" : "Pengingat dilepas"); }} data-aksi="Mengingatkan saya">${ingat[j.t] ? "Diingatkan" : "Ingatkan"}<//>
+            <${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="icon" variant="ghost" aria-label=${"Pilihan malam " + j.dusun} data-aksi="Membuka pilihan malam"><${K.MoreHorizontalIcon} /><//><//><${K.DropdownMenuContent} align="end"><${K.DropdownMenuItem} onSelect=${() => salin(j)}>Salin jadwal<//><${K.DropdownMenuItem} onSelect=${() => { setPilih(j.t); ke("layar"); }}>Lihat di layar<//><//><//>
+          </div>
+        </div>
+      </article><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => salin(j)}>Salin jadwal<//><${P.ContextMenuItem} onSelect=${() => { setPilih(j.t); ke("layar"); }}>Lihat di layar<//><//><//>`; })}
+      ${!list.length && html`<${K.EmptyState} title="Tidak ada pemutaran hari itu" description="Malam terisi: 15, 17, 19, dan 26 Des." action=${html`<${K.Button} variant="outline" data-aksi="Menampilkan semua tanggal" onClick=${() => setHari(undefined)}>Tampilkan semua<//>`} />`}
+    </div>
+    <${K.Collapsible} open=${buka} onOpenChange=${setBuka} className="mt-4"><${K.CollapsibleTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka naskah pengumuman toa">${buka ? "Tutup naskah toa" : "Naskah pengumuman toa"}<//><//><${K.CollapsibleContent} className="mt-2"><${P.CodeBlock}><${P.CodeBlockHeader}><${P.CodeBlockTitle}>Dibacakan sore hari, malam ${tg(pilih)}<//><${P.CodeBlockActions}><${P.CodeBlockCopyButton} value=${toa} /><//><//><${P.CodeBlockContent} wrap>${toa}<//><//>
+      <p className="mt-1 text-sm text-muted-foreground">Tempel <span className="tik">dengan <${P.Kbd}>Ctrl<//> + <${P.Kbd}>V<//></span><span className="sentuh">dengan tekan lama lalu Tempel</span> ke grup warga.</p><//><//>
+  </div></section>`;
+}
+
+function Koleksi() {
+  const [cari, setCari] = useState(false);
+  const [api, setApi] = useState(null);
+  const [hal, setHal] = useState(1);
+  const per = 3, total = Math.ceil(LEWAT.length / per);
+  const akhir = DUSUN.slice(0, 5).map((d) => ({ d, n: LEWAT.find((l) => l.dusun === d).n }));
+  return html`<section id="film" className="blok border-y bg-card"><div className="kolom">
+    <div className="flex flex-wrap items-end justify-between gap-3"><div><h2>Gulungan yang bisa dipinjam</h2><p className="text-muted-foreground">${FILM.length} film di lemari panitia, ${FILM.filter((f) => f.dipinjam).length} sedang dipinjam.</p></div>
+      <${K.Popover} open=${cari} onOpenChange=${setCari}><${K.PopoverTrigger} asChild><${K.Button} variant="outline" data-aksi="Mencari film"><${K.SearchIcon} />Cari film<//><//><${K.PopoverContent} className="p-0" align="end"><${K.Command}><${K.CommandInput} placeholder="Judul atau jenis" /><${K.CommandList}><${K.CommandEmpty}>Film itu belum ada di lemari.<//><${K.CommandGroup}>${FILM.map((f, i) => html`<${K.CommandItem} key=${f.id} value=${f.judul + " " + f.jenis} onSelect=${() => { api?.scrollTo(i); setCari(false); }}>${f.judul}<//>`)}<//><//><//><//><//></div>
+    <${K.Carousel} setApi=${setApi} opts=${{ align: "start" }} className="mx-11 mt-5"><${K.CarouselContent}>${FILM.map((f) => html`<${K.CarouselItem} key=${f.id} className="basis-[85%] sm:basis-1/3 lg:basis-1/4">
+      <${P.AspectRatio} ratio=${3 / 4}><div className="flex size-full flex-col justify-between rounded-md p-4 text-white" style=${{ background: f.warna }}><p className="text-sm">${f.jenis}, ${f.menit} menit</p><h3 className="text-2xl leading-tight">${f.judul}</h3><p className="text-sm">${f.umur}</p></div><//>
+      <div className="mt-2 flex items-center justify-between gap-2">${f.dipinjam ? html`<${K.Badge} variant="outline">Dipinjam sampai 31 Des<//>` : html`<${K.Badge} variant="secondary">Ada di lemari<//>`}<${K.HoverCard}><${K.HoverCardTrigger} asChild><${K.Button} size="sm" variant="link" data-aksi="Membaca cerita film" onClick=${() => toast.message(f.judul, { description: f.isi })}>Cerita<//><//><${K.HoverCardContent} className="text-sm">${f.isi}<//><//></div>
+    <//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//>
+    <div className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">
+      <div className="min-w-0"><h3 className="mb-2 text-xl">Sudah diputar</h3>
+        <${K.Table} className="table-fixed"><${K.TableHeader}><${K.TableRow}><${K.TableHead} className="w-28">Malam<//><${K.TableHead}>Dusun dan film<//><${K.TableHead} className="w-24 text-right">Penonton<//><//><//><${K.TableBody}>${LEWAT.slice((hal - 1) * per, hal * per).map((l) => html`<${K.TableRow} key=${l.t}><${K.TableCell} className="whitespace-nowrap">${l.t}<//><${K.TableCell} className="whitespace-normal"><b>${l.dusun}</b><br />${l.film}<//><${K.TableCell} className="text-right">${l.n}<//><//>`)}<//><//>
+        <${K.Pagination} className="mt-2"><${K.PaginationContent}>${Array.from({ length: total }, (_, i) => html`<${K.PaginationItem} key=${i}><${K.PaginationLink} href="#film" isActive=${hal === i + 1} onClick=${(e) => { e.preventDefault(); setHal(i + 1); }}>${i + 1}<//><//>`)}<//><//>
+      </div>
+      <div className="min-w-0"><h3 className="mb-2 text-xl">Penonton terakhir per dusun</h3>
+        <${P.ChartContainer} config=${{ n: { label: "Penonton", color: "var(--chart-1)" } }} className="aspect-auto h-64 w-full"><${P.Recharts.BarChart} data=${akhir} layout="vertical" margin=${{ left: 8, right: 16 }} accessibilityLayer><${P.Recharts.XAxis} type="number" tickLine=${false} /><${P.Recharts.YAxis} type="category" dataKey="d" width=${76} tickLine=${false} /><${P.ChartTooltip} content=${html`<${P.ChartTooltipContent} />`} /><${P.Recharts.Bar} dataKey="n" fill="var(--color-n)" radius=${3} isAnimationActive=${false} /><//><//>
+        <p className="text-sm text-muted-foreground">Gunungsari belum pernah disinggahi.</p>
+      </div>
+    </div>
+  </div></section>`;
+}
+
+const KOSONG = { dusun: "", t: 0, film: "", tempat: "", listrik: "", nama: "", wa: "", cerita: "", kabar: false, setuju: false };
+function Ajukan({ data }) {
+  const [f, setF] = useState(KOSONG);
+  const [orang, setOrang] = useState([80]);
+  const [g, setG] = useState({});
+  const [proses, setProses] = useState(false);
+  const [hasil, setHasil] = useState(null);
+  const set = (k) => (v) => { setF((x) => ({ ...x, [k]: v })); setG((x) => ({ ...x, [k]: "" })); };
+  const pakai = terpakai(data.rows);
+  const kirim = (e) => {
+    e.preventDefault();
+    const x = {
+      dusun: f.dusun ? "" : "Pilih dusun tuan rumah.",
+      film: f.film ? "" : "Pilih satu film.",
+      t: !f.t ? "Sentuh satu tanggal yang masih kosong." : pakai.includes(f.t) ? "Malam itu sudah terisi." : "",
+      tempat: f.tempat ? "" : "Pilih lapangan atau balai.",
+      listrik: f.listrik ? "" : "Pilih sumber listrik.",
+      nama: f.nama.trim().length >= 3 ? "" : "Isi nama ketua panitia, minimal 3 huruf.",
+      wa: /^08\d{8,11}$/.test(f.wa) ? "" : "Nomor HP diawali 08, 10 sampai 13 angka.",
+      setuju: f.setuju ? "" : "Centang kesanggupan menjaga layar.",
+    };
+    setG(x);
+    const salah = Object.keys(x).find((k) => x[k]);
+    if (salah) { const el = document.getElementById("a-" + salah); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); return; }
+    setProses(true);
+    setTimeout(() => {
+      const no = Math.max(21, ...data.rows.map((r) => +r.id.slice(3))) + 1;
+      const s = { id: "LL-" + no, dusun: f.dusun, t: f.t, film: f.film, tempat: f.tempat, orang: orang[0], nama: f.nama.trim(), status: "menunggu", kode: String(1000 + ((no * 389) % 8999)) };
+      data.add(s); setHasil(s); setF(KOSONG); setOrang([80]); setProses(false); toast.success("Pengajuan tercatat (contoh)");
+    }, 600);
+  };
+  const bidang = (k, label, isi) => html`<${P.Field} data-invalid=${!!g[k]}><${P.FieldLabel} htmlFor=${"a-" + k}>${label}<//>${isi}<${Keliru} t=${g[k]} /><//>`;
+  const radio = (k, label, opsi) => html`<${P.FieldSet} id=${"a-" + k} tabIndex="-1"><${P.FieldLegend} variant="label">${label}<//><${K.RadioGroup} value=${f[k]} onValueChange=${set(k)} aria-invalid=${!!g[k]} className="flex flex-wrap gap-4">${opsi.map(([v, t]) => html`<${K.Label} key=${v} className="flex items-center gap-2 font-normal"><${K.RadioGroupItem} value=${v} />${t}<//>`)}<//><${Keliru} t=${g[k]} /><//>`;
+  return html`<section id="ajukan" className="blok"><div className="kolom">
+    <h2>Undang layar ke dusun Anda</h2>
+    <p className="mb-6 text-muted-foreground">Satu malam satu dusun. Pilihan 18 sampai 31 Des, sesudah rapat panitia Rab 16 Des. Malam yang terisi tidak bisa disentuh. Contoh, tidak dikirim ke mana pun.</p>
+    ${hasil ? html`<${K.Alert}><${K.CircleCheckIcon} /><${K.AlertTitle}>${hasil.id}: ${hasil.dusun}, ${tg(hasil.t)}, 19.30<//><${K.AlertDescription}>${film(hasil.film).judul}, ${hasil.orang} penonton. Malam itu ditahan sampai rapat Rab 16 Des. Kode pantau <b>${hasil.kode}</b>.
+        <div className="mt-2 flex flex-wrap gap-2"><${K.Button} size="sm" data-aksi="Mengajukan malam lain" onClick=${() => { setHasil(null); setG({}); }}>Ajukan malam lain<//><${K.Button} size="sm" variant="outline" data-aksi="Menuju pengajuan saya" onClick=${() => ke("pengajuan")}>Lihat pengajuan<//></div><//><//>` : html`
+    <form noValidate onSubmit=${kirim} className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-[auto_minmax(0,1fr)]">
+      <div id="a-t" tabIndex="-1" className="justify-self-center md:justify-self-start"><p className="mb-1 text-sm font-medium">Malam pemutaran${f.t ? ": " + tg(f.t) : ""}</p><div className="w-fit rounded-md border bg-card"><${K.Calendar} mode="single" selected=${f.t ? new Date(2026, 11, f.t) : undefined} onSelect=${(d) => set("t")(d ? d.getDate() : 0)} defaultMonth=${new Date(2026, 11, 14)} disabled=${[{ before: new Date(2026, 11, 18) }, { after: new Date(2026, 11, 31) }, ...pakai.map((t) => new Date(2026, 11, t))]} /></div><${Keliru} t=${g.t} /></div>
+      <${P.FieldGroup} className="content-start gap-4">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+          ${bidang("dusun", "Dusun tuan rumah", html`<${K.Combobox} id="a-dusun" options=${DUSUN.map((v) => ({ value: v, label: v }))} value=${f.dusun} onValueChange=${set("dusun")} placeholder="Cari dusun" aria-invalid=${!!g.dusun} className="w-full bg-card" data-aksi="Membuka daftar dusun" />`)}
+          ${bidang("film", "Film", html`<${K.Select} value=${f.film} onValueChange=${set("film")}><${K.SelectTrigger} id="a-film" aria-invalid=${!!g.film} className="w-full bg-card" data-aksi="Membuka daftar film"><${K.SelectValue} placeholder="Pilih film" /><//><${K.SelectContent}>${FILM.map((x) => html`<${K.SelectItem} key=${x.id} value=${x.id} disabled=${x.dipinjam}>${x.judul}${x.dipinjam ? " (dipinjam)" : ""}<//>`)}<//><//>`)}
+        </div>
+        ${radio("tempat", "Tempat", [["lapangan", "Lapangan terbuka"], ["balai", "Balai dusun"]])}
+        ${radio("listrik", "Listrik", [["rumah", "Tarik dari rumah warga"], ["genset", "Genset panitia"]])}
+        <div><p className="mb-2 text-sm font-medium">Perkiraan penonton: <b>${orang[0]} orang</b></p><${K.Slider} value=${orang} onValueChange=${setOrang} min=${30} max=${250} step=${10} aria-label="Perkiraan penonton" /></div>
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-4 sm:grid-cols-2">
+          ${bidang("nama", "Ketua panitia dusun", html`<${K.Input} id="a-nama" className="bg-card" value=${f.nama} onChange=${(e) => set("nama")(e.target.value)} aria-invalid=${!!g.nama} placeholder="Contoh: Pak Sumarno" autoComplete="off" />`)}
+          ${bidang("wa", "Nomor HP", html`<${P.InputGroup} className="bg-card"><${P.InputGroupAddon}><${P.InputGroupText}>HP<//><//><${P.InputGroupInput} id="a-wa" inputMode="numeric" value=${f.wa} onChange=${(e) => set("wa")(e.target.value.replace(/\D/g, ""))} aria-invalid=${!!g.wa} placeholder="Contoh: 081234500001" /><//>`)}
+        </div>
+        ${bidang("cerita", "Pesan untuk panitia (boleh kosong)", html`<${K.Textarea} id="a-cerita" rows="2" className="bg-card" value=${f.cerita} onChange=${(e) => set("cerita")(e.target.value)} placeholder="Contoh: sekalian acara selamatan panen" />`)}
+        <${K.Label} className="flex items-center gap-2 font-normal"><${K.Switch} checked=${f.kabar} onCheckedChange=${set("kabar")} />Kabari saya bila ada malam yang batal<//>
+        <div><${K.Label} className="flex items-start gap-2 font-normal"><${K.Checkbox} id="a-setuju" checked=${f.setuju} onCheckedChange=${(v) => set("setuju")(v === true)} aria-invalid=${!!g.setuju} />Dusun kami menyediakan dua orang penjaga layar<//><${Keliru} t=${g.setuju} /></div>
+        <${K.Button} type="submit" size="lg" disabled=${proses} data-aksi="Mengirim pengajuan">${proses && html`<${P.Spinner} />`}${proses ? "Mencatat" : "Kirim pengajuan"}<//>
+      <//>
+    </form>`}
+  </div></section>`;
+}
+
+function Pengajuan({ data }) {
+  const [tab, setTab] = useState("jalan");
+  const [akan, setAkan] = useState(null);
+  const [kode, setKode] = useState("");
+  const [info, setInfo] = useState("");
+  const di = (r, t) => (t === "arsip" ? r.archived : !r.archived && (t === "usai") === (r.status === "selesai"));
+  const rows = data.rows.filter((r) => di(r, tab)).map((r) => ({ ...r, archived: false, diarsip: !!r.archived }));
+  const teks = (r) => `${r.id} ${r.dusun}, ${tg(r.t)}, ${film(r.film).judul}`;
+  const jalankan = () => {
+    akan.diarsip ? data.remove([akan.id]) : data.archive([akan.id]);
+    toast.success(akan.diarsip ? "Dihapus permanen" : akan.status === "menunggu" ? "Dibatalkan, malamnya kosong lagi" : "Masuk arsip");
+    setAkan(null);
+  };
+  const pulihkan = (r) => {
+    if (r.status === "menunggu" && terpakai(data.rows).includes(r.t)) return toast.error(tg(r.t) + " sudah diambil dusun lain, tidak bisa dipulihkan");
+    data.restore([r.id]); toast.success(r.id + " dipulihkan");
+  };
+  const cek = (v) => {
+    setKode(v);
+    if (v.length < 4) return setInfo("");
+    const r = data.rows.find((x) => x.kode === v);
+    setInfo(r ? `${teks(r)}: ${r.archived ? "ada di arsip" : STATUS[r.status].label.toLowerCase()}.` : "Kode itu tidak tercatat.");
+  };
+  const baris = (r) => html`<${P.Item} className="flex-wrap px-0">
+    <${P.ItemMedia}><${K.Avatar}><${K.AvatarFallback}>${r.dusun.slice(0, 2)}<//><//><//>
+    <${P.ItemContent} className="min-w-48"><${P.ItemTitle}>${r.dusun}, ${tg(r.t)}<//><${P.ItemDescription} className="line-clamp-none">${r.id}. ${film(r.film).judul}, ${r.orang} penonton, ${r.tempat}. ${r.nama}. Kode ${r.kode}.<//><div><${K.StatusBadge} status=${r.status} map=${STATUS} /></div><//>
+    <${P.ItemActions}>${r.diarsip
+      ? html`<${K.Button} size="sm" variant="outline" data-aksi="Memulihkan pengajuan" onClick=${() => pulihkan(r)}>Pulihkan<//><${K.Button} size="sm" variant="ghost" data-aksi="Meminta hapus permanen" onClick=${() => setAkan(r)}>Hapus permanen<//>`
+      : html`<${K.Button} size="sm" variant="outline" data-aksi="Meminta batal atau arsip" onClick=${() => setAkan(r)}>${r.status === "menunggu" ? "Batalkan" : "Arsipkan"}<//>`}<//>
+  <//>`;
+  return html`<section id="pengajuan" className="blok border-y bg-muted"><div className="kolom grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]">
+    <div className="min-w-0"><h2>Pengajuan dusun saya</h2><p className="text-muted-foreground">Contoh milik dua panitia, ditambah yang Anda kirim.</p>
+      <${K.Tabs} value=${tab} onValueChange=${setTab} className="my-4"><${K.TabsList} className="bg-card">${[["jalan", "Menunggu"], ["usai", "Tuntas"], ["arsip", "Arsip"]].map(([v, t]) => html`<${K.TabsTrigger} key=${v} value=${v}>${t} (${data.rows.filter((r) => di(r, v)).length})<//>`)}<//><//>
+      ${rows.length ? html`<div className="papan rounded-lg border bg-card px-4"><${K.DataTable} key=${tab + rows.map((r) => r.id).join()} columns=${[{ key: "id", header: "Pengajuan", cell: baris }]} rows=${rows} pageSize=${50} loadMs=${300} itemName="pengajuan" /></div>`
+        : html`<${K.EmptyState} title="Kosong di tab ini" description="Pengajuan akan muncul di sini sesuai keadaannya." />`}
+    </div>
+    <${K.Card} role="complementary" className="block self-start p-4" aria-label="Pantau lewat kode"><p className="font-medium">Pantau dari HP orang lain</p><p className="mb-3 text-sm text-muted-foreground">Masukkan empat angka kode pantau.</p>
+      <${P.InputOTP} maxLength=${4} value=${kode} onChange=${cek} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode pantau"><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
+      <p role="status" className="mt-2 text-sm">${info}</p>
+      <${AI.Trace} className="mt-3"><${AI.TraceCollapsible}><${AI.TraceCollapsibleTrigger} data-aksi="Membuka jejak LL-17"><${AI.TraceLine}><${AI.TraceTitle}>Jejak LL-17<//><//><//><${AI.TraceCollapsibleContent}><p className="text-sm">Rab 25 Nov diajukan. Rab 2 Des disetujui rapat. Sab 12 Des diputar, 165 penonton.</p><//><//><//>
+    <//>
+    <${K.AlertDialog} open=${!!akan} onOpenChange=${(v) => !v && setAkan(null)}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>${akan?.diarsip ? "Hapus selamanya?" : akan?.status === "menunggu" ? "Batalkan pengajuan?" : "Arsipkan catatan?"}<//><${K.AlertDialogDescription}>${akan && teks(akan)}. ${akan?.diarsip ? "Tidak bisa dikembalikan." : akan?.status === "menunggu" ? "Malamnya dilepas untuk dusun lain. Catatannya pindah ke Arsip." : "Bisa dipulihkan dari tab Arsip."}<//><//><${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Urung">Urung<//><${K.AlertDialogAction} data-aksi="Menjalankan perubahan pengajuan" onClick=${jalankan}>${akan?.diarsip ? "Hapus permanen" : akan?.status === "menunggu" ? "Batalkan pengajuan" : "Arsipkan"}<//><//><//><//>
+  </div></section>`;
+}
+
+const BALAS = { "Kalau hujan?": "Gerimis tetap jalan, layar kami ikat rendah. Hujan deras pindah ke balai dusun.", "Boleh jualan?": "Boleh, di belakang proyektor supaya tidak menutup layar. Tanpa sewa lapak.", "Anak kecil?": "Malam Sel 15, Kam 17, dan Sab 26 filmnya semua umur. Sab 19 untuk 13 tahun ke atas." };
+function Tanya() {
+  const [log, setLog] = useState([["warga", "Bu Lastri", "Besok di Krajan jam berapa mulainya?"], ["panitia", "Mas Danu", "19.30, sesudah isya. Kursi tidak ada, bawa tikar."], ["panitia", "Mas Danu", "Ini urutan acaranya."]]);
+  const [t, setT] = useState("");
+  const [err, setErr] = useState("");
+  const [sandi, setSandi] = useState("");
+  const [se, setSe] = useState("");
+  const [masuk, setMasuk] = useState(false);
+  const kirim = (e) => { e.preventDefault(); if (!t.trim()) { setErr("Tulis pertanyaannya dulu."); e.currentTarget.elements.pesan.focus(); return; } setLog((l) => [...l, ["warga", "Anda", t.trim()], ["panitia", "Mas Danu", "Saya jawab sesudah menggulung kabel."]]); setT(""); };
+  return html`<section id="tanya" className="blok"><div className="kolom grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+    <div className="min-w-0"><h2 className="mb-3">Tanya panitia</h2>
+      <div className="h-80 border-y-4 border-double"><${AI.MessageScrollerProvider} autoScroll><${AI.MessageScroller}><${AI.MessageScrollerViewport} tabIndex=${0} aria-label="Percakapan dengan panitia"><${AI.MessageScrollerContent} className="gap-3 py-3">
+        <${AI.MessageScrollerItem} messageId="tgl"><${AI.Marker} variant="separator"><${AI.MarkerContent}>Senin, 14 Des<//><//><//>
+        ${log.map(([s, n, isi], i) => html`<${AI.MessageScrollerItem} key=${i} messageId=${"p" + i} scrollAnchor=${i === log.length - 1}><${AI.Message} align=${s === "warga" ? "end" : "start"}><${AI.MessageContent}><p className=${"text-xs text-muted-foreground " + (s === "warga" ? "text-right" : "")}>${n}</p><${AI.Bubble} variant=${s === "warga" ? "default" : "muted"} align=${s === "warga" ? "end" : "start"}><${AI.BubbleContent}>${isi}<//><//>
+          ${i === 2 && html`<${AI.Attachment}><${AI.AttachmentMedia}><${K.CalendarIcon} /><//><${AI.AttachmentContent}><${AI.AttachmentTitle}>Urutan malam<//><${AI.AttachmentDescription}>18.30 pasang, 19.30 film<//><//><//>`}<//><//><//>`)}
+      <//><//><${AI.MessageScrollerButton} data-aksi="Ke pesan terbaru" /><//><//></div>
+      <${AI.Questionnaire} className="mt-3" items=${[{ name: "cepat", required: false, choices: Object.keys(BALAS).map((v) => ({ value: v })) }]} defaultItem="cepat" onSubmit=${(e) => e.preventDefault()}><${AI.QuestionnaireItem} name="cepat"><${AI.QuestionnaireTitle} className="text-sm">Yang sering ditanyakan<//><${AI.QuestionnaireChoices} className="flex flex-row flex-wrap gap-2">${Object.keys(BALAS).map((v) => html`<${AI.QuestionnaireChoice} key=${v} value=${v} onClick=${() => setLog((l) => (l.some((x) => x[2] === BALAS[v]) ? l : [...l, ["warga", "Anda", v], ["panitia", "Mas Danu", BALAS[v]]]))}>${v}<//>`)}<//><//><//>
+      <form noValidate onSubmit=${kirim} className="mt-3 flex gap-2"><${K.Input} name="pesan" aria-label="Pertanyaan untuk panitia" aria-invalid=${!!err} value=${t} onChange=${(e) => { setT(e.target.value); setErr(""); }} placeholder="Contoh: parkirnya di mana?" className="bg-card" /><${K.Button} type="submit" data-aksi="Mengirim pertanyaan">Kirim<//></form><${Keliru} t=${err} />
+    </div>
+    <div className="min-w-0"><h2 className="mb-3">Aturan lapangan</h2>
+      <${P.ResizablePanelGroup} orientation="vertical" className="h-96! rounded-lg border bg-card">
+        <${P.ResizablePanel} defaultSize="65%" minSize="35%"><${K.ScrollArea} className="h-full"><${K.Accordion} type="single" collapsible className="px-3">${[["Bayar tiket?", "Tidak. Iuran solar Rp150.000 per malam ditanggung warga dusun tuan rumah, seikhlasnya."], ["Berapa lahan dibutuhkan?", "Kira-kira 15 kali 20 meter yang rata, untuk layar 4 meter."], ["Siapa yang memasang?", "Dua orang panitia desa, dibantu dua penjaga dari dusun."], ["Boleh bawa film sendiri?", "Tidak. Yang diputar hanya gulungan di lemari panitia."]].map(([q, a]) => html`<${K.AccordionItem} key=${q} value=${q}><${K.AccordionTrigger}>${q}<//><${K.AccordionContent}>${a}<//><//>`)}<//><//><//>
+        <${P.ResizableHandle} withHandle aria-label="Geser aturan dan sampah" />
+        <${P.ResizablePanel} defaultSize="35%" minSize="20%"><${K.ScrollArea} className="h-full"><p className="p-3 text-sm">Sampah dibawa pulang. Motor diparkir di belakang penonton dengan lampu mati. Anak di bawah 10 tahun ditemani orang dewasa.</p><//><//>
+      <//>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <${K.Dialog} onOpenChange=${() => { setSandi(""); setSe(""); setMasuk(false); }}><${K.DialogTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka masuk panitia">Masuk panitia<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Daftar angkut malam ini<//><${K.DialogDescription}>Contoh. Sandi apa pun minimal 6 huruf.<//><//>
+          ${masuk ? html`<p className="text-sm">Besok 16.00: layar, dua tiang, proyektor, pengeras suara, kabel 30 meter, ke lapangan voli Krajan.</p>` : html`<form noValidate className="grid gap-2" onSubmit=${(e) => { e.preventDefault(); if (sandi.length < 6) { setSe("Sandi minimal 6 huruf."); document.getElementById("sandi")?.focus(); return; } setMasuk(true); }}><${K.Label} htmlFor="sandi">Sandi panitia<//><${K.PasswordInput} id="sandi" value=${sandi} onChange=${(e) => { setSandi(e.target.value); setSe(""); }} aria-invalid=${!!se} /><${Keliru} t=${se} /><${K.Button} type="submit" data-aksi="Masuk daftar angkut">Masuk<//></form>`}
+        <//><//>
+        <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka denah lapangan">Denah pasang<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md px-4 pb-8"><${P.DrawerHeader}><${P.DrawerTitle}>Susunan lapangan<//><${P.DrawerDescription}>Dilihat dari atas, 15 kali 20 meter.<//><//>
+          <svg viewBox="0 0 200 180" className="w-full" role="img" aria-label="Layar di depan, penonton di tengah, proyektor, lalu pedagang dan parkir di belakang" fill="currentColor" fontSize="11" textAnchor="middle"><rect x="40" y="6" width="120" height="6" /><text x="100" y="26">Layar</text><rect x="30" y="36" width="140" height="62" fill="none" stroke="currentColor" strokeDasharray="4 3" /><text x="100" y="72">Tikar penonton</text><rect x="88" y="106" width="24" height="16" /><text x="100" y="136">Proyektor</text><text x="100" y="156">Pedagang</text><text x="100" y="174">Parkir motor</text></svg>
+        </div><//><//>
+      </div>
+    </div>
+  </div></section>`;
+}
+
+const MENU = [["#jadwal", "Jadwal"], ["#film", "Film"], ["#ajukan", "Undang layar"], ["#pengajuan", "Pengajuan"], ["#tanya", "Tanya"]];
+function Kaki({ setPilih }) {
+  return html`<footer className="malam blok"><div className="kolom grid grid-cols-[minmax(0,1fr)] justify-items-center gap-4 text-center">
+    <${P.Typography}><${P.TypographyH4}>Sampai ketemu di lapangan<//><p className="redup text-sm">Panitia bioskop keliling, balai desa contoh.</p><//>
+    <div className="flex flex-wrap items-center justify-center gap-2 text-foreground">
+      <${K.Sheet}><${K.SheetTrigger} asChild><${K.Button} variant="secondary" data-aksi="Membuka rute dusun">Rute dusun<//><//><${K.SheetContent} side="left"><${K.SheetHeader}><${K.SheetTitle}>Rute bulan ini<//><${K.SheetDescription}>Ketuk untuk menayangkannya di layar atas.<//><//>
+        <${P.SidebarProvider} className="min-h-0 px-3"><${P.Sidebar} collapsible="none" className="w-full"><${P.SidebarContent}><${P.SidebarMenu}>${JADWAL.map((x) => html`<${P.SidebarMenuItem} key=${x.t}><${K.SheetClose} asChild><${P.SidebarMenuButton} data-aksi=${"Rute " + x.dusun} onClick=${() => { setPilih(x.t); setTimeout(() => ke("layar"), 350); }}>${tg(x.t)}, ${x.dusun}<//><//><//>`)}<//><//><//><//><//><//>
+      <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu halaman">Halaman<//><${P.MenubarContent}><${P.MenubarItem} onSelect=${() => print()}>Cetak jadwal<//><${P.MenubarItem} onSelect=${() => ke("layar")}>Kembali ke layar<//><//><//><//>
+      <${K.Toggle} variant="secondary" className="bg-secondary text-secondary-foreground data-[state=on]:ring-2 data-[state=on]:ring-white" data-aksi="Membesarkan teks" onPressedChange=${(v) => { document.documentElement.style.fontSize = v ? "112.5%" : ""; }}>Teks besar<//>
+      <${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} size="icon" variant="secondary" aria-label="Ke atas" data-aksi="Kembali ke atas" onClick=${() => ke("layar")}><${K.ChevronUpIcon} /><//><//><${K.TooltipContent}>Ke atas<//><//>
+      <${P.ButtonGroup} aria-label="Lompat bagian"><${K.Button} variant="secondary" data-aksi="Ke jadwal" onClick=${() => ke("jadwal")}>Jadwal<//><${K.Button} variant="secondary" data-aksi="Ke pengajuan" onClick=${() => ke("ajukan")}>Undang<//><//>
+      <${P.NativeSelect} aria-label="Lompat ke dusun" value="" onChange=${(e) => { const j = JADWAL.find((x) => x.dusun === e.target.value); if (j) { setPilih(j.t); ke("layar"); } }} className="w-40 bg-card"><${P.NativeSelectOption} value="">Dusun saya<//>${JADWAL.map((x) => html`<${P.NativeSelectOption} key=${x.t} value=${x.dusun}>${x.dusun}<//>`)}<//>
+    </div>
+    <${K.Separator} className="bg-white/25" />
+    <${K.NavigationMenu} viewport=${false} aria-label="Bagian halaman" className="max-w-full"><${K.NavigationMenuList} className="flex-wrap">${MENU.map(([h, t]) => html`<${K.NavigationMenuItem} key=${h}><${K.NavigationMenuLink} href=${h} className="bg-transparent text-white hover:bg-white/10 hover:text-white focus:bg-white/10 focus:text-white">${t}<//><//>`)}<//><//>
+    <${K.Breadcrumb}><${K.BreadcrumbList} className="redup"><${K.BreadcrumbItem}><${K.BreadcrumbLink} href="#layar" className="redup">Layar Lapang<//><//><${K.BreadcrumbSeparator} /><${K.BreadcrumbItem}><${K.BreadcrumbPage} className="text-white">Desa Sendang<//><//><//><//>
+    <p className="redup text-sm">Nama desa, dusun, orang, film, dan angka di halaman ini contoh, dibuat untuk desain.</p>
+  </div></footer>`;
+}
+
+function Halaman() {
+  const data = K.useDataRows(PENGAJUAN);
+  const [pilih, setPilih] = useState(15);
+  return html`<${P.DirectionProvider} dir="ltr"><div>
+    <${K.SiteHeader} brand="Layar Lapang" sub="Bioskop antar dusun, contoh" themeKey="layarlapang-theme" width="max-w-[1100px]"
+      logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 4h16v11H4zM6 15l-2 6M18 15l2 6M10 7.5l5 2.5-5 2.5z" /></svg>`}
+      nav=${MENU.map(([href, label]) => ({ href, label }))}
+      cta=${{ label: "Undang layar", href: "#ajukan", aksi: "Menuju formulir pengajuan" }} />
+    <main><${Layar} pilih=${pilih} setPilih=${setPilih} /><${Jadwal} pilih=${pilih} setPilih=${setPilih} /><${Koleksi} /><${Ajukan} data=${data} /><${Pengajuan} data=${data} /><${Tanya} /></main>
+    <${Kaki} setPilih=${setPilih} />
+  </div><//>`;
+}
+
+K.mountPage("bioskopkeliling", Halaman);
+</script>
+</body>
+</html>
