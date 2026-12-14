@@ -459,7 +459,7 @@ function Catatan({ akun }) {
   };
   if (buka === "kunci") return html`<${Card} className="mx-auto max-w-md p-5">
     <form onSubmit=${masuk} noValidate className="grid gap-3">
-      <p className="font-semibold">Buka catatan Kinan, Kamis 10 Desember</p>
+      <p className="font-semibold">${akun.anak === "Kinan" ? "Buka catatan Kinan, Kamis 10 Desember" : `Buka catatan ${akun.anak}`}</p>
       <${Field} data-invalid=${!!err}><${FieldLabel} htmlFor="s">Sandi keluarga<//><${PasswordInput} id="s" name="s" autoComplete="current-password" aria-invalid=${!!err} />
         <${FieldDescription}>${akun.sandi === "kinan-gang7" ? "Akun contoh: kinan-gang7" : "Pakai sandi yang Anda buat saat memesan."}<//>${err && html`<${FieldError}>${err}<//>`}<//>
       <${Button} type="submit" data-aksi="Membuka catatan harian dengan sandi keluarga">Buka catatan<//>
@@ -472,14 +472,14 @@ function Catatan({ akun }) {
         <${MenubarMenu}><${MenubarTrigger} data-aksi="Membuka menu tampilan catatan">Tampilan<//><${MenubarContent}><${MenubarCheckboxItem} checked=${rinci} onCheckedChange=${setRinci}>Tulis rinciannya<//><//><//>
         <${MenubarMenu}><${MenubarTrigger} data-aksi="Membuka menu catatan">Catatan<//><${MenubarContent}><${MenubarItem} onSelect=${() => { navigator.clipboard?.writeText(JAM.map((x) => x.join(" ")).join("\n")); toast.success("Catatan disalin"); }}>Salin semua<//><${MenubarItem} onSelect=${() => setBuka("kunci")}>Kunci lagi<//><//><//>
       <//>
-      <${Select} value=${hari} onValueChange=${setHari}><${SelectTrigger} className="w-52" aria-label="Hari catatan" data-aksi="Membuka pilihan hari catatan"><${SelectValue} /><//><${SelectContent}><${SelectItem} value="10">Kamis 10 Desember<//><${SelectItem} value="11">Jumat 11 Desember<//><//><//>
+      ${akun.anak === "Kinan" && html`<${Select} value=${hari} onValueChange=${setHari}><${SelectTrigger} className="w-52" aria-label="Hari catatan" data-aksi="Membuka pilihan hari catatan"><${SelectValue} /><//><${SelectContent}><${SelectItem} value="10">Kamis 10 Desember<//><${SelectItem} value="11">Jumat 11 Desember<//><//><//>`}
     </div>
     ${hari === "11" ? html`<div className="p-4"><${EmptyState} title="Tidak ada catatan" description="Kinan tidak dititip pada Jumat 11 Desember." /></div>` : html`<div className=${sempit ? "h-[38rem]" : "h-[27rem]"}>
       <${ResizablePanelGroup} key=${sempit ? "v" : "h"} orientation=${sempit ? "vertical" : "horizontal"}>
         <${ResizablePanel} defaultSize="55%" minSize="35%"><div className="h-full overflow-auto p-4">
-          <${Trace}>${JAM.map(([j, n, k]) => html`<${ContextMenu} key=${j}><${ContextMenuTrigger} asChild><div><${TraceLine}><${TraceTitle}>${j} ${n}<//>${rinci && html`<${TraceDescription}>${k}<//>`}<//></div><//>
+          ${akun.anak !== "Kinan" ? html`<${EmptyState} title="Belum ada catatan" description=${`${akun.anak} belum pernah dititip. Catatan pertama ditulis sore hari titipnya.`} />` : html`<${Trace}>${JAM.map(([j, n, k]) => html`<${ContextMenu} key=${j}><${ContextMenuTrigger} asChild><div><${TraceLine}><${TraceTitle}>${j} ${n}<//>${rinci && html`<${TraceDescription}>${k}<//>`}<//></div><//>
             <${ContextMenuContent}><${ContextMenuItem} onSelect=${() => toast(`Pertanyaan soal jam ${j} disiapkan untuk Bu Lastri`)}>Tanyakan soal jam ini<//><//><//>`)}<//>
-          <p className="mt-2 text-xs text-muted-foreground"><span className="hanya-tetikus">Klik kanan</span><span className="hanya-sentuh">Tekan lama</span> satu jam untuk bertanya.</p>
+          <p className="mt-2 text-xs text-muted-foreground"><span className="hanya-tetikus">Klik kanan</span><span className="hanya-sentuh">Tekan lama</span> satu jam untuk bertanya.</p>`}
         </div><//>
         <${ResizableHandle} withHandle />
         <${ResizablePanel} defaultSize="45%" minSize="30%"><div className="h-full overflow-auto p-4">
@@ -506,7 +506,7 @@ function Obrolan() {
   const [pesan, setPesan] = useState([
     { id: 1, saya: true, t: "Bu, anak saya baru 2 tahun dan belum pernah dititip. Bisa coba dulu?", jam: "09.02" },
     { id: 2, t: "Bisa. Hari pertama setengah hari saja, Ibu boleh menunggu di teras satu jam.", jam: "09.10" },
-    { id: 3, t: "Ini lembar kenalan yang biasa kami isi. Jawab dua pertanyaan di sebelah, ya.", jam: "09.11", berkas: true },
+    { id: 3, t: "Ini lembar kenalan yang biasa kami isi. Jawab dua pertanyaan di bawah ini, ya.", jam: "09.11", berkas: true },
   ]);
   const [teks, setTeks] = useState("");
   const [isi, setIsi] = useState(false);
@@ -518,30 +518,30 @@ function Obrolan() {
     tambah([{ saya: true, t: `Tidur siang: ${f.get("tidur")}. Dengan orang baru: ${f.get("asing")}.`, jam: "09.14" }, { t: f.get("asing") === "perlu waktu" ? "Baik, minggu pertama kita mulai setengah hari dan bawa barang kesayangannya." : "Baik, bisa langsung sehari penuh kalau Ibu siap.", jam: "09.15" }]);
   };
   const kirim = (e) => { e.preventDefault(); if (!teks.trim()) { e.currentTarget.querySelector("input").focus(); toast.error("Tulis dulu pertanyaannya"); return; } tambah([{ saya: true, t: teks.trim(), jam: "09.20" }, { t: "Pesan contoh sudah masuk. Bu Lastri biasa membalas selepas anak tidur, sekitar pukul 13.30.", jam: "09.20" }]); setTeks(""); };
-  return html`<div className="grid gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+  const kenalan = html`<${MessageScrollerItem} messageId="kenalan"><div className="ml-12 max-w-md rounded-lg border bg-background p-4">
+          ${isi ? html`<p role="status" className="text-sm">Lembar kenalan sudah terkirim.</p><${Button} variant="outline" size="sm" className="mt-2 w-fit" data-aksi="Mengisi ulang lembar kenalan" onClick=${() => setIsi(false)}>Isi ulang<//>` : html`
+          <${Questionnaire} items=${TANYA} defaultItem="tidur" onSubmit=${jawab}>
+            <${QuestionnaireItem} name="tidur" required><${QuestionnaireTitle}>Apakah masih tidur siang?<//><${QuestionnaireChoices}><${QuestionnaireChoice} value="tiap hari">Ya, tiap hari<//><${QuestionnaireChoice} value="kadang">Kadang<//><${QuestionnaireChoice} value="sudah tidak">Sudah tidak<//><//><${QuestionnaireError}>Pilih satu jawaban.<//><//>
+            <${QuestionnaireItem} name="asing" required><${QuestionnaireTitle}>Dengan orang baru, ia<//><${QuestionnaireChoices}><${QuestionnaireChoice} value="cepat akrab">cepat akrab<//><${QuestionnaireChoice} value="perlu waktu">perlu waktu<//><//><${QuestionnaireError}>Pilih satu jawaban.<//><//>
+            <${QuestionnaireActions}><${QuestionnairePrevious} data-aksi="Kembali ke pertanyaan sebelumnya">Kembali<//><${QuestionnaireNext} data-aksi="Ke pertanyaan berikutnya">Lanjut<//><${QuestionnaireSubmit} data-aksi="Mengirim lembar kenalan">Kirim<//><//>
+          <//>`}
+        </div><//>`;
+  return html`<div className="mx-auto max-w-3xl">
     <div className="overflow-hidden rounded-xl border bg-card">
-      <div className="h-96"><${MessageScrollerProvider} autoScroll><${MessageScroller}><${MessageScrollerViewport}><${MessageScrollerContent} className="p-4">
+      <div className="h-[30rem]"><${MessageScrollerProvider} autoScroll><${MessageScroller}><${MessageScrollerViewport}><${MessageScrollerContent} className="p-4">
         <${MessageScrollerItem} messageId="hari"><${Marker} variant="separator"><${MarkerContent}>Sabtu 12 Desember<//><//><//>
         ${pesan.map((p) => html`<${MessageScrollerItem} key=${p.id} messageId=${"m" + p.id}><${Message} align=${p.saya ? "end" : "start"}>
           <${MessageAvatar}><${Avatar}><${AvatarFallback}>${p.saya ? "IK" : "LS"}<//><//><//>
           <${MessageContent}><${Bubble} variant=${p.saya ? "default" : "muted"}><${BubbleContent}>${p.t}<//><//>
             ${p.berkas && html`<${Attachment}><${AttachmentMedia}><${InboxIcon} /><//><${AttachmentContent}><${AttachmentTitle}>lembar-kenalan.pdf<//><${AttachmentDescription}>1 halaman, contoh<//><//><//>`}
             <${MessageFooter}>${p.jam}<//><//>
-        <//><//>`)}
+        <//><//>${p.berkas && kenalan}`)}
       <//><//><${MessageScrollerButton} /><//><//></div>
       <form onSubmit=${kirim} className="flex gap-2 border-t p-3">
         <${Input} value=${teks} onChange=${(e) => setTeks(e.target.value)} placeholder="Tulis pertanyaan Anda" aria-label="Pesan untuk Bu Lastri" />
         <${Button} type="submit" data-aksi="Mengirim pesan contoh">Kirim<//>
       </form>
     </div>
-    <${Card} className="gap-3 p-5">
-      ${isi ? html`<p role="status" className="text-sm">Lembar kenalan sudah terkirim ke percakapan.</p><${Button} variant="outline" size="sm" className="w-fit" data-aksi="Mengisi ulang lembar kenalan" onClick=${() => setIsi(false)}>Isi ulang<//>` : html`
-      <${Questionnaire} items=${TANYA} defaultItem="tidur" onSubmit=${jawab}>
-        <${QuestionnaireItem} name="tidur" required><${QuestionnaireTitle}>Apakah masih tidur siang?<//><${QuestionnaireChoices}><${QuestionnaireChoice} value="tiap hari">Ya, tiap hari<//><${QuestionnaireChoice} value="kadang">Kadang<//><${QuestionnaireChoice} value="sudah tidak">Sudah tidak<//><//><${QuestionnaireError}>Pilih satu jawaban.<//><//>
-        <${QuestionnaireItem} name="asing" required><${QuestionnaireTitle}>Dengan orang baru, ia<//><${QuestionnaireChoices}><${QuestionnaireChoice} value="cepat akrab">cepat akrab<//><${QuestionnaireChoice} value="perlu waktu">perlu waktu<//><//><${QuestionnaireError}>Pilih satu jawaban.<//><//>
-        <${QuestionnaireActions}><${QuestionnairePrevious} data-aksi="Kembali ke pertanyaan sebelumnya">Kembali<//><${QuestionnaireNext} data-aksi="Ke pertanyaan berikutnya">Lanjut<//><${QuestionnaireSubmit} data-aksi="Mengirim lembar kenalan">Kirim<//><//>
-      <//>`}
-    <//>
   </div>`;
 }
 
@@ -598,7 +598,7 @@ function App() {
         <${Alert} className="mb-4"><${InfoIcon} /><${AlertTitle}>Musim hujan: cek suhu sebelum berangkat<//><${AlertDescription}>Anak demam tidak diterima, kursinya boleh dipindah.<//><//>
         <${Panduan} />
       </section>
-      <section id="catatan" className="pita-krem scroll-mt-16 py-14"><div className="mx-auto max-w-6xl px-5"><h2 className="mb-4 text-3xl">Catatan harian anak</h2><${Catatan} akun=${akun} /></div></section>
+      <section id="catatan" className="pita-krem scroll-mt-16 py-14"><div className="mx-auto max-w-6xl px-5"><h2 className="mb-4 text-3xl">Catatan harian anak</h2><${Catatan} key=${akun.sandi} akun=${akun} /></div></section>
       <section id="tanya" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-14"><h2 className="mb-4 text-3xl">Tanya sebelum menitip</h2>
         <${Obrolan} />
         <div id="faq" className="scroll-mt-16"><${Accordion} type="single" collapsible value=${faq} onValueChange=${setFaq} className="mt-8">${FAQ.map(([q, a]) => html`<${AccordionItem} key=${q} value=${q}><${AccordionTrigger}>${q}<//><${AccordionContent}>${a}<//><//>`)}<//></div>

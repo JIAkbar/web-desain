@@ -64,7 +64,7 @@ h1,h2,h3,.besar,[data-slot=card-title],[data-slot=dialog-title],[data-slot=sheet
 [data-slot=card]{box-shadow:none}
 .isi{width:100%;max-width:1180px;margin-inline:auto;padding-inline:1rem}
 .ruas{padding-top:3rem;scroll-margin-top:4.5rem}
-.ruas h2{font-size:2rem;line-height:1.1}
+.ruas>h2{font-size:2rem;line-height:1.1}
 .bak{background:var(--card);border:2px solid var(--foreground);border-radius:1rem;padding:.75rem}
 .tumpuk{display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}
 .karung{aspect-ratio:5/6;border-radius:35% 35% 18% 18%;border:1px dashed var(--input)}
@@ -271,8 +271,23 @@ function Buku({ data, ronde, minta }) {
   const [bayar, setBayar] = useState("semua");
   const [dukuh, setDukuh] = useState("");
   const [lompat, setLompat] = useState(false);
+  const [lunas, setLunas] = useState([]);
+  const [catat, setCatat] = useState(null);
+  const [kas, setKas] = useState({ pin: "", sandi: "" });
+  const [gk, setGk] = useState({});
+  const belum = (r) => r.saya && !lunas.includes(r.id);
   const total = muatan(data.rows, ronde);
-  const saring = (r) => r.ronde === ronde && (!saya || r.saya) && (bayar === "semua" || (bayar === "belum") === !!r.saya) && (!dukuh || r.desa === dukuh);
+  const saring = (r) => r.ronde === ronde && (!saya || r.saya) && (bayar === "semua" || (bayar === "belum") === belum(r)) && (!dukuh || r.desa === dukuh);
+  const tutupCatat = () => { setCatat(null); setKas({ pin: "", sandi: "" }); setGk({}); };
+  const simpanBayar = (e) => {
+    e.preventDefault();
+    const s = {};
+    if (kas.pin !== "1712") s.pin = kas.pin.length < 4 ? "PIN bendahara 4 angka." : "PIN bendahara tidak cocok.";
+    if (kas.sandi !== "kas-krajan") s.sandi = kas.sandi ? "Sandi kas tidak cocok." : "Isi sandi kas.";
+    setGk(s);
+    if (s.pin || s.sandi) return tujuGalat("catat-bayar");
+    setLunas((l) => [...l, catat.id]); toast.success(`${catat.nama}: pembayaran tercatat`); tutupCatat();
+  };
   const arsip = data.rows.filter((r) => r.archived);
   const pulih = (r) => { if (r.karung > sisa(data.rows, r.ronde)) return toast.error("Truknya sudah tidak muat"); data.restore([r.id]); toast.success(`${r.nama} masuk truk lagi`); };
   const kolom = [
@@ -282,25 +297,33 @@ function Buku({ data, ronde, minta }) {
       <${P.ContextMenuContent}><${P.ContextMenuItem} disabled=${!r.saya} onSelect=${() => minta(r)}>${r.saya ? "Keluarkan dari truk" : "Milik peternak lain"}<//><//><//>` },
     { key: "karung", header: "Karung", cell: (r) => html`<span className="besar text-2xl">${r.karung}<small className="ml-1 text-sm font-normal">karung</small></span>` },
     { key: "bayar", header: "Tagihan", cell: (r) => html`<span className="inline-block min-w-28 text-right">${rp(r.karung * harga(ronde, total))}</span>` },
-    { key: "status", header: "Status", cell: (r) => html`<${K.StatusBadge} status=${r.saya ? "baru" : "lunas"} map=${TAGIHAN} />` },
+    { key: "status", header: "Status", cell: (r) => html`<${K.StatusBadge} status=${belum(r) ? "baru" : "lunas"} map=${TAGIHAN} />` },
     { key: "menu", header: "Menu", cell: (r) => html`<div className="flex items-center gap-1"><${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="icon" variant="ghost" aria-label=${"Menu " + r.nama} data-aksi=${"Membuka menu " + r.nama}><${K.MoreHorizontal} /><//><//>
       <${K.DropdownMenuContent} align="end"><${K.DropdownMenuItem} onSelect=${() => toast.message(`${r.nama} ambil ${r.karung} karung Sabtu 19 Des`)}>Lihat jadwal ambil<//><//><//></div>` },
   ];
   return html`<section id="daftar" className="isi ruas">
     <h2>Buku muatan: ${RONDE[ronde].nama.toLowerCase()}</h2>
     <p className="mt-1 text-muted-foreground">${total} karung, nilai ${rp(total * harga(ronde, total))}. Jenis pakan diganti di atas truk.</p>
-    ${data.rows.filter((r) => r.saya && !r.archived).map((r) => html`<${P.Item} key=${r.id} variant="outline" className="mt-3 bg-card"><${P.ItemContent}><${P.ItemTitle}>Pesananmu: ${r.karung} karung ${RONDE[r.ronde].nama.toLowerCase()}<//><${P.ItemDescription}>Atas nama ${r.nama}, tagihan ${rp(r.karung * harga(r.ronde, muatan(data.rows, r.ronde)))}.<//><//>
-      <${P.ItemActions}><${K.Button} size="sm" variant="outline" data-aksi=${"Mengeluarkan pesanan " + r.nama} onClick=${() => minta(r)}>Keluarkan<//><//><//>`)}
+    ${data.rows.filter((r) => r.saya && !r.archived).map((r) => html`<${P.Item} key=${r.id} variant="outline" className="mt-3 bg-card"><${P.ItemContent}><${P.ItemTitle}>Pesananmu: ${r.karung} karung ${RONDE[r.ronde].nama.toLowerCase()}<//><${P.ItemDescription} className="line-clamp-none">Atas nama ${r.nama}, tagihan ${rp(r.karung * harga(r.ronde, muatan(data.rows, r.ronde)))}, ${belum(r) ? "belum dibayar" : "sudah dibayar"}.<//><//>
+      <${P.ItemActions}><${P.ButtonGroup}>${belum(r) && html`<${K.Button} size="sm" variant="outline" data-aksi=${"Membuka pencatatan bayar " + r.nama} onClick=${() => setCatat(r)}>Catat bayar<//>`}<${K.Button} size="sm" variant="outline" data-aksi=${"Mengeluarkan pesanan " + r.nama} onClick=${() => minta(r)}>Keluarkan<//><//><//><//>`)}
+    <${K.Dialog} open=${!!catat} onOpenChange=${(v) => !v && tutupCatat()}><${K.DialogContent}>
+      <${K.DialogHeader}><${K.DialogTitle}>Catat bayar ${catat?.nama}<//><${K.DialogDescription}>Diisi Bu Rini saat menerima uang ${catat && rp(catat.karung * harga(catat.ronde, muatan(data.rows, catat.ronde)))}. Contoh: PIN 1712, sandi kas-krajan.<//><//>
+      <form id="catat-bayar" noValidate onSubmit=${simpanBayar} className="grid gap-2">
+        <${K.Label}>PIN bendahara<//><${P.InputOTP} maxLength=${4} value=${kas.pin} onChange=${(v) => setKas({ ...kas, pin: v })} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="PIN bendahara" aria-invalid=${!!gk.pin}><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>${gk.pin && html`<p role="alert" className="text-sm text-destructive">${gk.pin}</p>`}
+        <${K.Label} htmlFor="lp-kas">Sandi kas<//><${K.PasswordInput} id="lp-kas" value=${kas.sandi} onChange=${(e) => setKas({ ...kas, sandi: e.target.value })} aria-invalid=${!!gk.sandi} />${gk.sandi && html`<p role="alert" className="text-sm text-destructive">${gk.sandi}</p>`}
+        <${K.Button} type="submit" className="mt-2" data-aksi="Menyimpan pembayaran">Simpan pembayaran<//>
+      </form><//><//>
     <${K.Tabs} className="mt-3" value=${bayar} onValueChange=${setBayar}><${K.TabsList}><${K.TabsTrigger} value="semua">Semua<//><${K.TabsTrigger} value="lunas">Sudah bayar<//><${K.TabsTrigger} value="belum">Belum bayar<//><//><//>
     <div className="mt-3 flex flex-wrap items-center gap-3">
       <label className="flex min-h-11 items-center gap-2"><${K.Switch} checked=${saya} onCheckedChange=${setSaya} />Hanya pesananku</label>
       <${K.Combobox} aria-label="Saring dukuh" placeholder="Semua dukuh" searchPlaceholder="Cari dukuh" value=${dukuh} onValueChange=${setDukuh} options=${DUKUH.map((d) => ({ value: d, label: d }))} />
-      <${K.Button} variant="outline" data-aksi="Mencari peternak" onClick=${() => setLompat(true)}><${K.SearchIcon} />Cari nama<//>
+      <${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} variant="outline" data-aksi="Mencari peternak" onClick=${() => setLompat(true)}><${K.SearchIcon} />Cari nama<//><//><${K.TooltipContent}>Mencari di keempat truk<//><//>
     </div>
     <div className="buku mt-2"><${K.DataTable} columns=${kolom} rows=${data.rows} itemName="pesanan" loadMs=${400} pageSize=${30} extraFilter=${saring} /></div>
     ${!data.rows.some((r) => !r.archived && saring(r)) && html`<${K.EmptyState} title="Belum ada pesanan di saringan ini" description="Isi nota di atas, atau matikan saringan." />`}
     <${K.CommandDialog} open=${lompat} onOpenChange=${setLompat} title="Cari peternak" description="Semua truk">
       <${K.CommandInput} placeholder="Contoh: warno" /><${K.CommandList}><${K.CommandEmpty}>Nama itu belum memesan.<//><${K.CommandGroup} heading="Peternak">${data.rows.filter((r) => !r.archived).map((r) => html`<${K.CommandItem} key=${r.id} value=${r.nama + r.id} onSelect=${() => { setLompat(false); toast.message(`${r.nama}: ${r.karung} karung ${RONDE[r.ronde].nama}`); }}>${r.nama}<//>`)}<//><//>
+      <p className="papan-tik border-t px-3 py-2 text-xs text-muted-foreground">Panah atas bawah, lalu <${P.Kbd}>Enter<//>.</p>
     <//>
     <${K.Collapsible} className="mt-3"><${K.CollapsibleTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka pesanan yang dikeluarkan"><${K.ArchiveIcon} />Dikeluarkan (${arsip.length})<//><//>
       <${K.CollapsibleContent}>${arsip.length ? arsip.map((r) => html`<div key=${r.id} className="flex flex-wrap items-center gap-2 border-b py-2"><span className="min-w-44 flex-1">${r.nama}, ${r.karung} karung ${RONDE[r.ronde].nama.toLowerCase()}</span>
@@ -313,6 +336,7 @@ const AGENDA = { "2026-12-17": "Truk ditutup pukul 17.00.", "2026-12-18": "Pengu
 function Gudang() {
   const [tgl, setTgl] = useState();
   const [buka, setBuka] = useState(false);
+  const [lembar, setLembar] = useState(1);
   const iso = tgl && `${tgl.getFullYear()}-${String(tgl.getMonth() + 1).padStart(2, "0")}-${String(tgl.getDate()).padStart(2, "0")}`;
   return html`<section id="gudang" className="isi ruas">
     <h2>Dari pabrik ke kandang</h2>
@@ -325,6 +349,8 @@ function Gudang() {
             <rect x="125" y="90" width="70" height="34" /><path d="M160 124v44" strokeDasharray="6 5" />
             <g fill="currentColor" stroke="none" fontSize="14" textAnchor="middle"><text x="63" y="42">Krajan</text><text x="160" y="42">Kulon</text><text x="257" y="42">Sumber</text><text x="160" y="112">Timbang</text><text x="236" y="156">Pintu truk</text></g>
           </svg><//>
+        <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="outline" className="mt-3" data-aksi="Membuka alamat gudang">Alamat dan nomor gudang<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md px-4 pb-6"><${P.DrawerHeader}><${P.DrawerTitle}>Gudang Lumbung Pakan<//><${P.DrawerDescription}>Alamat dan nomor contoh.<//><//>
+          <${K.ScrollArea} className="h-28"><p>Jalan Contoh 4, sebelah balai dukuh Krajan.</p><p>Bendahara Bu Rini: 0800 0000 211.</p><p>Sopir pikap Pak Gito: 0800 0000 212.</p><p>Buka Senin sampai Sabtu, 07.00 sampai 14.00.</p><//></div><//><//>
         <${K.Carousel} className="mt-4 px-11" opts=${{ align: "start" }}><${K.CarouselContent}>${[["Timbang dulu", "Tiap karung ditimbang di depan pemesan."], ["Karung sobek", "Ditukar hari itu juga, difoto untuk pabrik."], ["Simpan", "Taruh di atas palet, jangan menempel tembok."]].map(([a, b]) => html`<${K.CarouselItem} key=${a} className="sm:basis-1/2"><${K.Card} className="h-full gap-1 p-4"><h3 className="text-lg">${a}</h3><p className="text-sm">${b}</p><//><//>`)}<//><${K.CarouselPrevious} className="left-0" /><${K.CarouselNext} className="right-0" /><//>
       </div>
       <div className="min-w-0">
@@ -336,6 +362,9 @@ function Gudang() {
           <${K.AccordionItem} value="1"><${K.AccordionTrigger}>Truk tidak penuh, batal?<//><${K.AccordionContent}>Tidak. Tetap dikirim dengan harga anak tangga yang tercapai.<//><//>
           <${K.AccordionItem} value="2"><${K.AccordionTrigger}>Sudah bayar, lalu harga turun?<//><${K.AccordionContent}>Selisihnya dikembalikan tunai saat mengambil karung.<//><//><//>
         <${P.Typography} className="mt-3"><${P.TypographyBlockquote}>Aturan gudang: tidak ada utang pakan dari kas patungan.<//><//>
+        <div className="mt-4 rounded-lg border bg-card p-4"><p className="text-sm font-semibold">Papan kabar gudang</p>
+          <p className="mt-1 min-h-12" aria-live="polite">${PAPAN[lembar - 1]}</p>
+          <${K.Pagination} className="justify-start"><${K.PaginationContent}>${[1, 2].map((n) => html`<${K.PaginationItem} key=${n}><${K.PaginationLink} href="#gudang" isActive=${lembar === n} data-aksi=${"Membuka kabar " + n} onClick=${(e) => { e.preventDefault(); setLembar(n); }}>${n}<//><//>`)}<//><//></div>
       </div>
     </div>
   </section>`;
@@ -360,6 +389,7 @@ function Pengurus() {
   return html`<section id="tanya" className="isi ruas">
     <h2>Tanya Bu Rini, bendahara</h2>
     <div className="mt-4 max-w-2xl rounded-lg border bg-card p-4">
+      <p className="mb-2 text-sm">Pengurus lain: <${K.HoverCard}><${K.HoverCardTrigger} asChild><${K.Button} variant="link" className="h-auto p-0 text-sm text-foreground underline" data-aksi="Melihat siapa pengurus" onClick=${() => toast.message("Pak Gito antar, Pak Harjo timbang")}>Pak Gito dan Pak Harjo<//><//><${K.HoverCardContent} className="text-sm">Bu Rini pegang uang, Pak Gito antar, Pak Harjo timbang.<//><//></p>
       <div className="h-64"><${AI.MessageScrollerProvider} autoScroll><${AI.MessageScroller}><${AI.MessageScrollerViewport} tabIndex=${0} aria-label="Percakapan dengan bendahara"><${AI.MessageScrollerContent} className="gap-3">
         <${AI.MessageScrollerItem} messageId="tgl"><${AI.Marker} variant="separator"><${AI.MarkerContent}>Senin 14 Des<//><//><//>
         ${pesan.map((m, i) => html`<${AI.MessageScrollerItem} key=${i} messageId=${"p" + i} scrollAnchor=${i === pesan.length - 1}><${AI.Message} align=${m.aku ? "end" : "start"}><${AI.MessageContent}>
@@ -380,42 +410,14 @@ const BAB = [["#truk", "Isi truk"], ["#harga", "Tangga harga"], ["#nota", "Nota"
 const PAPAN = ["Sabtu 12 Des: kas gudang Rp1.240.000.", "Rapat pengurus Minggu 20 Des di balai dukuh."];
 
 function Kaki() {
-  const [masuk, setMasuk] = useState(false);
-  const [akun, setAkun] = useState({ pin: "", sandi: "" });
-  const [g, setG] = useState({});
-  const [lembar, setLembar] = useState(1);
   const [huruf, setHuruf] = useState("biasa");
   const [bab, setBab] = useState("#truk");
-  const simpan = (e) => {
-    e.preventDefault();
-    const s = {};
-    if (akun.pin.length < 4) s.pin = "PIN anggota 4 angka.";
-    if (akun.sandi.length < 8) s.sandi = "Sandi minimal 8 huruf.";
-    setG(s);
-    if (s.pin || s.sandi) return tujuGalat("masuk");
-    setMasuk(false); toast.success("Masuk sebagai anggota (contoh)");
-  };
   return html`<footer className="mt-14 border-t bg-card"><div className="isi grid gap-4 py-8">
     <div className="flex flex-wrap items-center gap-2">
-      <${K.Dialog} open=${masuk} onOpenChange=${(v) => { setMasuk(v); setAkun({ pin: "", sandi: "" }); setG({}); }}><${K.DialogTrigger} asChild><${K.Button} data-aksi="Membuka masuk anggota">Masuk anggota<//><//>
-        <${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Masuk anggota<//><${K.DialogDescription}>Contoh. Jangan isi sandi asli.<//><//>
-          <form id="masuk" noValidate onSubmit=${simpan} className="grid gap-2">
-            <${K.Label}>PIN anggota<//><${P.InputOTP} maxLength=${4} value=${akun.pin} onChange=${(v) => setAkun({ ...akun, pin: v })} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="PIN anggota" aria-invalid=${!!g.pin}><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>${g.pin && html`<p role="alert" className="text-sm text-destructive">${g.pin}</p>`}
-            <${K.Label} htmlFor="lp-sandi">Kata sandi<//><${K.PasswordInput} id="lp-sandi" value=${akun.sandi} onChange=${(e) => setAkun({ ...akun, sandi: e.target.value })} aria-invalid=${!!g.sandi} />${g.sandi && html`<p role="alert" className="text-sm text-destructive">${g.sandi}</p>`}
-            <${K.Button} type="submit" data-aksi="Masuk sebagai anggota">Masuk<//>
-          </form><//><//>
       <${K.Sheet}><${K.SheetTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka daftar isi">Daftar isi<//><//><${K.SheetContent} side="left"><${K.SheetHeader}><${K.SheetTitle}>Daftar isi<//><${K.SheetDescription}>Lompat ke bagian halaman.<//><//>
         <${P.SidebarProvider} className="min-h-0 flex-col"><${P.Sidebar} collapsible="none" className="w-full"><${P.SidebarContent}><${P.SidebarMenu} className="px-3">${BAB.map(([h, t]) => html`<${P.SidebarMenuItem} key=${h}><${P.SidebarMenuButton} asChild isActive=${bab === h}><a href=${h} onClick=${() => setBab(h)}>${t}</a><//><//>`)}<//><//><//><//><//><//>
-      <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka alamat gudang">Alamat gudang<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md px-4 pb-6"><${P.DrawerHeader}><${P.DrawerTitle}>Gudang Lumbung Pakan<//><${P.DrawerDescription}>Alamat dan nomor contoh.<//><//>
-        <${K.ScrollArea} className="h-28"><p>Jalan Contoh 4, sebelah balai dukuh Krajan.</p><p>Bendahara Bu Rini: 0800 0000 211.</p><p>Sopir pikap Pak Gito: 0800 0000 212.</p><p>Buka Senin sampai Sabtu, 07.00 sampai 14.00.</p><//></div><//><//>
-      <${K.HoverCard}><${K.HoverCardTrigger} asChild><${K.Button} variant="ghost" data-aksi="Melihat siapa pengurus" onClick=${() => toast.message("Pengurus: Bu Rini, Pak Gito, Pak Harjo")}>Pengurus<//><//><${K.HoverCardContent} className="text-sm">Bu Rini pegang uang, Pak Gito antar, Pak Harjo timbang.<//><//>
-      <${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} variant="ghost" size="icon" aria-label="Kembali ke truk" data-aksi="Kembali ke truk" onClick=${() => gulir("truk")}><${K.ArrowLeft} className="rotate-90" /><//><//><${K.TooltipContent}>Ke truk<//><//>
-      <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka pilihan huruf">Huruf<//><${P.MenubarContent}><${P.MenubarRadioGroup} value=${huruf} onValueChange=${(v) => { setHuruf(v); document.documentElement.style.fontSize = v === "besar" ? "112.5%" : ""; }}><${P.MenubarRadioItem} value="biasa">Biasa<//><${P.MenubarRadioItem} value="besar">Besar<//><//><//><//><//>
+      <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka pilihan huruf">Ukuran huruf<//><${P.MenubarContent}><${P.MenubarRadioGroup} value=${huruf} onValueChange=${(v) => { setHuruf(v); document.documentElement.style.fontSize = v === "besar" ? "112.5%" : ""; }}><${P.MenubarRadioItem} value="biasa">Biasa<//><${P.MenubarRadioItem} value="besar">Besar<//><//><//><//><//>
     </div>
-    <${P.ButtonGroup}><${K.Button} variant="outline" disabled=${lembar === 1} data-aksi="Kabar sebelumnya" onClick=${() => setLembar(1)}><${K.ChevronLeftIcon} />Sebelum<//><${P.ButtonGroupText}>Kabar ${lembar}<//><${K.Button} variant="outline" disabled=${lembar === 2} data-aksi="Kabar berikutnya" onClick=${() => setLembar(2)}>Lanjut<${K.ChevronRightIcon} /><//><//>
-    <p aria-live="polite">${PAPAN[lembar - 1]}</p>
-    <${K.Pagination} className="justify-start"><${K.PaginationContent}>${[1, 2].map((n) => html`<${K.PaginationItem} key=${n}><${K.PaginationLink} href="#tanya" isActive=${lembar === n} data-aksi=${"Membuka kabar " + n} onClick=${(e) => { e.preventDefault(); setLembar(n); }}>${n}<//><//>`)}<//><//>
-    <p className="papan-tik text-sm"><${P.Kbd}>Esc<//> menutup jendela.</p>
     <${K.Separator} />
     <${K.NavigationMenu} viewport=${false} aria-label="Tautan bawah" className="justify-start"><${K.NavigationMenuList} className="flex-wrap justify-start">${BAB.slice(0, 4).map(([h, t]) => html`<${K.NavigationMenuItem} key=${h}><${K.NavigationMenuLink} href=${h}>${t}<//><//>`)}<//><//>
     <${K.Breadcrumb}><${K.BreadcrumbList}><${K.BreadcrumbItem}><${K.BreadcrumbLink} href="#truk">Desa Contoh<//><//><${K.BreadcrumbSeparator} /><${K.BreadcrumbItem}><${K.BreadcrumbPage}>Lumbung Pakan<//><//><//><//>

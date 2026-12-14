@@ -144,7 +144,7 @@ const sorotSalah = (form) => setTimeout(() => {
   sasaran.focus({ preventScroll: true });
 }, 80);
 
-const JANJI_AWAL = [{ id: "j1", nama: "Mbah Karto", urusan: "pbb", hari: "2026-12-17", jam: "09.00", tempat: "Rumah, Dusun Contoh", kode: "4172" }];
+const JANJI_AWAL = [{ id: "j1", nama: "Mbah Karto", urusan: "pbb", hari: "2026-12-17", jam: "09.00", tempat: "Rumah, Dusun Contoh", kode: "4172", sandi: "karto-17" }];
 const RUPA_JANJI = { menunggu: { label: "Menunggu telepon", tone: "warning", Icon: K.InfoIcon }, pasti: { label: "Pendamping pasti", tone: "success", Icon: K.CircleCheckIcon } };
 
 function Pembaca() {
@@ -181,7 +181,7 @@ function Pembaca() {
           <p className="text-lg" aria-live="polite">${pilih ? ARTI[pilih] : "Belum ada kata yang dipilih."}</p>
           <${K.Progress} value=${Math.round((sudah / daftar.length) * 100)} aria-label="Kata sulit yang sudah dibaca" />
           <p className="text-sm text-muted-foreground">${sudah} dari ${daftar.length} kata sulit sudah dibaca.</p>
-          <${P.ButtonGroup}><${K.Button} data-aksi="Menjelaskan kata berikutnya" onClick=${berikut}>Kata berikutnya<//><${K.Button} variant="outline" data-aksi="Mencari istilah lain" onClick=${() => setKamus(true)}><${K.SearchIcon} />Cari istilah<//><//>
+          <${P.ButtonGroup}><${K.Button} data-aksi="Menjelaskan kata berikutnya" onClick=${berikut}>Kata berikutnya<//><${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} variant="outline" data-aksi="Mencari istilah lain" onClick=${() => setKamus(true)}><${K.SearchIcon} />Cari istilah<//><//><${K.TooltipContent}>Delapan istilah dari tiga surat<//><//><//>
           <${K.Separator} />
           <${K.Label}>Besar huruf surat: ${besar[0]}<//>
           <${K.Slider} min=${16} max=${24} step=${2} value=${besar} onValueChange=${setBesar} aria-label="Besar huruf surat" />
@@ -198,6 +198,7 @@ function Pembaca() {
     <//>
     <${K.CommandDialog} open=${kamus} onOpenChange=${setKamus} title="Cari istilah" description="Kata yang sering muncul di surat">
       <${K.CommandInput} placeholder="Contoh: kuasa" /><${K.CommandList}><${K.CommandEmpty}>Belum ada. Tanyakan ke pendamping.<//><${K.CommandGroup} heading="Istilah">${Object.entries(SEBUTAN).map(([k, s]) => html`<${K.CommandItem} key=${k} value=${s} onSelect=${() => { setKamus(false); toast.message(`${s}: ${ARTI[k]}`, { duration: 8000 }); }}>${s}<//>`)}<//><//>
+      <p className="papan-tik border-t px-3 py-2 text-xs text-muted-foreground">Panah atas bawah, lalu <${P.Kbd}>Enter<//>.</p>
     <//>
   </section>`;
 }
@@ -209,6 +210,7 @@ function Berkas({ urusan, setUrusan }) {
   return html`<section id="berkas" className="kolom bagian">
     <h2>Sebelum ke kantor, apa yang dibawa?</h2>
     <${K.Combobox} aria-label="Pilih urusan" placeholder="Pilih urusan" searchPlaceholder="Contoh: waris" className="mt-4 w-full bg-card sm:w-80" value=${urusan} onValueChange=${setUrusan} options=${Object.entries(URUSAN).map(([value, [label]]) => ({ value, label }))} />
+    <${K.Popover}><${K.PopoverTrigger} asChild><${K.Button} variant="link" className="ml-1 h-auto p-0 text-sm" data-aksi="Membuka keterangan urusan lain">Urusan Anda tidak ada?<//><//><${K.PopoverContent} className="w-64 text-sm">Tulis lewat pesan ke Dewi di bawah. Daftar berkasnya dikirim balik sebelum pendamping datang.<//><//>
     ${!urusan ? html`<${K.EmptyState} className="mt-3" title="Belum ada urusan dipilih" description="Daftar berkas muncul sesudah urusan dipilih." />` : html`<div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 md:grid-cols-2">
       <div className="grid gap-2">${butuh.map((b) => html`<${P.Item} key=${urusan + b} variant="outline" className="bg-card" asChild><label>
         <${K.Checkbox} checked=${!!ada[urusan + b]} onCheckedChange=${(v) => setAda((x) => ({ ...x, [urusan + b]: v === true }))} /><${P.ItemContent}><${P.ItemTitle}>${b}<//><//></label><//>`)}</div>
@@ -219,7 +221,7 @@ function Berkas({ urusan, setUrusan }) {
   </section>`;
 }
 
-const AWALAN = { urusan: "", untuk: "", tempat: "", hari: "", jam: "", nama: "", telp: "", hubungan: "", catatan: "", setuju: false };
+const AWALAN = { urusan: "", untuk: "", tempat: "", hari: "", jam: "", nama: "", telp: "", hubungan: "", sandi: "", catatan: "", setuju: false };
 const LANGKAH = ["Waktunya", "Urusannya", "Siapa yang dihubungi"];
 
 function Minta({ data, urusan }) {
@@ -244,6 +246,7 @@ function Minta({ data, urusan }) {
       if (f.nama.trim().length < 3) s.nama = "Tulis nama panggilan, minimal 3 huruf.";
       if (!/^08\d{8,11}$/.test(f.telp.replace(/[\s-]/g, ""))) s.telp = "Nomor diawali 08, 10 sampai 13 angka.";
       if (!f.hubungan) s.hubungan = "Pilih pemilik nomor.";
+      if (f.sandi.length < 6) s.sandi = "Buat sandi keluarga, minimal 6 huruf.";
       if (!f.setuju) s.setuju = "Centang dulu izin menelepon.";
     }
     return s;
@@ -256,7 +259,7 @@ function Minta({ data, urusan }) {
     if (n < 2) { setN(n + 1); return setTimeout(() => form.scrollIntoView(), 60); }
     setKirim(true);
     setTimeout(() => {
-      const janji = { id: "j" + Date.now(), nama: f.nama.trim(), urusan: uru, hari: f.hari, jam: f.jam, tempat: f.tempat, kode: String(1000 + (Date.now() % 9000)) };
+      const janji = { id: "j" + Date.now(), nama: f.nama.trim(), urusan: uru, hari: f.hari, jam: f.jam, tempat: f.tempat, kode: String(1000 + (Date.now() % 9000)), sandi: f.sandi };
       data.add(janji); setBukti(janji); setKirim(false); toast.success(`Permintaan ${HARI[f.hari]} jam ${f.jam} dicatat`);
     }, 600);
   };
@@ -297,10 +300,12 @@ function Minta({ data, urusan }) {
             <${K.SelectContent}>${SESI.map((j) => html`<${K.SelectItem} key=${j} value=${j} disabled=${terpakai(data.rows, f.hari, j)}>${j}${terpakai(data.rows, f.hari, j) ? ", terisi" : ""}<//>`)}<//><//>${eror("jam")}<//><//>`}
       ${n === 2 && html`<${Fragment}>
         <${P.Field}><${P.FieldLabel} htmlFor="st-nama">Nama yang didampingi<//><${K.Input} id="st-nama" value=${f.nama} onChange=${(e) => tulis("nama", e.target.value)} aria-invalid=${!!g.nama} placeholder="Contoh: Mbah Siti" />${eror("nama")}<//>
-        <${P.Field}><${P.FieldLabel} htmlFor="st-telp">Nomor yang bisa ditelepon<//><${P.InputGroup}><${P.InputGroupAddon}>Telp<//><${P.InputGroupInput} id="st-telp" inputMode="tel" value=${f.telp} onChange=${(e) => tulis("telp", e.target.value)} aria-invalid=${!!g.telp} placeholder="Contoh: 0800 0000 5566" /><//>${eror("telp")}<//>
+        <${P.Field}><${P.FieldLabel} htmlFor="st-telp">Nomor yang bisa ditelepon<//><${P.InputGroup}><${P.InputGroupAddon}>Telp<//><${P.InputGroupInput} id="st-telp" inputMode="tel" value=${f.telp} onChange=${(e) => tulis("telp", e.target.value)} aria-invalid=${!!g.telp} placeholder="Contoh: 0800 0000 5566" /><//>${eror("telp")}
+          <${K.Popover}><${K.PopoverTrigger} asChild><${K.Button} type="button" variant="link" className="h-auto w-fit self-start p-0 text-sm" data-aksi="Membuka keterangan pemakaian nomor">Nomor ini dipakai untuk apa?<//><//><${K.PopoverContent} className="w-64 text-sm">Hanya untuk memastikan jadwal sehari sebelumnya. Halaman contoh ini tidak mengirim atau menyimpan apa pun.<//><//><//>
         <${P.Field}><${P.FieldLabel}>Nomor itu milik siapa?<//>
           <${P.NativeSelect} aria-label="Pemilik nomor" value=${f.hubungan} onChange=${(e) => tulis("hubungan", e.target.value)} aria-invalid=${!!g.hubungan}>
             <${P.NativeSelectOption} value="">Belum dipilih<//><${P.NativeSelectOption} value="sendiri">Yang didampingi<//><${P.NativeSelectOption} value="anak">Anak atau cucu<//><${P.NativeSelectOption} value="tetangga">Tetangga atau RT<//><//>${eror("hubungan")}<//>
+        <${P.Field}><${P.FieldLabel} htmlFor="st-buat-sandi">Sandi keluarga<//><${K.PasswordInput} id="st-buat-sandi" autoComplete="new-password" value=${f.sandi} onChange=${(e) => tulis("sandi", e.target.value)} aria-invalid=${!!g.sandi} /><${P.FieldDescription}>Dipakai anak atau cucu untuk melihat janji ini dari HP lain.<//>${eror("sandi")}<//>
         <${P.Field}><${P.FieldLabel} htmlFor="st-cat">Catatan (boleh kosong)<//><${K.Textarea} id="st-cat" rows="2" value=${f.catatan} onChange=${(e) => tulis("catatan", e.target.value)} placeholder="Contoh: pendengaran kurang, bicara agak keras" /><//>
         <div><label className="flex items-start gap-2"><${K.Checkbox} className="mt-1" checked=${f.setuju} onCheckedChange=${(v) => tulis("setuju", v === true)} aria-invalid=${!!g.setuju} />Boleh ditelepon untuk memastikan jadwal</label>${eror("setuju")}</div><//>`}
       <//>
@@ -313,6 +318,19 @@ function Minta({ data, urusan }) {
 
 function Agenda({ data, minta }) {
   const [tab, setTab] = useState("akan");
+  const [buka, setBuka] = useState(false);
+  const [masuk, setMasuk] = useState({ kode: "", sandi: "" });
+  const [g, setG] = useState({});
+  const [bahasa, setBahasa] = useState("id");
+  const cek = (e) => {
+    e.preventDefault();
+    const s = {}, janji = data.rows.find((r) => !r.archived && r.kode === masuk.kode);
+    if (!janji) s.kode = "Kode tidak ditemukan. Contoh: 4172.";
+    else if (masuk.sandi !== janji.sandi) s.sandi = "Sandi keluarga tidak cocok. Contoh untuk 4172: karto-17.";
+    setG(s);
+    if (s.kode || s.sandi) return sorotSalah(e.target);
+    setBuka(false); setMasuk({ kode: "", sandi: "" }); setTab("akan"); toast.success(`${janji.nama}: ${HARI[janji.hari]} jam ${janji.jam}, ${janji.tempat}`);
+  };
   const batal = data.rows.filter((r) => r.archived);
   const aktif = data.rows.filter((r) => !r.archived);
   const pulih = (r) => { if (terpakai(data.rows, r.hari, r.jam)) return toast.error("Jam itu sudah terisi, buat permintaan baru"); data.restore([r.id]); toast.success("Janji dipulihkan"); };
@@ -327,6 +345,17 @@ function Agenda({ data, minta }) {
   ];
   return html`<section id="janji" className="kolom bagian">
     <h2>Janji dari perangkat ini</h2>
+    <${P.Menubar} className="mt-3 w-fit">
+      <${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu janji">Janji keluarga<//><${P.MenubarContent}><${P.MenubarItem} onSelect=${() => setBuka(true)}>Cek dengan kode kartu<//><//><//>
+      <${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka pilihan bahasa telepon">Bahasa telepon<//><${P.MenubarContent}><${P.MenubarRadioGroup} value=${bahasa} onValueChange=${(v) => { setBahasa(v); toast.message("Pendamping akan menelepon dengan bahasa pilihan"); }}><${P.MenubarRadioItem} value="id">Indonesia<//><${P.MenubarRadioItem} value="jv">Jawa<//><${P.MenubarRadioItem} value="md">Madura<//><//><//><//>
+    <//>
+    <${K.Dialog} open=${buka} onOpenChange=${(v) => { setBuka(v); setG({}); setMasuk({ kode: "", sandi: "" }); }}>
+      <${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Cek janji keluarga<//><${K.DialogDescription}>Pakai kode di kartu janji dan sandi keluarga yang dibuat saat meminta.<//><//>
+        <form noValidate onSubmit=${cek} className="grid gap-2">
+          <${K.Label}>Kode di kartu janji<//><${P.InputOTP} maxLength=${4} value=${masuk.kode} onChange=${(v) => setMasuk({ ...masuk, kode: v })} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode kartu janji" aria-invalid=${!!g.kode}><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>${g.kode && html`<p role="alert" className="text-sm text-destructive">${g.kode}</p>`}
+          <${K.Label} htmlFor="st-sandi">Sandi keluarga<//><${K.PasswordInput} id="st-sandi" value=${masuk.sandi} onChange=${(e) => setMasuk({ ...masuk, sandi: e.target.value })} aria-invalid=${!!g.sandi} />${g.sandi && html`<p role="alert" className="text-sm text-destructive">${g.sandi}</p>`}
+          <${K.Button} type="submit" data-aksi="Memeriksa janji">Lihat janji<//>
+        </form><//><//>
     <${K.Tabs} className="mt-3" value=${tab} onValueChange=${setTab}>
       <${K.TabsList}><${K.TabsTrigger} value="akan">Akan datang (${aktif.length})<//><${K.TabsTrigger} value="batal">Dibatalkan (${batal.length})<//><//>
       <${K.TabsContent} value="akan"><div className="agenda"><${K.DataTable} columns=${kolom} rows=${data.rows} itemName="janji" loadMs=${500} pageSize=${20} /></div><//>
@@ -344,6 +373,7 @@ function Orang() {
   const [jejak, setJejak] = useState(false);
   return html`<section id="pendamping" className="kolom bagian">
     <h2>Tiga tetangga yang mendampingi</h2>
+    <p className="mt-1">Dikelola <${K.HoverCard}><${K.HoverCardTrigger} asChild><${K.Button} variant="link" className="h-auto p-0 text-base text-foreground underline" data-aksi="Melihat pengelola" onClick=${() => toast.message("Dikelola karang taruna dan kader desa (contoh)")}>warga desa sendiri<//><//><${K.HoverCardContent} className="text-sm">Karang taruna dan kader posyandu desa.<//><//>, tanpa bayaran.</p>
     <${K.Carousel} className="mt-4 px-11" opts=${{ align: "start" }}><${K.CarouselContent}>${PENDAMPING.map(([nama, ket]) => html`<${K.CarouselItem} key=${nama} className="md:basis-1/2"><${K.Card} className="h-full flex-row items-center gap-3 p-4">
       <${K.Avatar} className="size-12"><${K.AvatarFallback}>${nama.replace("Pak ", "").slice(0, 2).toUpperCase()}<//><//><div><h3 className="text-lg">${nama}</h3><p className="text-sm">${ket}</p></div><//><//>`)}<//><${K.CarouselPrevious} className="left-0" /><${K.CarouselNext} className="right-0" /><//>
     <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
@@ -393,7 +423,9 @@ function Tanya() {
       <form noValidate className="border-t p-3" onSubmit=${(e) => { e.preventDefault(); const t = ketik.trim(); setKosong(!t); if (!t) return e.currentTarget.elements.pesan.focus(); kirim(t); setKetik(""); }}>
         <div className="flex gap-2"><${K.Input} name="pesan" aria-label="Pesan untuk Dewi" value=${ketik} onChange=${(e) => { setKetik(e.target.value); setKosong(false); }} aria-invalid=${kosong} placeholder="Contoh: pos buka jam berapa?" /><${K.Button} type="submit" data-aksi="Mengirim pesan ke Dewi">Kirim<//></div>
         ${kosong && html`<p role="alert" className="mt-1 text-sm text-destructive">Pesannya belum ditulis.</p>`}
-        <${K.Button} type="button" variant="link" className="px-0" data-aksi="Menanyakan jam buka pos" onClick=${() => kirim("Pos buka jam berapa?")}>Tanya jam buka pos<//>
+        <div className="flex flex-wrap items-center gap-x-4"><${K.Button} type="button" variant="link" className="px-0" data-aksi="Menanyakan jam buka pos" onClick=${() => kirim("Pos buka jam berapa?")}>Tanya jam buka pos<//>
+          <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} type="button" variant="link" className="px-0" data-aksi="Membuka nomor pos">Telepon pos<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md px-4 pb-6"><${P.DrawerHeader}><${P.DrawerTitle}>Pos baca surat<//><${P.DrawerDescription}>Nomor dan alamat contoh.<//><//>
+            <p className="text-2xl font-semibold">0800 0000 303</p><p>Balai Desa Contoh, meja depan. Selasa sampai Sabtu, 09.00 sampai 16.00.</p></div><//><//></div>
       </form>
     </div>
   </section>`;
@@ -401,40 +433,13 @@ function Tanya() {
 
 const ISI = [["#baca", "Baca surat"], ["#berkas", "Yang dibawa"], ["#minta", "Minta pendamping"], ["#janji", "Janji saya"], ["#pendamping", "Pendamping"], ["#tanya", "Pesan"]];
 
-function Bawah({ data }) {
-  const [buka, setBuka] = useState(false);
-  const [masuk, setMasuk] = useState({ kode: "", sandi: "" });
-  const [g, setG] = useState({});
+function Bawah() {
   const [di, setDi] = useState("#baca");
-  const [bahasa, setBahasa] = useState("id");
-  const cek = (e) => {
-    e.preventDefault();
-    const s = {}, janji = data.rows.find((r) => !r.archived && r.kode === masuk.kode);
-    if (!janji) s.kode = "Kode tidak ditemukan. Contoh yang bisa dicoba: 4172.";
-    if (masuk.sandi.length < 6) s.sandi = "Sandi keluarga minimal 6 huruf.";
-    setG(s);
-    if (s.kode || s.sandi) return sorotSalah(e.target);
-    setBuka(false); toast.success(`${janji.nama}: ${HARI[janji.hari]} jam ${janji.jam}`);
-  };
   return html`<footer className="mt-14 bg-secondary text-secondary-foreground"><div className="kolom grid gap-4 py-8">
     <div className="flex flex-wrap items-center gap-2">
-      <${K.Dialog} open=${buka} onOpenChange=${(v) => { setBuka(v); setG({}); setMasuk({ kode: "", sandi: "" }); }}><${K.DialogTrigger} asChild><${K.Button} data-aksi="Membuka cek janji keluarga">Cek janji keluarga<//><//>
-        <${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Cek janji keluarga<//><${K.DialogDescription}>Contoh. Jangan isi sandi asli.<//><//>
-          <form noValidate onSubmit=${cek} className="grid gap-2">
-            <${K.Label}>Kode di kartu janji<//><${P.InputOTP} maxLength=${4} value=${masuk.kode} onChange=${(v) => setMasuk({ ...masuk, kode: v })} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode kartu janji" aria-invalid=${!!g.kode}><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>${g.kode && html`<p role="alert" className="text-sm text-destructive">${g.kode}</p>`}
-            <${K.Label} htmlFor="st-sandi">Sandi keluarga<//><${K.PasswordInput} id="st-sandi" value=${masuk.sandi} onChange=${(e) => setMasuk({ ...masuk, sandi: e.target.value })} aria-invalid=${!!g.sandi} />${g.sandi && html`<p role="alert" className="text-sm text-destructive">${g.sandi}</p>`}
-            <${K.Button} type="submit" data-aksi="Memeriksa janji">Lihat janji<//>
-          </form><//><//>
       <${K.Sheet}><${K.SheetTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka isi halaman">Isi halaman<//><//><${K.SheetContent}><${K.SheetHeader}><${K.SheetTitle}>Isi halaman<//><${K.SheetDescription}>Ketuk untuk pindah bagian.<//><//>
         <${P.SidebarProvider} className="min-h-0 flex-col"><${P.Sidebar} collapsible="none" className="w-full"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Surat Terbaca<//><${P.SidebarMenu}>${ISI.map(([h, t]) => html`<${P.SidebarMenuItem} key=${h}><${P.SidebarMenuButton} asChild isActive=${di === h}><a href=${h} onClick=${() => setDi(h)}>${t}</a><//><//>`)}<//><//><//><//><//><//><//>
-      <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka nomor pos">Nomor pos<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md px-4 pb-6"><${P.DrawerHeader}><${P.DrawerTitle}>Pos baca surat<//><${P.DrawerDescription}>Nomor dan alamat contoh.<//><//>
-        <p className="text-2xl font-semibold">0800 0000 303</p><p>Balai Desa Contoh, meja depan. Selasa sampai Sabtu, 09.00 sampai 16.00.</p></div><//><//>
-      <${K.Popover}><${K.PopoverTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka keterangan data">Data Anda<//><//><${K.PopoverContent} className="w-64 text-sm">Halaman contoh ini tidak mengirim atau menyimpan apa pun. Muat ulang menghapus isian.<//><//>
-      <${K.HoverCard}><${K.HoverCardTrigger} asChild><${K.Button} variant="ghost" data-aksi="Melihat pengelola" onClick=${() => toast.message("Dikelola karang taruna dan kader desa (contoh)")}>Pengelola<//><//><${K.HoverCardContent} className="text-sm">Karang taruna dan kader posyandu desa.<//><//>
-      <${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} variant="ghost" size="icon" aria-label="Kembali ke surat" data-aksi="Kembali ke surat" onClick=${() => keBagian("baca")}><${K.ChevronUpIcon} /><//><//><${K.TooltipContent}>Ke atas<//><//>
-      <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka pilihan bahasa telepon">Bahasa telepon<//><${P.MenubarContent}><${P.MenubarRadioGroup} value=${bahasa} onValueChange=${(v) => { setBahasa(v); toast.message("Pendamping akan menelepon dengan bahasa pilihan"); }}><${P.MenubarRadioItem} value="id">Indonesia<//><${P.MenubarRadioItem} value="jv">Jawa<//><${P.MenubarRadioItem} value="md">Madura<//><//><//><//><//>
     </div>
-    <p className="papan-tik text-sm"><${P.Kbd}>Esc<//> menutup jendela.</p>
     <${K.NavigationMenu} viewport=${false} aria-label="Tautan kaki halaman" className="justify-start"><${K.NavigationMenuList} className="flex-wrap justify-start">${ISI.slice(0, 4).map(([h, t]) => html`<${K.NavigationMenuItem} key=${h}><${K.NavigationMenuLink} href=${h}>${t}<//><//>`)}<//><//>
     <p className="text-sm"><${K.Badge} variant="outline">Contoh<//> Kantor, orang, nomor, dan surat di halaman ini fiktif.</p>
   </div></footer>`;
@@ -442,7 +447,7 @@ function Bawah({ data }) {
 
 function Akar() {
   const data = useDataRows(JANJI_AWAL);
-  const [urusan, setUrusan] = useState("");
+  const [urusan, setUrusan] = useState("bansos");
   const [tanya, setTanya] = useState(null);
   const ya = () => {
     if (tanya.archived) data.remove([tanya.id]); else data.archive([tanya.id]);
@@ -461,7 +466,7 @@ function Akar() {
       <${Orang} />
       <${Tanya} />
     </main>
-    <${Bawah} data=${data} />
+    <${Bawah} />
     <${K.AlertDialog} open=${!!tanya} onOpenChange=${(v) => { if (!v) setTanya(null); }}><${K.AlertDialogContent}>
       <${K.AlertDialogHeader}><${K.AlertDialogTitle}>${tanya?.archived ? "Hapus permanen janji ini?" : "Batalkan janji ini?"}<//><${K.AlertDialogDescription}>${tanya && `${HARI[tanya.hari]} jam ${tanya.jam}, ${tanya.nama}. ${tanya.archived ? "Sesudah dihapus tidak bisa dipulihkan." : "Bisa dipulihkan selama jamnya masih kosong."}`}<//><//>
       <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Tidak jadi mengubah janji">Tidak jadi<//><${K.AlertDialogAction} data-aksi="Ya, batalkan atau hapus janji" onClick=${ya}>${tanya?.archived ? "Hapus permanen" : "Ya, batalkan"}<//><//>
