@@ -264,7 +264,7 @@ function Giliran({ d, baru }) {
         <p className="font-bold">Lacak kotakmu dengan 4 angka</p>
         <${P.InputOTP} maxLength=${4} value=${kode} onChange=${setKode} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Empat angka kode kotak"><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
         ${kode.length < 4 ? html`<p className="mt-2 text-sm text-muted-foreground">Contoh: 1042.</p>`
-          : baru && kode === "1043" ? html`<p className="mt-2" role="status">Kotak 1043 diantar Sabtu ${baru} Des.</p>`
+          : baru[kode] ? html`<p className="mt-2" role="status">Kotak ${kode} diantar Sabtu ${baru[kode]} Des.</p>`
           : kode === "1042" ? html`<div className="mt-2 max-w-xs" role="status"><p>Kotak 1042 dijemput Sabtu 19 Des.</p><${K.Progress} className="mt-2" value=${65} aria-label="Masa pinjam terpakai" /></div>`
           : html`<${K.EmptyState} className="mt-2 max-w-xs p-3" title="Kode tidak dikenal" description="Lihat stiker di tutup kotak." />`}
       </div>
@@ -305,6 +305,7 @@ function Cuci() {
 /* ---------- formulir antar ---------- */
 const RW = ["RW 01 Anggrek", "RW 02 Bakung", "RW 03 Cemara", "RW 04 Dahlia", "RW 05 Flamboyan", "RW 06 Kamboja"];
 function Antar({ umur, pilih, muat, catat }) {
+  const urut = React.useRef(1043);
   const [v, setV] = useState({ ortu: "", wa: "", rumah: "", alergi: "" });
   const [rw, setRw] = useState("");
   const [hari, setHari] = useState();
@@ -329,8 +330,9 @@ function Antar({ umur, pilih, muat, catat }) {
     if (Object.keys(x).length) return sorotSalah("#antar");
     setTunggu(true);
     setTimeout(() => {
-      setBukti([`KOTAK 1043, umur ${UMUR[umur].label}`, pilih.join(", "), `${v.ortu.trim()}, ${rw}, ${v.rumah.trim()}`, `Antar Sabtu ${hari.getDate()} Desember ${waktu}`, `Iuran ${harga(iuran(muat))} sebulan`].join("\n"));
-      setTunggu(false); catat(hari.getDate()); toast.success("Kotak 1043 dipesan");
+      const no = String(urut.current++);
+      setBukti([`KOTAK ${no}, umur ${UMUR[umur].label}`, pilih.join(", "), `${v.ortu.trim()}, ${rw}, ${v.rumah.trim()}`, `Antar Sabtu ${hari.getDate()} Desember ${waktu}`, `Iuran ${harga(iuran(muat))} sebulan`].join("\n"));
+      setTunggu(false); catat(no, hari.getDate()); toast.success(`Kotak ${no} dipesan`);
     }, 800);
   };
   return html`<section id="antar" className="pita"><div className="isi">
@@ -479,7 +481,7 @@ function Situs() {
   const [muat, setMuat] = useState(3);
   const stok = K.useDataRows(STOK);
   const pilihSah = pilih.filter((n) => tersedia(stok.rows, n));
-  const [baru, setBaru] = useState(0);
+  const [baru, setBaru] = useState({});
   return html`<${P.DirectionProvider} dir="ltr"><div>
     <${K.SiteHeader} brand="Kotak Main" sub="Pinjam mainan bergilir, contoh" themeKey="kotakmain-theme" width="max-w-[1120px]"
       logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 10h18l-2 11H5zM3 10l3-4h12l3 4M9 14h6" /></svg>`}
@@ -490,7 +492,7 @@ function Situs() {
       <${Iuran} muat=${muat} />
       <${Giliran} d=${stok} baru=${baru} />
       <${Cuci} />
-      <${Antar} umur=${umur} pilih=${pilihSah} muat=${muat} catat=${setBaru} />
+      <${Antar} umur=${umur} pilih=${pilihSah} muat=${muat} catat=${(no, h) => setBaru((b) => ({ ...b, [no]: h }))} />
       <${Obrol} />
     </main>
     <${Penutup} />

@@ -282,7 +282,7 @@ function Titip({ pesanan, setPesanan, data }) {
   const j = JENIS[pesanan.jenis], op = j.op;
   const isi = (k) => (v) => { const x = v?.target ? v.target.value : v; setF((p) => ({ ...p, [k]: x })); setG((e) => ({ ...e, [k]: undefined })); };
   useEffect(() => { setF((p) => ({ ...p, jam: "" })); }, [op]);
-  const terisi = (jam) => !!f.tgl && [...TERPAKAI, ...data.rows.map((r) => r.slot)].includes(`${op}|${f.tgl.getDate()}|${jam}`);
+  const terisi = (jam) => !!f.tgl && [...TERPAKAI, ...data.rows.filter((r) => !r.archived).map((r) => r.slot)].includes(`${op}|${f.tgl.getDate()}|${jam}`);
   const total = pesanan.jumlah * j.tarif + (f.jilid ? 8000 : 0);
   const tandai = (e) => {
     setG(e);
@@ -318,7 +318,7 @@ function Titip({ pesanan, setPesanan, data }) {
     if (!tandai(e)) return;
     setSibuk(true);
     setTimeout(() => {
-      const no = "MK-0" + (Math.max(41, ...data.rows.map((r) => +String(r.no || r.kode || "").slice(3) || 0)) + 1);
+      const no = "MK-0" + (Math.max(41, ...data.rows.map((r) => +r.no.slice(3) || 0)) + 1);
       const jadwal = `${hari(f.tgl)} ${f.jam}, ${OPERATOR[op].nama}`;
       data.add({ id: Date.now(), no, judul: `${j.nama}, ${pesanan.jumlah} ${j.satuan}`, jadwal, slot: `${op}|${f.tgl.getDate()}|${f.jam}`, status: "antre" });
       setSlip({ no, teks: `Slip titipan ${no}\n${j.nama}, ${pesanan.jumlah} ${j.satuan}\nGiliran ${jadwal}\nSelesai paling lambat ${hari(f.perlu)}\nBayar ${rp(total)}` });
@@ -433,14 +433,14 @@ function Titip({ pesanan, setPesanan, data }) {
 /* ---------- antrean ---------- */
 function Antrean({ data }) {
   const [det, setDet] = useState(null);
-  const hariIni = [14, 15, 16, 17, 18, 19].map((d) => ({ hari: hari(new Date(2026, 11, d)).slice(0, -4), giliran: [...TERPAKAI, ...data.rows.map((r) => r.slot)].filter((s) => s.split("|")[1] === String(d)).length }));
+  const hariIni = [14, 15, 16, 17, 18, 19].map((d) => ({ hari: hari(new Date(2026, 11, d)).slice(0, -4), giliran: [...TERPAKAI, ...data.rows.filter((r) => !r.archived).map((r) => r.slot)].filter((s) => s.split("|")[1] === String(d)).length }));
   return html`<section id="antrean" className="mx-auto max-w-[1240px] scroll-mt-16 px-5 py-14">
     <div className="grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="min-w-0">
         <h2 className="text-3xl">Antrean naskahmu</h2>
         <p className="mt-1 text-muted-foreground">Arsip hanya menyimpan catatan. Jamnya kosong lagi sesudah dihapus permanen.</p>
         <div className="lembar mt-4">
-          <${K.DataTable} columns=${[{ key: "judul", header: "Naskah", cell: (r) => html`<span className="naskah text-base font-semibold">${r.no}, ${r.judul}</span>` }, { key: "jadwal", header: "Giliran" }, { key: "status", header: "Status" }]} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.no} itemName="naskah" pageSize=${4} onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${setDet} />
+          <${K.DataTable} columns=${[{ key: "judul", header: "Naskah", cell: (r) => html`<span className="naskah text-base font-semibold">${r.no}, ${r.judul}</span>` }, { key: "jadwal", header: "Giliran" }, { key: "status", header: "Status" }]} rows=${data.rows} statusMap=${STATUS} rowLabel=${(r) => r.no} itemName="naskah" pageSize=${4} onArchive=${data.archive} onRestore=${(ids) => { const isi = [...TERPAKAI, ...data.rows.filter((r) => !r.archived).map((r) => r.slot)]; const boleh = data.rows.filter((r) => ids.includes(r.id) && (!r.slot || !isi.includes(r.slot))).map((r) => r.id); data.restore(boleh); if (boleh.length < ids.length) setTimeout(() => toast.error("Sebagian naskah tidak dipulihkan: gilirannya sudah terisi orang lain."), 0); }} onDelete=${data.remove} onOpenRow=${setDet} />
         </div>
       </div>
       <${K.Card} className="min-w-0 self-start gap-3">
