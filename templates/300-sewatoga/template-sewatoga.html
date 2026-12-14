@@ -114,7 +114,7 @@ const {
   PasswordInput, Popover, PopoverContent, PopoverTrigger, Progress, RadioGroup, RadioGroupItem, ScrollArea, Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
   Separator, Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTrigger, SiteHeader, Slider, StatusBadge, Switch,
   Tabs, TabsContent, TabsList, TabsTrigger, Textarea, Toggle, ToggleGroup, ToggleGroupItem, Tooltip, TooltipContent, TooltipTrigger,
-  ArrowRight, CircleCheckIcon, InfoIcon, InboxIcon, Loader2Icon, CalendarIcon, SearchIcon, ChevronDownIcon, FrameIcon,
+  ArrowRight, CircleCheckIcon, InfoIcon, InboxIcon, Loader2Icon, CalendarIcon, SearchIcon, ChevronDownIcon, FrameIcon, OctagonXIcon,
 } = K;
 
 /* Hari ini Senin 14 Des 2026. Tanggal disimpan sebagai selisih hari dari hari ini. */
@@ -143,6 +143,7 @@ const KEADAAN = {
   dipinjam: { label: "Sedang dipinjam", tone: "success", Icon: Loader2Icon },
   tunggu: { label: "Menunggu stok", tone: "danger", Icon: InfoIcon },
   kembali: { label: "Sudah kembali", tone: "neutral", Icon: CircleCheckIcon },
+  batal: { label: "Dibatalkan", tone: "danger", Icon: OctagonXIcon },
 };
 const AWAL = [
   ["7301", "Sekar Ayu", "kebaya", "M", -1, "dipinjam", 0], ["7302", "Bima Pratama", "toga", "L", -1, "dipinjam", 0],
@@ -314,7 +315,7 @@ function Lemari({ rows, data, ubahStatus, buka, setBuka }) {
     : html`<${EmptyState} className="mt-6" title="Belum ada label aktif" description="Pesanan baru muncul di sini." />`}
     <${P.Drawer} open=${!!rinci} onOpenChange=${(v) => { if (!v) setBuka(null); }}><${P.DrawerContent}><div className="mx-auto w-full max-w-md px-4 pb-6">${rinci && html`<${P.DrawerHeader}><${P.DrawerTitle}>Label ${rinci.kode}<//><${P.DrawerDescription}>${rinci.kampus}<//><//>
       <${ScrollArea} className="h-40"><${P.Item} variant="muted"><${P.ItemMedia}><${Avatar}><${AvatarFallback}>${rinci.nama.split(" ").map((x) => x[0]).join("").slice(0, 2)}<//><//><//><${P.ItemContent}><${P.ItemTitle}>${rinci.nama}<//><${P.ItemDescription}>${JENIS[rinci.jenis].nama} ukuran ${rinci.ukuran}<//><//><//>
-        <p className="mt-2 text-sm">Ambil ${tgl(rinci.wisuda - 2)}, kembali ${tgl(rinci.wisuda + 1)}.</p><div className="mt-2"><${StatusBadge} status=${rinci.archived && rinci.status !== "kembali" ? "tunggu" : rinci.status} map=${KEADAAN} /></div><//>
+        <p className="mt-2 text-sm">Ambil ${tgl(rinci.wisuda - 2)}, kembali ${tgl(rinci.wisuda + 1)}.</p><div className="mt-2"><${StatusBadge} status=${rinci.status} map=${KEADAAN} /></div><//>
       ${!rinci.archived && maju(rinci) && html`<${Button} className="mt-2 w-full" data-aksi="Memajukan status pesanan" onClick=${() => jalan(rinci)}>${maju(rinci)[1]}<//>`}`}</div><//><//>
   </section>`;
 }
@@ -375,7 +376,7 @@ function Kaki({ rows, setBuka }) {
       <${Dialog} open=${cek} onOpenChange=${(v) => { setCek(v); setAngka(""); }}><${DialogTrigger} asChild><${Button} data-aksi="Membuka cek pesanan">Cek pesanan<//><//>
         <${DialogContent}><${DialogHeader}><${DialogTitle}>Cek pesanan<//><${DialogDescription}>Ketik empat angka kode, contoh 7305.<//><//>
           <${P.InputOTP} maxLength=${4} value=${angka} onChange=${setAngka} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode pesanan"><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
-          <div role="status" className="text-sm">${angka.length === 4 && (r ? html`<p>${r.nama}, ukuran ${r.ukuran}, wisuda ${tgl(r.wisuda)}.</p><${StatusBadge} className="mt-1" status=${r.archived && r.status !== "kembali" ? "tunggu" : r.status} map=${KEADAAN} />` : "Kode itu tidak ditemukan.")}</div><//><//>
+          <div role="status" className="text-sm">${angka.length === 4 && (r ? html`<p>${r.nama}, ukuran ${r.ukuran}, wisuda ${tgl(r.wisuda)}.</p><${StatusBadge} className="mt-1" status=${r.status} map=${KEADAAN} />` : "Kode itu tidak ditemukan.")}</div><//><//>
       <${Button} variant="outline" data-aksi="Mencari label penyewa" onClick=${() => setCari(true)}><${SearchIcon} />Cari label<//>
       <${Dialog} open=${petugas} onOpenChange=${(v) => { setPetugas(v); setSandi(""); setErr(""); }}><${DialogTrigger} asChild><${Button} variant="outline" data-aksi="Membuka masuk petugas">Masuk petugas<//><//>
         <${DialogContent}><${DialogHeader}><${DialogTitle}>Masuk petugas<//><${DialogDescription}>Contoh, tidak ada akun sungguhan.<//><//>
@@ -405,7 +406,8 @@ function Aplikasi() {
   const [pas, setPas] = useState({ jenis: "toga", tinggi: 162, dada: 90, fakultas: "teknik" });
   const [isi, setIsi] = useState(KOSONG);
   const [buka, setBuka] = useState(null);
-  const rows = store.rows.map((r) => (status[r.id] ? { ...r, status: status[r.id] } : r));
+  /* label diarsipkan sebelum kembali = batal */
+  const rows = store.rows.map((r) => { const s = status[r.id] || r.status; return { ...r, status: r.archived && s !== "kembali" ? "batal" : s }; });
   const ubahStatus = (id, s) => { setStatus((x) => ({ ...x, [id]: s })); if (s === "kembali") store.archive([id]); };
   /* memulihkan hanya memakai stok bila potongnya masih ada; kalau tidak, berstatus menunggu stok */
   const pulihkan = (ids) => {

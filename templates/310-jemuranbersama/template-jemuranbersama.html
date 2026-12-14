@@ -210,12 +210,12 @@ function Papan({ rows, hari, setHari, rusak, pilih }) {
           <${TableBody}>${SESI.map((s) => html`<${TableRow} key=${s.k}><${TableCell} className="whitespace-normal"><b>${s.n}</b><span className="angka block text-xs text-muted-foreground">${s.jam}</span><//>
             ${rak.map((r) => {
               const t = terisi(rows, hari, s.k, r.k), mati = rusak[r.k], usai = lewat(hari, s.k);
-              const label = t?.milik ? "Punyamu" : t ? "Terisi" : usai ? "Lewat" : mati ? "Rusak" : "Kosong";
+              const label = usai ? "Lewat" : t?.milik ? "Punyamu" : t ? "Terisi" : mati ? "Rusak" : "Kosong";
               const bisa = label === "Kosong";
               return html`<${TableCell} key=${r.k} className="px-1">
                 <${ContextMenu}><${ContextMenuTrigger} asChild><div>
-                  <${Button} variant=${bisa ? "outline" : t?.milik ? "default" : "secondary"} className=${cn("h-14 w-full flex-col gap-0 px-0.5 text-xs md:text-sm", bisa && "border-2 border-dashed border-primary text-primary")}
-                    disabled=${!bisa && !t?.milik} aria-label=${`Rak ${r.k} ${s.n}: ${label}`} data-aksi=${t?.milik ? "Menuju tiketmu" : `Memesan rak ${r.k} sesi ${s.n}`} onClick=${() => (t?.milik ? keTujuan("tiket") : pilih(r.k, s.k))}>
+                  <${Button} variant=${bisa ? "outline" : label === "Punyamu" ? "default" : "secondary"} className=${cn("h-14 w-full flex-col gap-0 px-0.5 text-xs md:text-sm", bisa && "border-2 border-dashed border-primary text-primary")}
+                    disabled=${!bisa && label !== "Punyamu"} aria-label=${`Rak ${r.k} ${s.n}: ${label}`} data-aksi=${label === "Punyamu" ? "Menuju tiketmu" : `Memesan rak ${r.k} sesi ${s.n}`} onClick=${() => (label === "Punyamu" ? keTujuan("tiket") : pilih(r.k, s.k))}>
                     <span className="font-semibold">${label}</span>${bisa && html`<span className="angka">${r.harga / 1000} rb</span>`}
                   <//>
                 </div><//>
@@ -229,9 +229,9 @@ function Papan({ rows, hari, setHari, rusak, pilih }) {
       </div>
       <div className="mt-3 flex flex-wrap items-center gap-3">
         <${ButtonGroup} aria-label="Pindah hari">
-          <${Button} variant="outline" size="icon" aria-label="Hari sebelumnya" disabled=${idx === 0} data-aksi="Ke hari sebelumnya" onClick=${() => setHari(HARI[idx - 1][0])}><${K.ChevronLeftIcon} /><//>
+          <${Button} variant="outline" size="icon" aria-label="Hari sebelumnya" data-aksi="Ke hari sebelumnya" onClick=${() => (idx > 0 ? setHari(HARI[idx - 1][0]) : toast.message("Ini hari pertama di papan"))}><${K.ChevronLeftIcon} /><//>
           <${ButtonGroupText} className="bg-background">${namaHari(hari)}<//>
-          <${Button} variant="outline" size="icon" aria-label="Hari berikutnya" disabled=${idx === 5} data-aksi="Ke hari berikutnya" onClick=${() => setHari(HARI[idx + 1][0])}><${K.ChevronRightIcon} /><//>
+          <${Button} variant="outline" size="icon" aria-label="Hari berikutnya" data-aksi="Ke hari berikutnya" onClick=${() => (idx < 5 ? setHari(HARI[idx + 1][0]) : toast.message("Papan dibuka sampai Sabtu 19 Des"))}><${K.ChevronRightIcon} /><//>
         <//>
         <${DatePicker} value=${new Date(2026, 11, Number(hari))} aria-label="Lompat ke tanggal" className="bg-background" onChange=${(d) => { if (!d) return; const t = String(d.getDate()); if (d.getMonth() === 11 && HARI.some((h) => h[0] === t)) setHari(t); else toast.error("Papan hanya dibuka 14 sampai 19 Desember"); }} />
         <p className="text-sm font-semibold">${kosong} dari ${total} kotak masih kosong</p>
@@ -472,7 +472,7 @@ function Grup({ pilih }) {
         <div className="h-96"><${MessageScrollerProvider} autoScroll><${MessageScroller}><${MessageScrollerViewport} className="px-4 py-3" tabIndex=${0} aria-label="Grup atap"><${MessageScrollerContent} className="gap-3">
           <${MessageScrollerItem} messageId="hari"><${Marker} variant="separator"><${MarkerContent}>Hari ini<//><//><//>
           ${pesan.map((m, i) => html`<${MessageScrollerItem} key=${i} messageId=${"g" + i} scrollAnchor=${i === pesan.length - 1}><${Message} align=${m.s === "Kamu" ? "end" : "start"}>
-            <${MessageAvatar}><${Avatar} className="size-7"><${AvatarFallback} className="text-xs">${m.s.slice(-2)}<//><//><//><${MessageContent}><${MessageHeader}>${m.s}<//><${Bubble} variant=${m.s === "Kamu" ? "default" : "secondary"} align=${m.s === "Kamu" ? "end" : "start"}><${BubbleContent}>${m.t}<//><//><//><//><//>`)}
+            <${MessageAvatar}><${Avatar} className="size-7"><${AvatarFallback} className="text-xs">${m.s.split(" ").pop().slice(0, 2)}<//><//><//><${MessageContent}><${MessageHeader}>${m.s}<//><${Bubble} variant=${m.s === "Kamu" ? "default" : "secondary"} align=${m.s === "Kamu" ? "end" : "start"}><${BubbleContent}>${m.t}<//><//><//><//><//>`)}
         <//><//><${MessageScrollerButton} data-aksi="Ke pesan paling baru" /><//><//></div>
         <form noValidate className="border-t p-2" onSubmit=${(e) => { e.preventDefault(); if (!teks.trim()) { toast.error("Pesan masih kosong"); return; } kirim(teks.trim()); setTeks(""); }}>
           <${InputGroup}><${InputGroupInput} value=${teks} onChange=${(e) => setTeks(e.target.value)} placeholder="Tulis ke grup" aria-label="Pesan ke grup atap" /><${InputGroupAddon} align="inline-end"><${InputGroupButton} type="submit" size="icon-xs" aria-label="Kirim pesan" data-aksi="Mengirim pesan ke grup"><${K.ArrowRight} /><//><//><//>
