@@ -248,8 +248,8 @@ function Buku({ buku, minta, setor, rincian }) {
   ];
   return html`<section id="buku" className="wadah bagian">
     <h2 className="judul">Buku setoran saya</h2>
-    <p className="mt-1 text-muted-foreground">${aktif.length} catatan, sudah disetor ${rp(masuk)} dari ${rp(harus)}. ${sentuh ? "Tekan lama" : "Klik kanan"} nama untuk kartu cicilan.</p>
-    <div className="buku mt-4"><${K.DataTable} columns=${kolom} rows=${buku.rows} itemName="catatan" loadMs=${350} pageSize=${40} /></div>
+    <p className="mt-1 text-muted-foreground">${aktif.length ? `${aktif.length} catatan, sudah disetor ${rp(masuk)} dari ${rp(harus)}. ${sentuh ? "Tekan lama" : "Klik kanan"} nama untuk kartu cicilan.` : "Belum ada catatan aktif."}</p>
+    ${aktif.length ? html`<div className="buku mt-4"><${K.DataTable} columns=${kolom} rows=${buku.rows} itemName="catatan" loadMs=${350} pageSize=${40} /></div>` : html`<${K.EmptyState} className="mt-4" title="Buku masih kosong" description="Ambil bagian di atas, atau pulihkan catatan dari arsip." />`}
     <${K.Collapsible} className="mt-4"><${K.CollapsibleTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka catatan arsip"><${K.ArchiveIcon} />Catatan diarsipkan (${arsip.length})<//><//><${K.CollapsibleContent} className="pt-2">
       ${arsip.map((r) => html`<div key=${r.id} className="flex flex-wrap items-center gap-2 border-b py-2"><span className="mr-auto">TK-${r.id} ${r.nama}, ${klp(r.kel).rt}</span>
         <${K.Button} size="sm" variant="outline" data-aksi=${"Memulihkan TK-" + r.id} onClick=${() => { if (sisa(buku.rows, r.kel) < r.jumlah) return toast.error("Bagian di kelompok itu sudah diambil orang lain"); buku.restore([r.id]); toast.success("Catatan dipulihkan"); }}>Pulihkan<//>
@@ -311,7 +311,7 @@ function Tanya() {
           ${isi.map((p, i) => html`<${AI.MessageScrollerItem} key=${i} messageId=${"m" + i} scrollAnchor=${i === isi.length - 1}><${AI.Message} align=${p.dia ? "start" : "end"}>${p.dia && html`<${AI.MessageAvatar}><${K.Avatar}><${K.AvatarFallback}>BN<//><//><//>`}<${AI.MessageContent}><${AI.Bubble} variant=${p.dia ? "muted" : "default"} align=${p.dia ? "start" : "end"}><${AI.BubbleContent}>${p.t}<//><//><//><//><//>`)}
           ${tunggu && html`<${AI.MessageScrollerItem} messageId="tunggu"><${K.Skeleton} className="h-8 w-40" /><//>`}
         <//><//><${AI.MessageScrollerButton} data-aksi="Ke pesan terbaru" /><//><//></div>
-        <form noValidate onSubmit=${kirim} className="flex gap-2 border-t p-3"><${P.InputGroup} className="min-w-0 flex-1"><${P.InputGroupInput} name="tanya" aria-label="Pertanyaan untuk bendahara" aria-invalid=${!!kurang} value=${teks} onChange=${(e) => { setTeks(e.target.value); setKurang(""); }} placeholder="Contoh: bisa setor dua bulan sekaligus?" /><${P.InputGroupAddon} align="inline-end" className="papan-tik"><${P.Kbd}>Enter<//><//><//><${K.Button} type="submit" data-aksi="Mengirim pertanyaan ke bendahara">Kirim<//></form>
+        <form noValidate onSubmit=${kirim} className="flex gap-2 border-t p-3"><${P.InputGroup} className="min-w-0 flex-1"><${P.InputGroupInput} name="tanya" aria-label="Pertanyaan untuk bendahara" aria-invalid=${!!kurang} value=${teks} onChange=${(e) => { setTeks(e.target.value); setKurang(""); }} placeholder="Contoh: setor dua bulan sekaligus?" /><${P.InputGroupAddon} align="inline-end" className="papan-tik"><${P.Kbd}>Enter<//><//><//><${K.Button} type="submit" data-aksi="Mengirim pertanyaan ke bendahara">Kirim<//></form>
         <div className="px-3 pb-2"><${Galat} pesan=${kurang} /></div>
       </div></div>
     <div className="min-w-0"><h3 className="text-2xl">Aturan patungan</h3>
@@ -389,7 +389,7 @@ function Halaman() {
     <${Kartu} r=${lihat} tutup=${() => setLihat(null)} />
     <${K.AlertDialog} open=${!!hendak} onOpenChange=${(v) => { if (!v) setHendak(null); }}><${K.AlertDialogContent}><${K.AlertDialogHeader}>
       <${K.AlertDialogTitle}>${hapus ? "Hapus permanen" : "Arsipkan"} catatan TK-${hendak?.id}?<//>
-      <${K.AlertDialogDescription}>${hapus ? "Catatan hilang dan tidak bisa dikembalikan." : hendak?.setor ? `Bagian dibuka lagi. Setoran ${rp(hendak.setor)} dikembalikan bendahara.` : "Bagian dibuka untuk tetangga lain. Belum ada uang yang disetor."}<//><//>
+      <${K.AlertDialogDescription}>${hapus ? `Catatan hilang dan tidak bisa dikembalikan.${hendak?.setor ? ` Setoran ${rp(hendak.setor)} dikembalikan bendahara.` : ""}` : hendak?.setor ? `Bagian dibuka lagi. Setoran ${rp(hendak.setor)} disimpan bendahara selama catatan di arsip, dikembalikan bila dihapus permanen.` : "Bagian dibuka untuk tetangga lain. Belum ada uang yang disetor."}<//><//>
       <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Membiarkan catatan">Jangan<//><${K.AlertDialogAction} data-aksi="Menjalankan arsip atau hapus catatan" onClick=${lakukan}>Lanjutkan<//><//><//><//>
   </div><//>`;
 }

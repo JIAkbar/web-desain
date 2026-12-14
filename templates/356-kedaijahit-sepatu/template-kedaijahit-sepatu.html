@@ -199,10 +199,10 @@ function Titip({ o, set, rak }) {
     setKirim(true);
     setTimeout(() => {
       const t = iso(hari), r = { id: Math.max(41, ...rak.rows.map((v) => v.id)) + 1, barang: o.barang, jasa: o.pilih, pemilik: n, titip: t, siap: siapPada(t, h.hari), ongkos: h.ongkos, status: 0 };
-      rak.add(r); setKirim(false); setBeres({ ...r, benang: f.benang, wa: f.wa, jam: f.jam }); toast.success(`Karcis SB-${r.id} dibuat`);
+      rak.add(r); setKirim(false); setBeres({ ...r, benang: f.benang, wa: f.wa, jam: f.jam, jemput: f.serah === "jemput" ? f.kampung : "" }); toast.success(`Karcis SB-${r.id} dibuat`);
     }, 500);
   };
-  const salinan = beres && `Karcis SB-${beres.id} a.n. ${beres.pemilik}\n${beres.jasa.map((k) => nama(beres.barang, k)).join(", ")}\nTitip ${tgl(beres.titip)}, siap ${tgl(beres.siap)}\nOngkos ${rp(beres.ongkos)}${beres.jam !== "bebas" ? "\nDiserahkan " + beres.jam + " hari" : ""}${beres.benang ? "\nBenang " + beres.benang : ""}`;
+  const salinan = beres && `Karcis SB-${beres.id} a.n. ${beres.pemilik}\n${beres.jasa.map((k) => nama(beres.barang, k)).join(", ")}\nTitip ${tgl(beres.titip)}, siap ${tgl(beres.siap)}\nOngkos ${rp(beres.ongkos)}${beres.jemput ? "\nDijemput di " + beres.jemput : "\nDiantar sendiri ke kedai"}${beres.jam !== "bebas" ? "\nDiserahkan " + beres.jam + " hari" : ""}${beres.benang ? "\nBenang " + beres.benang : ""}`;
   return html`<section id="titip" className="wadah bagian">
     <h2 className="judul">Karcis titipan</h2>
     ${beres ? html`<div className="mt-4 max-w-xl">
@@ -259,9 +259,9 @@ function Rak({ rak, minta, rincian }) {
   ];
   const pulih = (r) => { if (r.status === 0 && (r.titip < KINI || isiHari(rak.rows, r.titip) >= MUAT)) return toast.error("Meja hari itu sudah penuh, buat karcis baru"); rak.restore([r.id]); toast.success("Karcis kembali ke rak"); };
   return html`<section id="rak" className="wadah bagian">
-    <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="judul">Rak barang titipan</h2><p className="text-muted-foreground">${aktif.length} karcis tergantung. ${sentuh ? "Tekan lama" : "Klik kanan"} nomornya untuk riwayat.</p></div>
+    <div className="flex flex-wrap items-end justify-between gap-3"><div><h2 className="judul">Rak barang titipan</h2><p className="text-muted-foreground">${aktif.filter((r) => r.status < 3).length} karcis tergantung${aktif.some((r) => r.status === 3) ? `, ${aktif.filter((r) => r.status === 3).length} sudah diambil` : ""}.${aktif.length ? ` ${sentuh ? "Tekan lama" : "Klik kanan"} nomornya untuk riwayat.` : ""}</p></div>
       <div><p className="mb-1 text-sm font-bold">Cek nomor karcis (2 angka)</p><${P.InputOTP} maxLength=${2} value=${kode} onChange=${setKode} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Nomor karcis"><${P.InputOTPGroup}><${P.InputOTPSlot} index=${0} /><${P.InputOTPSlot} index=${1} /><//><//><p role="status" className="text-sm">${kode.length < 2 ? "Contoh: 38" : kena ? `${STATUS[kena.status].label}.` : "Tidak ada di rak."}</p></div></div>
-    <div className="rak mt-5"><${K.DataTable} columns=${kolom} rows=${rak.rows} itemName="karcis" loadMs=${350} pageSize=${40} /></div>
+    ${aktif.length ? html`<div className="rak mt-5"><${K.DataTable} columns=${kolom} rows=${rak.rows} itemName="karcis" loadMs=${350} pageSize=${40} /></div>` : html`<${K.EmptyState} className="mt-5" title="Rak kosong" description="Buat karcis titipan di atas, atau pulihkan dari laci arsip." />`}
     <${K.Collapsible} className="mt-4"><${K.CollapsibleTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka laci arsip"><${K.ArchiveIcon} />Laci arsip (${arsip.length})<//><//><${K.CollapsibleContent} className="pt-2">
       ${arsip.map((r) => html`<div key=${r.id} className="flex flex-wrap items-center gap-2 border-b py-2"><span className="mr-auto">SB-${r.id}, ${r.pemilik} (${r.status === 3 ? "sudah diambil" : "dibatalkan"})</span>
         <${K.Button} size="sm" variant="outline" data-aksi=${"Memulihkan SB-" + r.id} onClick=${() => pulih(r)}>Pulihkan<//>
