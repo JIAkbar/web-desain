@@ -226,7 +226,7 @@ function Unggah({ open, setOpen, onTambah }) {
     if (!f.get("setuju")) er.setuju = "Centang dulu bahwa ini data contoh.";
     setErr(er);
     if (Object.keys(er).length) return;
-    onTambah({ id: Date.now(), nama, kat, rahasia: rh, tgl, jadwal: fmtS(tgl), status: "draf" });
+    if (onTambah({ id: Date.now(), nama, kat, rahasia: rh, tgl, jadwal: fmtS(tgl), status: "draf" }) === false) { setErr({ judul: "Dokumen dengan judul ini sudah ada di kategori yang sama." }); return; }
     toast.success("Dokumen contoh tercatat di laci kartu. Tidak ada berkas yang diunggah.");
     tutup(false);
   };
@@ -305,7 +305,7 @@ function App() {
         { label: "Tanya jawab", href: "#tanya" },
       ]}
       cta=${{ label: "Unggah", onClick: () => setBuka(true), aksi: "Membuka dialog Unggah dokumen" }} />
-    <${Unggah} open=${buka} setOpen=${setBuka} onTambah=${(r) => setRows((p) => [r, ...p])} />
+    <${Unggah} open=${buka} setOpen=${setBuka} onTambah=${(r) => { if (rows.some((x) => x.kat === r.kat && x.nama.toLowerCase() === r.nama.toLowerCase())) return false; setRows((p) => [r, ...p]); }} />
 
     <main className="mx-auto flex max-w-6xl flex-col gap-20 px-4 py-8">
       <section id="rak" data-bagian="rak" className="dk-masuk flex scroll-mt-24 flex-col gap-6" style=${{ "--i": 0 }}>

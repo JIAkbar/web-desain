@@ -363,9 +363,9 @@ function Nota({ kantong, cara, subtotal, ongkos, jarak, setJarak, kirim }) {
       <form onSubmit=${submit} noValidate className="rounded-lg border bg-card p-5">
         <${P.FieldGroup}>
           <div className="grid gap-4 sm:grid-cols-2">
-            <${P.Field}><${P.FieldLabel} htmlFor="pp-nama">Nama pemesan<//><${Input} id="pp-nama" name="nama" autoComplete="name" /><//>
-            <${P.Field}><${P.FieldLabel} htmlFor="pp-hp">Nomor HP<//><${Input} id="pp-hp" name="hp" inputMode="tel" placeholder="08" /><//>
-            <${P.Field}><${P.FieldLabel}>${cara === "antar" ? "Wilayah antar" : "Wilayah (tidak wajib)"}<//><${K.Combobox} options=${WILAYAH} value=${wil} onValueChange=${setWil} placeholder="Pilih wilayah" aria-label="Wilayah" className="w-full sm:w-full" /><//>
+            <${P.Field}><${P.FieldLabel} htmlFor="pp-nama">Nama pemesan<//><${Input} id="pp-nama" name="nama" aria-invalid=${galat.startsWith("Nama")} autoComplete="name" /><//>
+            <${P.Field}><${P.FieldLabel} htmlFor="pp-hp">Nomor HP<//><${Input} id="pp-hp" name="hp" aria-invalid=${galat.startsWith("Nomor HP")} inputMode="tel" placeholder="08" /><//>
+            <${P.Field}><${P.FieldLabel}>${cara === "antar" ? "Wilayah antar" : "Wilayah (tidak wajib)"}<//><${K.Combobox} options=${WILAYAH} value=${wil} onValueChange=${setWil} placeholder="Pilih wilayah" aria-label="Wilayah" aria-invalid=${galat.startsWith("Pilih wilayah")} className="w-full sm:w-full" /><//>
             <${P.Field}><${P.FieldLabel}>Tanggal<//><${K.DatePicker} value=${tgl} onChange=${setTgl} aria-label="Tanggal ambil atau antar" className="w-full sm:w-full" /><//>
             <${P.Field}><${P.FieldLabel} htmlFor="pp-jam">Jam<//><${K.Select} defaultValue="06.30"><${K.SelectTrigger} id="pp-jam" className="w-full" data-aksi="Membuka pilihan jam"><${K.SelectValue} /><//><${K.SelectContent}><${K.SelectItem} value="06.30">06.30<//><${K.SelectItem} value="08.00">08.00<//><${K.SelectItem} value="09.00">09.00<//><//><//><//>
             <${P.Field}><${P.FieldLabel} htmlFor="pp-uang">Uang disiapkan<//><${P.InputGroup}><${P.InputGroupAddon}><${P.InputGroupText}>Rp<//><//><${P.InputGroupInput} id="pp-uang" name="uang" inputMode="numeric" placeholder="100000" disabled=${bayar !== "tunai"} /><//><//>
@@ -378,7 +378,7 @@ function Nota({ kantong, cara, subtotal, ongkos, jarak, setJarak, kirim }) {
           ${cara === "antar" && html`<${P.Field}><${P.FieldLabel} htmlFor="pp-jarak">Jarak rumah: <span className="nom">${jarak} km</span>, ongkos ${ongkos ? rp(ongkos) : "gratis"}<//><${K.Slider} id="pp-jarak" min=${1} max=${6} step=${1} value=${[jarak]} onValueChange=${(v) => setJarak(v[0])} aria-label="Jarak rumah dalam kilometer" /><//>`}
           <${P.Field} orientation="horizontal"><${K.Switch} id="pp-ganti" checked=${ganti} onCheckedChange=${setGanti} /><${P.FieldContent}><${P.FieldLabel} htmlFor="pp-ganti">Boleh ganti barang serupa<//><${P.FieldDescription}>${ganti ? "Pedagang memilihkan pengganti dengan harga setara." : "Barang habis dicoret dari nota."}<//><//><//>
           <${P.Field}><${P.FieldLabel} htmlFor="pp-cat">Pesan untuk pedagang<//><${K.Textarea} id="pp-cat" name="catatan" rows="2" placeholder="Ikan tolong dibersihkan" /><//>
-          <${P.Field} orientation="horizontal"><${K.Checkbox} id="pp-setuju" name="setuju" /><${P.FieldLabel} htmlFor="pp-setuju">Saya paham harga akhir mengikuti timbangan<//><//>
+          <${P.Field} orientation="horizontal"><${K.Checkbox} id="pp-setuju" name="setuju" aria-invalid=${galat.startsWith("Centang")} /><${P.FieldLabel} htmlFor="pp-setuju">Saya paham harga akhir mengikuti timbangan<//><//>
         <//>
         ${galat && html`<p role="alert" className="mt-3 text-sm font-medium text-destructive dark:text-red-300">${galat}</p>`}
         <div className="mt-4 flex justify-end"><${Button} type="submit" disabled=${muat} data-aksi="Mengirim nota pesanan">${muat && html`<${P.Spinner} />`}Kirim nota<//></div>
@@ -573,8 +573,8 @@ function Masuk({ buka, setBuka }) {
   return html`<${K.Dialog} open=${buka} onOpenChange=${(v) => { setBuka(v); setGalat(""); }}><${K.DialogContent} className="sm:max-w-sm">
     <form onSubmit=${submit} noValidate className="grid gap-4">
       <${K.DialogHeader}><${K.DialogTitle}>Masuk pedagang<//><${K.DialogDescription}>Untuk mengubah harga papan. Contoh, tidak ada akun sungguhan.<//><//>
-      <${P.Field}><${P.FieldLabel} htmlFor="pp-lapak">Nomor lapak<//><${Input} id="pp-lapak" name="lapak" placeholder="A-03" /><//>
-      <${P.Field}><${P.FieldLabel} htmlFor="pp-sandi">Kata sandi<//><${K.PasswordInput} id="pp-sandi" name="sandi" /><//>
+      <${P.Field}><${P.FieldLabel} htmlFor="pp-lapak">Nomor lapak<//><${Input} id="pp-lapak" name="lapak" aria-invalid=${!!galat} placeholder="A-03" /><//>
+      <${P.Field}><${P.FieldLabel} htmlFor="pp-sandi">Kata sandi<//><${K.PasswordInput} id="pp-sandi" name="sandi" aria-invalid=${!!galat} /><//>
       ${galat && html`<p role="alert" className="text-sm font-medium text-destructive dark:text-red-300">${galat}</p>`}
       <${K.DialogFooter} className="flex-row justify-end"><${Button} type="button" variant="outline" data-aksi="Membatalkan masuk" onClick=${() => setBuka(false)}>Batal<//><${Button} type="submit" data-aksi="Masuk sebagai pedagang">Masuk<//><//>
     </form>

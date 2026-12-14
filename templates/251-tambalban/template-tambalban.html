@@ -241,12 +241,12 @@ function Lapor({ km, masalah, malam, setMalam, data, buka, setBatal, bukaPanduan
           </div>`}
           ${langkah === 3 && html`<${P.FieldSet}><${P.FieldLegend} className="sr-only">Kontak dan tarif<//><${P.FieldGroup} className="gap-4">
             <p className="text-sm text-muted-foreground">${jawab || "Kondisi belum diisi"}.</p>
-            <${P.Field}><${P.FieldLabel} htmlFor="tb-hp">Nomor telepon<//><${P.InputGroup}><${P.InputGroupAddon}><${P.InputGroupText}>+62<//><//><${P.InputGroupInput} id="tb-hp" inputMode="numeric" value=${hp} onChange=${(e) => setHp(e.target.value.replace(/\D/g, ""))} placeholder="Ketik nomor Anda" /><//><//>
+            <${P.Field}><${P.FieldLabel} htmlFor="tb-hp">Nomor telepon<//><${P.InputGroup}><${P.InputGroupAddon}><${P.InputGroupText}>+62<//><//><${P.InputGroupInput} id="tb-hp" aria-invalid=${galat.startsWith("Nomor telepon")} inputMode="numeric" value=${hp} onChange=${(e) => setHp(e.target.value.replace(/\D/g, ""))} placeholder="Ketik nomor Anda" /><//><//>
             <${K.RadioGroup} value=${bayar} onValueChange=${setBayar} className="flex flex-wrap gap-5" aria-label="Cara bayar">
               ${[["tunai", "Tunai ke montir"], ["transfer", "Transfer setelah selesai"]].map(([v, t]) => html`<div key=${v} className="flex items-center gap-2"><${K.RadioGroupItem} value=${v} id=${"tb-" + v} /><${Label} htmlFor=${"tb-" + v}>${t}<//></div>`)}
             <//>
             <${P.Field} orientation="horizontal"><${K.Switch} id="tb-malam" checked=${malam} onCheckedChange=${setMalam} /><${P.FieldContent}><${P.FieldLabel} htmlFor="tb-malam">Panggilan malam (21.00 sampai 05.00)<//><${P.FieldDescription}>Tambahan ${rp(10000)}, sudah masuk total.<//><//><//>
-            <${P.Field} orientation="horizontal"><${K.Checkbox} id="tb-ok" checked=${setuju} onCheckedChange=${(v) => setSetuju(v === true)} /><${P.FieldLabel} htmlFor="tb-ok">Saya setuju tarif ${rp(biaya(m, km, malam))}<//><//>
+            <${P.Field} orientation="horizontal"><${K.Checkbox} id="tb-ok" aria-invalid=${!!galat && !setuju} checked=${setuju} onCheckedChange=${(v) => setSetuju(v === true)} /><${P.FieldLabel} htmlFor="tb-ok">Saya setuju tarif ${rp(biaya(m, km, malam))}<//><//>
             <${P.FieldSeparator} />
             ${galat && html`<${P.FieldError}>${galat}<//>`}
             <div className="flex justify-between gap-3"><${Button} variant="outline" data-aksi="Kembali ke kondisi motor" onClick=${() => setLangkah(2)}>Kembali<//><${Button} disabled=${kirim} data-aksi="Mengirim panggilan montir" onClick=${kirimLaporan}>${kirim && html`<${P.Spinner} />`}Kirim panggilan<//></div>
@@ -407,7 +407,7 @@ function Tutup({ id, setId, data }) {
   return html`<${Dialog} open=${id !== null} onOpenChange=${(v) => !v && tutup()}><${DialogContent} className="sm:max-w-sm">
     <${DialogHeader}><${DialogTitle}>Kode selesai<//><${DialogDescription}>Montir menunjukkan 4 angka di ponselnya. Kode contoh: 4821.<//><//>
     <form className="grid justify-items-center gap-3" onSubmit=${(e) => { e.preventDefault(); if (kode !== "4821") { setGalat("Kode tidak cocok, minta montir membaca ulang."); return; } data.status(id, "selesai"); toast.success("Panggilan selesai"); tutup(); }}>
-      <${P.InputOTP} maxLength=${4} pattern=${P.REGEXP_ONLY_DIGITS} value=${kode} onChange=${setKode} aria-label="Kode 4 angka"><${P.InputOTPGroup}>${[0, 1].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><${P.InputOTPSeparator} /><${P.InputOTPGroup}>${[2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
+      <${P.InputOTP} maxLength=${4} pattern=${P.REGEXP_ONLY_DIGITS} value=${kode} onChange=${setKode} aria-invalid=${galat.startsWith("Kode")} aria-label="Kode 4 angka"><${P.InputOTPGroup}>${[0, 1].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><${P.InputOTPSeparator} /><${P.InputOTPGroup}>${[2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
       ${galat && html`<${P.FieldError}>${galat}<//>`}
       <${DialogFooter}><${Button} type="button" variant="outline" data-aksi="Batal menutup panggilan" onClick=${tutup}>Batal<//><${Button} type="submit" data-aksi="Menyelesaikan panggilan">Selesaikan<//><//>
     </form>
@@ -496,7 +496,7 @@ function Masuk({ buka, setBuka }) {
   return html`<${Dialog} open=${buka} onOpenChange=${(v) => { setBuka(v); if (!v) { setPin(""); setGalat(""); } }}><${DialogContent} className="sm:max-w-sm">
     <${DialogHeader}><${DialogTitle}>Masuk montir<//><${DialogDescription}>Hanya untuk montir terdaftar. Halaman contoh.<//><//>
     <form className="grid gap-3" noValidate onSubmit=${(e) => { e.preventDefault(); if (pin.length < 6) { setGalat("PIN montir berisi minimal 6 karakter."); return; } toast("Contoh saja: tidak ada akun yang dibuka."); setBuka(false); setPin(""); }}>
-      <${P.Field}><${P.FieldLabel} htmlFor="tb-pin">PIN montir<//><${K.PasswordInput} id="tb-pin" value=${pin} onChange=${(e) => setPin(e.target.value)} /><//>
+      <${P.Field}><${P.FieldLabel} htmlFor="tb-pin">PIN montir<//><${K.PasswordInput} id="tb-pin" aria-invalid=${!!galat} value=${pin} onChange=${(e) => setPin(e.target.value)} /><//>
       ${galat && html`<${P.FieldError}>${galat}<//>`}
       <${DialogFooter}><${Button} type="submit" data-aksi="Mencoba masuk sebagai montir">Masuk<//><//>
     </form>

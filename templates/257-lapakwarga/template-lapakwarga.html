@@ -195,15 +195,15 @@ function Titip({ data, hargaAwal }) {
       <//>
       <${TabsContent} value="label" className="pt-3">
         <form onSubmit=${kirim} noValidate><${FieldGroup} className="gap-3">
-          <${Field}><${FieldLabel} htmlFor="t-nama">Nama barang<//><${Input} id="t-nama" value=${nama} onChange=${(e) => setNama(e.target.value)} placeholder="Misalnya: blender kaca 1 liter" /><${FieldDescription}>Tulis jenis dan ukurannya.<//><//>
+          <${Field}><${FieldLabel} htmlFor="t-nama">Nama barang<//><${Input} id="t-nama" aria-invalid=${galat.startsWith("Nama barang")} value=${nama} onChange=${(e) => setNama(e.target.value)} placeholder="Misalnya: blender kaca 1 liter" /><${FieldDescription}>Tulis jenis dan ukurannya.<//><//>
           <div className="grid gap-3 sm:grid-cols-2">
             <${Field}><${FieldLabel}>Jenis barang<//><${Combobox} options=${Object.entries(KATEGORI).map(([value, label]) => ({ value, label }))} value=${kat} onValueChange=${(v) => setKat(v || "dapur")} aria-label="Jenis barang" className="sm:w-full" searchPlaceholder="Cari jenis" /><//>
-            <${Field}><${FieldLabel} htmlFor="t-harga">Harga jual yang diminta<//><${InputGroup}><${InputGroupAddon}><${InputGroupText}>Rp<//><//><${InputGroupInput} id="t-harga" inputMode="numeric" value=${harga} onChange=${(e) => setHarga(e.target.value.replace(/\D/g, ""))} placeholder="75000" /><${InputGroupAddon} align="inline-end"><${InputGroupButton} data-aksi="Mengisi harga saran dari penjaga" onClick=${() => { setHarga("80000"); toast("Saran penjaga: Rp 80.000"); }}>Saran<//><//><//><//>
+            <${Field}><${FieldLabel} htmlFor="t-harga">Harga jual yang diminta<//><${InputGroup}><${InputGroupAddon}><${InputGroupText}>Rp<//><//><${InputGroupInput} id="t-harga" aria-invalid=${galat.startsWith("Harga")} inputMode="numeric" value=${harga} onChange=${(e) => setHarga(e.target.value.replace(/\D/g, ""))} placeholder="75000" /><${InputGroupAddon} align="inline-end"><${InputGroupButton} data-aksi="Mengisi harga saran dari penjaga" onClick=${() => { setHarga("80000"); toast("Saran penjaga: Rp 80.000"); }}>Saran<//><//><//><//>
             <${Field}><${FieldLabel}>Tanggal antar<//><${DatePicker} value=${tgl} onChange=${setTgl} aria-label="Tanggal antar barang" className="sm:w-full" /><//>
             <${Field}><${FieldLabel} htmlFor="t-jam">Jam antar<//><${NativeSelect} id="t-jam" className="w-full"><${NativeSelectOption}>08.00 sampai 10.00<//><${NativeSelectOption}>10.00 sampai 12.00<//><//><//>
           </div>
           <${Field}><${FieldLabel} htmlFor="t-cat">Cacat yang perlu pembeli tahu<//><${Textarea} id="t-cat" rows="2" placeholder="Misalnya: tutup retak di pinggir" /><//>
-          <${Field} orientation="horizontal"><${Checkbox} id="t-ok" checked=${setuju} onCheckedChange=${(v) => setSetuju(v === true)} data-aksi="Menyatakan barang milik sendiri" /><${FieldLabel} htmlFor="t-ok">Barang ini milik saya sendiri<//><//>
+          <${Field} orientation="horizontal"><${Checkbox} id="t-ok" aria-invalid=${galat.startsWith("Centang")} checked=${setuju} onCheckedChange=${(v) => setSetuju(v === true)} data-aksi="Menyatakan barang milik sendiri" /><${FieldLabel} htmlFor="t-ok">Barang ini milik saya sendiri<//><//>
           ${galat && html`<${FieldError}>${galat}<//>`}
           <${Button} type="submit" data-aksi="Lanjut ke periksa kondisi">Lanjut periksa kondisi<//>
         <//></form>
@@ -336,7 +336,7 @@ function App() {
       <${DialogHeader}><${DialogTitle}>Pesan ${pesanan?.nama}<//><${DialogDescription}>${pesanan?.harga}, dibayar saat diambil.<//><//>
       <form noValidate onSubmit=${(e) => { e.preventDefault(); const n = e.currentTarget.elements.pemesan.value.trim(); if (n.length < 3) return setGalat("Isi nama pengambil, minimal 3 huruf."); setUbah((u) => ({ ...u, [pesanan.id]: "pesan" })); setPesanan(null); toast.success("Dipesan. Kode ambil Anda 2604 (contoh)"); }}>
         <${FieldGroup} className="gap-3">
-          <${Field}><${FieldLabel} htmlFor="pemesan">Nama pengambil<//><${Input} id="pemesan" name="pemesan" placeholder="Nama yang akan datang" /><//>
+          <${Field}><${FieldLabel} htmlFor="pemesan">Nama pengambil<//><${Input} id="pemesan" name="pemesan" aria-invalid=${!!galat} placeholder="Nama yang akan datang" /><//>
           <${Field}><${FieldLabel}>Hari ambil<//><${ToggleGroup} type="single" variant="outline" className="w-full" value=${ambil} onValueChange=${(v) => v ? setAmbil(v) : toast("Hari itu sudah dipilih")} aria-label="Hari ambil"><${ToggleGroupItem} value="sabtu" className="flex-1" data-aksi="Memilih ambil hari Sabtu">Sabtu 19 Des<//><${ToggleGroupItem} value="minggu" className="flex-1" data-aksi="Memilih ambil hari Minggu">Minggu 20 Des<//><//><//>
           <${Field}><${FieldLabel}>Cara bayar<//><${RadioGroup} value=${bayar} onValueChange=${setBayar} className="flex gap-4"><label className="flex items-center gap-2 text-sm"><${RadioGroupItem} value="tunai" />Tunai<//><label className="flex items-center gap-2 text-sm"><${RadioGroupItem} value="transfer" />Transfer<//><//><//>
           <${Field}><${FieldLabel} htmlFor="p-umur">Ditahan paling lama<//><${Select} defaultValue="2"><${SelectTrigger} id="p-umur" className="w-full" data-aksi="Membuka pilihan lama ditahan"><${SelectValue} /><//><${SelectContent}><${SelectItem} value="1">1 hari<//><${SelectItem} value="2">2 hari<//><//><//><//>
