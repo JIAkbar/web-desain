@@ -286,6 +286,7 @@ const SEED = [
   ["DB-2097", "Brosur pameran dagang", "ar", "Contoh Lina H.", 6, 10, 10, "dikirim", true],
 ].map(([kode, dokumen, bhs, penerjemah, hlm, m, d, status, arsip], i) => ({ id: i + 1, kode, dokumen, bhs, penerjemah, hlm, tgl: T(m, d), tanggal: fmt(T(m, d)), hari: HARI[T(m, d).getDay()], status, archived: !!arsip, nama: `${kode} ${dokumen} ${BHS[bhs].nama} ${penerjemah}` }));
 
+let kodeBaru = 0; // naik terus: hapus permanen tidak boleh memunculkan nomor kembar
 function useRows(init) {
   const [rows, setRows] = useState(init);
   return {
@@ -623,7 +624,7 @@ function App() {
   const bukaForm = (o) => { setAwal(o && typeof o === "object" && !o.nativeEvent ? o : {}); setFormKey((k) => k + 1); setFormOpen(true); };
   const kirim = (b) => {
     const tgl = b.tgl || HARI_INI;
-    const row = { id: Date.now(), kode: `DB-${2113 + data.rows.length - 11}`, dokumen: b.nama, bhs: b.bhs, penerjemah: BHS[b.bhs].pen, hlm: b.hlm, tgl, tanggal: fmt(tgl), hari: HARI[tgl.getDay()], status: "diterima", archived: false, nama: `${b.nama} ${BHS[b.bhs].nama}` };
+    const row = { id: Date.now(), kode: `DB-${2113 + kodeBaru++}`, dokumen: b.nama, bhs: b.bhs, penerjemah: BHS[b.bhs].pen, hlm: b.hlm, tgl, tanggal: fmt(tgl), hari: HARI[tgl.getDay()], status: "diterima", archived: false, nama: `${b.nama} ${BHS[b.bhs].nama}` };
     data.add(row); setFormOpen(false);
     toast.success(`${b.nama} dicatat sebagai ${row.kode} di ordner (contoh)`);
   };

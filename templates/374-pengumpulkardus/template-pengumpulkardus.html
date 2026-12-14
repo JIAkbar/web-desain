@@ -211,7 +211,7 @@ function Jemput({ m, setM, data }) {
     if (Object.keys(x).length) return void setTimeout(() => { const el = document.querySelector("#jemput [data-salah=true]"); el?.scrollIntoView({ block: "center" }); el?.querySelector("button,input,textarea,select,[role=radio]")?.focus({ preventScroll: true }); }, 50);
     setMuat(true);
     setTimeout(() => {
-      const r = { id: Date.now(), baru: true, kode: "LR-0" + (32 + data.rows.filter((q) => q.baru).length), slot: f.slot, muatan: { ...m }, nama: f.nama.trim(), wa, rt: f.rt, status: "tunggu" };
+      const r = { id: Date.now(), baru: true, kode: "LR-0" + (32 + ke), slot: f.slot, muatan: { ...m }, nama: f.nama.trim(), wa, rt: f.rt, status: "tunggu" };
       data.add(r); setHasil(r); setMuat(false); setF(POLOS); setTaruh(""); setM({}); setIngat(false); setKe((n) => n + 1);
       toast.success("Motor dijadwalkan, " + r.kode);
     }, 700);
@@ -247,7 +247,7 @@ function Jemput({ m, setM, data }) {
 function Setoran({ data }) {
   const [tanya, setTanya] = useState(null);
   const ya = () => { const r = tanya; if (r.archived) { data.remove([r.id]); toast.success(r.kode + " dihapus permanen"); } else { data.remove([r.id]); data.add({ ...r, status: "batal", archived: true }); toast.success(r.kode + " dibatalkan, masuk arsip"); } setTanya(null); };
-  const pulih = (r) => { if (berat(r.muatan) > sisaBak(r.slot, data.rows)) return toast.error("Bak jadwal itu sudah tidak muat."); data.remove([r.id]); data.add({ ...r, status: "tunggu", archived: false }); toast.success(r.kode + " aktif lagi"); };
+  const pulih = (r) => { if (berat(r.muatan) > sisaBak(r.slot, data.rows)) return toast.error("Bak jadwal itu sudah tidak muat."); if (data.rows.some((q) => !q.archived && q.wa === r.wa && q.slot === r.slot)) return toast.error("Nomor ini sudah terdaftar di jadwal itu."); data.remove([r.id]); data.add({ ...r, status: "tunggu", archived: false }); toast.success(r.kode + " aktif lagi"); };
   const slip = (r) => html`<${P.ContextMenu} key=${r.id}><${P.ContextMenuTrigger} asChild><${K.Card} className="slip gap-1 rounded-none">
       <div className="flex flex-wrap items-center justify-between gap-2"><b className="angka text-lg">${r.kode}</b><${K.StatusBadge} status=${r.status} map=${STATUS} /></div>
       <p className="mt-1">${r.slot ? jadwal(r.slot).label : r.hari}</p><p className="text-muted-foreground">${rinci(r.muatan)}</p><p className="font-bold">${r.status === "dibayar" ? "Dibayar " : "Taksiran "}<span className="whitespace-nowrap">${uang(nilai(r.muatan))}</span></p>
@@ -296,7 +296,7 @@ function Ngobrol({ rows }) {
   const [tgl, setTgl] = useState();
   const [pin, setPin] = useState("");
   const tambah = (q, a) => setLog((l) => [...l, { dion: false, t: q }, { dion: true, t: a || "Pesan masuk. Saya balas selesai keliling." }]);
-  const hari = tgl && (tgl.getMonth() !== 11 || tgl.getDate() < 15 ? "Jadwal yang dibuka baru 15 sampai 19 Des." : [15, 17, 19].includes(tgl.getDate()) ? `Tanggal ${tgl.getDate()} motor keliling.` : `Tanggal ${tgl.getDate()} tidak ada jemputan.`);
+  const hari = tgl && (tgl.getFullYear() !== 2026 || tgl.getMonth() !== 11 || tgl.getDate() < 15 || tgl.getDate() > 19 ? "Jadwal yang dibuka baru 15 sampai 19 Des." : [15, 17, 19].includes(tgl.getDate()) ? `Tanggal ${tgl.getDate()} motor keliling.` : `Tanggal ${tgl.getDate()} tidak ada jemputan.`);
   return html`<section id="ngobrol" className="isi blok belah">
     <div className="min-w-0"><h2>Tanya Mas Dion</h2>
       <div className="kotak h-72"><${AI.MessageScrollerProvider} autoScroll><${AI.MessageScroller}><${AI.MessageScrollerViewport} tabIndex=${0} aria-label="Percakapan dengan Mas Dion"><${AI.MessageScrollerContent} className="gap-2 p-3">

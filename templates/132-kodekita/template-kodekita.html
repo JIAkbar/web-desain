@@ -159,7 +159,7 @@ function Ruang({ data }) {
   const [muat, setMuat] = useState(true);
   useEffect(() => { const t = setTimeout(() => setMuat(false), 800); return () => clearTimeout(t); }, []);
   const daftar = data.rows.filter((r) => !r.archived && r.repo === repo && (!cabang || (cabang === "main") === (r.cabang === "main")));
-  const r = daftar[0] || data.rows.find((x) => x.repo === repo);
+  const r = daftar[0];
   const garis = data.rows.filter((x) => x.repo === repo).slice(0, 8).reverse().map((x) => ({ n: "#" + x.nomor, detik: x.detik }));
   const ulang = () => { data.remove([r.id]); data.add({ ...r, status: "lolos" }); toast.success(`#${r.nomor} dijalankan ulang dan lolos (contoh)`); };
   return html`<${Bagian} id="konsol" tint><div className="mb-5 flex flex-wrap items-end justify-between gap-3"><h2 className="text-3xl md:text-4xl">Ruang kerja repositori</h2><p className="flex items-center gap-2 text-sm text-muted-foreground">Ciutkan pohon <${KbdGroup}><${Kbd}>Ctrl<//><${Kbd}>B<//><//></p></div>
@@ -179,7 +179,7 @@ function Ruang({ data }) {
           </div>
           <div className="p-3"><p className="text-sm text-muted-foreground">Lama pipeline 8 jalan terakhir (detik)</p>
             <${ChartContainer} config=${{ detik: { label: "Detik", color: "var(--chart-1)" } }} className="aspect-auto h-[140px] w-full"><${LineChart} data=${garis}><${CartesianGrid} /><${XAxis} dataKey="n" /><${YAxis} width=${34} /><${ChartTooltip} content=${html`<${ChartTooltipContent} />`} /><${Line} type="linear" dataKey="detik" stroke="var(--color-detik)" strokeWidth=${2} dot /><//><//></div>
-          ${!r ? html`<${EmptyState} title="Belum ada pipeline" description="Repositori ini belum pernah jalan." />` : html`<div className="h-[560px] border-t md:h-[300px]"><${ResizablePanelGroup} orientation=${innerWidth < 768 ? "vertical" : "horizontal"}>
+          ${!r ? html`<${EmptyState} title="Belum ada pipeline" description="Tidak ada pipeline aktif untuk repositori dan cabang ini." />` : html`<div className="h-[560px] border-t md:h-[300px]"><${ResizablePanelGroup} orientation=${innerWidth < 768 ? "vertical" : "horizontal"}>
             <${ResizablePanel} defaultSize="40%" minSize="30%"><${ScrollArea} className="h-full [&_[data-slot=scroll-area-viewport]>div]:!block"><div className="p-3"><p className="mb-2 flex items-center justify-between gap-2 text-sm font-semibold"><span>#${r.nomor} ${r.pesan}</span><${Lencana} s=${r.status} /></p>
               ${LANGKAH.map(([n, d, ic], k) => html`<${ContextMenu} key=${n}><${ContextMenuTrigger} asChild><button type="button" data-aksi="Membuka log langkah" aria-pressed=${i === k} onClick=${() => setI(k)} className=${cn("flex w-full items-center gap-2 border-l-4 px-2 py-2 text-left text-sm", i === k ? "border-primary bg-accent text-accent-foreground" : "border-border")}><${Ikon} d=${ic} className="size-4" /><span className="flex-1">${n}</span><span className="angka">${d} dtk</span></button><//>
                 <${ContextMenuContent}><${ContextMenuItem} onSelect=${() => setI(k)}>Lihat log<${ContextMenuShortcut}>L<//><//><${ContextMenuItem} onSelect=${() => toast(`Langkah ${n} diulang (contoh)`)}>Ulangi langkah ini<//><//><//>`)}</div><//><//>

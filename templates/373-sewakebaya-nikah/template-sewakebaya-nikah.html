@@ -207,7 +207,7 @@ function Pesan({ pilih, setPilih, tgl, setTgl, dada, data }) {
     if (Object.keys(x).length) return void setTimeout(() => { const el = document.querySelector("#pesan [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); (el?.matches("input,button,textarea,[tabindex]") ? el : el?.querySelector("button,input"))?.focus({ preventScroll: true }); }, 50);
     setTunggu(true);
     setTimeout(() => {
-      const r = { id: Date.now(), kode: "RD-0" + (42 + data.rows.filter((q) => q.id > 100).length), tgl: t, busana, ukuran: uk, pengantin: f.pengantin === "ya", keluarga: kel, jam: f.jam, nama: f.nama.trim(), wa, acara, status: "baru" };
+      const r = { id: Date.now(), kode: "RD-0" + (42 + putaran), tgl: t, busana, ukuran: uk, pengantin: f.pengantin === "ya", keluarga: kel, jam: f.jam, nama: f.nama.trim(), wa, acara, status: "baru" };
       data.add(r); setJadi(r); setTunggu(false); setF(KOSONG); setKel(0); setAcara(""); setBusana(""); setHari(undefined); setPutaran((n) => n + 1);
       toast.success(r.kode + " tersimpan di buku hajatan");
     }, 700);
@@ -253,7 +253,7 @@ function Saya({ data }) {
   const [mau, setMau] = useState(null);
   const daftar = data.rows.filter((r) => !!r.archived === arsip);
   const ya = () => { if (mau.archived) { data.remove([mau.id]); toast.success(mau.kode + " dihapus permanen"); } else { data.archive([mau.id]); toast.success(mau.kode + " dibatalkan, tersimpan di arsip"); } setMau(null); };
-  const pulih = (r) => { if (dipakai(r.busana, r.tgl, data.rows)) return toast.error("Busana itu sudah dipegang keluarga lain di tanggalnya."); data.restore([r.id]); toast.success(r.kode + " aktif lagi"); };
+  const pulih = (r) => { if (dipakai(r.busana, r.tgl, data.rows)) return toast.error("Busana itu sudah dipegang keluarga lain di tanggalnya."); if ((r.pengantin || r.keluarga) && riasIsi(r.tgl, data.rows) >= 2) return toast.error("Jadwal rias tanggal itu sudah dua hajatan."); if (data.rows.some((q) => !q.archived && q.wa === r.wa && q.tgl === r.tgl)) return toast.error("Nomor ini sudah punya pesanan di tanggal itu."); data.restore([r.id]); toast.success(r.kode + " aktif lagi"); };
   return html`<section id="saya" className="rona"><div className="lebar bab">
     <div className="flex flex-wrap items-end justify-between gap-3"><h2>Pesanan saya</h2><label className="flex items-center gap-2"><${K.Switch} checked=${arsip} onCheckedChange=${setArsip} />Arsip (${data.rows.filter((r) => r.archived).length})</label></div>
     ${!daftar.length ? html`<${K.EmptyState} className="kertas mt-4" title=${arsip ? "Arsip kosong" : "Belum ada pesanan berjalan"} description=${arsip ? "Pesanan yang batal atau selesai disimpan di sini." : "Isi buku hajatan untuk memesan."} />`

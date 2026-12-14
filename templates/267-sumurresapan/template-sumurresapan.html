@@ -186,7 +186,7 @@ function Jadwal({ data }) {
       <${K.Button} className="mt-3" disabled=${!berjalan} data-aksi="Membuka konfirmasi selesai dengan kode" onClick=${() => setDialog(true)}>Rumah saya sudah selesai digali<//>
       <div className="lini mt-5">
         <${K.DataTable} columns=${kolom} rows=${tampil} statusMap=${STATUS} itemName="pekerjaan" rowLabel=${(r) => r.rumah} pageSize=${30} extraFilter=${saring}
-          onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${setRinci} />
+          onArchive=${data.archive} onRestore=${(ids) => { let rs = data.rows; const ok = ids.filter((id) => { const r = rs.find((x) => x.id === id); if (r && r.status !== "selesai" && kerjaAktif(rs, r.no)) return false; rs = rs.map((x) => (x.id === id ? { ...x, archived: false } : x)); return true; }); data.restore(ok); if (ok.length < ids.length) toast.error(`${ids.length - ok.length} catatan tetap di arsip: rumahnya sudah ada di jadwal.`); }} onDelete=${data.remove} onOpenRow=${setRinci} />
       </div>
       <${K.Sheet} open=${!!x} onOpenChange=${(v) => !v && setRinci(null)}>
         <${K.SheetContent} side="right">

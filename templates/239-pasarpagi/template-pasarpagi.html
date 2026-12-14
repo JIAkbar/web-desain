@@ -249,7 +249,7 @@ function Papan({ lapak, setLapak, tambah, bukaMasuk }) {
     <${P.ContextMenuContent}>
       <${P.ContextMenuLabel}>${b.nama}<//>
       <${P.ContextMenuItem} disabled=${!b.stok} onSelect=${() => tambah(b)}>Masukkan ke kantong<//>
-      <${P.ContextMenuItem} onSelect=${() => setRinci(b)}>Lihat rincian<//>
+      <${P.ContextMenuItem} onSelect=${() => setTimeout(() => setRinci(b), 0)}>Lihat rincian<//>
     <//>
   <//>`;
   return html`<${Seksi} id="papan" judul="Papan harga pagi ini" ket=${`Ditulis pedagang pukul 04.45. ${matchMedia("(pointer: coarse)").matches ? "Tekan lama" : "Klik kanan"} baris untuk menu cepat.`} aksi=${html`<${Button} variant="outline" size="sm" data-aksi="Membuka masuk pedagang" onClick=${bukaMasuk}><${Pena} />Masuk pedagang<//>`}>
@@ -595,7 +595,7 @@ function App() {
   const masukkanPaket = (nama, isi) => { Object.entries(isi).forEach(([k, n]) => cari(k).stok && ubah(k, n)); toast.success(`Bahan ${nama.toLowerCase()} masuk kantong`); };
   const gulir = (id) => document.getElementById(id).scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   const kirim = () => {
-    const kode = `PP-${119 + data.rows.length - SEED.length}`;
+    const kode = `PP-${Math.max(118, ...data.rows.map((x) => +x.kode.slice(3))) + 1}`;
     const isi = Object.keys(kantong).map((k) => cari(k).nama).join(", ");
     data.add({ id: Date.now(), kode, isi, cara: cara === "antar" ? "Antar" : "Ambil", total: subtotal + ongkos, totalTeks: rp(subtotal + ongkos), status: "antre", tanggal: "14 Des", tgl: HARI_INI });
     setKantong({}); toast.success(`Nota ${kode} terkirim (contoh)`);

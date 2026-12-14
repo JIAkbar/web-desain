@@ -196,7 +196,7 @@ function Panggil({ data, jenis, gejala, slot, ambil }) {
   const [tiket, setTiket] = useState("");
   const [air, setAir] = useState("");
   const [ulang, setUlang] = useState(0);
-  const set = (k, x) => setV((s) => ({ ...s, [k]: x }));
+  const set = (k, x) => { setV((s) => ({ ...s, [k]: x })); setE((s) => ({ ...s, [k]: "" })); };
   const submit = (ev) => {
     ev.preventDefault();
     const x = {}, wa = v.wa.replace(/\D/g, "");
@@ -212,7 +212,7 @@ function Panggil({ data, jenis, gejala, slot, ambil }) {
     if (Object.keys(x).length) return void requestAnimationFrame(() => setTimeout(() => { const el = document.querySelector("#panggil [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 40));
     setKirim(true);
     setTimeout(() => {
-      const no = "MS-" + (119 + data.rows.filter((r) => r.baru).length);
+      const no = "MS-" + Math.max(119, ...data.rows.filter((q) => q.baru).map((q) => +q.no.slice(3) + 1));
       data.add({ id: Date.now(), baru: true, no, jenis, gejala, slot, nama: v.nama.trim(), wa, dusun: v.dusun, status: "jadwal" });
       setTiket([`KARCIS ${no}`, `${jenis === "pompa" ? "Pompa air" : "Traktor tangan"}: ${GEJALA[jenis][gejala][0]}`, labelSlot(slot), `${v.nama.trim()}, ${wa}`, `${v.dusun}, ${v.petak.trim()}, ${v.hektar} hektare`, v.onderdil ? "Bawa: " + ONDERDIL.find((o) => o.kode === v.onderdil).nama : "", air ? "Air di petak: " + air : "", v.catatan.trim() ? "Catatan: " + v.catatan.trim() : "", v.darurat ? "Bibit sudah disemai, mohon didahulukan bila ada jam batal" : ""].filter(Boolean).join("\n"));
       setKirim(false); setV(POLOS); setAir(""); ambil(""); setUlang((i) => i + 1);
@@ -353,7 +353,7 @@ function Gubuk() {
       <${K.Sheet}><${K.SheetTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka daftar ongkos">Daftar ongkos<//><//><${K.SheetContent} side="left"><${K.SheetHeader}><${K.SheetTitle}>Ongkos tetap<//><${K.SheetDescription}>Di luar onderdil.<//><//><div className="px-4"><${K.Table}><${K.TableBody}>${[["Datang dalam kecamatan", 20000], ["Setel ringan", 15000], ["Bongkar pompa", 50000], ["Bongkar mesin traktor", 120000]].map(([n, h]) => html`<${K.TableRow} key=${n}><${K.TableCell} className="whitespace-normal">${n}<//><${K.TableCell} className="text-right whitespace-nowrap">${rupiah(h)}<//><//>`)}<//><//></div><//><//>
       <${K.Dialog} open=${pintu} onOpenChange=${(o) => { setPintu(o); setSalah({}); setU(""); setS(""); }}><${K.DialogTrigger} asChild><${K.Button} data-aksi="Membuka masuk mekanik">Masuk mekanik<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Khusus mekanik<//><${K.DialogDescription}>Contoh saja, tidak ada yang dikirim.<//><//>
         <form noValidate className="grid gap-2" onSubmit=${(ev) => { ev.preventDefault(); const x = { u: u.trim() ? "" : "Nama mekanik kosong.", s: s.length >= 8 ? "" : "Sandi terlalu pendek, minimal 8." }; setSalah(x); if (x.u || x.s) return void ev.currentTarget.elements[x.u ? "nm" : "sd"].focus(); setPintu(false); setU(""); setS(""); toast.success("Buku kerja mekanik terbuka (contoh)"); }}>
-          <${P.Field}><${P.FieldLabel} htmlFor="ms-u">Nama mekanik<//><${K.Input} id="ms-u" name="nm" value=${u} onChange=${(ev) => setU(ev.target.value)} aria-invalid=${!!salah.u} placeholder="Contoh: Darto" /><${Keliru} isi=${salah.u} /><//><${P.Field}><${P.FieldLabel} htmlFor="ms-s">Kata sandi<//><${K.PasswordInput} id="ms-s" name="sd" value=${s} onChange=${(ev) => setS(ev.target.value)} aria-invalid=${!!salah.s} /><${Keliru} isi=${salah.s} /><//><${K.Button} type="submit" data-aksi="Membuka buku kerja mekanik">Buka<//></form><//><//>
+          <${P.Field}><${P.FieldLabel} htmlFor="ms-u">Nama mekanik<//><${K.Input} id="ms-u" name="nm" value=${u} onChange=${(ev) => { setU(ev.target.value); setSalah((x) => ({ ...x, u: "" })); }} aria-invalid=${!!salah.u} placeholder="Contoh: Darto" /><${Keliru} isi=${salah.u} /><//><${P.Field}><${P.FieldLabel} htmlFor="ms-s">Kata sandi<//><${K.PasswordInput} id="ms-s" name="sd" value=${s} onChange=${(ev) => { setS(ev.target.value); setSalah((x) => ({ ...x, s: "" })); }} aria-invalid=${!!salah.s} /><${Keliru} isi=${salah.s} /><//><${K.Button} type="submit" data-aksi="Membuka buku kerja mekanik">Buka<//></form><//><//>
       <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu tampilan">Tampilan<//><${P.MenubarContent}><${P.MenubarItem} onSelect=${() => { document.documentElement.style.fontSize = "118%"; }}>Huruf besar<//><${P.MenubarItem} onSelect=${() => { document.documentElement.style.fontSize = ""; }}>Huruf biasa<//><//><//><//>
       <${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} variant="ghost" size="icon" aria-label="Naik ke atas" data-aksi="Naik ke papan gejala" onClick=${() => { scrollTo(0, 0); toast.message("Kembali ke papan gejala"); }}><${K.ChevronUpIcon} /><//><//><${K.TooltipContent}>Ke papan gejala<//><//>
       <span className="tombol-fisik text-sm"><${P.KbdGroup}><${P.Kbd}>Esc<//><//> menutup lembar</span>

@@ -182,7 +182,7 @@ function Jadwal({ data }) {
   const [sibuk, setSibuk] = useState(false);
   const [bukti, setBukti] = useState("");
   const [ronde, setRonde] = useState(0);
-  const ubah = (x) => setF((p) => ({ ...p, ...x }));
+  const ubah = (x) => { setF((p) => ({ ...p, ...x })); setSalah((s) => ({ ...s, ...Object.fromEntries(Object.keys(x).map((k) => [k, ""])) })); };
   const hari = f.hari?.getDate();
   const galat = (k) => salah[k] && html`<p role="alert" className="mt-1 text-sm font-semibold text-destructive">${salah[k]}</p>`;
   const kirim = (e) => {
@@ -208,7 +208,7 @@ function Jadwal({ data }) {
     }
     setSibuk(true);
     setTimeout(() => {
-      const kode = "LS-" + (32 + data.rows.filter((r) => r.baru).length);
+      const kode = "LS-" + Math.max(32, ...data.rows.filter((q) => q.baru).map((q) => +q.kode.slice(3) + 1));
       data.add({ id: Date.now(), baru: true, kode, nama: f.nama.trim(), wa, hari, jam: f.jam, titik: f.titik, paket: f.paket, status: "tunggu" });
       setBukti([kode + " untuk " + f.nama.trim(), tgl(hari) + " pukul " + f.jam + ", " + pelatih(hari), f.titik + ", motor " + f.motor + ", helm " + f.helm + (f.pelindung ? ", pelindung lutut" : ""), HARGA[f.paket][0] + " " + rp(HARGA[f.paket][1]) + ", dibayar di lapangan"].join("\n"));
       setSibuk(false); setF(KOSONG); setRonde((n) => n + 1);
@@ -389,8 +389,8 @@ function Bawah() {
     </div>
     <div className="grid min-w-0 content-start justify-items-start gap-2">
       <${K.Dialog} open=${masuk} onOpenChange=${(v) => { setMasuk(v); setG({}); }}><${K.DialogTrigger} asChild><${Button} data-aksi="Membuka pintu masuk peserta">Masuk peserta<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Masuk peserta<//><${K.DialogDescription}>Contoh, tidak ada data yang dikirim.<//><//>
-        <form noValidate onSubmit=${login} className="grid gap-2"><${K.Label} htmlFor="ls-surel">Surel<//><${K.Input} id="ls-surel" type="email" value=${u.surel} onChange=${(e) => setU({ ...u, surel: e.target.value })} aria-invalid=${!!g.surel} placeholder="Contoh: ratna@contoh.id" />${g.surel && html`<p role="alert" className="text-sm text-destructive">${g.surel}</p>`}
-        <${K.Label} htmlFor="ls-sandi">Kata sandi<//><${K.PasswordInput} id="ls-sandi" value=${u.sandi} onChange=${(e) => setU({ ...u, sandi: e.target.value })} aria-invalid=${!!g.sandi} />${g.sandi && html`<p role="alert" className="text-sm text-destructive">${g.sandi}</p>`}<${Button} type="submit" data-aksi="Masuk ke akun peserta contoh">Masuk<//></form><//><//>
+        <form noValidate onSubmit=${login} className="grid gap-2"><${K.Label} htmlFor="ls-surel">Surel<//><${K.Input} id="ls-surel" type="email" value=${u.surel} onChange=${(e) => { setU({ ...u, surel: e.target.value }); setG((x) => ({ ...x, surel: "" })); }} aria-invalid=${!!g.surel} placeholder="Contoh: ratna@contoh.id" />${g.surel && html`<p role="alert" className="text-sm text-destructive">${g.surel}</p>`}
+        <${K.Label} htmlFor="ls-sandi">Kata sandi<//><${K.PasswordInput} id="ls-sandi" value=${u.sandi} onChange=${(e) => { setU({ ...u, sandi: e.target.value }); setG((x) => ({ ...x, sandi: "" })); }} aria-invalid=${!!g.sandi} />${g.sandi && html`<p role="alert" className="text-sm text-destructive">${g.sandi}</p>`}<${Button} type="submit" data-aksi="Masuk ke akun peserta contoh">Masuk<//></form><//><//>
       <${K.Sheet}><${K.SheetTrigger} asChild><${Button} variant="outline" data-aksi="Membuka peta halaman">Peta halaman<//><//><${K.SheetContent} side="right"><${K.SheetHeader}><${K.SheetTitle}>Peta halaman<//><${K.SheetDescription}>Lompat ke bagian.<//><//><${P.SidebarProvider} className="min-h-0 flex-col"><${P.Sidebar} collapsible="none" className="w-full"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Laju Santun<//><${P.SidebarMenu}>${TAUT.map(([h, t]) => html`<${P.SidebarMenuItem} key=${h}><${P.SidebarMenuButton} asChild isActive=${aktif === h}><a href=${h} onClick=${() => setAktif(h)}>${t}</a><//><//>`)}<//><//><//><//><//><//><//>
       <${K.Popover}><${K.PopoverTrigger} asChild><${Button} variant="outline" data-aksi="Melihat nomor kontak">Nomor kontak<//><//><${K.PopoverContent} className="w-60 text-sm">Nomor contoh, tidak aktif: 0800 0000 361.<//><//>
       <${K.Tooltip}><${K.TooltipTrigger} asChild><${Button} variant="ghost" size="icon" aria-label="Kembali ke atas" data-aksi="Kembali ke atas" onClick=${() => { scrollTo(0, 0); toast.message("Kembali ke atas"); }}><${K.ChevronUpIcon} /><//><//><${K.TooltipContent}>Ke atas<//><//>

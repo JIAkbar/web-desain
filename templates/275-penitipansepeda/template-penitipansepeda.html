@@ -224,7 +224,7 @@ function Titip({ aktif, pilih, setPilih, tambah }) {
     setGalat(g); if (Object.keys(g).length) return keSalah(e.target);
     setKirim(true);
     setTimeout(() => {
-      const kode = String(1000 + aktif.length * 371);
+      let k = 1000 + aktif.length * 371; while (aktif.some((r) => r.kode === String(k))) k = 1000 + ((k - 1000 + 371) % 9000); const kode = String(k);
       tambah({ id: Date.now(), loker, pemilik: nama.trim(), masuk: "09.20", ambil: hari + " " + jam, jenis, kode, status: hari === "Hari ini" ? "aman" : "inap" });
       setJadi({ loker, kode }); setKirim(false); setTimeout(() => document.getElementById("potongan").scrollIntoView({ block: "center" }), 60); setNama(""); setHp(""); toast.success("Karcis jadi. Sepeda bisa masuk rak.");
     }, 700);
@@ -352,7 +352,7 @@ function Papan({ data, buka }) {
         </div>
         ${!lama && html`<${K.ToggleGroup} type="single" variant="outline" size="sm" className="mb-2 flex-wrap justify-start" value=${kelompok} onValueChange=${(v) => v ? setKelompok(v) : toast.message("Saringan tetap dipakai")} aria-label="Kelompok waktu ambil">${[["semua", "Semua"], ["segera", "Siang"], ["aman", "Sore dan malam"], ["inap", "Menginap"]].map(([v, l]) => html`<${K.ToggleGroupItem} key=${v} value=${v} data-aksi=${"Menyaring papan: " + l}>${l}<//>`)}<//>`}
         <${K.DataTable} extraFilter=${lama ? undefined : saring} columns=${kolom} rows=${rows} itemName="karcis" rowLabel=${(r) => r.loker + " " + r.pemilik} pageSize=${30}
-          onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${buka} />
+          onArchive=${data.archive} onRestore=${(ids) => { let rs = data.rows; const ok = ids.filter((id) => { const r = rs.find((x) => x.id === id); if (r && rs.some((x) => !x.archived && x.id !== id && x.loker === r.loker)) return false; rs = rs.map((x) => (x.id === id ? { ...x, archived: false } : x)); return true; }); data.restore(ok); if (ok.length < ids.length) toast.error(`${ids.length - ok.length} karcis tetap di arsip: lokernya sudah dipakai sepeda lain.`); }} onDelete=${data.remove} onOpenRow=${buka} />
       </div>
       <${K.CommandDialog} open=${cari} onOpenChange=${setCari} title="Cari karcis" description="Ketik nomor loker atau nama">
         <${K.CommandInput} placeholder="Misalnya B4 atau Rani" /><${K.CommandList}><${K.CommandEmpty}>Karcis tidak ditemukan<//><${K.CommandGroup} heading="Karcis">${data.rows.map((r) => html`<${K.CommandItem} key=${r.id} value=${r.loker + " " + r.pemilik} onSelect=${() => { setCari(false); buka(r); }}>${r.loker} ${r.pemilik}<span className="ml-auto text-muted-foreground">${r.archived ? "sudah pulang" : r.ambil}</span><//>`)}<//><//>

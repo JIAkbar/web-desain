@@ -306,7 +306,7 @@ function Transaksi({ data, buka }) {
         <${ItemContent} className="min-w-0"><${ItemTitle} className="w-full justify-between"><span>${r.pel}</span><span className="angka whitespace-nowrap">${rp(r.total)}</span><//>
           <div className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground"><span className="angka">${r.jam}, ${r.no}</span><span>${r.cara}</span><${StatusBadge} status=${r.status} map=${STATUS} /></div><//>
         <${ItemActions}><${DropdownMenu}><${DropdownMenuTrigger} asChild><${Button} size="sm" variant="ghost" data-aksi=${`Membuka aksi ${r.no}`}>Aksi<//><//><${DropdownMenuContent} align="end">
-          <${DropdownMenuItem} onSelect=${() => buka(r)}>Rincian<//>
+          <${DropdownMenuItem} onSelect=${() => setTimeout(() => buka(r), 0)}>Rincian<//>
           ${r.archived ? html`<${React.Fragment}><${DropdownMenuItem} onSelect=${() => data.restore([r.id])}>Pulihkan<//><${DropdownMenuItem} variant="destructive" onSelect=${() => setHapus(r)}>Hapus permanen<//><//>` : html`<${DropdownMenuItem} onSelect=${() => { data.archive([r.id]); toast.success(`${r.no} diarsipkan`); }}>Arsipkan<//>`}
         <//><//><//><//>`)}<//>
     </div>`; })}
@@ -344,7 +344,7 @@ function Tutup() {
   return html`<div className="grid gap-4 lg:grid-cols-2">
     <${FieldSet} className="gap-4"><div><${FieldLegend}>Tutup shift pagi<//><${FieldDescription}>Sistem menghitung Rp 862.000 tunai (contoh).<//></div>
       <${FieldGroup} className="gap-3">
-        <${Field}><${FieldLabel} htmlFor="ts-uang">Uang di laci<//><${Input} id="ts-uang" inputMode="numeric" value=${uang} onChange=${(e) => setUang(e.target.value.replace(/\D/g, ""))} /><${FieldDescription} className="angka">Selisih ${selisih < 0 ? "kurang " : "lebih "}${rp(Math.abs(selisih))}<//><//>
+        <${Field}><${FieldLabel} htmlFor="ts-uang">Uang di laci<//><${Input} id="ts-uang" inputMode="numeric" value=${uang} onChange=${(e) => setUang(e.target.value.replace(/\D/g, ""))} /><${FieldDescription} className="angka">Selisih ${selisih ? (selisih < 0 ? "kurang " : "lebih ") + rp(Math.abs(selisih)) : "nol, uang pas"}<//><//>
         <${Field}><${FieldLabel} htmlFor="ts-pin">PIN kasir<//><${PasswordInput} id="ts-pin" inputMode="numeric" autoComplete="off" /><//>
         <${Field}><${FieldLabel} htmlFor="ts-cat">Catatan<//><${Textarea} id="ts-cat" rows="2" placeholder="Misalnya: kembalian dipinjam parkir" /><//>
         <${Field} orientation="horizontal"><${Checkbox} id="ts-ok" checked=${cek} onCheckedChange=${(v) => setCek(v === true)} /><${FieldContent}><${FieldLabel} htmlFor="ts-ok">Uang sudah dihitung dua kali<//><//><//>
@@ -545,10 +545,10 @@ function App() {
   const [form, setForm] = useState(false);
   const [cepat, setCepat] = useState(false);
   const [rinci, setRinci] = useState(null);
-  const ubah = (id, d) => setKer((k) => { const n = Math.max(0, (k[id] || 0) + d); const o = { ...k, [id]: n }; if (!n) delete o[id]; return o; });
+  const ubah = (id, d) => setKer((k) => { const sisa = produk.find((p) => p.id === id)?.stok ?? Infinity; const n = Math.min(sisa, Math.max(0, (k[id] || 0) + d)); if (d > 0 && n === (k[id] || 0)) toast.error("Stok tidak cukup"); const o = { ...k, [id]: n }; if (!n) delete o[id]; return o; });
   const stok = (id, n) => setProduk((l) => l.map((p) => (p.id === id ? { ...p, stok: p.stok + n } : p)));
   const selesai = (p) => {
-    const no = "TRX-" + String(242 + data.rows.length - TRX.length).padStart(4, "0");
+    const no = "TRX-" + String(Math.max(241, ...data.rows.map((r) => +r.no.slice(4))) + 1).padStart(4, "0");
     data.add({ id: Date.now(), tgl: "2026-12-12", no, pel: p.cara === "Hutang" ? "Bu Darmi" : "Bungkus", cara: p.cara, total: p.total, status: p.cara === "Hutang" ? "hutang" : "lunas", jam: "09.30" });
     setProduk((l) => l.map((x) => ({ ...x, stok: Math.max(0, x.stok - (ker[x.id] || 0)) })));
     setKer({}); setPesanan(null); toast.success(`${no} selesai, ${rp(p.total)}`);

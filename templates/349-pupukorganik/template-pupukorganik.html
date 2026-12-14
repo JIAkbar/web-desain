@@ -170,9 +170,9 @@ function Pesan({ data, isi, setIsi }) {
   const [sibuk, setSibuk] = useState(false);
   const [nota, setNota] = useState("");
   const [ronde, setRonde] = useState(0);
-  const ubah = (x) => setF((p) => ({ ...p, ...x }));
+  const ubah = (x) => { setF((p) => ({ ...p, ...x })); setSalah((s) => ({ ...s, ...Object.fromEntries(Object.keys(x).map((k) => [k, ""])) })); };
   const total = jumlah(isi) + (f.slot === "antar" ? 15000 : 0);
-  const set = (k, n) => setIsi((p) => ({ ...p, [k]: Math.max(0, Math.min(sisaStok(data.rows, k), n)) }));
+  const set = (k, n) => { setIsi((p) => ({ ...p, [k]: Math.max(0, Math.min(sisaStok(data.rows, k), n)) })); setSalah((s) => ({ ...s, isi: "" })); };
   const galat = (k) => salah[k] && html`<p role="alert" className="mt-1 text-sm font-semibold text-destructive">${salah[k]}</p>`;
   const kirim = (e) => {
     e.preventDefault();
@@ -198,7 +198,7 @@ function Pesan({ data, isi, setIsi }) {
     }
     setSibuk(true);
     setTimeout(() => {
-      const kode = "TG-" + (205 + data.rows.filter((r) => r.baru).length);
+      const kode = "TG-" + Math.max(205, ...data.rows.filter((q) => q.baru).map((q) => +q.kode.slice(3) + 1));
       const h = f.hari.getDate();
       data.add({ id: Date.now(), baru: true, kode, nama: f.nama.trim(), wa, isi: { ...isi }, hari: h, slot: f.slot, status: "siap" });
       setNota([kode + " untuk " + f.nama.trim(), isiTeks(isi), tgl(h) + ", " + SLOT.find((s) => s[0] === f.slot)[1], f.dusun, "Total " + rp(total) + ", " + f.bayar, f.karungBekas ? "Karung lama dikembalikan" : ""].filter(Boolean).join("\n"));
@@ -355,8 +355,8 @@ function Bawah() {
     </div>
     <div className="grid min-w-0 content-start justify-items-start gap-2">
       <${K.Dialog} open=${masuk} onOpenChange=${(v) => { setMasuk(v); setE2({}); }}><${K.DialogTrigger} asChild><${Button} data-aksi="Membuka pintu masuk anggota">Masuk anggota<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Masuk anggota<//><${K.DialogDescription}>Contoh, tidak ada data yang dikirim.<//><//>
-        <form noValidate onSubmit=${login} className="grid gap-2"><${K.Label} htmlFor="tg-surel">Surel<//><${K.Input} id="tg-surel" type="email" value=${u.surel} onChange=${(e) => setU({ ...u, surel: e.target.value })} aria-invalid=${!!e2.surel} placeholder="Contoh: wati@contoh.id" />${e2.surel && html`<p role="alert" className="text-sm text-destructive">${e2.surel}</p>`}
-        <${K.Label} htmlFor="tg-sandi">Kata sandi<//><${K.PasswordInput} id="tg-sandi" value=${u.sandi} onChange=${(e) => setU({ ...u, sandi: e.target.value })} aria-invalid=${!!e2.sandi} />${e2.sandi && html`<p role="alert" className="text-sm text-destructive">${e2.sandi}</p>`}<${Button} type="submit" data-aksi="Masuk ke akun anggota contoh">Masuk<//></form><//><//>
+        <form noValidate onSubmit=${login} className="grid gap-2"><${K.Label} htmlFor="tg-surel">Surel<//><${K.Input} id="tg-surel" type="email" value=${u.surel} onChange=${(e) => { setU({ ...u, surel: e.target.value }); setE2((x) => ({ ...x, surel: "" })); }} aria-invalid=${!!e2.surel} placeholder="Contoh: wati@contoh.id" />${e2.surel && html`<p role="alert" className="text-sm text-destructive">${e2.surel}</p>`}
+        <${K.Label} htmlFor="tg-sandi">Kata sandi<//><${K.PasswordInput} id="tg-sandi" value=${u.sandi} onChange=${(e) => { setU({ ...u, sandi: e.target.value }); setE2((x) => ({ ...x, sandi: "" })); }} aria-invalid=${!!e2.sandi} />${e2.sandi && html`<p role="alert" className="text-sm text-destructive">${e2.sandi}</p>`}<${Button} type="submit" data-aksi="Masuk ke akun anggota contoh">Masuk<//></form><//><//>
       <${K.Sheet}><${K.SheetTrigger} asChild><${Button} variant="outline" data-aksi="Membuka daftar bagian">Daftar bagian<//><//><${K.SheetContent} side="left"><${K.SheetHeader}><${K.SheetTitle}>Daftar bagian<//><${K.SheetDescription}>Loncat ke bagian halaman.<//><//><${P.SidebarProvider} className="min-h-0 flex-col"><${P.Sidebar} collapsible="none" className="w-full"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Tanah Gembur<//><${P.SidebarMenu}>${TAUT.map(([h, t]) => html`<${P.SidebarMenuItem} key=${h}><${P.SidebarMenuButton} asChild isActive=${aktif === h}><a href=${h} onClick=${() => setAktif(h)}>${t}</a><//><//>`)}<//><//><//><//><//><//><//>
       <${P.Drawer}><${P.DrawerTrigger} asChild><${Button} variant="outline" data-aksi="Membuka kontak pengurus">Kontak pengurus<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md pb-8"><${P.DrawerHeader}><${P.DrawerTitle}>Pengurus kompos<//><${P.DrawerDescription}>Nomor contoh, tidak aktif: 0800 0000 349.<//><//></div><//><//>
       <${K.HoverCard}><${K.HoverCardTrigger} asChild><${Button} variant="ghost" data-aksi="Melihat siapa pengurusnya" onClick=${() => toast.message("Pak Slamet, tokoh contoh")}>Siapa Pak Slamet<//><//><${K.HoverCardContent} className="text-sm">Pengurus rumah kompos. Tokoh contoh.<//><//>

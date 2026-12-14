@@ -320,7 +320,7 @@ function Pesanan({ data, pesan }) {
         <${BarChart} accessibilityLayer data=${perHari} margin=${{ top: 18 }}><${XAxis} dataKey="h" tickLine=${false} axisLine=${false} /><${ChartTooltip} content=${html`<${ChartTooltipContent} />`} />
           <${Bar} dataKey="jam" fill="var(--color-jam)" radius=${2}><${LabelList} dataKey="jam" position="top" className="fill-foreground" fontSize=${13} /><//><//><//></div>
     <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} itemName="pesanan" pageSize=${30} rowLabel=${(r) => r.kode} searchKeys=${["kode", "band", "ruang"]} searchPlaceholder="Cari kode, band, ruang"
-      onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${setRinci}
+      onArchive=${data.archive} onRestore=${(ids) => { const pakai = new Set(aktifMingguIni(data.rows).map((x) => x.kunci)), ok = [], tolak = []; data.rows.filter((r) => ids.includes(r.id)).forEach((r) => { if (r.kunci && r.status !== "batal" && pakai.has(r.kunci)) tolak.push(r.kode); else { ok.push(r.id); if (r.kunci) pakai.add(r.kunci); } }); if (tolak.length) toast.error(`${tolak.join(", ")} tidak bisa dipulihkan. Jamnya sudah dipesan.`); data.restore(ok); }} onDelete=${data.remove} onOpenRow=${setRinci}
       toolbar=${html`<${Button} ...${ak("Membuka lembar pemesanan baru", () => pesan("garasi"))}><${PlusIcon} />Pesanan baru<//>`} />
     <${Dialog} open=${!!rinci} onOpenChange=${(v) => !v && setRinci(null)}><${DialogContent}>
       <${DialogHeader}><${DialogTitle}>${rinci?.kode}<//><${DialogDescription}>${rinci && `${rinci.band}, ruang ${rinci.ruang}, ${rinci.durasi}`}<//><//>
@@ -373,7 +373,7 @@ function Lembar({ buka, tutup, data }) {
     if (langkah < 3) return setLangkah(langkah + 1);
     setMuat(true);
     setTimeout(() => {
-      data.add(baris(21 + data.rows.length - SEED.length, ruang, band.trim(), kunci ? tglTeks(hari, j) : `${tgl.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}, ${j}.00`, +lama, j, "tunggu", { id: Date.now(), kunci, hari }));
+      data.add(baris(Math.max(20, ...data.rows.map((x) => +x.kode.slice(3) - 500)) + 1, ruang, band.trim(), kunci ? tglTeks(hari, j) : `${tgl.toLocaleDateString("id-ID", { day: "numeric", month: "short" })}, ${j}.00`, +lama, j, "tunggu", { id: Date.now(), kunci, hari }));
       setMuat(false); setOtp(""); setTgl(undefined); setBand(""); setSetuju(false); setTerkirim(false); tutup(); toast.success("Pesanan masuk ke daftar (contoh)");
     }, 700);
   };

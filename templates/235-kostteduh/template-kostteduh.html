@@ -363,7 +363,7 @@ function Tagihan({ data, bukaForm, ubah }) {
     <${Judul} judul="Buku tagihan Desember" isi=${`${aktif.length} kamar ditagih, ${aktif.filter((x) => x.status === "lunas").length} sudah lunas (${rp(totalLunas(data.rows))}), ${aktif.filter((x) => x.status === "telat").length} lewat tempo. Menandai lunas langsung mengubah denah.`} />
     <${DataTable} columns=${cols} rows=${data.rows} statusMap=${STATUS} rowLabel=${(x) => `kamar ${x.kamar}`} itemName="tagihan" searchKeys=${["kamar", "nama", "kode"]} searchPlaceholder="Cari kamar atau penghuni"
       countText=${({ from, to, total }) => (total ? `Kuitansi ${from} sampai ${to} dari ${total}` : "Tidak ada kuitansi")}
-      extraFilter=${extra} onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${(x) => setBuka(x.id)}
+      extraFilter=${extra} onArchive=${data.archive} onRestore=${(ids) => { const isi = new Set(bayar(data.rows).map((x) => x.kamar)), ok = [], tolak = []; data.rows.filter((r) => ids.includes(r.id)).forEach((r) => { if (isi.has(r.kamar)) tolak.push(r.kamar); else { ok.push(r.id); isi.add(r.kamar); } }); if (tolak.length) toast.error(`Kamar ${tolak.join(", ")} sudah ditempati penghuni lain. Tagihan lama tidak dipulihkan.`); data.restore(ok); }} onDelete=${data.remove} onOpenRow=${(x) => setBuka(x.id)}
       toolbar=${html`<${DatePicker} mode="range" value=${rentang} onChange=${setRentang} aria-label="Rentang jatuh tempo" placeholder="Rentang tempo" />
         <${ToggleGroup} type="single" variant="outline" value=${fokus} onValueChange=${(v) => setFokus(v || "semua")} aria-label="Saring tagihan">
           <${ToggleGroupItem} value="semua" data-aksi="Menampilkan semua tagihan">Semua<//>

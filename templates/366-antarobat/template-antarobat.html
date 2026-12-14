@@ -179,7 +179,7 @@ function Minta({ zona, setZona, data }) {
   const [proses, setProses] = useState(false);
   const [bukti, setBukti] = useState(null);
   const [ulang, setUlang] = useState(0);
-  const ubah = (x) => setV((s) => ({ ...s, ...x }));
+  const ubah = (x) => { setV((s) => ({ ...s, ...x })); setCacat((s) => ({ ...s, ...Object.fromEntries(Object.keys(x).map((k) => [k, ""])) })); };
   const hariIni = v.tanggal && v.tanggal.toDateString() === HARI_INI.toDateString();
   const jamHabis = (j) => hariIni && parseInt(j) <= 10;
   const kirim = (e) => {
@@ -205,7 +205,7 @@ function Minta({ zona, setZona, data }) {
     if (Object.keys(c).length) return void setTimeout(() => { const el = document.querySelector("#minta [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); (el?.querySelector("button,input,textarea") || el)?.focus({ preventScroll: true }); }, 60);
     setProses(true);
     setTimeout(() => {
-      const kode = "LR-" + (208 + data.rows.filter((r) => r.baru).length);
+      const kode = "LR-" + Math.max(208, ...data.rows.filter((q) => q.baru).map((q) => +q.kode.slice(3) + 1));
       const r = { id: Date.now(), baru: true, kode, apotek: v.apotek, zona, tanggal: tgl, jam: v.jam, penerima: v.nama.trim(), pelari: "", status: "dicari", bayar };
       data.add(r); setBukti(r); setProses(false); setV(POLOS); setJenis(""); setFoto(""); setBayar(""); setBatas(150000); setUlang((n) => n + 1);
       toast.success(kode + " dikirim ke grup pelari");

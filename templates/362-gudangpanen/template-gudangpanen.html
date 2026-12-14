@@ -191,7 +191,7 @@ function Pesan({ data, karung, barang }) {
   const [sibuk, setSibuk] = useState(false);
   const [bukti, setBukti] = useState("");
   const [ronde, setRonde] = useState(0);
-  const ubah = (x) => setF((p) => ({ ...p, ...x }));
+  const ubah = (x) => { setF((p) => ({ ...p, ...x })); setSalah((s) => ({ ...s, ...Object.fromEntries(Object.keys(x).map((k) => [k, ""])) })); };
   const h = hitung(karung, barang);
   const hari = f.hari?.getDate();
   const muat = (p) => { const j = jenisPetak(data.rows, p); return j !== "asap" && (!j || j === barang) && isiPetak(data.rows, p) + h.netto <= KAPASITAS; };
@@ -219,7 +219,7 @@ function Pesan({ data, karung, barang }) {
     }
     setSibuk(true);
     setTimeout(() => {
-      const kode = "LT-" + (129 + data.rows.filter((r) => r.baru).length);
+      const kode = "LT-" + Math.max(129, ...data.rows.filter((q) => q.baru).map((q) => +q.kode.slice(3) + 1));
       data.add({ id: Date.now(), baru: true, kode, barang, kg: h.netto, petak: f.petak, ket: `Timbang ${tgl(hari)} pukul ${f.jam}`, hari, jam: f.jam, wa, nama: f.nama.trim(), status: "janji" });
       setBukti([`${kode} a.n. ${f.nama.trim()}, dusun ${f.dusun}`, `${karung} karung ${BARANG[barang].nama.toLowerCase()}, perkiraan netto ${kg(h.netto)}, petak ${f.petak}`, `${tgl(hari)} pukul ${f.jam}, ${f.wadah}${f.jemput ? ", dijemput gerobak motor" : ""}`, `Perkiraan simpan ${rp(h.biaya)} per bulan, ${f.bayar}`].join("\n"));
       setSibuk(false); setF(KOSONG); setRonde((n) => n + 1);
@@ -388,8 +388,8 @@ function Bawah() {
     </div>
     <div className="grid min-w-0 content-start justify-items-start gap-2">
       <${K.Dialog} open=${masuk} onOpenChange=${(v) => { setMasuk(v); setG({}); }}><${K.DialogTrigger} asChild><${Button} data-aksi="Membuka pintu masuk pengurus">Masuk pengurus<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Masuk pengurus<//><${K.DialogDescription}>Contoh, tidak ada data yang dikirim.<//><//>
-        <form noValidate onSubmit=${login} className="grid gap-2"><${K.Label} htmlFor="lt-surel">Surel<//><${K.Input} id="lt-surel" type="email" value=${u.surel} onChange=${(e) => setU({ ...u, surel: e.target.value })} aria-invalid=${!!g.surel} placeholder="Contoh: sri@contoh.id" />${g.surel && html`<p role="alert" className="text-sm text-destructive">${g.surel}</p>`}
-        <${K.Label} htmlFor="lt-sandi">Kata sandi<//><${K.PasswordInput} id="lt-sandi" value=${u.sandi} onChange=${(e) => setU({ ...u, sandi: e.target.value })} aria-invalid=${!!g.sandi} />${g.sandi && html`<p role="alert" className="text-sm text-destructive">${g.sandi}</p>`}<${Button} type="submit" data-aksi="Masuk ke akun pengurus contoh">Masuk<//></form><//><//>
+        <form noValidate onSubmit=${login} className="grid gap-2"><${K.Label} htmlFor="lt-surel">Surel<//><${K.Input} id="lt-surel" type="email" value=${u.surel} onChange=${(e) => { setU({ ...u, surel: e.target.value }); setG((x) => ({ ...x, surel: "" })); }} aria-invalid=${!!g.surel} placeholder="Contoh: sri@contoh.id" />${g.surel && html`<p role="alert" className="text-sm text-destructive">${g.surel}</p>`}
+        <${K.Label} htmlFor="lt-sandi">Kata sandi<//><${K.PasswordInput} id="lt-sandi" value=${u.sandi} onChange=${(e) => { setU({ ...u, sandi: e.target.value }); setG((x) => ({ ...x, sandi: "" })); }} aria-invalid=${!!g.sandi} />${g.sandi && html`<p role="alert" className="text-sm text-destructive">${g.sandi}</p>`}<${Button} type="submit" data-aksi="Masuk ke akun pengurus contoh">Masuk<//></form><//><//>
       <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu tampilan">Tampilan<//><${P.MenubarContent}><${P.MenubarRadioGroup} value=${huruf} onValueChange=${(v) => { setHuruf(v); document.documentElement.style.fontSize = v === "b" ? "112.5%" : ""; }}><${P.MenubarRadioItem} value="a">Huruf biasa<//><${P.MenubarRadioItem} value="b">Huruf besar<//><//><//><//><//>
       <${K.Sheet}><${K.SheetTrigger} asChild><${Button} variant="outline" data-aksi="Membuka isi halaman">Isi halaman<//><//><${K.SheetContent} side="left"><${K.SheetHeader}><${K.SheetTitle}>Isi halaman<//><${K.SheetDescription}>Ketuk untuk melompat.<//><//><${P.SidebarProvider} className="min-h-0 flex-col"><${P.Sidebar} collapsible="none" className="w-full"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Lumbung Titip<//><${P.SidebarMenu}>${TAUT.map(([h, t]) => html`<${P.SidebarMenuItem} key=${h}><${P.SidebarMenuButton} asChild isActive=${aktif === h}><a href=${h} onClick=${() => setAktif(h)}>${t}</a><//><//>`)}<//><//><//><//><//><//><//>
       <${P.Drawer}><${P.DrawerTrigger} asChild><${Button} variant="outline" data-aksi="Membuka nomor gudang">Nomor gudang<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md pb-8"><${P.DrawerHeader}><${P.DrawerTitle}>Telepon gudang<//><${P.DrawerDescription}>Nomor contoh, tidak aktif: 0800 0000 362.<//><//></div><//><//>

@@ -233,7 +233,7 @@ function Gang({ gang, setGang }) {
           <${CardContent}><${AspectRatio} ratio=${16 / 9} className="rounded-lg bg-muted"><svg viewBox="0 0 200 112" className="size-full" aria-hidden="true"><path d=${`M${100 - k.lebar / 2} 40 h${k.lebar} v36 h-${k.lebar} z`} fill="none" stroke="var(--primary)" strokeWidth="5" /><circle cx=${100 - k.lebar / 3} cy="88" r="10" fill="var(--kuning)" /><circle cx=${100 + k.lebar / 3} cy="88" r="10" fill="var(--kuning)" /></svg><//><//>
           <${CardHeader}><${CardTitle} className="text-xl">${k.nama}<//><${CardDescription} className="angka">Lebar ${k.lebar} cm, ${k.kap}. ${k.cocok}.<//><//>
           <${CardFooter} className="justify-between gap-2"><${Badge} variant=${muat ? "default" : "destructive"}>${muat ? "Muat di gang ini" : "Tidak muat"}<//><${Button} size="sm" variant="ghost" data-aksi=${`Membuka rincian ${k.nama}`} onClick=${() => setRinci(k)}>Rincian<//><//>
-        <//><//><${ContextMenuContent}><${ContextMenuItem} onSelect=${() => setRinci(k)}>Buka rincian<//><${ContextMenuItem} onSelect=${() => setLebar([k.lebar + 10])}>Pakai lebar minimumnya<//><//><//>
+        <//><//><${ContextMenuContent}><${ContextMenuItem} onSelect=${() => setTimeout(() => setRinci(k), 0)}>Buka rincian<//><${ContextMenuItem} onSelect=${() => setLebar([k.lebar + 10])}>Pakai lebar minimumnya<//><//><//>
       <//>`; })}<//><${CarouselPrevious} className="max-sm:hidden" /><${CarouselNext} className="max-sm:hidden" /><//></div>
     <p className="mt-3 text-sm text-muted-foreground">${matchMedia("(hover: none)").matches?"Tekan lama":"Tekan lama atau klik kanan"} kartu untuk pintasan. Sisakan 10 cm di kiri-kanan.</p>
     <${Drawer} open=${!!rinci} onOpenChange=${(v) => !v && setRinci(null)}><${DrawerContent}>${rinci && html`<div className="mx-auto w-full max-w-md"><${DrawerHeader}><${DrawerTitle}>${rinci.nama}<//><${DrawerDescription}>Butuh gang minimal ${rinci.lebar + 10} cm<//><//>
@@ -266,7 +266,7 @@ function Pesan({ isi, gang, data, kosongkan }) {
     setErr(er); if (Object.keys(er).length) return;
     setMuat(true);
     setTimeout(() => {
-      const nomor = `GS-${311 + data.rows.length - SEED.length}`;
+      const nomor = `GS-${Math.max(310, ...data.rows.map((r) => +r.nomor.slice(3))) + 1}`;
       const barang = BARANG.filter((b) => isi[b.k]).map((b) => `${isi[b.k]} ${b.nama.toLowerCase()}`).join(", ");
       data.add({ id: Date.now(), nomor, g: gang, gang: gangDari(gang).label, barang, upah: total, upahTeks: rp(total), status: "antre", d: tgl.getDate() });
       setMuat(false); setNota(`${nomor} | ${gangDari(gang).label} | ${barang} | ${rp(total)}`); kosongkan(); toast.success(`Pesanan ${nomor} masuk antrean`);

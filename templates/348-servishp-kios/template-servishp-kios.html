@@ -369,18 +369,18 @@ function Saya({ data }) {
   const lepas = () => { setRinci(null); setSandi(""); setKeliru(false); };
   const serah = () => { if (sandi !== "6052") { setKeliru(true); return; } set(d.id, { status: "diambil" }); lepas(); toast.success(`${d.no} sudah diambil. Ada di tab Sudah diambil.`); };
   const arsipkan = (r) => { set(r.id, { archived: true }); toast(`${r.no} diarsipkan`); };
-  const keluarkan = (r) => { set(r.id, { archived: false, ...(r.status === "batal" ? { status: "antre" } : {}) }); toast.success(`${r.no} kembali ke daftar`); };
+  const keluarkan = (r) => { if (r.status === "batal" && Object.values(jadwal(data.rows.map((y) => (y.id === r.id ? { ...y, archived: false, status: "antre" } : y))).slot).some(([, akhir]) => akhir > TUTUP)) return toast.error(`${r.no} tidak muat lagi sebelum kios tutup pukul 20.00`); set(r.id, { archived: false, ...(r.status === "batal" ? { status: "antre" } : {}) }); toast.success(`${r.no} kembali ke daftar`); };
   const ket = (r) => (r.status === "antre" ? (slot[r.id] ? `mulai sekitar ${pukul(slot[r.id][0])}` : `${tanggal(r.tgl)}, ${pukul(r.datang)}`) : r.status === "siap" ? "siap sejak 09.50, dititip gratis sampai 13 Januari" : tanggal(r.tgl));
   const kolom = [
     { key: "no", header: "Tiket", cell: (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <b className="tebal text-2xl">${r.no}</b><span className="tebal">${r.nama}</span><${K.StatusBadge} status=${r.status} map=${KEADAAN} />
         <span className="w-full text-sm text-muted-foreground">${RUSAK[r.rusak][0]} · ${r.hp} · ${uang(biaya(r))} · ${ket(r)}</span></div><//>
-      <${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => setRinci(r.id)}>Lihat tiket<//><${P.ContextMenuItem} onSelect=${() => { navigator.clipboard?.writeText(r.no); toast.success("Nomor disalin"); }}>Salin nomor<//><//><//>` },
+      <${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => setTimeout(() => setRinci(r.id), 0)}>Lihat tiket<//><${P.ContextMenuItem} onSelect=${() => { navigator.clipboard?.writeText(r.no); toast.success("Nomor disalin"); }}>Salin nomor<//><//><//>` },
     { key: "aksiku", header: "Tindakan", cell: (r) => html`<div className="flex flex-wrap gap-2">
       ${r.arsipnya ? html`<${K.Button} size="sm" variant="outline" data-aksi=${"Mengeluarkan dari arsip " + r.no} onClick=${() => keluarkan(r)}>Pulihkan<//><${K.Button} size="sm" variant="destructive" data-aksi=${"Meminta konfirmasi hapus " + r.no} onClick=${() => setTanya({ aksi: "hapus", r })}>Hapus permanen<//>`
       : html`<${K.Button} size="sm" data-aksi=${"Membuka tiket " + r.no} onClick=${() => setRinci(r.id)}>${r.status === "siap" ? "Ambil HP" : "Lihat tiket"}<//>
         ${r.status === "antre" && html`<${K.Button} size="sm" variant="outline" data-aksi=${"Meminta konfirmasi batal " + r.no} onClick=${() => setTanya({ aksi: "batal", r })}>Batalkan<//>`}
-        ${r.status === "diambil" && html`<${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="sm" variant="outline" data-aksi=${"Membuka pilihan " + r.no}>Lainnya<${K.ChevronDownIcon} /><//><//><${K.DropdownMenuContent}><${K.DropdownMenuItem} onSelect=${() => arsipkan(r)}>Arsipkan<//><${K.DropdownMenuItem} onSelect=${() => setRinci(r.id)}>Kartu garansi<//><//><//>`}`}</div>` },
+        ${r.status === "diambil" && html`<${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="sm" variant="outline" data-aksi=${"Membuka pilihan " + r.no}>Lainnya<${K.ChevronDownIcon} /><//><//><${K.DropdownMenuContent}><${K.DropdownMenuItem} onSelect=${() => arsipkan(r)}>Arsipkan<//><${K.DropdownMenuItem} onSelect=${() => setTimeout(() => setRinci(r.id), 0)}>Kartu garansi<//><//><//>`}`}</div>` },
   ];
   const jalankan = () => { const { aksi, r } = tanya; if (aksi === "batal") set(r.id, { archived: true, status: "batal" }); else data.remove([r.id]); toast(aksi === "batal" ? `${r.no} dibatalkan dan pindah ke Arsip, antrean di belakangnya maju` : `${r.no} dihapus permanen`); setTanya(null); };
   return html`<section id="saya" className="kolom-isi blok">

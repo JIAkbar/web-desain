@@ -333,7 +333,7 @@ function Jadwal({ data, buka, ubah }) {
       className=${cn("overflow-hidden rounded-md border-l-4 border-primary p-1.5 text-left text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring", STATUS[r.status].cls)}>
       <span className="angka block font-semibold">${r.jam}</span><span className="block truncate">${r.nama.split(" ")[0]}</span></button>
   <//><${ContextMenuContent}><${ContextMenuLabel}>${r.kode}<//>
-    <${ContextMenuItem} onSelect=${() => buka(r.id)}>Buka pekerjaan<//>
+    <${ContextMenuItem} onSelect=${() => setTimeout(() => buka(r.id), 0)}>Buka pekerjaan<//>
     <${ContextMenuItem} disabled=${r.status === "selesai"} onSelect=${() => ubah(r, "jalan")}>Mekanik berangkat<//>
     <${ContextMenuSeparator} /><${ContextMenuItem} onSelect=${() => ubah(r, "batal")}>Batalkan<//>
   <//><//>`;
@@ -659,7 +659,7 @@ function App() {
   const ubah = (r, status) => { data.remove([r.id]); data.add({ ...r, status }); toast.success(`${r.kode}: ${STATUS[status].label}`); };
   const pakai = (p) => { setPaket(p); document.getElementById("tiket")?.scrollIntoView({ behavior: "auto" }); toast.message(`${PAKET[p].nama} dipasang di tiket`); };
   const kirim = ({ nama, motor, area: a, jam }) => {
-    const kode = `RP-${2041 + data.rows.length}`;
+    const kode = `RP-${Math.max(2040, ...data.rows.map((x) => +x.kode.slice(3))) + 1}`;
     data.add(tambahArea({ id: Date.now(), jam, nama, motor, area: a, paket, mekanik: MEKANIK[data.rows.length % 3], status: "antre", kode, archived: false }));
     toast.success(`Pesanan ${kode} tercatat (contoh)`);
   };

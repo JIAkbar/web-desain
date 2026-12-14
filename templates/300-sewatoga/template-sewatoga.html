@@ -258,7 +258,7 @@ function Pesan({ rows, isi, setIsi, simpan, batalkan }) {
       <${Progress} value=${langkah * 25} aria-label="Bagian formulir terisi" /><p className="mt-1 text-sm text-muted-foreground">${langkah} dari 4 bagian terisi</p>
       <form noValidate onSubmit=${kirim} className="mt-4 grid gap-6">
         <${P.FieldSet}><${P.FieldLegend}>1. Kapan wisudanya?<//>
-          <${P.Field}><div aria-invalid=${!!salah.wisuda} tabIndex=${-1}><${DatePicker} value=${isi.wisuda === null ? undefined : keTanggal(isi.wisuda)} onChange=${(d) => set("wisuda")(d ? keHari(d) : null)} aria-label="Tanggal wisuda" placeholder="Pilih tanggal wisuda" /></div><${Galat} t=${salah.wisuda} /><//>
+          <${P.Field}><div ref=${(el) => el?.querySelector("button")?.setAttribute("aria-invalid", String(!!salah.wisuda))} tabIndex=${-1}><${DatePicker} value=${isi.wisuda === null ? undefined : keTanggal(isi.wisuda)} onChange=${(d) => set("wisuda")(d ? keHari(d) : null)} aria-label="Tanggal wisuda" placeholder="Pilih tanggal wisuda" /></div><${Galat} t=${salah.wisuda} /><//>
           ${isi.wisuda >= 2 && isi.wisuda !== null && html`<p className="rounded-lg bg-muted p-3 text-sm">Ambil <b>${tgl(isi.wisuda - 2)}</b>, dipakai <b>${tgl(isi.wisuda)}</b>, kembali paling lambat <b>${tgl(isi.wisuda + 1)}</b>.</p>`}
         <//>
         <${P.FieldSet}><${P.FieldLegend}>2. Busana<//>
@@ -300,7 +300,7 @@ function Lemari({ rows, data, ubahStatus, buka, setBuka }) {
   const maju = (r) => (r.status === "dipesan" ? ["siap", "Tandai siap"] : r.status === "siap" ? ["dipinjam", "Serahkan"] : r.status === "dipinjam" ? ["kembali", "Terima kembali"] : null);
   const jalan = (r) => { const [s] = maju(r); ubahStatus(r.id, s); if (s === "kembali") setBuka(null); toast.success(`${r.nama}: ${KEADAAN[s].label.toLowerCase()}`); };
   const kolom = [
-    { key: "nama", header: "Penyewa", cell: (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><div className="select-none"><b className="block">${r.nama}</b><span className="text-sm text-muted-foreground">${r.kode}</span></div><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => setBuka(r.id)}>Lihat rincian<//><${P.ContextMenuItem} disabled=${r.archived || !maju(r)} onSelect=${() => jalan(r)}>${maju(r)?.[1] || "Tidak ada langkah"}<//><//><//>` },
+    { key: "nama", header: "Penyewa", cell: (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><div className="select-none"><b className="block">${r.nama}</b><span className="text-sm text-muted-foreground">${r.kode}</span></div><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => setTimeout(() => setBuka(r.id), 0)}>Lihat rincian<//><${P.ContextMenuItem} disabled=${r.archived || !maju(r)} onSelect=${() => jalan(r)}>${maju(r)?.[1] || "Tidak ada langkah"}<//><//><//>` },
     { key: "ukuran", header: "Busana", cell: (r) => html`<span><span className="block text-3xl" style=${{ fontFamily: "Marcellus" }}>${r.ukuran}</span>${r.jenis === "toga" ? "Toga" : "Kebaya"}, wisuda ${tgl(r.wisuda)}</span>` },
     { key: "status", header: "Status", cell: (r) => html`<${StatusBadge} status=${r.status} map=${KEADAAN} />` },
   ];

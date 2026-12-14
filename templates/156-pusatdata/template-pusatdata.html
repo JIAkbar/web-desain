@@ -355,7 +355,7 @@ function BukuTamu({ buku, ubah, jadwal }) {
         <${DatePicker} value=${hari} onChange=${setHari} placeholder="Hari datang" aria-label="Hari datang" />
         <${Button} onClick=${jadwal} data-aksi="Membuka formulir kunjungan"><${PlusIcon} />Tamu baru<//>`} />
     <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-      <${StatCard} label="Tamu dijadwalkan" value=${jalan.reduce((a, r) => a + r.tamu, 0)} Icon=${InboxIcon} delta="Seluruh buku aktif" />
+      <${StatCard} label="Tamu dijadwalkan" value=${jalan.filter((r) => r.status === "setuju" || r.status === "hadir").reduce((a, r) => a + r.tamu, 0)} Icon=${InboxIcon} delta="Terjadwal dan di lokasi" />
       <${StatCard} label="Belum dijadwalkan" value=${jalan.filter((r) => r.status === "baru").length} Icon=${TriangleAlertIcon} delta="Perlu ditelepon" />
       <${StatCard} label="Tur selesai" value=${jalan.filter((r) => r.status === "usai").length} Icon=${CircleCheckIcon} delta="Bulan ini" />
     </div>
@@ -401,7 +401,7 @@ function RuangJaga() {
     ${daftar.map((x) => html`<${ContextMenu} key=${x.id}>
       <${ContextMenuTrigger} asChild><${Item} asChild size="sm" variant=${t?.id === x.id ? "muted" : "default"}><button type="button" className="w-full text-left" aria-pressed=${t?.id === x.id} data-aksi="Membuka rincian tugas jaga" onClick=${() => { setPilih(x.id); if (innerWidth < 768) setLaci(true); }}>
         <${ItemMedia} variant="icon"><${Gambar} d=${beres.includes(x.id) ? "kotak" : "panah"} /><//><${ItemContent}><${ItemTitle}>${x.judul}<//><${ItemDescription}>Rak ${x.rak}<//><//></button><//><//>
-      <${ContextMenuContent}><${ContextMenuLabel}>Rak ${x.rak}<//><${ContextMenuItem} onSelect=${() => selesai(x)}>Tandai beres<//><//>
+      <${ContextMenuContent}><${ContextMenuLabel}>Rak ${x.rak}<//><${ContextMenuItem} onSelect=${() => selesai(x)}>${beres.includes(x.id) ? "Buka lagi" : "Tandai beres"}<//><//>
     <//>`)}
     ${!daftar.length && html`<div className="p-4"><${EmptyState} title="Tidak ada tugas" description="Baris ini bersih." /></div>`}
   <//>`;
@@ -650,7 +650,7 @@ function Gedung() {
   const jadwal = () => setUndang(true);
   const ubah = (r, status) => { buku.remove([r.id]); buku.add({ ...r, status }); toast.success(`${r.kode}: ${KEADAAN[status].label}`); };
   const simpan = ({ instansi, lay, hari, sesi, tamu }) => {
-    const kode = `LA-${2052 + buku.rows.length - AWAL.length}`;
+    const kode = `LA-${Math.max(2051, ...buku.rows.map((r) => +r.kode.slice(3))) + 1}`;
     buku.add({ id: Date.now(), kode, instansi, status: "baru", layanan: LAYANAN.find((x) => x.k === lay).nama, waktu: hari, hari: tglID(hari), sesi, tamu, baris: 0 });
     toast.success(`Tiket ${kode} dibuat (contoh)`);
   };

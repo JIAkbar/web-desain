@@ -260,7 +260,7 @@ function Judul({ huruf, i = 0, children }) {
 }
 
 /* ---------- Dialog tambah kolom ---------- */
-function Tambah({ open, setOpen, onTambah }) {
+function Tambah({ open, setOpen, onTambah, ada }) {
   const uid = useId();
   const [err, setErr] = useState({});
   const [tabel, setTabel] = useState(""), [tipe, setTipe] = useState(""), [pem, setPem] = useState("Tim Data"), [stat, setStat] = useState("draf"), [tgl, setTgl] = useState(), [nul, setNul] = useState(false);
@@ -269,6 +269,7 @@ function Tambah({ open, setOpen, onTambah }) {
     e.preventDefault();
     const f = new FormData(e.currentTarget), er = {}, kolom = String(f.get("kolom") || "").trim();
     if (!/^[a-z][a-z0-9_]{1,}$/.test(kolom)) er.kolom = "Huruf kecil, angka, garis bawah; mulai dengan huruf, minimal 2.";
+    else if (tabel && ada(tabel + "." + kolom)) er.kolom = `Kolom ${kolom} sudah ada di tabel ${tabel}.`;
     if (!tabel) er.tabel = "Pilih tabelnya.";
     if (!tipe) er.tipe = "Pilih tipe data.";
     if (!tgl) er.tgl = "Pilih tanggal tinjauan.";
@@ -365,7 +366,7 @@ function App() {
     <${SiteHeader} brand="SchemaHub" sub="Kamus data kolom" themeKey="schemahub-revamp-theme" logo=${html`<${Logo} />`}
       nav=${ISI.map(([, id, t]) => ({ label: t, href: "#" + id }))}
       cta=${{ label: "Tambah kolom", onClick: () => setBuka(true), aksi: "Membuka dialog Tambah kolom ke kamus" }} />
-    <${Tambah} open=${buka} setOpen=${setBuka} onTambah=${(r) => setRows((p) => [r, ...p])} />
+    <${Tambah} open=${buka} setOpen=${setBuka} onTambah=${(r) => setRows((p) => [r, ...p])} ada=${(k) => rows.some((x) => x.key === k)} />
     <main className="mx-auto flex max-w-6xl flex-col gap-24 px-4 pt-8 pb-16">
       <${Lensa} />
 

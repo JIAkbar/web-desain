@@ -172,7 +172,7 @@ function Pesan({ d, setD, data }) {
   const [sibuk, setSibuk] = useState(false);
   const [jadi, setJadi] = useState(null);
   const [n, setN] = useState(0);
-  const set = (x) => setF((s) => ({ ...s, ...x }));
+  const set = (x) => { setF((s) => ({ ...s, ...x })); setE((s) => ({ ...s, ...Object.fromEntries(Object.keys(x).map((k) => [k, ""])) })); };
   const h = HARI.find((x) => x.d === d);
   const harga = f.gram ? total({ gram: +f.gram, qty, cara }) : 0;
   const kirim = (ev) => {
@@ -190,7 +190,7 @@ function Pesan({ d, setD, data }) {
     if (Object.keys(x).length) return void setTimeout(() => { const el = document.querySelector("#pesan [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); (el?.querySelector("button,input") || el)?.focus({ preventScroll: true }); }, 60);
     setSibuk(true);
     setTimeout(() => {
-      const r = { id: Date.now(), baru: true, kode: "JL-0" + (19 + data.rows.filter((q) => q.baru).length), d, gram: +f.gram, qty, cara, rt: f.rt, nama: f.nama.trim(), wa, status: d === 14 ? "siap" : "jadwal" };
+      const r = { id: Date.now(), baru: true, kode: "JL-0" + Math.max(19, ...data.rows.filter((q) => q.baru).map((q) => +q.kode.slice(3) + 1)), d, gram: +f.gram, qty, cara, rt: f.rt, nama: f.nama.trim(), wa, status: d === 14 ? "siap" : "jadwal" };
       data.add(r); setJadi(r); setSibuk(false); setF(BLANK); setQty(1); setCara(""); setN((v) => v + 1);
       toast.success(r.kode + " dicatat");
     }, 700);
