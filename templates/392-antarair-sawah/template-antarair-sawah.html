@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Giliran Air: jadwal air sawah per petak (contoh)</title>
+<meta name="description" content="Contoh halaman jadwal giliran air irigasi: lihat petak mana yang sedang dialiri, minta jam tambahan malam, cek iuran. Semua nama dan angka fiktif.">
+<meta name="theme-color" content="#0a5a86">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500..800&family=Public+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_shadcn/kit.css">
+<style>
+:root{--radius:.75rem;--background:#f4f8f8;--foreground:#102530;--card:#fff;--card-foreground:#102530;--popover:#fff;--popover-foreground:#102530;--primary:#0a5a86;--primary-foreground:#fff;--secondary:#d9e9b4;--secondary-foreground:#1d2c07;--muted:#e8eff0;--muted-foreground:#42565f;--accent:#e2eef2;--accent-foreground:#102530;--destructive:#a52622;--border:#c9d9dd;--input:#9bb3ba;--ring:#0a5a86;--chart-1:#0a5a86;--chart-2:#6d8a1f;--sidebar:#fff;--sidebar-foreground:#102530;--sidebar-primary:#0a5a86;--sidebar-primary-foreground:#fff;--sidebar-accent:#d9e9b4;--sidebar-accent-foreground:#1d2c07;--sidebar-border:#c9d9dd;--sidebar-ring:#0a5a86;--sawah:#cfe09a}
+.dark{--background:#0e181c;--foreground:#e0ecee;--card:#152329;--card-foreground:#e0ecee;--popover:#152329;--popover-foreground:#e0ecee;--primary:#7cc6ee;--primary-foreground:#062233;--secondary:#35461a;--secondary-foreground:#e4f2bd;--muted:#1a2a30;--muted-foreground:#a7bcc3;--accent:#1f333b;--accent-foreground:#e0ecee;--destructive:#b23a30;--border:#2a4048;--input:#46636d;--ring:#7cc6ee;--chart-1:#7cc6ee;--chart-2:#b5d35c;--sidebar:#152329;--sidebar-foreground:#e0ecee;--sidebar-primary:#7cc6ee;--sidebar-primary-foreground:#062233;--sidebar-accent:#35461a;--sidebar-accent-foreground:#e4f2bd;--sidebar-border:#2a4048;--sidebar-ring:#7cc6ee;--sawah:#35461a}
+html,body{font-family:"Public Sans",system-ui,sans-serif;background:var(--background);color:var(--foreground)}
+h1,h2,h3{font-family:"Archivo",system-ui,sans-serif;font-weight:750;letter-spacing:-.01em}
+h2{font-size:clamp(1.5rem,2.8vw,2rem);line-height:1.15}
+code,kbd,pre,button,input,textarea{font-family:inherit}
+section{scroll-margin-top:4.5rem}
+[data-slot=questionnaire-choice-shortcut]{display:none}
+[data-slot=message-scroller-item]{content-visibility:visible}
+[data-slot=attachment-description]{transition:none!important}
+.kolom{max-width:1200px;margin-inline:auto;padding-inline:1.25rem}
+.blok{padding-block:2.75rem}
+.jam{font-variant-numeric:tabular-nums}
+.pita-jam{position:relative;height:1.6rem;background:var(--muted);border-radius:4px}
+.pita-jam>span{position:absolute;top:0;bottom:0;background:var(--primary);border-radius:4px}
+.pita-jam>i{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--foreground)}
+.surat [data-slot=data-table-toolbar],.surat [data-slot=data-table]>[data-slot=tabs],.surat [data-slot=data-table]>div:last-child,.surat thead,.surat colgroup{display:none}
+.surat [data-slot=data-table] div:has(table){border:0;overflow:visible}
+.surat table,.surat tbody,.surat tr{display:block;width:100%;background:transparent!important}
+.surat tr{border:0!important;padding:0!important;margin-bottom:.75rem}
+.surat td{display:none!important;border:0;padding:0!important;white-space:normal;max-width:none}
+.surat td[data-judul=Surat]{display:block!important}
+.surat td::before{display:none!important}
+html:not([data-ready]) #root{visibility:hidden}
+.sentuh{display:none}
+@media (hover:none),(pointer:coarse){.tik{display:none}.sentuh{display:inline}}
+</style>
+<script>try{if(localStorage.getItem('giliranair-theme')==='dark')document.documentElement.className='dark'}catch(e){}</script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<!-- Pustaka MIT (htm dan cva Apache-2.0, lucide ISC). Fon Archivo dan Public Sans (OFL). -->
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@19.2.9","react/jsx-runtime":"https://esm.sh/react@19.2.9/jsx-runtime","react-dom":"https://esm.sh/react-dom@19.2.9?external=react","react-dom/client":"https://esm.sh/react-dom@19.2.9/client?external=react","htm":"https://esm.sh/htm@3.1.1","clsx":"https://esm.sh/clsx@2.1.1","tailwind-merge":"https://esm.sh/tailwind-merge@3.7.3","class-variance-authority":"https://esm.sh/class-variance-authority@0.7.1","radix-ui":"https://esm.sh/radix-ui@1.8.2?external=react,react-dom","lucide-react":"https://esm.sh/lucide-react@1.88.0?external=react&exports=ArchiveIcon,ArchiveRestoreIcon,MinusIcon,ArrowLeft,ArrowRight,CalendarIcon,CheckIcon,ChevronDownIcon,ChevronLeftIcon,ChevronRight,ChevronRightIcon,ChevronUpIcon,ChevronsUpDownIcon,CircleCheckIcon,CircleIcon,DownloadIcon,ExternalLinkIcon,EyeIcon,EyeOffIcon,FrameIcon,InboxIcon,InfoIcon,Loader2Icon,MoonIcon,MoreHorizontal,MoreHorizontalIcon,OctagonXIcon,PlusIcon,SearchIcon,SunIcon,Trash2Icon,TriangleAlertIcon,XIcon","sonner":"https://esm.sh/sonner@2.0.8?external=react,react-dom","cmdk":"https://esm.sh/cmdk@1.1.1?external=react,react-dom","react-day-picker":"https://esm.sh/react-day-picker@9.14.0?external=react","react-day-picker/locale":"https://esm.sh/react-day-picker@9.14.0/locale?external=react","embla-carousel-react":"https://esm.sh/embla-carousel-react@8.6.0?external=react","recharts":"https://esm.sh/recharts@3.8.0?external=react,react-dom","vaul":"https://esm.sh/vaul@1.1.2?external=react,react-dom","input-otp":"https://esm.sh/input-otp@1.4.2?external=react,react-dom","react-resizable-panels":"https://esm.sh/react-resizable-panels@4.27.1?external=react,react-dom","@shadcn/react/message-scroller":"https://esm.sh/@shadcn/react@0.3.1/message-scroller?external=react,react-dom","@shadcn/react/questionnaire":"https://esm.sh/@shadcn/react@0.3.1/questionnaire?external=react,react-dom"}}</script>
+</head>
+<body>
+<div id="root"></div>
+<noscript>Halaman ini membutuhkan JavaScript.</noscript>
+<script type="module">
+import * as K from "../_shadcn/kit.js";
+import * as P from "../_shadcn/kit-plus.js";
+import * as AI from "../_shadcn/kit-ai.js";
+const { React, html, toast } = K;
+const { useState } = React;
+
+const rp = (n) => "Rp" + Math.round(n).toLocaleString("id-ID");
+const ke = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+const Keliru = ({ t }) => (t ? html`<p role="alert" className="text-sm font-medium text-destructive dark:text-red-300">${t}</p>` : null);
+const dua = (n) => String(n).padStart(2, "0") + ".00";
+
+// Sekarang Senin 14 Des 2026 pukul 13.00 (contoh). Giliran pokok sama tiap hari.
+const PETAK = [
+  { no: 1, tani: "Pak Darmo", luas: 2400, dari: 5, sampai: 8 },
+  { no: 2, tani: "Bu Siti", luas: 1800, dari: 8, sampai: 11 },
+  { no: 3, tani: "Pak Wiryo", luas: 3000, dari: 11, sampai: 14 },
+  { no: 4, tani: "Pak Joko", luas: 1500, dari: 14, sampai: 17 },
+  { no: 5, tani: "Bu Ratmi", luas: 2100, dari: 17, sampai: 20 },
+];
+const HARI = [[14, "Sen"], [15, "Sel"], [16, "Rab"], [17, "Kam"], [18, "Jum"], [19, "Sab"], [20, "Min"]];
+const namaHari = (t) => { const h = HARI.find((x) => x[0] === t); return h ? `${h[1]} ${t} Des` : `${["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"][new Date(2026, 11, t).getDay()]} ${t} Des`; };
+const MALAM = [{ j: 1, l: "01.00 sampai 03.00" }, { j: 3, l: "03.00 sampai 05.00" }, { j: 20, l: "20.00 sampai 22.00" }, { j: 22, l: "22.00 sampai 24.00" }];
+const jamL = (j) => MALAM.find((m) => m.j === j).l;
+const IURAN = 85; // rupiah per meter persegi per musim
+const TAMBAH = 10000;
+const SURAT = [
+  { id: "GA-31", tgl: 16, jam: 20, petak: 4, nama: "Pak Joko", wa: "081200000004", status: "setuju", kode: "4471" },
+  { id: "GA-27", tgl: 12, jam: 22, petak: 4, nama: "Pak Joko", wa: "081200000004", status: "selesai", kode: "8802" },
+];
+// Jam yang sudah dipakai warga lain, di luar surat yang tampil.
+const DIPAKAI = [
+  { tgl: 15, jam: 22, petak: 2 },
+  { tgl: 18, jam: 20, petak: 1 }, // ganti karena saluran dikuras Jumat pagi
+];
+const lewat = (t, j) => t < 14 || (t === 14 && j < 13);
+const pemakai = (rows, t, j) => rows.find((r) => !r.archived && r.tgl === t && r.jam === j) || DIPAKAI.find((d) => d.tgl === t && d.jam === j);
+const dialiri = (rows, t, jam) => {
+  if (t === 18 && jam >= 5 && jam < 8) return { petak: 0, ket: "Saluran dikuras bersama, semua pintu ditutup." };
+  const pokok = PETAK.find((p) => jam >= p.dari && jam < p.sampai);
+  if (pokok) return { petak: pokok.no, ket: `Giliran pokok petak ${pokok.no}, ${pokok.tani}.` };
+  const slot = MALAM.find((m) => jam >= m.j && jam < m.j + 2);
+  const x = slot && pemakai(rows, t, slot.j);
+  return x ? { petak: x.petak, ket: `Air tambahan untuk petak ${x.petak}.` } : { petak: 0, ket: "Tidak ada giliran, pintu ditutup." };
+};
+const STATUS = {
+  setuju: { label: "Disetujui", tone: "success", Icon: K.CircleCheckIcon },
+  menunggu: { label: "Menunggu ulu-ulu", tone: "warning", Icon: K.InfoIcon },
+  selesai: { label: "Selesai", tone: "neutral", Icon: K.CheckIcon },
+};
+
+function Peta({ petak }) {
+  return html`<svg viewBox="0 18 500 228" className="size-full" role="img" aria-label=${petak ? `Air mengalir ke petak ${petak}` : "Semua pintu tertutup"}>
+    <rect x="0" y="22" width="500" height="34" fill="var(--primary)" />
+    ${PETAK.map((p, i) => { const x = 6 + i * 99; const on = petak === p.no; return html`<g key=${p.no}>
+      <rect x=${x + 37} y="56" width="14" height="34" fill=${on ? "var(--primary)" : "var(--muted)"} />
+      <rect x=${x + 30} y=${on ? 58 : 72} width="28" height="8" fill="var(--foreground)" />
+      <rect x=${x} y="90" width="90" height="150" rx="6" fill=${on ? "var(--primary)" : "var(--sawah)"} stroke="var(--foreground)" />
+      ${[0, 1, 2].map((r) => [0, 1, 2].map((c) => html`<path key=${r + "" + c} d=${`M${x + 20 + c * 25} ${160 + r * 24}v-10m-5 4l5 6 5-6`} fill="none" stroke=${on ? "var(--primary-foreground)" : "var(--foreground)"} strokeWidth="2" />`))}
+      <text x=${x + 45} y="122" textAnchor="middle" fontSize="28" fontWeight="700" fill=${on ? "var(--primary-foreground)" : "var(--foreground)"}>${p.no}</text>
+      <text x=${x + 45} y="144" textAnchor="middle" fontSize="19" fill=${on ? "var(--primary-foreground)" : "var(--foreground)"}>${p.tani.replace("Pak ", "").replace("Bu ", "")}</text>
+    </g>`; })}
+  </svg>`;
+}
+
+function Hero({ rows, tgl, setTgl }) {
+  const [jam, setJam] = useState([13]);
+  const [cari, setCari] = useState(false);
+  const d = dialiri(rows, tgl, jam[0]);
+  const i = HARI.findIndex((h) => h[0] === tgl);
+  return html`<section id="peta" className="blok"><div className="kolom">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:items-end">
+      <div><p className="mb-2"><${K.Badge} variant="secondary">Kelompok tani Tirta Rahayu, contoh<//></p>
+        <h1 className="text-4xl leading-[1.05] md:text-6xl">Air sampai petak siapa jam ini?</h1></div>
+      <p className="text-muted-foreground">Lima petak berbagi satu saluran. Geser jam dan pilih hari, pintu air di gambar ikut membuka. Butuh air di luar giliran? Minta jam malam yang masih kosong.</p>
+    </div>
+    <div className="mt-5 rounded-lg border bg-card p-3">
+      <div className="flex flex-wrap items-center gap-2">
+        <${K.ToggleGroup} type="single" variant="outline" size="sm" value=${String(tgl)} onValueChange=${(v) => (v ? setTgl(+v) : toast.message("Sedang melihat " + namaHari(tgl)))} aria-label="Hari" className="flex-wrap justify-start">${HARI.map(([t, h]) => html`<${K.ToggleGroupItem} key=${t} value=${String(t)} data-aksi=${"Melihat " + h + " " + t + " Des"}>${h} ${t}<//>`)}<//>
+        <${P.ButtonGroup} aria-label="Pindah hari"><${K.Button} variant="outline" size="icon-sm" aria-label="Hari sebelumnya" data-aksi="Mundur satu hari" onClick=${() => setTgl(HARI[(i + 6) % 7][0])}><${K.ChevronLeftIcon} /><//><${K.Button} variant="outline" size="icon-sm" aria-label="Hari berikutnya" data-aksi="Maju satu hari" onClick=${() => setTgl(HARI[(i + 1) % 7][0])}><${K.ChevronRightIcon} /><//><//>
+        <${K.Popover} open=${cari} onOpenChange=${setCari}><${K.PopoverTrigger} asChild><${K.Button} variant="outline" size="sm" data-aksi="Mencari petak pemilik"><${K.SearchIcon} />Cari nama<//><//><${K.PopoverContent} className="p-0"><${K.Command}><${K.CommandInput} placeholder="Contoh: Siti" /><${K.CommandList}><${K.CommandEmpty}>Nama tidak ada di kelompok ini.<//><${K.CommandGroup}>${PETAK.map((p) => html`<${K.CommandItem} key=${p.no} value=${p.tani} onSelect=${() => { setJam([p.dari]); setCari(false); toast.message(`${p.tani}: petak ${p.no}, ${dua(p.dari)} sampai ${dua(p.sampai)}`); }}>${p.tani}, petak ${p.no}<//>`)}<//><//><//><//><//>
+      </div>
+      <p className="mt-3 text-sm text-muted-foreground">Pita biru adalah saluran induk, air datang dari bendung di kiri.</p><div className="mx-auto mt-1 max-w-3xl"><${P.AspectRatio} ratio=${500 / 228}><${Peta} petak=${d.petak} /><//></div>
+      <div className="mt-2 flex items-center gap-3"><span className="jam w-28 text-2xl font-bold">${dua(jam[0])}</span><${K.Slider} value=${jam} onValueChange=${setJam} min=${0} max=${23} step=${1} aria-label="Jam" className="flex-1" /></div>
+      <p className="mt-1" role="status"><b>${namaHari(tgl)}.</b> ${d.ket}</p>
+    </div>
+  </div></section>`;
+}
+
+function Linimasa({ rows, tgl, ambil }) {
+  const [malam, setMalam] = useState(true);
+  return html`<section id="jadwal" className="blok border-y bg-card"><div className="kolom">
+    <div className="flex flex-wrap items-end justify-between gap-3"><div><h2>Giliran ${namaHari(tgl)}</h2><p className="text-muted-foreground">${tgl === 18 ? "Jumat saluran dikuras 05.00 sampai 08.00, giliran petak 1 pindah ke 20.00." : "Balok biru adalah jam air masuk. Hari diganti dari gambar di atas."}</p></div>
+      <${K.Toggle} variant="outline" pressed=${malam} onPressedChange=${setMalam} data-aksi="Menampilkan jam malam">Jam malam<//></div>
+    <ul className="mt-5 grid gap-3">${PETAK.map((p) => {
+      const blok = [...(tgl === 18 && p.no === 1 ? [] : [[p.dari, p.sampai]]), ...MALAM.map((m) => [m, pemakai(rows, tgl, m.j)]).filter(([, x]) => x?.petak === p.no).map(([m]) => [m.j, m.j + 2])];
+      return html`<li key=${p.no} className="grid grid-cols-[minmax(0,1fr)] items-center gap-1 sm:grid-cols-[13rem_minmax(0,1fr)] sm:gap-4">
+        <div className="flex items-center gap-2 text-sm"><${K.Avatar} className="size-7"><${K.AvatarFallback} className="text-xs">${p.no}<//><//><span><b>${p.tani}</b><span className="jam block text-muted-foreground">${blok.map(([a, b]) => `${dua(a)}-${dua(b)}`).join(", ")}</span></span></div>
+        <div className="pita-jam" role="img" aria-label=${`Petak ${p.no} dialiri ${blok.map(([a, b]) => `${dua(a)} sampai ${dua(b)}`).join(" dan ")}`}>${blok.map(([a, b]) => html`<span key=${a} style=${{ left: (a / 24) * 100 + "%", width: ((b - a) / 24) * 100 + "%" }} />`)}${tgl === 14 && html`<i style=${{ left: (13 / 24) * 100 + "%" }} />`}</div>
+      </li>`; })}</ul>
+    <div className="jam mt-1 flex justify-between text-xs text-muted-foreground sm:ml-[14rem]"><span>00.00</span><span>06.00</span><span>12.00</span><span>18.00</span><span>24.00</span></div>
+    ${malam && html`<div className="mt-5"><p className="mb-2 text-sm font-medium">Jam malam ${namaHari(tgl)}, ${rp(TAMBAH)} per dua jam</p><div className="grid grid-cols-2 gap-2 md:grid-cols-4">${MALAM.map((m) => {
+      const x = pemakai(rows, tgl, m.j); const l = lewat(tgl, m.j);
+      return html`<${K.Button} key=${m.j} variant="outline" className="h-auto flex-col items-start gap-0 whitespace-normal py-2 text-left" disabled=${!!x || l} data-aksi=${"Meminta jam " + m.l} onClick=${() => { ambil(tgl, m.j); toast.message("Jam " + m.l + " masuk formulir"); }}><span className="jam font-semibold">${dua(m.j)}-${dua(m.j + 2)}</span><span className="text-xs">${x ? "dipakai petak " + x.petak : l ? "sudah lewat" : "kosong, minta"}</span><//>`; })}</div></div>`}
+  </div></section>`;
+}
+
+const KOSONG = { petak: "", nama: "", wa: "", hari: 0, jam: "", tanam: "", kondisi: "", catatan: "", sms: false, sanggup: false };
+function Minta({ data, f, setF }) {
+  const [g, setG] = useState({});
+  const [proses, setProses] = useState(false);
+  const [hasil, setHasil] = useState(null);
+  const set = (k) => (v) => { setF((x) => ({ ...x, [k]: v, ...(k === "hari" ? { jam: "" } : {}) })); setG((x) => ({ ...x, [k]: "" })); };
+  const kirim = (e) => {
+    e.preventDefault();
+    const aktif = data.rows.filter((r) => !r.archived && r.status !== "selesai");
+    const x = {
+      petak: f.petak ? "" : "Pilih petak yang akan diairi.",
+      nama: f.nama.trim().length >= 3 ? "" : "Isi nama penggarap, minimal 3 huruf.",
+      wa: /^08\d{8,11}$/.test(f.wa) ? "" : "Nomor HP harus diawali 08 dan berisi 10 sampai 13 angka.",
+      hari: f.hari ? "" : "Ketuk tanggal di kalender.",
+      jam: !f.jam ? "Pilih satu jam malam yang kosong." : pemakai(data.rows, f.hari, +f.jam) ? "Jam itu sudah dipakai petak lain. Pilih jam lain." : aktif.some((r) => r.tgl === f.hari && String(r.petak) === f.petak) ? "Petak ini sudah punya permintaan di tanggal itu." : "",
+      tanam: f.tanam ? "" : "Pilih tanaman yang sekarang di petak.",
+      sanggup: f.sanggup ? "" : "Centang kesanggupan menutup pintu.",
+    };
+    setG(x);
+    const salah = Object.keys(x).find((k) => x[k]);
+    if (salah) { const el = document.getElementById("m-" + salah); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); return; }
+    setProses(true);
+    setTimeout(() => {
+      const no = Math.max(31, ...data.rows.map((r) => +r.id.slice(3))) + 1;
+      const s = { id: "GA-" + no, tgl: f.hari, jam: +f.jam, petak: +f.petak, nama: f.nama.trim(), wa: f.wa, status: "menunggu", kode: String(1000 + ((no * 53) % 8999)) };
+      data.add(s); setHasil(s); setF(KOSONG); setProses(false); toast.success("Permintaan terkirim ke ulu-ulu (contoh)");
+    }, 600);
+  };
+  const bidang = (k, label, isi) => html`<${P.Field} data-invalid=${!!g[k]}><${P.FieldLabel} htmlFor=${"m-" + k}>${label}<//>${isi}<${Keliru} t=${g[k]} /><//>`;
+  const tgl = f.hari ? new Date(2026, 11, f.hari) : undefined;
+  return html`<section id="minta" className="blok"><div className="kolom">
+    <h2>Minta air tambahan</h2><p className="mb-5 text-muted-foreground">Contoh formulir, tidak dikirim ke mana pun. Satu petak paling banyak satu jam malam per tanggal.</p>
+    ${hasil ? html`<${K.Alert}><${K.CircleCheckIcon} /><${K.AlertTitle}>${hasil.id}: ${namaHari(hasil.tgl)}, ${jamL(hasil.jam)}<//><${K.AlertDescription}>Petak ${hasil.petak} atas nama ${hasil.nama}. Biaya ${rp(TAMBAH)}, ditagih bersama iuran musim. Menunggu persetujuan ulu-ulu.
+      <div className="mt-2 flex flex-wrap gap-2"><${K.Button} size="sm" data-aksi="Membuat permintaan lagi" onClick=${() => { setHasil(null); setG({}); }}>Minta lagi<//><${K.Button} size="sm" variant="outline" data-aksi="Menuju surat giliran" onClick=${() => ke("surat")}>Lihat surat<//></div><//><//>` : html`
+    <form noValidate onSubmit=${kirim} className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-3">
+      <${P.FieldGroup} className="gap-4">
+        ${bidang("petak", "Petak", html`<${K.Select} value=${f.petak} onValueChange=${set("petak")}><${K.SelectTrigger} id="m-petak" className="w-full bg-card" aria-invalid=${!!g.petak} data-aksi="Membuka daftar petak"><${K.SelectValue} placeholder="Pilih nomor petak" /><//><${K.SelectContent}>${PETAK.map((p) => html`<${K.SelectItem} key=${p.no} value=${String(p.no)}>Petak ${p.no}, ${p.tani}<//>`)}<//><//>`)}
+        ${bidang("nama", "Nama penggarap", html`<${K.Input} id="m-nama" className="bg-card" value=${f.nama} onChange=${(e) => set("nama")(e.target.value)} aria-invalid=${!!g.nama} placeholder="Contoh: Pak Sarno" autoComplete="off" />`)}
+        ${bidang("wa", "Nomor HP", html`<${P.InputGroup} className="bg-card"><${P.InputGroupAddon}><${P.InputGroupText}>HP<//><//><${P.InputGroupInput} id="m-wa" inputMode="numeric" value=${f.wa} onChange=${(e) => set("wa")(e.target.value.replace(/\D/g, ""))} aria-invalid=${!!g.wa} placeholder="Contoh: 081298765432" /><//>`)}
+        ${bidang("tanam", "Tanaman sekarang", html`<${K.Combobox} id="m-tanam" options=${["Padi baru tanam", "Padi anakan", "Padi bunting", "Jagung", "Kedelai", "Cabai", "Bawang merah"].map((v) => ({ value: v, label: v }))} value=${f.tanam} onValueChange=${set("tanam")} placeholder="Cari tanaman" data-aksi="Membuka daftar tanaman" aria-invalid=${!!g.tanam} className="w-full bg-card" />`)}
+      <//>
+      <div className="grid content-start gap-4">
+        <div id="m-hari" tabIndex="-1"><p className="mb-1 text-sm font-medium">Tanggal</p><div className="w-fit rounded-md border bg-card"><${K.Calendar} mode="single" selected=${tgl} onSelect=${(d) => set("hari")(d ? d.getDate() : 0)} defaultMonth=${new Date(2026, 11, 14)} disabled=${[{ before: new Date(2026, 11, 14) }, { after: new Date(2026, 11, 20) }]} /></div><${Keliru} t=${g.hari} /></div>
+        <${P.FieldSet} id="m-jam" tabIndex="-1"><${P.FieldLegend} variant="label">Jam malam<//>
+          ${!f.hari ? html`<p className="text-sm text-muted-foreground">Ketuk tanggal dulu.</p>` : html`<${K.RadioGroup} value=${f.jam} onValueChange=${set("jam")} className="grid gap-2">${MALAM.map((m) => { const x = pemakai(data.rows, f.hari, m.j); const l = lewat(f.hari, m.j); return html`<${K.Label} key=${m.j} className="jam flex items-center gap-2 font-normal"><${K.RadioGroupItem} value=${String(m.j)} disabled=${!!x || l} />${m.l}${x ? ", dipakai petak " + x.petak : l ? ", sudah lewat" : ""}<//>`; })}<//>`}
+          <${Keliru} t=${g.jam} /><//>
+      </div>
+      <div className="grid content-start gap-4">
+        <${AI.Questionnaire} items=${[{ name: "k", required: false, choices: [{ value: "tanah retak" }, { value: "masih becek" }, { value: "daun menguning" }] }]} defaultItem="k" onSubmit=${(e) => e.preventDefault()}><${AI.QuestionnaireItem} name="k"><${AI.QuestionnaireTitle} className="text-sm">Kondisi sawah (boleh dilewati)<//><${AI.QuestionnaireChoices}>${["tanah retak", "masih becek", "daun menguning"].map((v) => html`<${AI.QuestionnaireChoice} key=${v} value=${v} onClick=${() => set("kondisi")(v)}>${v}<//>`)}<//><//><//>
+        ${bidang("catatan", "Catatan untuk ulu-ulu", html`<${K.Textarea} id="m-catatan" rows="2" className="bg-card" value=${f.catatan} onChange=${(e) => set("catatan")(e.target.value)} placeholder="Contoh: pematang sisi timur bocor" />`)}
+        <${K.Label} className="flex items-center gap-2 font-normal"><${K.Switch} checked=${f.sms} onCheckedChange=${set("sms")} />Ingatkan saya lewat SMS<//>
+        <div><${K.Label} className="flex items-start gap-2 font-normal"><${K.Checkbox} id="m-sanggup" checked=${f.sanggup} onCheckedChange=${(v) => set("sanggup")(v === true)} aria-invalid=${!!g.sanggup} />Saya sanggup menutup pintu sendiri saat jamnya habis<//><${Keliru} t=${g.sanggup} /></div>
+        <${K.Button} type="submit" size="lg" disabled=${proses} data-aksi="Mengirim permintaan air">${proses && html`<${P.Spinner} />`}${proses ? "Mengirim" : "Kirim permintaan"}<//>
+      </div>
+    </form>`}
+  </div></section>`;
+}
+
+function Surat({ data }) {
+  const [tab, setTab] = useState("depan");
+  const [hari, setHari] = useState();
+  const [akan, setAkan] = useState(null);
+  const [kode, setKode] = useState("");
+  const [info, setInfo] = useState("");
+  const [usai, setUsai] = useState([]);
+  const semua = data.rows.map((r) => (usai.includes(r.id) ? { ...r, status: "selesai" } : r));
+  const di = (r, t) => (t === "arsip" ? r.archived : !r.archived && (t === "usai") === (r.status === "selesai"));
+  const rows = semua.filter((r) => di(r, tab) && (!hari || (hari.getMonth() === 11 && r.tgl === hari.getDate()))).map((r) => ({ ...r, archived: false, diarsip: !!r.archived }));
+  const teks = (r) => `${r.id} Giliran Air: petak ${r.petak}, ${namaHari(r.tgl)} ${jamL(r.jam)}`;
+  const salin = (r) => { navigator.clipboard?.writeText(teks(r)).catch(() => {}); toast.success("Isi surat disalin"); };
+  const pulihkan = (r) => {
+    if (r.status !== "selesai" && pemakai(data.rows, r.tgl, r.jam)) return toast.error("Jam itu sudah dipakai petak lain, tidak bisa dipulihkan");
+    data.restore([r.id]); toast.success(r.id + " dipulihkan");
+  };
+  const jalankan = () => { akan.diarsip ? data.remove([akan.id]) : data.archive([akan.id]); toast.success(akan.diarsip ? "Surat dihapus permanen" : "Surat diarsipkan, jamnya kosong lagi"); setAkan(null); };
+  const tutup = () => {
+    const r = semua.find((x) => !x.archived && x.status === "setuju" && x.kode === kode);
+    if (!r) return setInfo("Kode tidak cocok dengan surat yang disetujui.");
+    setUsai((u) => [...u, r.id]); setInfo(`${r.id} dicatat selesai, pintu petak ${r.petak} ditutup.`); setKode("");
+  };
+  const lembar = (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><article className="flex flex-col gap-3 rounded-lg border bg-card p-4 sm:flex-row sm:items-center">
+    <div className="jam shrink-0 border-b pb-2 sm:w-36 sm:border-r sm:border-b-0 sm:pb-0"><p className="text-2xl font-bold">${dua(r.jam)}</p><p className="text-sm text-muted-foreground">${namaHari(r.tgl)}</p></div>
+    <div className="min-w-0 flex-1"><p className="flex flex-wrap items-center gap-2"><b>${r.id}, petak ${r.petak}</b><${K.StatusBadge} status=${r.status} map=${STATUS} /></p><p className="text-sm text-muted-foreground">${r.nama}, biaya ${rp(TAMBAH)}${r.status === "setuju" && !r.diarsip ? ", kode pintu " + r.kode : ""}</p></div>
+    <div className="flex flex-wrap gap-2">${r.diarsip
+      ? html`<${K.Button} size="sm" variant="outline" data-aksi="Memulihkan surat" onClick=${() => pulihkan(r)}>Pulihkan<//><${K.Button} size="sm" variant="ghost" data-aksi="Meminta hapus permanen surat" onClick=${() => setAkan(r)}>Hapus permanen<//>`
+      : html`<${K.Button} size="sm" variant="ghost" data-aksi="Meminta arsip surat" onClick=${() => setAkan(r)}>${r.status === "selesai" ? "Arsipkan" : "Batalkan"}<//><${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="icon-sm" variant="outline" aria-label=${"Pilihan " + r.id} data-aksi="Membuka pilihan surat"><${K.MoreHorizontalIcon} /><//><//><${K.DropdownMenuContent}><${K.DropdownMenuItem} onSelect=${() => salin(r)}>Salin isi surat<//><${K.DropdownMenuItem} onSelect=${() => ke("jadwal")}>Lihat di jadwal<//><//><//>`}</div>
+  </article><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => salin(r)}>Salin isi surat<//><${P.ContextMenuItem} onSelect=${() => setAkan(r)}>${r.diarsip ? "Hapus permanen" : "Arsipkan"}<//><//><//>`;
+  return html`<section id="surat" className="blok border-t"><div className="kolom grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_19rem]">
+    <div className="min-w-0">
+      <div className="flex flex-wrap items-end justify-between gap-3"><div><h2>Surat giliran tambahan</h2><p className="text-muted-foreground">Contoh milik Pak Joko, ditambah yang Anda kirim.</p></div><${K.DatePicker} value=${hari} onChange=${setHari} placeholder="Semua tanggal" aria-label="Saring tanggal surat" /></div>
+      <${K.Tabs} value=${tab} onValueChange=${setTab} className="my-4"><${K.TabsList}>${[["depan", "Akan datang"], ["usai", "Selesai"], ["arsip", "Arsip"]].map(([v, t]) => html`<${K.TabsTrigger} key=${v} value=${v}>${t} (${semua.filter((r) => di(r, v)).length})<//>`)}<//><//>
+      ${rows.length ? html`<div className="surat"><${K.DataTable} key=${tab + rows.map((r) => r.id + r.status).join()} columns=${[{ key: "id", header: "Surat", cell: lembar }]} rows=${rows} pageSize=${50} loadMs=${300} itemName="surat" /></div>`
+        : html`<${K.EmptyState} title="Belum ada surat di sini" description="Ganti tab atau hapus saringan tanggal." />`}
+    </div>
+    <aside className="self-start rounded-lg bg-muted p-4" aria-label="Tutup pintu"><p className="font-medium">Sudah selesai mengairi?</p><p className="mb-3 text-sm text-muted-foreground">Ketik kode pintu dari surat yang disetujui.</p>
+      <${P.InputOTP} maxLength=${4} value=${kode} onChange=${(v) => { setKode(v); setInfo(""); }} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode pintu"><${P.InputOTPGroup} className="bg-card">${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
+      <${K.Button} className="mt-3 w-full" disabled=${kode.length < 4} data-aksi="Menutup pintu air" onClick=${tutup}>Catat pintu ditutup<//><p role="status" className="mt-2 text-sm">${info}</p>
+      <${AI.Trace} className="mt-3"><${AI.TraceCollapsible}><${AI.TraceCollapsibleTrigger} data-aksi="Membuka jejak surat GA-27"><${AI.TraceLine}><${AI.TraceTitle}>Jejak GA-27<//><//><//><${AI.TraceCollapsibleContent}><p className="text-sm">Sab 12 Des 22.00 pintu dibuka. 23.55 ditutup Pak Joko.</p><//><//><//>
+    </aside>
+    <${K.AlertDialog} open=${!!akan} onOpenChange=${(v) => !v && setAkan(null)}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>${akan?.diarsip ? "Hapus surat selamanya?" : "Arsipkan surat?"}<//><${K.AlertDialogDescription}>${akan && teks(akan)}. ${akan?.diarsip ? "Tidak bisa dikembalikan." : akan?.status === "selesai" ? "Bisa dipulihkan dari tab Arsip." : "Jamnya dilepas untuk petak lain."}<//><//><${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Batal mengubah surat">Batal<//><${K.AlertDialogAction} data-aksi="Menjalankan perubahan surat" onClick=${jalankan}>${akan?.diarsip ? "Hapus permanen" : "Arsipkan"}<//><//><//><//>
+  </div></section>`;
+}
+
+const DEBIT = [["7", 38], ["8", 41], ["9", 44], ["10", 52], ["11", 49], ["12", 46], ["13", 45]];
+const ATURAN = [["Jam pokok tidak bisa ditukar diam-diam", "Tukar giliran dicatat ulu-ulu, dua pihak hadir."], ["Pintu ditutup tepat waktu", "Terlambat menutup mengurangi jam petak berikutnya."], ["Jumat pertama kuras saluran", "Bulan ini jatuh 18 Des karena hujan awal bulan."], ["Debit di bawah 25 liter", "Malam ditiadakan, air hanya untuk giliran pokok."]];
+
+function Iuran() {
+  const [luas, setLuas] = useState([1800]);
+  const [hal, setHal] = useState(1);
+  const [ukur, setUkur] = useState("liter");
+  const [per, total] = [3, Math.ceil(PETAK.length / 3)];
+  return html`<section id="iuran" className="blok border-y bg-card"><div className="kolom grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-2">
+    <div className="min-w-0"><h2 className="mb-1">Iuran per musim</h2><p className="mb-4 text-muted-foreground">Rp85 per meter persegi, dibayar sesudah panen.</p>
+      <${K.Label} className="mb-2 block">Luas petak Anda: <b className="jam">${luas[0].toLocaleString("id-ID")} m²</b><//>
+      <${K.Slider} value=${luas} onValueChange=${setLuas} min=${500} max=${5000} step=${100} aria-label="Luas petak" />
+      <p className="jam mt-3 text-3xl font-bold" role="status">${rp(luas[0] * IURAN)}</p>
+      <${K.Table} className="mt-4"><${K.TableHeader}><${K.TableRow}><${K.TableHead}>Petak<//><${K.TableHead} className="text-right">Luas m²<//><${K.TableHead} className="text-right">Iuran<//><//><//><${K.TableBody}>${PETAK.slice((hal - 1) * per, hal * per).map((p) => html`<${K.TableRow} key=${p.no}><${K.TableCell}>${p.no}. ${p.tani}<//><${K.TableCell} className="jam text-right">${p.luas.toLocaleString("id-ID")}<//><${K.TableCell} className="jam whitespace-nowrap text-right">${rp(p.luas * IURAN)}<//><//>`)}<//><//>
+      <${K.Pagination} className="mt-2"><${K.PaginationContent}>${Array.from({ length: total }, (_, i) => html`<${K.PaginationItem} key=${i}><${K.PaginationLink} href="#iuran" isActive=${hal === i + 1} onClick=${(e) => { e.preventDefault(); setHal(i + 1); }}>${i + 1}<//><//>`)}<//><//></div>
+    <div className="min-w-0"><div className="flex flex-wrap items-center justify-between gap-2"><h2>Debit pekan lalu</h2>
+        <${P.NativeSelect} aria-label="Satuan debit" value=${ukur} onChange=${(e) => setUkur(e.target.value)}><${P.NativeSelectOption} value="liter">liter per detik<//><${P.NativeSelectOption} value="persen">persen dari penuh<//><//></div>
+      <${P.ChartContainer} config=${{ v: { label: ukur === "liter" ? "Liter per detik" : "Persen", color: "var(--chart-1)" } }} className="mt-3 aspect-auto h-52 w-full"><${P.Recharts.AreaChart} data=${DEBIT.map(([t, v]) => ({ t: t + " Des", v: ukur === "liter" ? v : Math.round((v / 60) * 100) }))} margin=${{ left: 4, right: 20, top: 8 }} accessibilityLayer><${P.Recharts.XAxis} dataKey="t" tickLine=${false} /><${P.Recharts.YAxis} width=${32} tickLine=${false} /><${P.ChartTooltip} content=${html`<${P.ChartTooltipContent} />`} /><${P.Recharts.Area} dataKey="v" type="monotone" stroke="var(--color-v)" fill="var(--color-v)" fillOpacity=${0.18} strokeWidth=${2} isAnimationActive=${false} /><//><//>
+      <p className="mt-3 text-sm">Kemarin 45 dari 60 liter per detik saat saluran penuh.</p>
+      <${K.Progress} value=${75} aria-label="Debit kemarin 75 persen" className="mt-1" />
+      <${K.Carousel} opts=${{ align: "start" }} className="mx-12 mt-6"><${K.CarouselContent}>${ATURAN.map(([j, i]) => html`<${K.CarouselItem} key=${j}><${K.Card} className="h-full gap-1 p-4"><h3 className="text-base">${j}</h3><p className="text-sm text-muted-foreground">${i}</p><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//></div>
+  </div></section>`;
+}
+
+const SOAL = [["Bagaimana kalau hujan deras saat giliran?", "Pintu petak boleh ditutup lebih awal. Jamnya tidak diganti."], ["Bisa tukar giliran dengan tetangga?", "Bisa, kalau keduanya bilang ke ulu-ulu sehari sebelumnya."], ["Siapa yang membuka pintu jam malam?", "Peminta sendiri, memakai kode pintu di surat."]];
+const RIWAYAT = ["14 Des 05.00 pintu 1 dibuka", "14 Des 08.00 pintu 2 dibuka", "14 Des 11.00 pintu 3 dibuka", "13 Des 20.00 pintu 5 ditutup", "13 Des 17.00 pintu 5 dibuka", "12 Des 22.00 pintu 4 dibuka untuk GA-27"];
+
+function Pintu() {
+  const [log, setLog] = useState([["kar", "Sugeng siang. Pintu 3 sedang terbuka sampai jam dua."], ["aku", "Pak, sawah saya mulai retak."], ["kar", "Ajukan jam malam saja, ini daftar pintunya."]]);
+  const [t, setT] = useState("");
+  const [err, setErr] = useState("");
+  const [buka, setBuka] = useState("");
+  const [pesan, setPesan] = useState(false);
+  const [sandi, setSandi] = useState("");
+  const [se, setSe] = useState("");
+  const [masuk, setMasuk] = useState(false);
+  const kirim = (e) => { e.preventDefault(); if (!t.trim()) { setErr("Ketik pesannya dulu."); e.currentTarget.elements.pesan.focus(); return; } setLog((l) => [...l, ["aku", t.trim()], ["kar", "Saya cek dulu di lapangan, nanti saya kabari."]]); setT(""); };
+  const sms = "Pak Karso, saya minta air tambahan malam ini untuk petak saya.";
+  return html`<section id="ulu" className="blok"><div className="kolom grid grid-cols-[minmax(0,1fr)] gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,4fr)]">
+    <div className="min-w-0"><h2 className="mb-3">Bertanya ke ulu-ulu, <${K.HoverCard}><${K.HoverCardTrigger} asChild><${K.Button} variant="link" className="h-auto p-0 align-baseline text-[length:inherit]" data-aksi="Mengenal Pak Karso" onClick=${() => toast.message("Pak Karso menjaga pintu air 05.00 sampai 21.00")}>Pak Karso<//><//><${K.HoverCardContent} className="text-sm">Menjaga pintu air 05.00 sampai 21.00.<//><//></h2>
+      <div className="h-96 rounded-lg border bg-card"><${AI.MessageScrollerProvider} autoScroll><${AI.MessageScroller}><${AI.MessageScrollerViewport} tabIndex=${0} aria-label="Pesan dengan ulu-ulu"><${AI.MessageScrollerContent} className="gap-3 p-3">
+        <${AI.MessageScrollerItem} messageId="tgl"><${AI.Marker} variant="separator"><${AI.MarkerContent}>Hari ini, 14 Des<//><//><//>
+        ${log.map(([s, isi], i) => html`<${AI.MessageScrollerItem} key=${i} messageId=${"x" + i} scrollAnchor=${i === log.length - 1}><${AI.Message} align=${s === "aku" ? "end" : "start"}>
+          ${s === "kar" && html`<${AI.MessageAvatar}><${K.Avatar}><${K.AvatarFallback}>PK<//><//><//>`}
+          <${AI.MessageContent}><${AI.Bubble} variant=${s === "aku" ? "default" : "secondary"} align=${s === "aku" ? "end" : "start"}><${AI.BubbleContent}>${isi}<//><//>
+            ${i === 2 && html`<${AI.Attachment}><${AI.AttachmentMedia}><${K.InfoIcon} /><//><${AI.AttachmentContent}><${AI.AttachmentTitle}>Denah pintu 1 sampai 5<//><${AI.AttachmentDescription}>Sama dengan gambar di atas<//><//><//>`}<//><//><//>`)}
+      <//><//><${AI.MessageScrollerButton} data-aksi="Ke pesan paling baru" /><//><//></div>
+      <form noValidate onSubmit=${kirim} className="mt-3 flex gap-2"><${K.Input} name="pesan" aria-label="Pesan untuk Pak Karso" aria-invalid=${!!err} value=${t} onChange=${(e) => { setT(e.target.value); setErr(""); }} placeholder="Contoh: pintu 2 macet, Pak" className="bg-card" /><${K.Button} type="submit" data-aksi="Mengirim pesan ke ulu-ulu">Kirim<//></form><${Keliru} t=${err} />
+      <${K.Collapsible} open=${pesan} onOpenChange=${setPesan} className="mt-3"><${K.CollapsibleTrigger} asChild><${K.Button} variant="outline" size="sm" data-aksi="Membuka teks SMS">${pesan ? "Tutup teks SMS" : "Tidak ada internet? Kirim SMS"}<//><//><${K.CollapsibleContent} className="mt-2"><${P.CodeBlock}><${P.CodeBlockHeader}><${P.CodeBlockTitle}>sms.txt<//><${P.CodeBlockActions}><${P.CodeBlockCopyButton} value=${sms} /><//><//><${P.CodeBlockContent} wrap>${sms}<//><//>
+        <p className="mt-1 text-xs text-muted-foreground">Salin, lalu tempel di pesan <span className="tik">dengan <${P.Kbd}>Ctrl<//> + <${P.Kbd}>V<//></span><span className="sentuh">dengan tekan lama lalu Tempel</span>.</p><//><//>
+    </div>
+    <div className="min-w-0"><h2 className="mb-3">Catatan pintu</h2>
+      <${P.ResizablePanelGroup} orientation="vertical" className="h-96! rounded-lg border bg-card">
+        <${P.ResizablePanel} defaultSize="55%" minSize="30%"><${K.ScrollArea} className="h-full"><${P.ItemGroup} className="p-2">${RIWAYAT.map((r, i) => html`<${React.Fragment} key=${r}>${i > 0 && html`<${P.ItemSeparator} />`}<${P.Item} size="sm" className="px-2"><${P.ItemContent}><${P.ItemTitle}>${r}<//><//><//><//>`)}<//><//><//>
+        <${P.ResizableHandle} withHandle aria-label="Geser catatan dan tanya jawab" />
+        <${P.ResizablePanel} defaultSize="45%" minSize="25%"><${K.ScrollArea} className="h-full"><${K.Accordion} type="single" collapsible value=${buka} onValueChange=${setBuka} className="px-3">${SOAL.map(([q, a]) => html`<${K.AccordionItem} key=${q} value=${q}><${K.AccordionTrigger}>${q}<//><${K.AccordionContent}>${a}<//><//>`)}<//><//><//>
+      <//>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <${K.Dialog} onOpenChange=${() => { setSandi(""); setSe(""); setMasuk(false); }}><${K.DialogTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka pintu masuk ulu-ulu">Masuk sebagai ulu-ulu<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Rekap hari ini<//><${K.DialogDescription}>Contoh. Sandi apa pun minimal 6 huruf.<//><//>
+          ${masuk ? html`<p className="text-sm">Pintu 1 dan 2 sudah ditutup, pintu 3 terbuka sampai 14.00. Debit kemarin 45 liter per detik.</p>` : html`<form noValidate className="grid gap-2" onSubmit=${(e) => { e.preventDefault(); if (sandi.length < 6) { setSe("Sandi minimal 6 huruf."); document.getElementById("sandi")?.focus(); return; } setMasuk(true); }}><${K.Label} htmlFor="sandi">Sandi<//><${K.PasswordInput} id="sandi" value=${sandi} onChange=${(e) => { setSandi(e.target.value); setSe(""); }} aria-invalid=${!!se} /><${Keliru} t=${se} /><${K.Button} type="submit" data-aksi="Masuk ke rekap">Masuk<//></form>`}
+        <//><//>
+        <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka alamat balai tani">Balai tani<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md pb-8"><${P.DrawerHeader}><${P.DrawerTitle}>Balai Tani Tirta Rahayu<//><${P.DrawerDescription}>Alamat contoh, sebelah bendung kecil. Rapat tiap Minggu pertama pukul 19.30.<//><//></div><//><//>
+      </div>
+    </div>
+  </div></section>`;
+}
+
+const MENU = [["#peta", "Peta"], ["#jadwal", "Jadwal"], ["#minta", "Minta air"], ["#surat", "Surat"], ["#iuran", "Iuran"], ["#ulu", "Ulu-ulu"]];
+
+function Kaki() {
+  return html`<footer className="blok border-t"><div className="kolom grid grid-cols-[minmax(0,1fr)] justify-items-start gap-4">
+    <${P.Typography}><${P.TypographyH4}>Air dibagi rata, pintu dijaga bersama<//><${P.TypographyMuted}>Jadwal ini contoh untuk satu kelompok tani kecil dengan lima petak.<//><//>
+    <div className="flex flex-wrap items-center gap-2">
+      <${K.Sheet}><${K.SheetTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka daftar petak">Daftar petak<//><//><${K.SheetContent} side="right"><${K.SheetHeader}><${K.SheetTitle}>Lima petak<//><${K.SheetDescription}>Ketuk untuk melihat jadwalnya.<//><//>
+        <${P.SidebarProvider} className="min-h-0 px-3"><${P.Sidebar} collapsible="none" className="w-full"><${P.SidebarContent}><${P.SidebarMenu}>${PETAK.map((p) => html`<${P.SidebarMenuItem} key=${p.no}><${K.SheetClose} asChild><${P.SidebarMenuButton} data-aksi=${"Melihat petak " + p.no} onClick=${() => { ke("jadwal"); toast.message(`Petak ${p.no} ${dua(p.dari)} sampai ${dua(p.sampai)}`); }}>Petak ${p.no}, ${p.tani}<//><//><//>`)}<//><//><//><//><//><//>
+      <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu cetak">Jadwal<//><${P.MenubarContent}><${P.MenubarItem} onSelect=${() => print()}>Cetak untuk ditempel di balai<//><${P.MenubarItem} onSelect=${() => ke("peta")}>Kembali ke peta<//><//><//><//>
+      <${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} size="icon" variant="ghost" aria-label="Ke atas" data-aksi="Kembali ke peta" onClick=${() => { ke("peta"); toast.message("Kembali ke peta"); }}><${K.ChevronUpIcon} /><//><//><${K.TooltipContent}>Ke atas<//><//>
+    </div>
+    <${K.Separator} />
+    <${K.NavigationMenu} viewport=${false} aria-label="Bagian halaman" className="max-w-full justify-start"><${K.NavigationMenuList} className="flex-wrap justify-start">${MENU.map(([h, t]) => html`<${K.NavigationMenuItem} key=${h}><${K.NavigationMenuLink} href=${h}>${t}<//><//>`)}<//><//>
+    <${K.Breadcrumb}><${K.BreadcrumbList}><${K.BreadcrumbItem}><${K.BreadcrumbLink} href="#peta">Giliran Air<//><//><${K.BreadcrumbSeparator} /><${K.BreadcrumbItem}><${K.BreadcrumbPage}>Saluran Tirta Rahayu<//><//><//><//>
+    <p className="text-sm text-muted-foreground">Kelompok tani, nama, nomor, debit, dan biaya di halaman ini fiktif, dibuat untuk contoh desain.</p>
+  </div></footer>`;
+}
+
+function Halaman() {
+  const data = K.useDataRows(SURAT);
+  const [tgl, setTgl] = useState(14);
+  const [f, setF] = useState(KOSONG);
+  return html`<${P.DirectionProvider} dir="ltr"><div>
+    <${K.SiteHeader} brand="Giliran Air" sub="Irigasi petani, contoh" themeKey="giliranair-theme" width="max-w-[1200px]"
+      logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M12 3s6 7 6 11a6 6 0 01-12 0c0-4 6-11 6-11zM3 22h18" /></svg>`}
+      nav=${MENU.map(([href, label]) => ({ href, label }))}
+      cta=${{ label: "Minta air", href: "#minta", aksi: "Menuju formulir air" }} />
+    <main><${Hero} rows=${data.rows} tgl=${tgl} setTgl=${setTgl} /><${Linimasa} rows=${data.rows} tgl=${tgl} ambil=${(t, j) => { setF((x) => ({ ...x, hari: t, jam: String(j) })); ke("minta"); }} /><${Minta} data=${data} f=${f} setF=${setF} /><${Surat} data=${data} /><${Iuran} /><${Pintu} /></main>
+    <${Kaki} />
+  </div><//>`;
+}
+
+K.mountPage("antarair-sawah", Halaman);
+</script>
+</body>
+</html>
