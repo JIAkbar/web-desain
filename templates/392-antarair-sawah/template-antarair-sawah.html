@@ -224,6 +224,7 @@ function Surat({ data }) {
   const salin = (r) => { navigator.clipboard?.writeText(teks(r)).catch(() => {}); toast.success("Isi surat disalin"); };
   const pulihkan = (r) => {
     if (r.status !== "selesai" && pemakai(data.rows, r.tgl, r.jam)) return toast.error("Jam itu sudah dipakai petak lain, tidak bisa dipulihkan");
+    if (r.status !== "selesai" && data.rows.some((x) => !x.archived && x.id !== r.id && x.status !== "selesai" && x.tgl === r.tgl && x.petak === r.petak)) return toast.error(`Petak ${r.petak} sudah punya permintaan lain di tanggal itu`);
     data.restore([r.id]); toast.success(r.id + " dipulihkan");
   };
   const jalankan = () => { akan.diarsip ? data.remove([akan.id]) : data.archive([akan.id]); toast.success(akan.diarsip ? "Surat dihapus permanen" : "Surat diarsipkan, jamnya kosong lagi"); setAkan(null); };
