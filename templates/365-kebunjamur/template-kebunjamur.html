@@ -54,7 +54,9 @@ h1,h2,h3,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=drawer-titl
 .lembar [data-slot=data-table-toolbar],.lembar [data-slot=data-table]>[data-slot=tabs],.lembar td[data-judul=Pilih],.lembar td[data-judul=Aksi],.lembar thead th:first-child,.lembar thead th:last-child,.lembar col:first-child,.lembar col:last-child{display:none}
 .lembar [data-slot=data-table] p,.lembar nav{display:none}
 @media (max-width:639px){.lembar tbody tr{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem;margin-bottom:.35rem!important;padding:.4rem .6rem!important}.lembar tbody td{display:block!important;padding:0!important;border:0!important}.lembar tbody td[data-judul=Pilih],.lembar tbody td[data-judul=Aksi]{display:none!important}}
-@media (hover:none){.papan-ketik{display:none}}
+@media (hover:none){.papan-ketik,.tetikus{display:none}}
+@media (hover:hover){.sentuh{display:none}}
+@media (max-width:639px){.lembar tbody td{grid-column:auto!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
 <script>try{if(localStorage.getItem('jamurlembap-theme')==='dark')document.documentElement.className='dark'}catch(e){}</script>
@@ -101,12 +103,12 @@ const kg = (g) => (g / 1000).toLocaleString("id-ID") + " kg";
 const ke = (id) => () => document.getElementById(id)?.scrollIntoView();
 const Salah = ({ t }) => t ? html`<${P.FieldError}>${t}<//>` : null;
 
-/* hari ini Senin 14 Des 2026. stok = gram yang masih bisa dipesan sebelum pesanan di halaman ini */
+/* hari ini Senin 14 Des 2026. stok = gram yang dijual per hari panen; pesanan yang tidak dibatalkan memotongnya */
 const HARI = [
-  { d: 14, n: "Sen", panjang: "Senin 14 Des", stok: 4000 },
+  { d: 14, n: "Sen", panjang: "Senin 14 Des", stok: 5000 },
   { d: 15, n: "Sel", panjang: "Selasa 15 Des", stok: 8000 },
   { d: 16, n: "Rab", panjang: "Rabu 16 Des", stok: 0 },
-  { d: 17, n: "Kam", panjang: "Kamis 17 Des", stok: 9000 },
+  { d: 17, n: "Kam", panjang: "Kamis 17 Des", stok: 10000 },
   { d: 18, n: "Jum", panjang: "Jumat 18 Des", stok: 6000 },
   { d: 19, n: "Sab", panjang: "Sabtu 19 Des", stok: 12000 },
   { d: 20, n: "Min", panjang: "Minggu 20 Des", stok: 0 },
@@ -124,7 +126,7 @@ const STATUS = {
   batal: { label: "Dibatalkan", tone: "neutral", Icon: K.XIcon },
   selesai: { label: "Sudah diambil", tone: "neutral", Icon: K.CheckIcon },
 };
-const sisa = (d, rows) => Math.max(0, HARI.find((h) => h.d === d).stok - rows.filter((r) => r.baru && !r.archived && r.d === d).reduce((t, r) => t + r.gram * r.qty, 0));
+const sisa = (d, rows) => Math.max(0, HARI.find((h) => h.d === d).stok - rows.filter((r) => r.d === d && !(r.archived && r.status !== "selesai")).reduce((t, r) => t + r.gram * r.qty, 0));
 const total = (r) => KANTONG[r.gram] * r.qty + (r.cara === "antar" ? 4000 : 0);
 
 function Kumbung({ gram, label }) {
@@ -185,7 +187,7 @@ function Pesan({ d, setD, data }) {
     if (!f.setuju) x.setuju = "Centang dulu, jamur segar tidak bisa ditukar.";
     if (data.rows.some((r) => !r.archived && r.status !== "selesai" && r.wa === wa && r.d === d && r.gram === +f.gram)) x.wa = "Nomor ini sudah punya pesanan kantong yang sama di hari itu.";
     setE(x);
-    if (Object.keys(x).length) return void setTimeout(() => { const el = document.querySelector("#pesan [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 60);
+    if (Object.keys(x).length) return void setTimeout(() => { const el = document.querySelector("#pesan [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); (el?.querySelector("button,input") || el)?.focus({ preventScroll: true }); }, 60);
     setSibuk(true);
     setTimeout(() => {
       const r = { id: Date.now(), baru: true, kode: "JL-0" + (19 + data.rows.filter((q) => q.baru).length), d, gram: +f.gram, qty, cara, rt: f.rt, nama: f.nama.trim(), wa, status: d === 14 ? "siap" : "jadwal" };
@@ -235,13 +237,13 @@ function Saya({ data }) {
   const ambil = (r) => { data.remove([r.id]); data.add({ ...r, status: "selesai", archived: true }); toast.success(r.kode + " ditandai sudah diambil, pindah ke arsip"); };
   const ya = () => { if (mau.archived) data.remove([mau.id]); else data.archive([mau.id]); toast.success(mau.kode + (mau.archived ? " dihapus permanen" : " disimpan di arsip")); setMau(null); };
   return html`<section id="saya" className="wadah seksi"><h2>Pesanan saya</h2>
-    <div className="mb-5 flex flex-wrap items-center gap-3"><label className="flex items-center gap-2"><${K.Switch} checked=${arsip} onCheckedChange=${setArsip} />Tampilkan arsip (${jumlahArsip})</label><span className="text-sm text-muted-foreground">Tekan lama satu pesanan untuk menu cepat.</span></div>
+    <div className="mb-5 flex flex-wrap items-center gap-3"><label className="flex items-center gap-2"><${K.Switch} checked=${arsip} onCheckedChange=${setArsip} />Tampilkan arsip (${jumlahArsip})</label><span className="text-sm text-muted-foreground"><span className="sentuh">Tekan lama</span><span className="tetikus">Klik kanan</span> satu pesanan untuk menu cepat.</span></div>
     ${daftar.length === 0 ? html`<${K.EmptyState} title=${arsip ? "Arsip kosong" : "Tidak ada pesanan berjalan"} description=${arsip ? "Pesanan yang sudah diambil atau dibatalkan tersimpan di sini." : "Pilih hari panen lalu isi keranjang."} action=${!arsip && html`<${K.Button} size="sm" data-aksi="Mulai memesan dari daftar kosong" onClick=${ke("pesan")}>Pesan jamur<//>`} />`
     : html`<ul className="tali">${daftar.map((r) => html`<li key=${r.id}><${P.ContextMenu}><${P.ContextMenuTrigger} asChild><div>
         <p className="flex flex-wrap items-center gap-2"><b>${HARI.find((x) => x.d === r.d)?.panjang || r.d + " Des"}</b><${K.StatusBadge} status=${r.archived && r.status !== "selesai" ? "batal" : r.status} map=${STATUS} /></p>
         <p>${r.kode}, ${r.qty} x ${r.gram} g, ${r.cara === "antar" ? "diantar" : "diambil sendiri"}, <span className="whitespace-nowrap">${rupiah(total(r))}</span></p>
         <div className="mt-2 flex flex-wrap gap-2">${r.archived ? html`
-          ${r.status !== "selesai" && html`<${K.Button} size="sm" variant="outline" data-aksi=${"Memulihkan " + r.kode} onClick=${() => { if (r.gram * r.qty > sisa(r.d, data.rows)) return toast.error("Sisa hari itu sudah tidak cukup."); data.restore([r.id]); toast.success(r.kode + " aktif lagi"); }}><${K.ArchiveRestoreIcon} />Pulihkan<//>`}
+          ${r.status !== "selesai" && html`<${K.Button} size="sm" variant="outline" data-aksi=${"Memulihkan " + r.kode} onClick=${() => { if (r.gram * r.qty > sisa(r.d, data.rows)) return toast.error("Sisa hari itu sudah tidak cukup."); if (data.rows.some((q) => !q.archived && q.wa === r.wa && q.d === r.d && q.gram === r.gram)) return toast.error(r.kode + " tetap di arsip: nomor ini sudah punya pesanan kantong yang sama di hari itu."); data.restore([r.id]); toast.success(r.kode + " aktif lagi"); }}><${K.ArchiveRestoreIcon} />Pulihkan<//>`}
           <${K.Button} size="sm" variant="ghost" data-aksi=${"Meminta hapus permanen " + r.kode} onClick=${() => setMau(r)}><${K.Trash2Icon} />Hapus permanen<//>`
         : html`${r.status === "siap" && html`<${K.Button} size="sm" data-aksi=${"Menandai diambil " + r.kode} onClick=${() => ambil(r)}>Sudah saya ambil<//>`}
           <${K.Button} size="sm" variant="ghost" data-aksi=${"Meminta batal " + r.kode} onClick=${() => setMau(r)}>Batalkan<//><${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="sm" variant="outline" aria-label=${"Atur " + r.kode} data-aksi=${"Membuka pilihan " + r.kode}>Atur<//><//><${K.DropdownMenuContent} align="start"><${K.DropdownMenuItem} onSelect=${() => toast.message(r.cara === "antar" ? "Kurir lewat 09.00 sampai 11.00." : "Kumbung Pak Darto, gang belakang pos ronda.")}>Info serah terima<//><${K.DropdownMenuItem} onSelect=${() => toast.message("Ubah pesanan lewat obrolan di bawah.")}>Ubah jumlah<//><//><//>`}</div>
@@ -322,7 +324,7 @@ function Kaki({ rows }) {
   const [tgl, setTgl] = useState();
   const nomor = rows.find((r) => r.kode === "JL-" + pin);
   return html`<footer className="gelap"><div className="wadah seksi grid gap-6">
-    <${P.ResizablePanelGroup} orientation=${matchMedia("(min-width:640px)").matches ? "horizontal" : "vertical"} className="nota h-[36rem]! sm:h-96!"><${P.ResizablePanel} defaultSize=${matchMedia("(min-width:640px)").matches ? "50%" : "68%"} minSize="40%"><${K.ScrollArea} className="h-full"><div className="p-3"><p className="font-semibold">Kalender libur</p><${K.Calendar} mode="single" selected=${tgl} onSelect=${setTgl} defaultMonth=${new Date(2026, 11)} disabled=${{ dayOfWeek: [0] }} className="p-0" /><p className="text-sm" role="status">${tgl ? `Tanggal ${tgl.getDate()}: kumbung buka.` : "Ketuk tanggal untuk cek buka."}</p></div><//><//><${P.ResizableHandle} withHandle aria-label="Geser pembatas" /><${P.ResizablePanel} defaultSize=${matchMedia("(min-width:640px)").matches ? "50%" : "32%"} minSize="28%"><div className="grid content-start gap-2 p-3"><p className="font-semibold">Cek nomor JL</p><${P.InputOTP} maxLength=${3} value=${pin} onChange=${setPin} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka nomor pesanan"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p className="text-sm" role="status">${pin.length < 3 ? "Contoh: 018." : nomor ? "JL-" + pin + ": " + STATUS[nomor.archived && nomor.status !== "selesai" ? "batal" : nomor.status].label + "." : "Nomor tidak dikenal."}</p></div><//><//>
+    <${P.ResizablePanelGroup} orientation=${matchMedia("(min-width:640px)").matches ? "horizontal" : "vertical"} className="nota h-[36rem]! sm:h-[23rem]! sm:max-w-[52rem]"><${P.ResizablePanel} defaultSize=${matchMedia("(min-width:640px)").matches ? "56%" : "68%"} minSize="40%"><${K.ScrollArea} className="h-full"><div className="p-3"><p className="font-semibold">Kalender libur</p><${K.Calendar} mode="single" selected=${tgl} onSelect=${setTgl} defaultMonth=${new Date(2026, 11)} disabled=${{ dayOfWeek: [0] }} className="p-0" /><p className="text-sm" role="status">${tgl ? `Tanggal ${tgl.getDate()}: kumbung buka.` : "Ketuk tanggal untuk cek buka."}</p></div><//><//><${P.ResizableHandle} withHandle aria-label="Geser pembatas" /><${P.ResizablePanel} defaultSize=${matchMedia("(min-width:640px)").matches ? "44%" : "32%"} minSize="28%"><div className="grid content-start gap-2 p-3"><p className="font-semibold">Cek nomor JL</p><p className="text-sm text-muted-foreground">Kurir mencocokkan nomor ini saat serah terima.</p><${P.InputOTP} maxLength=${3} value=${pin} onChange=${setPin} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka nomor pesanan"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><div className="flex flex-wrap gap-2">${rows.filter((r) => !r.archived).map((r) => html`<${K.Button} key=${r.id} size="sm" variant="outline" data-aksi=${"Mencocokkan " + r.kode} onClick=${() => setPin(r.kode.slice(3))}>${r.kode}<//>`)}</div><p className="text-sm" role="status">${pin.length < 3 ? "Ketuk nomor Anda atau isi tiga angka." : nomor ? "JL-" + pin + ": " + STATUS[nomor.archived && nomor.status !== "selesai" ? "batal" : nomor.status].label + "." : "Nomor tidak dikenal."}</p></div><//><//>
     <div className="flex flex-wrap items-center gap-2">
       <${K.Dialog} open=${buka} onOpenChange=${(v) => { setBuka(v); setSandi(""); setGalat(""); }}><${K.DialogTrigger} asChild><${K.Button} data-aksi="Membuka pintu kumbung untuk petani">Masuk petani<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Buku timbang<//><${K.DialogDescription}>Contoh saja, tidak ada yang dikirim.<//><//><form noValidate className="grid gap-2" onSubmit=${(ev) => { ev.preventDefault(); if (sandi.length < 8) { setGalat("Sandi minimal 8 karakter."); document.getElementById("jm-sandi")?.focus(); return; } setBuka(false); setSandi(""); toast.success("Masuk ke buku timbang (contoh)"); }}><${K.Label} htmlFor="jm-sandi">Kata sandi<//><${K.PasswordInput} id="jm-sandi" value=${sandi} aria-invalid=${!!galat} onChange=${(ev) => { setSandi(ev.target.value); setGalat(""); }} /><${Salah} t=${galat} /><${K.Button} type="submit" data-aksi="Masuk ke buku timbang">Masuk<//></form><//><//>
       <${K.Sheet}><${K.SheetTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka alur pesan">Alur pesan<//><//><${K.SheetContent}><${K.SheetHeader}><${K.SheetTitle}>Dari kumbung ke wajan<//><${K.SheetDescription}>Tiga langkah.<//><//><ol className="list-decimal space-y-2 px-8"><li>Pilih hari panen yang masih ada sisanya.</li><li>Isi keranjang, simpan nomor pesanannya.</li><li>Ambil atau tunggu kurir, bayar tunai.</li></ol><//><//>

@@ -377,7 +377,7 @@ function Pesan({ cart, setCart, ubah, data }) {
             ${JAM.flatMap((j) => HARIJEMPUT.map((d) => { const s = `${d}-${j}`, sisa = KUOTA - terpakai(s, data.rows); return html`<${K.ToggleGroupItem} key=${s} value=${s} disabled=${sisa <= 0} aria-label=${`${namaSlot(s)}, ${sisa > 0 ? `sisa ${sisa}` : "penuh"}`} className="slot [order:var(--hp)] sm:[order:var(--lebar)] h-auto min-w-0 flex-col !rounded-lg !border py-1.5" style=${{ "--hp": d * 10 + JAM.indexOf(j), "--lebar": JAM.indexOf(j) * 100 + d }} data-aksi=${`Memilih jemput ${namaSlot(s)}`}><span className="font-bold">${HARI[tgl(d).getDay()].slice(0, 3)} ${d}</span><span className="angka text-sm">${j}</span><span className="text-xs">${sisa > 0 ? `sisa ${sisa}` : "penuh"}</span><//>`; }))}
           <//>${G("slot")}
         <//>
-        <${Field} data-invalid=${bad("perlu")}><${FieldLabel}>Perlu sudah kembali sebelum (boleh kosong)<//><${K.DatePicker} value=${f.perlu} onChange=${set("perlu")} placeholder="Tidak ada tenggat" aria-label="Tenggat kembali" className="sm:w-full" />${G("perlu")}<//>
+        <${Field} data-invalid=${bad("perlu")}><${FieldLabel}>Perlu sudah kembali sebelum (boleh kosong)<//><${K.DatePicker} value=${f.perlu} onChange=${set("perlu")} placeholder="Tidak ada tenggat" aria-label="Tenggat kembali" className=${cn("sm:w-full", bad("perlu") && "border-destructive")} />${G("perlu")}<//>
         <div className="grid gap-5 sm:grid-cols-2">
           <${Field} data-invalid=${bad("nama")}><${FieldLabel} htmlFor="sb-nama">Nama pemesan<//><${Input} id="sb-nama" value=${f.nama} onChange=${set("nama")} placeholder="contoh: Dimas" aria-invalid=${bad("nama")} />${G("nama")}<//>
           <${Field} data-invalid=${bad("hp")}><${FieldLabel} htmlFor="sb-hp">WhatsApp<//><${Input} id="sb-hp" inputMode="tel" value=${f.hp} onChange=${set("hp")} placeholder="contoh: 081234567890" aria-invalid=${bad("hp")} />${G("hp")}<//>
@@ -415,18 +415,21 @@ function Lacak({ data }) {
   const [buka, setBuka] = useState(null);
   const [harga, setHarga] = useState(true);
   const pulih = (ids) => {
-    const boleh = [], aktif = data.rows.filter((r) => !r.archived);
+    const boleh = [], tolak = [], aktif = data.rows.filter((r) => !r.archived);
     data.rows.filter((r) => ids.includes(r.id)).forEach((r) => {
-      if (r.status !== "jadwal" || (terpakai(r.slot, aktif) < KUOTA && !aktif.some((a) => a.status === "jadwal" && a.slot === r.slot))) { boleh.push(r.id); aktif.push({ ...r, archived: false }); }
+      const pakai = r.status === "jadwal" && aktif.find((a) => a.status === "jadwal" && a.slot === r.slot);
+      if (pakai) tolak.push(`${r.kode}: ${namaSlot(r.slot)} sudah dipakai ${pakai.kode}`);
+      else if (r.status === "jadwal" && terpakai(r.slot, aktif) >= KUOTA) tolak.push(`${r.kode}: ${namaSlot(r.slot)} sudah penuh`);
+      else { boleh.push(r.id); aktif.push({ ...r, archived: false }); }
     });
     data.restore(boleh);
-    if (boleh.length < ids.length) setTimeout(() => { toast.dismiss(); toast.error("Tetap di Arsip: jam jemputnya penuh atau sudah Anda pakai"); }, 50);
+    if (tolak.length) setTimeout(() => { toast.dismiss(); toast.error("Tetap di Arsip. " + tolak.join("; ") + "."); }, 50);
   };
   const tahap = (r) => TAHAP.indexOf(r.status);
   const cols = [
     { key: "kode", header: "Tiket", cell: (r) => html`<p className="judul text-lg">${r.kode}</p><p className="text-sm text-muted-foreground">${r.isi}</p>${harga && html`<p className="angka text-sm font-bold">${rp(r.total)}</p>`}` },
     { key: "status", header: "Status" },
-    { key: "selesai", header: "Perjalanan", cell: (r) => html`<p className="mb-1 text-sm">${r.status === "batal" ? `Jemput ${r.jemput} dibatalkan` : r.status === "selesai" ? `Diantar ${r.selesai}` : r.status === "jadwal" ? `Jemput ${r.jemput}` : `Diantar ${r.selesai}`}</p><${Progress} value=${r.status === "batal" ? 0 : (tahap(r) + 1) * 25} aria-label=${`Kemajuan tiket ${r.kode}`} />` },
+    { key: "selesai", header: "Perjalanan", cell: (r) => html`<p className="mb-1 text-sm">${r.status === "batal" ? `Jemput ${r.jemput} dibatalkan` : r.status === "selesai" ? `Diantar ${r.selesai}`   : r.status === "jadwal" ? `Jemput ${r.jemput}` : `Perkiraan diantar ${r.selesai}`}</p><${Progress} value=${r.status === "batal" ? 0 : (tahap(r) + 1) * 25} aria-label=${`Kemajuan tiket ${r.kode}`} />` },
   ];
   /* tiket yang belum dijemput lalu diarsipkan = jemputan batal */
   const tampil = data.rows.map((r) => (r.archived && r.status === "jadwal" ? { ...r, status: "batal" } : r));
@@ -447,7 +450,7 @@ function Lacak({ data }) {
     </div>
     <${K.Sheet} open=${!!buka} onOpenChange=${(v) => !v && setBuka(null)}>
       <${K.SheetContent}>
-        ${buka && html`<${K.SheetHeader}><${K.SheetTitle}>Perjalanan ${buka.kode}<//><${K.SheetDescription}>${buka.isi}<//><//>
+        ${buka && html`<${K.SheetHeader}><${K.SheetTitle}>Perjalanan ${buka.kode}<//><${K.SheetDescription}>${buka.isi}${buka.status === "batal" ? ". Jemputan dibatalkan, tiket ada di Arsip." : ""}<//><//>
         <div className="overflow-y-auto px-4 pb-6">
           <${AI.Trace}>
             ${NAMATAHAP.map((n, i) => { const s = buka.status === "batal" || buka.archived && buka.status === "jadwal" ? -1 : tahap(buka); const now = buka.status === "selesai" ? 4 : s;
@@ -478,7 +481,7 @@ function Meja() {
         ${["sepatu", "helm"].map((k) => html`<${Area} key=${k} dataKey=${k} stroke=${`var(--color-${k})`} fill=${`var(--color-${k})`} fillOpacity=${0.2} isAnimationActive=${false} />`)}
       <//>
     <//>
-    <div className="mt-6 overflow-hidden rounded-2xl border" style=${{ height: kecil ? 460 : 240 }}>
+    <div className="mt-6 overflow-hidden rounded-2xl border" style=${{ height: kecil ? 480 : 290 }}>
       <${P.ResizablePanelGroup} key=${kecil ? "v" : "h"} orientation=${kecil ? "vertical" : "horizontal"}>
         ${[["Kami terima", BOLEH], ["Perlu Anda tahu", HATI]].map(([judul, isi], i) => html`<${React.Fragment} key=${judul}>
           ${i > 0 && html`<${P.ResizableHandle} withHandle aria-label="Geser pembatas daftar" />`}

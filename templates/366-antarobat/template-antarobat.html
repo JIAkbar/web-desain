@@ -56,7 +56,8 @@ h1,h2,h3,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=drawer-titl
 .lari{border:1px solid var(--border);border-left:6px solid var(--chart-1);border-radius:var(--radius)}
 .jam [data-slot=data-table-toolbar],.jam [data-slot=data-table]>[data-slot=tabs],.jam [data-slot=data-table]>div:last-child,.jam td[data-judul=Pilih],.jam td[data-judul=Aksi],.jam thead th:first-child,.jam thead th:last-child,.jam col:first-child,.jam col:last-child{display:none}
 @media (max-width:639px){.jam tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .5rem;margin-bottom:.4rem!important;padding:.5rem .7rem!important}.jam tbody td{display:block!important;padding:0!important;border:0!important;white-space:normal}.jam tbody td::before{display:none!important}.jam tbody td[data-judul=Pilih],.jam tbody td[data-judul=Aksi]{display:none!important}.jam tbody td[data-judul=Apotek]{grid-column:1/-1;font-weight:600}}
-@media (hover:none){.papan-ketik{display:none}}
+@media (hover:none){.papan-ketik,.tetikus{display:none}}
+@media (hover:hover){.sentuh{display:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
 <script>try{if(localStorage.getItem('lariresep-theme')==='dark')document.documentElement.className='dark'}catch(e){}</script>
@@ -147,7 +148,7 @@ function Peta({ zona }) {
 
 function Muka({ zona, setZona }) {
   const z = ZONA[zona];
-  return html`<header id="jarak" className="muka"><div className="tepi muka-isi">
+  return html`<section id="jarak" className="muka"><div className="tepi muka-isi">
     <div className="min-w-0">
       <${K.Badge} variant="secondary">Relawan warga Kelurahan Kenanga (contoh)<//>
       <h1 className="mt-2 text-4xl leading-tight md:text-5xl">Anda istirahat saja, resepnya kami yang tebus</h1>
@@ -163,7 +164,7 @@ function Muka({ zona, setZona }) {
       <div className="mt-3 flex flex-wrap gap-2"><${K.Button} data-aksi="Menuju formulir minta pelari" onClick=${menuju("minta")}>Minta pelari<//>
         <${K.Popover}><${K.PopoverTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka penjelasan ongkos">Ongkos untuk apa?<//><//><${K.PopoverContent} className="w-72 text-sm">Bensin dan waktu relawan. Warga lansia yang tinggal sendiri bebas ongkos, ditanggung kas RW.<//><//></div>
     </div>
-  </div></header>`;
+  </div></section>`;
 }
 
 const POLOS = { apotek: "", nama: "", wa: "", alamat: "", jam: "", tanggal: undefined, segel: false };
@@ -201,7 +202,7 @@ function Minta({ zona, setZona, data }) {
     const tgl = v.tanggal?.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
     if (data.rows.some((r) => !r.archived && r.status !== "sampai" && r.apotek === v.apotek && r.tanggal === tgl && r.jam === v.jam)) c.jam = `Sudah ada lari ke ${v.apotek} pada ${tgl} pukul ${v.jam}.`;
     setCacat(c);
-    if (Object.keys(c).length) return void setTimeout(() => { const el = document.querySelector("#minta [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 60);
+    if (Object.keys(c).length) return void setTimeout(() => { const el = document.querySelector("#minta [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); (el?.querySelector("button,input,textarea") || el)?.focus({ preventScroll: true }); }, 60);
     setProses(true);
     setTimeout(() => {
       const kode = "LR-" + (208 + data.rows.filter((r) => r.baru).length);
@@ -264,11 +265,16 @@ function Lari({ data }) {
     if (tanya.archived) data.remove([tanya.id]); else data.archive([tanya.id]);
     toast.success(tanya.kode + (tanya.archived ? " dihapus permanen" : " dibatalkan, masuk riwayat")); setTanya(null);
   };
-  const pulih = (r) => { data.restore([r.id]); toast.success(r.kode + " dicarikan pelari lagi"); };
+  const pulih = (r) => {
+    const [d, b] = r.tanggal.split(" "), m = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"].indexOf(b), tgl = new Date(m === 11 ? 2026 : 2027, m, +d);
+    if (tgl < HARI_INI || (tgl.getTime() === HARI_INI.getTime() && parseInt(r.jam) <= 10)) return toast.error(r.kode + " tetap di riwayat: jam berangkatnya sudah lewat.");
+    if (data.rows.some((x) => !x.archived && x.apotek === r.apotek && x.tanggal === r.tanggal && x.jam === r.jam)) return toast.error(r.kode + ` tetap di riwayat: sudah ada lari ke ${r.apotek} pada ${r.tanggal} pukul ${r.jam}.`);
+    data.restore([r.id]); toast.success(r.kode + " dicarikan pelari lagi");
+  };
   return html`<section id="lari" className="garis"><div className="tepi blok">
     <div><h2>Lari saya</h2>
       <${K.Select} value=${lihat} onValueChange=${setLihat}><${K.SelectTrigger} className="mt-3 w-full" aria-label="Daftar yang ditampilkan" data-aksi="Memilih daftar lari"><${K.SelectValue} /><//><${K.SelectContent}><${K.SelectItem} value="aktif">Sedang berjalan (${data.rows.length - diarsip.length})<//><${K.SelectItem} value="arsip">Riwayat (${diarsip.length})<//><//><//>
-      <p className="mt-3 text-sm text-muted-foreground">Tekan lama kartu lari untuk pintasan.</p></div>
+      <p className="mt-3 text-sm text-muted-foreground"><span className="sentuh">Tekan lama</span><span className="tetikus">Klik kanan</span> kartu lari untuk pintasan.</p></div>
     <div className="grid min-w-0 content-start gap-4">
     ${daftar.length === 0 && html`<${K.EmptyState} title=${lihat === "arsip" ? "Riwayat kosong" : "Belum ada pelari di jalan"} description=${lihat === "arsip" ? "Lari yang selesai atau dibatalkan disimpan di sini." : "Kirim permintaan di atas, atau buka riwayat."} />`}
     ${daftar.map((r) => { const status = r.archived && r.status !== "sampai" ? "batal" : r.status; return html`<${P.ContextMenu} key=${r.id}><${P.ContextMenuTrigger} asChild><article className="lari min-w-0 p-4">
@@ -355,7 +361,7 @@ function Bawah() {
   return html`<footer className="garis bg-muted"><div className="tepi grid gap-6 py-10">
     <${P.SidebarProvider} className="min-h-0 flex-col border bg-card sm:flex-row"><${P.Sidebar} collapsible="none" className="w-full sm:w-52"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Panduan warga<//><${P.SidebarMenu}>${Object.entries(PANDUAN).map(([k, [j]]) => html`<${P.SidebarMenuItem} key=${k}><${P.SidebarMenuButton} isActive=${topik === k} data-aksi=${"Membaca panduan " + j} onClick=${() => setTopik(k)}>${j}<//><//>`)}<//><//><//><//>
       <div className="min-w-0 flex-1 p-4"><${P.Typography}><${P.TypographyH4}>${PANDUAN[topik][0]}<//><${P.TypographyP}>${PANDUAN[topik][1]}<//><//></div><//>
-    <${P.ResizablePanelGroup} key=${String(lebar)} orientation=${lebar ? "horizontal" : "vertical"} className="border bg-card h-[36rem]! sm:h-96!"><${P.ResizablePanel} defaultSize=${lebar ? "50%" : "68%"} minSize="40%"><${K.ScrollArea} className="h-full"><div className="p-3"><p className="font-semibold">Hari jaga pelari</p><${K.Calendar} mode="single" month=${bulan} onMonthChange=${setBulan} disabled=${{ dayOfWeek: [0] }} onDayClick=${(d) => toast.message("Tanggal " + d.getDate() + ": " + (d.getDay() === 0 ? "tidak ada jaga." : "dua pelari jaga."))} className="p-0" /><p className="text-sm">Minggu tidak ada jaga.</p></div><//><//><${P.ResizableHandle} withHandle aria-label="Geser pembatas panel" /><${P.ResizablePanel} defaultSize=${lebar ? "50%" : "32%"} minSize="25%"><div className="grid content-start gap-2 p-3"><p className="font-semibold">Cocokkan kode pelari</p><p className="text-sm">Tiga angka di belakang LR.</p><${P.InputOTP} maxLength=${3} value=${otp} onChange=${setOtp} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka kode lari"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p className="text-sm font-medium" role="status">${otp.length < 3 ? "Contoh: 207." : otp === "207" ? "Cocok: Mas Bayu, Apotek Melati." : "Kode tidak cocok. Jangan buka pintu."}</p></div><//><//>
+    <${P.ResizablePanelGroup} key=${String(lebar)} orientation=${lebar ? "horizontal" : "vertical"} className="border bg-card h-[36rem]! sm:h-[23rem]! sm:max-w-[52rem]"><${P.ResizablePanel} defaultSize=${lebar ? "56%" : "68%"} minSize="40%"><${K.ScrollArea} className="h-full"><div className="p-3"><p className="font-semibold">Hari jaga pelari</p><${K.Calendar} mode="single" month=${bulan} onMonthChange=${setBulan} disabled=${{ dayOfWeek: [0] }} onDayClick=${(d) => toast.message("Tanggal " + d.getDate() + ": " + (d.getDay() === 0 ? "tidak ada jaga." : "dua pelari jaga."))} className="p-0" /><p className="text-sm">Minggu tidak ada jaga.</p></div><//><//><${P.ResizableHandle} withHandle aria-label="Geser pembatas panel" /><${P.ResizablePanel} defaultSize=${lebar ? "44%" : "32%"} minSize="25%"><div className="grid content-start gap-2 p-3"><p className="font-semibold">Cocokkan kode pelari</p><p className="text-sm">Tiga angka di belakang LR. Tanyakan ke pelari sebelum membuka pintu, lalu cocokkan dengan kode lari Anda.</p><${P.InputOTP} maxLength=${3} value=${otp} onChange=${setOtp} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka kode lari"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p className="text-sm font-medium" role="status">${otp.length < 3 ? "Contoh: 207." : otp === "207" ? "Cocok: Mas Bayu, Apotek Melati." : "Kode tidak cocok. Jangan buka pintu."}</p></div><//><//>
     <div className="flex flex-wrap items-center gap-2">
       <${K.Dialog} open=${dlg} onOpenChange=${(o) => { setDlg(o); setKunci(""); setSalah(""); }}><${K.DialogTrigger} asChild><${K.Button} data-aksi="Membuka pintu masuk pelari">Masuk pelari<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Daftar tugas pelari<//><${K.DialogDescription}>Halaman contoh, tidak ada data yang dikirim.<//><//><form noValidate className="grid gap-2" onSubmit=${(e) => { e.preventDefault(); if (kunci.length < 8) { setSalah("Kata sandi terdiri dari 8 karakter atau lebih."); document.getElementById("lr-kunci")?.focus(); return; } setDlg(false); setKunci(""); toast.success("Masuk sebagai pelari (contoh)"); }}><${K.Label} htmlFor="lr-kunci">Kata sandi pelari<//><${K.PasswordInput} id="lr-kunci" value=${kunci} aria-invalid=${!!salah} onChange=${(e) => { setKunci(e.target.value); setSalah(""); }} /><${Keliru}>${salah}<//><${K.Button} type="submit" data-aksi="Masuk ke daftar tugas">Masuk<//></form><//><//>
       <${K.Sheet}><${K.SheetTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka urutan lari">Urutan lari<//><//><${K.SheetContent} side="left"><${K.SheetHeader}><${K.SheetTitle}>Sekali lari<//><${K.SheetDescription}>Empat tahap dari resep ke tangan.<//><//><div className="px-4">${[["Resep difoto", "Asli dibawa pelari atau diambil di rumah."], ["Antre di apotek", "Pelari mengabari nomor antrean."], ["Harga dikonfirmasi", "Ditelepon dulu bila melewati batas harga yang Anda isi."], ["Serah di pintu", "Cocokkan kode, periksa segel dan struk."]].map(([j, t]) => html`<${K.Card} key=${j} className="mb-2 gap-1 p-3"><b>${j}</b><span className="text-sm text-muted-foreground">${t}</span><//>`)}</div><//><//>
@@ -367,7 +373,7 @@ function Bawah() {
       <${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} variant="ghost" size="icon" aria-label="Ke atas" data-aksi="Kembali ke pilihan jarak di atas" onClick=${() => { scrollTo(0, 0); toast.message("Kembali ke atas"); }}><${K.ChevronUpIcon} /><//><//><${K.TooltipContent}>Ke atas<//><//>
       <span className="papan-ketik text-sm"><${P.Kbd}>Esc<//> menutup jendela</span>
     </div>
-    <${K.Carousel} className="mx-12"><${K.CarouselContent}>${["Simpan obat di tempat kering dan teduh.", "Habiskan antibiotik sesuai anjuran dokter.", "Jangan berbagi obat resep dengan orang lain."].map((t) => html`<${K.CarouselItem} key=${t}><${P.AspectRatio} ratio=${5} className="flex items-center justify-center rounded-sm border bg-card px-3 text-center text-sm">${t}<//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//>
+    <${K.Carousel} className="mx-12 md:mx-auto md:w-[34rem]"><${K.CarouselContent}>${["Simpan obat di tempat kering dan teduh.", "Habiskan antibiotik sesuai anjuran dokter.", "Jangan berbagi obat resep dengan orang lain."].map((t) => html`<${K.CarouselItem} key=${t}><${P.AspectRatio} ratio=${6} className="flex items-center justify-center rounded-sm border bg-card px-3 text-center text-sm">${t}<//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//>
     <${K.NavigationMenu} viewport=${false} aria-label="Bagian halaman" className="max-w-full justify-start"><${K.NavigationMenuList} className="flex-wrap justify-start">${PETA_LAMAN.map(([h, t]) => html`<${K.NavigationMenuItem} key=${h}><${K.NavigationMenuLink} href=${h}>${t}<//><//>`)}<//><//>
     <${K.Breadcrumb}><${K.BreadcrumbList}><${K.BreadcrumbItem}><${K.BreadcrumbLink} href="#jarak">Lari Resep<//><//><${K.BreadcrumbSeparator} /><${K.BreadcrumbItem}><${K.BreadcrumbPage}>Antar obat warga<//><//><//><//>
     <p className="text-sm text-muted-foreground">Apotek, relawan, nomor, jadwal, dan ongkos di halaman ini fiktif, dibuat untuk contoh desain. Layanan ini bukan nasihat medis.</p>

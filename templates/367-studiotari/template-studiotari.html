@@ -379,7 +379,7 @@ function Daftar({ kelas, setKelas, data }) {
           <${Field} data-invalid=${bad("penari")}><${FieldLabel} htmlFor="sl-penari">Nama penari<//><${Input} id="sl-penari" value=${f.penari} onChange=${set("penari")} placeholder="contoh: Sekar" aria-invalid=${bad("penari")} />${G("penari")}<//>
           <${Field} data-invalid=${bad("umur")}><${FieldLabel} htmlFor="sl-umur">Umur penari<//>
             <${P.InputGroup}><${P.InputGroupInput} id="sl-umur" inputMode="numeric" value=${f.umur} aria-invalid=${bad("umur")} placeholder="contoh: 9" onChange=${(e) => set("umur")(e.target.value.replace(/\D/g, "").slice(0, 2))} /><${P.InputGroupAddon} align="inline-end"><${P.InputGroupText}>tahun<//><//><//>${G("umur")}<//>
-          <${Field} data-invalid=${bad("mulai")}><${FieldLabel}>Pertemuan pertama<//><${K.DatePicker} value=${f.mulai} onChange=${set("mulai")} placeholder="Belum dipilih" aria-label="Pertemuan pertama" className="sm:w-full" />${G("mulai") || html`<${FieldDescription}>${k ? `Pilih hari ${HARI[k.hari]}, mulai 15 Desember.` : "Ikuti hari kelas yang dipilih."}<//>`}<//>
+          <${Field} data-invalid=${bad("mulai")}><${FieldLabel}>Pertemuan pertama<//><${K.DatePicker} value=${f.mulai} onChange=${set("mulai")} placeholder="Belum dipilih" aria-label="Pertemuan pertama" className=${cn("sm:w-full", bad("mulai") && "border-destructive")} />${G("mulai") || html`<${FieldDescription}>${k ? `Pilih hari ${HARI[k.hari]}, mulai 15 Desember.` : "Ikuti hari kelas yang dipilih."}<//>`}<//>
           <${Field} data-invalid=${bad("paket")}><${FieldLabel}>Cara mulai<//>
             <${K.RadioGroup} value=${f.paket} onValueChange=${set("paket")} aria-label="Cara mulai">
               ${[["coba", "Coba sekali, Rp25.000"], ["bulanan", k ? `Bulanan, ${rp(BIAYA[k.usia])}` : "Bulanan, mulai Rp90.000"]].map(([v, t]) => html`<div key=${v} className="flex items-center gap-2"><${K.RadioGroupItem} value=${v} id=${"sl-" + v} aria-invalid=${bad("paket")} /><${Label} htmlFor=${"sl-" + v}>${t}<//></div>`)}
@@ -422,13 +422,15 @@ function Kartu({ data }) {
   const [buka, setBuka] = useState(null);
   const [umurTampil, setUmurTampil] = useState(true);
   const pulih = (ids) => {
-    const boleh = [], aktif = data.rows.filter((r) => !r.archived);
+    const boleh = [], tolak = [], aktif = data.rows.filter((r) => !r.archived);
     data.rows.filter((r) => ids.includes(r.id)).forEach((r) => {
-      const k = kls(r.kelas);
-      if (sisa(k, aktif) > 0 && !aktif.some((a) => a.penari.toLowerCase() === r.penari.toLowerCase() && bentrok(kls(a.kelas), k))) { boleh.push(r.id); aktif.push({ ...r, archived: false }); }
+      const k = kls(r.kelas), sama = aktif.find((a) => a.penari.toLowerCase() === r.penari.toLowerCase() && bentrok(kls(a.kelas), k));
+      if (sisa(k, aktif) <= 0) tolak.push(`${r.penari}: ${namaKelas(k)} sudah penuh`);
+      else if (sama) tolak.push(`${r.penari} sudah punya kartu ${waktuKelas(k)}`);
+      else { boleh.push(r.id); aktif.push({ ...r, archived: false }); }
     });
     data.restore(boleh);
-    if (boleh.length < ids.length) setTimeout(() => { toast.dismiss(); toast.error("Tetap di Arsip: kelas penuh atau jamnya bentrok"); }, 50);
+    if (tolak.length) setTimeout(() => { toast.dismiss(); toast.error("Tetap di Arsip. " + tolak.join("; ") + "."); }, 50);
   };
   const cols = [
     { key: "penari", header: "Penari", cell: (r) => html`<span className="judul">${r.penari}</span>${umurTampil && html`<span className="ml-2 text-sm text-muted-foreground">${r.umur} th</span>`}` },
