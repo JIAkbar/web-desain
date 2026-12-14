@@ -62,6 +62,7 @@ h1,h2,h3,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=drawer-titl
 @media (max-width:639px){.ruang{padding:.45rem;font-size:.85rem}.denah{grid-template-areas:"wudu wudu mandi mandi" "utama utama utama utama" "teras teras karpet karpet" "halaman halaman halaman halaman"}
 .alat tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:.1rem .5rem;margin-bottom:.4rem!important;padding:.55rem .7rem!important}.alat tbody td{display:block!important;padding:0!important;border:0!important}.alat tbody td::before{display:none!important}.alat tbody td[data-judul=Pilih],.alat tbody td[data-judul=Aksi]{display:none!important}.alat tbody td[data-judul=Alat]{font-weight:700}}
 @media (hover:none){.papan-ketik{display:none}}
+[data-slot=message-scroller-item]{content-visibility:visible}
 html:not([data-ready]) #root{visibility:hidden}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
@@ -133,7 +134,7 @@ const kurang = (rows, jumat) => BAGIAN.reduce((n, b) => n + Math.max(0, b.butuh 
 function Pucuk({ data, jumat, setJumat, pilih, setPilih }) {
   const b = pilih && bagian(pilih);
   const sisa = b ? b.butuh - terisi(data.rows, jumat, b.id) : 0;
-  return html`<header id="denah" className="kolom pucuk scroll-mt-20">
+  return html`<section id="denah" className="kolom pucuk scroll-mt-20">
     <${K.Badge} variant="secondary">Musala Al-Ikhlas, RW 05 (contoh)<//>
     <h1 className="mt-3">Jumat ini masih kurang ${kurang(data.rows, "18")} pasang tangan</h1>
     <p className="mx-auto mt-3 max-w-lg text-muted-foreground">Bersih-bersih selesai pukul 10.30, sebelum jamaah datang. Ketuk satu bagian di denah, lalu isi nama.</p>
@@ -148,7 +149,7 @@ function Pucuk({ data, jumat, setJumat, pilih, setPilih }) {
         ${sisa > 0 ? html`<${K.Button} data-aksi="Menuju formulir giliran" onClick=${lompat("daftar")}>Ambil bagian ini<//>` : html`<${K.Badge} variant="secondary">Penuh, pilih bagian lain<//>`}`
       : html`<p>Lingkaran terisi berarti sudah ada orangnya. Belum ada bagian yang dipilih.</p>`}
     </div>
-  </header>`;
+  </section>`;
 }
 
 const HAMPA = { nama: "", wa: "", jam: "", sepakat: false, pesan: "" };
@@ -179,7 +180,7 @@ function Daftar({ data, jumat, setJumat, pilih, setPilih }) {
     if (Object.keys(g).length) return void setTimeout(() => { const el = document.querySelector("#daftar [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 60);
     setSibuk(true);
     setTimeout(() => {
-      const r = { id: Date.now(), kode: String(106 + data.rows.filter((x) => x.baru).length), baru: true, saya: true, jumat, bagian: pilih, nama: v.nama.trim(), orang, jam: v.jam, status: "rencana" };
+      const r = { id: Date.now(), kode: String(Math.max(105, ...data.rows.map((x) => +x.kode || 0)) + 1), baru: true, saya: true, jumat, bagian: pilih, nama: v.nama.trim(), orang, jam: v.jam, status: "rencana" };
       data.add(r); setBukti(r); setSibuk(false); setV(HAMPA); setOrang(1); setAlat(""); setLama(60); setPilih("");
       toast.success("Giliran " + bagian(r.bagian).nama + " tercatat");
     }, 700);
@@ -191,7 +192,7 @@ function Daftar({ data, jumat, setJumat, pilih, setPilih }) {
       <div className="mt-4 flex flex-wrap justify-center gap-2"><${K.Button} data-aksi="Mendaftar giliran lain" onClick=${() => { setBukti(null); lompat("denah")(); }}>Daftar lagi<//><${K.Button} variant="outline" data-aksi="Melihat giliran saya" onClick=${lompat("saya")}>Lihat giliran saya<//></div></div>`
     : html`<form noValidate onSubmit=${kirim} className="lembar grid min-w-0 gap-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <div tabIndex="-1" aria-invalid=${!!galat.bagian}><p className="mb-1 text-sm font-medium">Bagian</p><${K.Combobox} aria-label="Bagian musala" className="w-full" value=${pilih} onValueChange=${setPilih} placeholder="Pilih bagian" searchPlaceholder="Contoh: teras" options=${BAGIAN.map((b) => ({ value: b.id, disabled: sisa(b.id) <= 0, label: b.nama + (sisa(b.id) <= 0 ? ", penuh" : `, kurang ${sisa(b.id)}`) }))} /><${Salah} pesan=${galat.bagian} /></div>
+        <div tabIndex="-1" aria-invalid=${!!galat.bagian}><p className="mb-1 text-sm font-medium">Bagian</p><${K.Combobox} aria-label="Bagian musala" aria-invalid=${!!galat.bagian} className="w-full" value=${pilih} onValueChange=${setPilih} placeholder="Pilih bagian" searchPlaceholder="Contoh: teras" options=${BAGIAN.map((b) => ({ value: b.id, disabled: sisa(b.id) <= 0, label: b.nama + (sisa(b.id) <= 0 ? ", penuh" : `, kurang ${sisa(b.id)}`) }))} /><${Salah} pesan=${galat.bagian} /></div>
         <div><p className="mb-1 text-sm font-medium">Jumat</p><${K.Select} value=${jumat} onValueChange=${setJumat}><${K.SelectTrigger} className="w-full" aria-label="Jumat" data-aksi="Membuka pilihan Jumat"><${K.SelectValue} /><//><${K.SelectContent}>${JUMAT.map(([k, t]) => html`<${K.SelectItem} key=${k} value=${k}>${t}, kurang ${kurang(data.rows, k)} orang<//>`)}<//><//></div>
       </div>
       <div tabIndex="-1" aria-invalid=${!!galat.orang}><p className="mb-1 text-sm font-medium">Berapa orang ikut</p><${P.ButtonGroup} aria-label="Jumlah orang"><${K.Button} type="button" variant="outline" size="icon" aria-label="Kurangi orang" data-aksi="Mengurangi orang" disabled=${orang <= 1} onClick=${() => setOrang(orang - 1)}><${K.MinusIcon} /><//><${P.ButtonGroupText} className="min-w-20 justify-center">${orang} orang<//><${K.Button} type="button" variant="outline" size="icon" aria-label="Tambah orang" data-aksi="Menambah orang" disabled=${orang >= (pilih ? Math.max(1, sisa(pilih)) : 4)} onClick=${() => setOrang(orang + 1)}><${K.PlusIcon} /><//><//><${Salah} pesan=${galat.orang} /></div>
@@ -228,7 +229,7 @@ function Saya({ data }) {
     if (x.length < 3) return;
     const r = aktif.find((a) => a.kode === x);
     if (!r) return void toast.error("Kode tidak ada di giliran aktif Anda.");
-    ganti(r, { status: "hadir" }); setKode(""); toast.success("Kehadiran " + r.nama + " tercatat");
+    ganti(r, { status: "hadir" }); setKode(""); toast.success("Kehadiran " + r.nama + " tercatat (percobaan)");
   };
   const lanjut = () => {
     if (tanya.archived) data.remove([tanya.id]); else ganti(tanya, { archived: true, status: "batal" });
@@ -236,6 +237,7 @@ function Saya({ data }) {
   };
   const pulih = (r) => {
     if (bagian(r.bagian).butuh - terisi(data.rows, r.jumat, r.bagian) < r.orang) return void toast.error(`${bagian(r.bagian).nama} ${tgl(r.jumat)} sudah penuh. Pilih bagian lain di denah.`);
+    if (data.rows.some((q) => !q.archived && q.jumat === r.jumat && q.nama.toLowerCase() === r.nama.toLowerCase())) return void toast.error(`Nama ini sudah punya giliran pada ${tgl(r.jumat)}.`);
     ganti(r, { archived: false, status: "rencana" }); toast.success("Giliran dipulihkan");
   };
   const satu = (r) => html`<${P.ContextMenu} key=${r.id}><${P.ContextMenuTrigger} asChild><article>
@@ -253,7 +255,7 @@ function Saya({ data }) {
       <${K.TabsContent} value="aktif" className="mt-5">${aktif.length ? html`<div className="linimasa">${aktif.map(satu)}</div>` : html`<${K.EmptyState} title="Belum ada giliran" description="Ambil satu bagian di denah, atau pulihkan dari arsip." />`}<//>
       <${K.TabsContent} value="arsip" className="mt-5">${arsip.length ? html`<div className="linimasa">${arsip.map(satu)}</div>` : html`<${K.EmptyState} title="Arsip kosong" description="Giliran yang lewat atau dibatalkan disimpan di sini." />`}<//><//>
     <div className="lembar mt-6 flex flex-wrap items-center justify-between gap-4">
-      <div><p className="font-semibold">Absen saat datang</p><p className="mb-2 text-sm text-muted-foreground">Ketik tiga angka kode giliran, misalnya 104.</p><${P.InputOTP} maxLength=${3} value=${kode} onChange=${absen} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode absen"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//></div>
+      <div><p className="font-semibold">Absen saat datang</p><p className="mb-2 text-sm text-muted-foreground">Dibuka hari Jumat di musala. Di contoh ini bisa dicoba sekarang: ketik kode giliran, misalnya 104.</p><${P.InputOTP} maxLength=${3} value=${kode} onChange=${absen} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode absen"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//></div>
       <label className="flex items-center gap-2"><${K.Switch} checked=${ingat} onCheckedChange=${(x) => { setIngat(x); toast.message(x ? "Pengingat Kamis sore dinyalakan (contoh)" : "Pengingat dimatikan"); }} />Ingatkan saya Kamis sore</label>
     </div>
     <${K.AlertDialog} open=${!!tanya} onOpenChange=${(o) => !o && setTanya(null)}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>${tanya?.archived ? "Hapus catatan giliran ini?" : "Batalkan giliran ini?"}<//><${K.AlertDialogDescription}>${tanya?.archived ? "Catatan hilang dari riwayat dan tidak bisa dikembalikan." : "Tempat Anda terbuka lagi untuk warga lain. Catatannya disimpan di arsip."}<//><//><${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Kembali tanpa mengubah giliran">Kembali<//><${K.AlertDialogAction} data-aksi="Menyetujui batal atau hapus giliran" onClick=${lanjut}>Ya, lanjutkan<//><//><//><//>
@@ -267,7 +269,7 @@ const LEMARI = [
   { id: 4, alat: "Sikat lantai", jumlah: "2 buah", status: "baik" },
   { id: 5, alat: "Pemukul karpet", jumlah: "1 dari 2", status: "rusak" },
 ];
-const REKAP = [["20 Nov", 9], ["27 Nov", 11], ["4 Des", 8], ["11 Des", 12]].map(([t, n]) => ({ t, n }));
+const REKAP = [["20 Nov", 9], ["27 Nov", 11], ["4 Des", 8], ["11 Des", 15]].map(([t, n]) => ({ t, n }));
 const NOTULA = [["20 Nov", "Keran nomor dua bocor, sudah diganti Pak Slamet."], ["27 Nov", "Karpet shaf depan dicuci, kering sebelum Asar."], ["4 Des", "Hujan, halaman disapu sesudah salat Jumat."], ["11 Des", "Semua bagian terisi. Karbol tinggal satu botol."]];
 
 function Lemari() {
@@ -344,7 +346,7 @@ function Kaki() {
   return html`<footer className="mt-14 border-t bg-muted"><div className="kolom luas grid grid-cols-[minmax(0,1fr)] gap-6 py-10">
     <${P.SidebarProvider} className="min-h-0 flex-col rounded-xl border bg-card sm:flex-row"><${P.Sidebar} collapsible="none" className="w-full rounded-xl sm:w-56"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Tata tertib<//><${P.SidebarMenu}>${Object.entries(TERTIB).map(([k, [j]]) => html`<${P.SidebarMenuItem} key=${k}><${P.SidebarMenuButton} isActive=${topik === k} data-aksi=${"Membaca tata tertib " + j} onClick=${() => setTopik(k)}>${j}<//><//>`)}<//><//><//><//>
       <div className="min-w-0 flex-1 p-4"><${P.Typography}><${P.TypographyH4}>${TERTIB[topik][0]}<//><${P.TypographyP}>${TERTIB[topik][1]}<//><//></div><//>
-    <${P.ResizablePanelGroup} key=${String(lebar)} orientation=${lebar ? "horizontal" : "vertical"} className="rounded-xl border bg-card h-[34rem]! sm:h-96!"><${P.ResizablePanel} defaultSize=${lebar ? "45%" : "68%"} minSize="40%"><${K.ScrollArea} className="h-full"><div className="p-3"><p className="font-semibold">Kalender giliran</p><${K.Calendar} mode="single" month=${bulan} onMonthChange=${setBulan} modifiers=${{ jumat: { dayOfWeek: [5] } }} modifiersClassNames=${{ jumat: "font-bold underline" }} onDayClick=${(d) => toast.message(d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" }) + (d.getDay() === 5 ? ": hari bersih-bersih." : ": tidak ada giliran."))} className="p-0" /><p className="text-sm">Jumat digarisbawahi.</p></div><//><//><${P.ResizableHandle} withHandle aria-label="Geser pembatas panel" /><${P.ResizablePanel} defaultSize=${lebar ? "55%" : "32%"} minSize="25%"><${K.ScrollArea} className="h-full"><div className="grid gap-2 p-3"><p className="font-semibold">Urutan datang pagi</p>${[["05.15", "Buka pintu, gulung karpet"], ["08.00", "Air, lantai, halaman"], ["10.30", "Gelar sajadah, kunci lemari"]].map(([j, t]) => html`<${K.Card} key=${j} className="gap-0 p-3"><b>${j}</b><span className="text-sm text-muted-foreground">${t}</span><//>`)}</div><//><//><//>
+    <${P.ResizablePanelGroup} key=${String(lebar)} orientation=${lebar ? "horizontal" : "vertical"} className="rounded-xl border bg-card h-[34rem]! sm:h-96!"><${P.ResizablePanel} defaultSize=${lebar ? "45%" : "68%"} minSize="40%"><${K.ScrollArea} className="h-full"><div className="p-3"><p className="font-semibold">Kalender giliran</p><${K.Calendar} mode="single" today=${new Date(2026, 11, 14)} month=${bulan} onMonthChange=${setBulan} modifiers=${{ jumat: { dayOfWeek: [5] } }} modifiersClassNames=${{ jumat: "font-bold underline" }} onDayClick=${(d) => toast.message(d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long" }) + (d.getDay() === 5 ? ": hari bersih-bersih." : ": tidak ada giliran."))} className="p-0" /><p className="text-sm">Jumat digarisbawahi.</p></div><//><//><${P.ResizableHandle} withHandle aria-label="Geser pembatas panel" /><${P.ResizablePanel} defaultSize=${lebar ? "55%" : "32%"} minSize="25%"><${K.ScrollArea} className="h-full"><div className="grid gap-2 p-3"><p className="font-semibold">Urutan datang pagi</p>${[["05.15", "Buka pintu, gulung karpet"], ["08.00", "Air, lantai, halaman"], ["10.30", "Gelar sajadah, kunci lemari"]].map(([j, t]) => html`<${K.Card} key=${j} className="gap-0 p-3"><b>${j}</b><span className="text-sm text-muted-foreground">${t}</span><//>`)}</div><//><//><//>
     <${K.Carousel} className="mx-12"><${K.CarouselContent}>${["Sikat dari sudut terjauh ke arah pintu.", "Jemur karpet sisi atas menghadap bawah.", "Kosongkan ember sesudah dipakai."].map((t) => html`<${K.CarouselItem} key=${t}><${P.AspectRatio} ratio=${5} className="flex items-center justify-center rounded-xl border bg-card px-3 text-center text-sm">${t}<//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//>
     <div className="flex flex-wrap items-center justify-center gap-2">
       <${K.Dialog} open=${dlg} onOpenChange=${(o) => { setDlg(o); setSandi(""); setKeliru(""); }}><${K.DialogTrigger} asChild><${K.Button} data-aksi="Membuka masuk takmir">Masuk takmir<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Meja takmir<//><${K.DialogDescription}>Halaman contoh, tidak ada data yang dikirim.<//><//><form noValidate className="grid gap-2" onSubmit=${(e) => { e.preventDefault(); if (sandi.length < 8) { setKeliru("Kata sandi takmir sekurangnya 8 karakter."); document.getElementById("sj-sandi")?.focus(); return; } setDlg(false); setSandi(""); toast.success("Masuk sebagai takmir (contoh)"); }}><${K.Label} htmlFor="sj-sandi">Kata sandi<//><${K.PasswordInput} id="sj-sandi" value=${sandi} aria-invalid=${!!keliru} onChange=${(e) => { setSandi(e.target.value); setKeliru(""); }} /><${Salah} pesan=${keliru} /><${K.Button} type="submit" data-aksi="Masuk meja takmir">Masuk<//></form><//><//>

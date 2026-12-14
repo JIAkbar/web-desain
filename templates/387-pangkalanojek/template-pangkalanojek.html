@@ -62,6 +62,7 @@ button.petak:focus-visible{outline:3px solid var(--ring);outline-offset:-5px}
 @media (max-width:639px){.papan{grid-template-columns:repeat(3,minmax(0,1fr))}.papan>.sudut{display:none}.papan>.nama{grid-column:1/-1;background:var(--secondary)}
 .sopir tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto;gap:.15rem .5rem;margin-bottom:.4rem!important;padding:.55rem .7rem!important}.sopir tbody td{display:block!important;padding:0!important;border:0!important}.sopir tbody td::before{display:none!important}.sopir tbody td[data-judul=Pilih],.sopir tbody td[data-judul=Aksi]{display:none!important}.sopir tbody td[data-judul=Pengemudi]{font-weight:700}}
 @media (hover:none){.papan-ketik{display:none}}
+[data-slot=message-scroller-item]{content-visibility:visible}
 html:not([data-ready]) #root{visibility:hidden}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
@@ -156,7 +157,7 @@ function Rute({ sekolah }) {
 
 function Muka({ sekolah, setSekolah, sisa }) {
   const s = SEKOLAH[sekolah];
-  return html`<header id="jalur" className="halte"><div className="lebar grid grid-cols-[minmax(0,1fr)] gap-5 py-9">
+  return html`<section id="jalur" className="halte"><div className="lebar grid grid-cols-[minmax(0,1fr)] gap-5 py-9">
     <div><${K.Badge} variant="outline" className="border-current text-current whitespace-normal">Pangkalan ojek depan Pos Ronda RW 02 (contoh)<//>
       <h1 className="mt-2">Jam tujuh, anak sudah di gerbang sekolah</h1>
       <p className="mt-3 max-w-xl text-lg">Satu motor membawa satu anak, dengan pengemudi yang sama setiap pagi. Pilih sekolah, lalu ambil jam berangkat yang masih kosong.</p></div>
@@ -166,7 +167,7 @@ function Muka({ sekolah, setSekolah, sisa }) {
         <div className="flex flex-wrap items-center gap-2"><${K.Button} data-aksi="Menuju papan jam berangkat" onClick=${ke("papan")}>Lihat ${sisa} petak pagi kosong<//>
           <${K.Popover}><${K.PopoverTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka isi tarif">Isi tarif<//><//><${K.PopoverContent} className="w-72 text-sm">Sudah termasuk helm anak, jas hujan anak, dan kabar saat anak sampai. Hari libur sekolah tidak ditagih.<//><//></div></div>
     </div>
-  </div></header>`;
+  </div></section>`;
 }
 
 function Papan({ data, pilih, setPilih }) {
@@ -368,7 +369,7 @@ function Kaki() {
   const rompi = SOPIR.find((s) => s.no === Number(otp) && !s.cuti);
   return html`<footer><div className="lebar grid grid-cols-[minmax(0,1fr)] gap-6 py-10">
     <h2 className="text-3xl">Di rumah dan di gerbang</h2>
-    <${P.ResizablePanelGroup} key=${String(lebar)} orientation=${lebar ? "horizontal" : "vertical"} className="rounded-md border bg-card h-[36rem]! sm:h-96!"><${P.ResizablePanel} defaultSize=${lebar ? "50%" : "68%"} minSize="40%"><${K.ScrollArea} className="h-full"><div className="p-3"><p className="font-semibold">Hari tanpa jemputan</p><${K.Calendar} mode="single" month=${bulan} onMonthChange=${setBulan} modifiers=${{ libur: liburSekolah }} modifiersClassNames=${{ libur: "line-through opacity-60" }} onDayClick=${(d) => toast.message(d.toLocaleDateString("id-ID", { day: "numeric", month: "long" }) + (liburSekolah(d) || [0, 6].includes(d.getDay()) ? ": tidak ada jemputan." : ": jemputan berjalan."))} className="p-0" /><p className="text-sm">Libur semester 21 Des sampai 2 Jan dicoret.</p></div><//><//><${P.ResizableHandle} withHandle aria-label="Geser pembatas panel" /><${P.ResizablePanel} defaultSize=${lebar ? "50%" : "32%"} minSize="25%"><div className="grid content-start gap-2 p-3"><p className="font-semibold">Cocokkan rompi di gerbang</p><p className="text-sm">Ketik nomor rompi dengan dua angka.</p><${P.InputOTP} maxLength=${2} value=${otp} onChange=${setOtp} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Nomor rompi"><${P.InputOTPGroup}>${[0, 1].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p className="text-sm font-semibold" role="status">${otp.length < 2 ? "Contoh: 02." : rompi ? "Cocok: " + rompi.nama + "." : "Tidak bertugas hari ini. Jangan serahkan anak."}</p></div><//><//>
+    <${P.ResizablePanelGroup} key=${String(lebar)} orientation=${lebar ? "horizontal" : "vertical"} className="rounded-md border bg-card h-[36rem]! sm:h-96!"><${P.ResizablePanel} defaultSize=${lebar ? "50%" : "68%"} minSize="40%"><${K.ScrollArea} className="h-full"><div className="p-3"><p className="font-semibold">Hari tanpa jemputan</p><${K.Calendar} mode="single" today=${new Date(2026, 11, 14)} month=${bulan} onMonthChange=${setBulan} modifiers=${{ libur: liburSekolah }} modifiersClassNames=${{ libur: "line-through opacity-60" }} onDayClick=${(d) => toast.message(d.toLocaleDateString("id-ID", { day: "numeric", month: "long" }) + (liburSekolah(d) || [0, 6].includes(d.getDay()) ? ": tidak ada jemputan." : ": jemputan berjalan."))} className="p-0" /><p className="text-sm">Libur semester 21 Des sampai 2 Jan dicoret.</p></div><//><//><${P.ResizableHandle} withHandle aria-label="Geser pembatas panel" /><${P.ResizablePanel} defaultSize=${lebar ? "50%" : "32%"} minSize="25%"><div className="grid content-start gap-2 p-3"><p className="font-semibold">Cocokkan rompi di gerbang</p><p className="text-sm">Ketik nomor rompi dengan dua angka.</p><${P.InputOTP} maxLength=${2} value=${otp} onChange=${setOtp} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Nomor rompi"><${P.InputOTPGroup}>${[0, 1].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p className="text-sm font-semibold" role="status">${otp.length < 2 ? "Contoh: 02." : rompi ? "Cocok: " + rompi.nama + "." : "Tidak bertugas hari ini. Jangan serahkan anak."}</p></div><//><//>
     <${P.SidebarProvider} className="min-h-0 flex-col rounded-md border bg-card sm:flex-row"><${P.Sidebar} collapsible="none" className="w-full sm:w-52"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Aturan keluarga<//><${P.SidebarMenu}>${Object.entries(ATURAN).map(([k, [j]]) => html`<${P.SidebarMenuItem} key=${k}><${P.SidebarMenuButton} isActive=${topik === k} data-aksi=${"Membaca aturan " + j} onClick=${() => setTopik(k)}>${j}<//><//>`)}<//><//><//><//>
       <div className="min-w-0 flex-1 p-4"><${P.Typography}><${P.TypographyH4}>${ATURAN[topik][0]}<//><${P.TypographyP}>${ATURAN[topik][1]}<//><//></div><//>
     <${K.Carousel} className="mx-12"><${K.CarouselContent}>${["Kencangkan tali helm sampai dua jari.", "Pegang pinggang pengemudi, bukan tas.", "Turun di sisi kiri, jauh dari jalan."].map((t) => html`<${K.CarouselItem} key=${t}><${P.AspectRatio} ratio=${5} className="flex items-center justify-center rounded-md bg-secondary px-3 text-center text-sm font-semibold">${t}<//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//>
