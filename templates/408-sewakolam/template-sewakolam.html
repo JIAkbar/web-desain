@@ -102,7 +102,7 @@ const LAIN = [
 ];
 const AWAL = [
   { id: 1, kolam: "kecil", tgl: "2026-12-17", mulai: 9, lama: 1, nama: "Keluarga Anda", rt: "RT 02 RW 04", anak: 2, status: "pesan" },
-  { id: 2, kolam: "sedang", tgl: "2026-12-12", mulai: 15, lama: 2, nama: "Keluarga Anda", rt: "RT 02 RW 04", anak: 3, status: "selesai" },
+  { id: 2, kolam: "sedang", tgl: "2026-12-12", mulai: 15, lama: 2, nama: "Keluarga Anda", rt: "RT 02 RW 04", anak: 3, status: "selesai", archived: true },
 ];
 const STATUS = { pesan: { label: "Dipesan", tone: "info", Icon: K.CalendarIcon }, selesai: { label: "Selesai", tone: "success", Icon: K.CircleCheckIcon }, batal: { label: "Dibatalkan", tone: "neutral", Icon: K.OctagonXIcon } };
 const bentrok = (rows, kid, tgl, mulai, lama) => mulai + lama > 17 || [...LAIN, ...rows.filter((r) => r.status !== "batal")].some((b) => b.kolam === kid && b.tgl === tgl && mulai < b.mulai + b.lama && b.mulai < mulai + lama);
@@ -426,7 +426,13 @@ function App() {
   const [slot, setSlot] = useState(null);
   const [batalId, setBatalId] = useState([]);
   const rows = data.rows.map((r) => (batalId.includes(r.id) ? { ...r, status: "batal" } : r));
-  const d = { ...data, rows };
+  // Pesanan batal pindah ke Arsip; dipulihkan hanya bila jamnya belum diambil keluarga lain.
+  const pulih = (ids) => {
+    const ok = ids.filter((id) => { const r = rows.find((x) => x.id === id); return !batalId.includes(id) || !bentrok(rows, r.kolam, r.tgl, r.mulai, r.lama); });
+    if (ok.length < ids.length) toast.error("Jamnya sudah dipesan keluarga lain, tidak bisa dipulihkan");
+    setBatalId((p) => p.filter((x) => !ok.includes(x))); data.restore(ok);
+  };
+  const d = { ...data, rows, restore: pulih };
   return html`<${P.DirectionProvider} dir="ltr">
     <${K.SiteHeader} brand="Kecipak" sub="Sewa kolam anak per jam" themeKey="kecipak-theme"
       logo=${html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M3 14c3-3 6 3 9 0s6 3 9 0M3 19c3-3 6 3 9 0s6 3 9 0" /><circle cx="12" cy="6" r="3" /></svg>`}
@@ -435,7 +441,7 @@ function App() {
     <main>
       <${Hero} pilih=${pilih} setPilih=${setPilih} anak=${anak} setAnak=${setAnak} lama=${lama} setLama=${setLama} />
       <${Jadwal} rows=${rows} pilih=${pilih} setPilih=${(v) => { setPilih(v); setAnak((a) => Math.min(a, kolam(v).maks)); }} lama=${lama} tgl=${tgl} setTgl=${setTgl} pesan=${setSlot} />
-      <${Pesanan} data=${d} batal=${(id) => { setBatalId((p) => [...p, id]); toast("Pesanan dibatalkan"); }} />
+      <${Pesanan} data=${d} batal=${(id) => { setBatalId((p) => [...p, id]); data.archive([id]); toast("Pesanan dibatalkan, catatannya pindah ke Arsip"); }} />
       <${Aman} />
       <${Tanya} setPilih=${setPilih} setAnak=${setAnak} />
       <${Lain} />

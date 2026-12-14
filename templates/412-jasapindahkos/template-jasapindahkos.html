@@ -205,7 +205,8 @@ function Buku({ data }) {
   const [hari, setHari] = useState();
   const [akan, setAkan] = useState(null);
   const [kode, setKode] = useState("");
-  const rows = data.rows.filter((r) => (tab === "arsip") === !!r.archived && (!hari || (hari.getMonth() === 11 && r.tgl === hari.getDate()))).map((r) => ({ ...r, archived: false, diarsip: !!r.archived }));
+  const di = (r, t) => (t === "arsip" ? !!r.archived : !r.archived && (t === "selesai") === (r.status === "selesai"));
+  const rows = data.rows.filter((r) => di(r, tab) && (!hari || (hari.getMonth() === 11 && r.tgl === hari.getDate()))).map((r) => ({ ...r, archived: false, diarsip: !!r.archived }));
   const teks = (r) => `${r.id}, ${tg(r.tgl)} ${r.jam}, ${r.dari} ke ${r.ke}`;
   const salin = (r) => { navigator.clipboard?.writeText(teks(r)).catch(() => {}); toast.success("Ringkasan disalin"); };
   const jalankan = () => { akan.diarsip ? data.remove([akan.id]) : data.archive([akan.id]); toast.success(akan.diarsip ? "Dihapus permanen" : akan.status === "jadwal" ? "Dibatalkan, jamnya kosong lagi" : "Masuk arsip"); setAkan(null); };
@@ -227,7 +228,7 @@ function Buku({ data }) {
   return html`<section id="buku" className="blok"><div className="kolom">
     <div className="flex flex-wrap items-end justify-between gap-3"><div><h2>Pesanan saya</h2><p className="text-muted-foreground">Contoh milik Rani, ditambah yang Anda buat.</p></div><${K.DatePicker} value=${hari} onChange=${setHari} placeholder="Semua tanggal" aria-label="Saring pesanan menurut tanggal angkut" /></div>
     <div className="my-4 flex flex-wrap items-center gap-2">
-      <${K.Tabs} value=${tab} onValueChange=${setTab}><${K.TabsList}>${[["aktif", "Aktif"], ["arsip", "Arsip"]].map(([v, t]) => html`<${K.TabsTrigger} key=${v} value=${v}>${t} (${data.rows.filter((r) => (v === "arsip") === !!r.archived).length})<//>`)}<//><//>
+      <${K.Tabs} value=${tab} onValueChange=${setTab}><${K.TabsList}>${[["aktif", "Aktif"], ["selesai", "Selesai"], ["arsip", "Arsip"]].map(([v, t]) => html`<${K.TabsTrigger} key=${v} value=${v}>${t} (${data.rows.filter((r) => di(r, v)).length})<//>`)}<//><//>
       <${K.Dialog} onOpenChange=${() => setKode("")}><${K.DialogTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka cek kode">Cek kode serah<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Cocokkan kode serah<//><${K.DialogDescription}>Empat angka yang disebut tukang saat barang sampai.<//><//>
         <${P.InputOTP} maxLength=${4} value=${kode} onChange=${setKode} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode serah"><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
         <p role="status" className="text-sm">${kode.length < 4 ? "" : cocok ? `Cocok: ${teks(cocok)}.` : "Tidak ada pesanan dengan kode itu."}</p><//><//>
