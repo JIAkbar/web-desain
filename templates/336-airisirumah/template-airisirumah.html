@@ -183,19 +183,21 @@ function Teras() {
 
 /* ---------- pesan kunjungan: kalender lalu jam ---------- */
 const AWALAN = { wadah: "", layanan: "", nama: "", hp: "", alamat: "", akses: false };
+const KELUHAN = { hijau: "Air menghijau", bau: "Berbau", lemas: "Ikan di permukaan" };
 function Datang({ kunj }) {
   const [tgl, setTgl] = useState();
   const [jam, setJam] = useState("");
   const [f, setF] = useState(AWALAN);
   const [g, setG] = useState({});
   const [foto, setFoto] = useState("");
+  const [keluhan, setKeluhan] = useState([]);
   const [sibuk, setSibuk] = useState(false);
   const [beres, setBeres] = useState(null);
   const ubah = (k) => (v) => setF((x) => ({ ...x, [k]: v?.target ? v.target.value : v }));
   const k = tgl ? kunci(tgl) : "";
   const tersedia = k ? kosongPada(kunj.rows, k) : [];
   const tutup = (d) => kunci(d) <= HARI_INI || d.getDay() === 0 || kunci(d) === "2026-12-25" || !kosongPada(kunj.rows, kunci(d)).length;
-  const bersih = () => { setTgl(undefined); setJam(""); setF(AWALAN); setG({}); setFoto(""); setBeres(null); };
+  const bersih = () => { setTgl(undefined); setJam(""); setF(AWALAN); setG({}); setFoto(""); setKeluhan([]); setBeres(null); };
   const kirim = (e) => {
     e.preventDefault(); const x = {};
     if (!k) x.tgl = "Ketuk tanggal di kalender.";
@@ -210,9 +212,9 @@ function Datang({ kunj }) {
     setG(x);
     if (Object.keys(x).length) return ketukGalat("#datang");
     setSibuk(true);
-    setTimeout(() => { const baru = { id: Date.now(), tgl: k, jam, wadah: f.wadah, layanan: f.layanan }; kunj.add(baru); setSibuk(false); setBeres(baru); toast.success("Kunjungan masuk jadwal"); }, 600);
+    setTimeout(() => { const baru = { id: Date.now(), tgl: k, jam, wadah: f.wadah, layanan: f.layanan, keluhan: keluhan.map((v) => KELUHAN[v].toLowerCase()) }; kunj.add(baru); setSibuk(false); setBeres(baru); toast.success("Kunjungan masuk jadwal"); }, 600);
   };
-  const siapan = beres && `Sebelum teknisi datang (${tanggal(beres.tgl)}, ${beres.jam}):\n1. Jangan beri pakan 4 jam sebelumnya.\n2. Siapkan ember air yang sudah diendapkan.\n3. Kosongkan sekitar wadah selebar satu langkah.`;
+  const siapan = beres && `Sebelum teknisi datang (${tanggal(beres.tgl)}, ${beres.jam}):\n1. Jangan beri pakan 4 jam sebelumnya.\n2. Siapkan ember air yang sudah diendapkan.\n3. Kosongkan sekitar wadah selebar satu langkah.${beres.keluhan.length ? `\nKeluhan dicatat untuk teknisi: ${beres.keluhan.join(", ")}.` : ""}`;
   return html`<section id="datang" className="lebar ruas">
     <h2>Pesan kunjungan teknisi</h2>
     <p className="mt-1 text-muted-foreground">Tanggal dulu, lalu jam. Tanggal yang pudar sudah penuh, hari Minggu, atau libur 25 Desember.</p>
@@ -239,7 +241,7 @@ function Datang({ kunj }) {
         <${P.Field}><${P.FieldLabel} htmlFor="kt-alm">Alamat dan patokan<//><${K.Textarea} id="kt-alm" rows="2" value=${f.alamat} onChange=${ubah("alamat")} aria-invalid=${!!g.alamat} placeholder="Contoh: Gang Contoh 4, pagar biru sebelah mushola" /><${Keliru} t=${g.alamat} /><//>
         <div className="keluhan"><${AI.Questionnaire} className="gap-2" items=${[{ name: "keluhan", required: false, choices: [{ value: "hijau" }, { value: "bau" }, { value: "lemas" }] }]} defaultItem="keluhan" onSubmit=${(e) => e.preventDefault()}>
           <${AI.QuestionnaireItem} name="keluhan" multiple className="gap-2"><${AI.QuestionnaireTitle} className="mb-0! text-sm">Yang terlihat sekarang (boleh dilewati)<//><${AI.QuestionnaireChoices}>
-            <${AI.QuestionnaireChoice} value="hijau">Air menghijau<//><${AI.QuestionnaireChoice} value="bau">Berbau<//><${AI.QuestionnaireChoice} value="lemas">Ikan di permukaan<//><//><//><//></div>
+            ${Object.entries(KELUHAN).map(([v, t]) => html`<${AI.QuestionnaireChoice} key=${v} value=${v} onClick=${() => setKeluhan((x) => (x.includes(v) ? x.filter((y) => y !== v) : [...x, v]))}>${t}<//>`)}<//><//><//></div>
         <${P.Field}><${P.FieldLabel} htmlFor="kt-foto">Foto wadah (boleh dilewati)<//><${K.Input} id="kt-foto" type="file" accept="image/*" onChange=${(e) => setFoto(e.target.files[0]?.name || "")} />
           ${foto && html`<${AI.Attachment}><${AI.AttachmentMedia}><${K.FrameIcon} /><//><${AI.AttachmentContent}><${AI.AttachmentTitle}>${foto}<//><${AI.AttachmentDescription}>Tidak dikirim ke mana pun<//><//><//>`}<//>
         <div><label className="flex items-start gap-2"><${K.Checkbox} className="mt-1" checked=${f.akses} onCheckedChange=${(v) => ubah("akses")(v === true)} aria-invalid=${!!g.akses} />Ada keran air dan saluran buang yang bisa dipakai</label><${Keliru} t=${g.akses} /></div>
@@ -265,7 +267,7 @@ function Jadwalku({ kunj, minta }) {
       <${P.ItemContent} className="min-w-40"><${P.ItemTitle}>${r.wadah}<//><${P.ItemDescription}>${tanggal(r.tgl)}, ${r.jam}<//><${K.StatusBadge} status=${statusDatang(r)} map=${STATUS_DATANG} /><//>
       <${P.ItemActions}><${K.Button} size="sm" variant="outline" data-aksi=${"Melihat rincian kunjungan " + tanggal(r.tgl)} onClick=${() => setBuka(r)}>Rincian<//>
         <${K.Button} size="sm" variant="ghost" data-aksi=${"Membatalkan atau menyimpan kunjungan " + tanggal(r.tgl)} onClick=${() => minta({ jenis: "kunj", r })}>${statusDatang(r) === "sudah" ? "Arsipkan" : "Batalkan"}<//><//>
-    <//><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => setBuka(r)}>Rincian<//><${P.ContextMenuItem} onSelect=${() => minta({ jenis: "kunj", r })}>Arsipkan<//><//><//>`)}<//>
+    <//><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => setBuka(r)}>Rincian<//><${P.ContextMenuItem} onSelect=${() => minta({ jenis: "kunj", r })}>${statusDatang(r) === "sudah" ? "Arsipkan" : "Batalkan"}<//><//><//>`)}<//>
     ${!aktif.length && html`<${K.EmptyState} title="Belum ada kunjungan" description="Pesan lewat kalender di atas." />`}
     <${K.Collapsible} className="mt-3"><${K.CollapsibleTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka arsip kunjungan"><${K.ArchiveIcon} />Arsip (${arsip.length})<//><//><${K.CollapsibleContent}>
       ${arsip.length ? arsip.map((r) => html`<div key=${r.id} className="flex flex-wrap items-center gap-2 border-b py-2"><span className="mr-auto">${r.wadah}, ${tanggal(r.tgl)} ${r.jam}</span><${K.Button} size="sm" variant="outline" data-aksi="Memulihkan kunjungan" onClick=${() => pulih(r)}>Pulihkan<//><${K.Button} size="sm" variant="ghost" data-aksi="Menghapus permanen kunjungan" onClick=${() => minta({ jenis: "kunj", r })}>Hapus permanen<//></div>`) : html`<p className="py-2 text-sm text-muted-foreground">Arsip kosong. Kunjungan yang dibatalkan membuka kembali jamnya.</p>`}<//><//>

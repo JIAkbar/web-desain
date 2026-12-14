@@ -68,6 +68,8 @@ pre,code,kbd,button,input,textarea,[data-slot=questionnaire-choice-shortcut]{fon
 .pita{background:var(--primary);color:var(--primary-foreground)}
 .zona{fill:var(--muted);stroke:var(--primary);stroke-width:2;cursor:pointer}
 .zona[data-on=true]{fill:var(--accent)}
+g[role=button]:focus{outline:none}
+g[role=button]:focus-visible .zona{stroke-width:5}
 .jam{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.375rem}
 /* ongkos: DataTable digambar sebagai penggaris jarak */
 .penggaris [data-slot=data-table-toolbar],.penggaris [data-slot=data-table]>[data-slot=tabs],.penggaris [data-slot=data-table]>div:last-child,.penggaris thead,.penggaris colgroup{display:none}
@@ -208,10 +210,10 @@ function Jadwal({ data, zona, menit }) {
     setSibuk(true);
     setTimeout(() => {
       const janji = { id: Date.now(), p: pilih.p, tgl: pilih.tgl, jam: pilih.jam, menit, kel: isian.kel };
-      data.add(janji); setSibuk(false); setBukti({ ...janji, bayar: isian.bayar, ruang: isian.ruang, nama: isian.nama.trim(), patokan: isian.patokan.trim(), hewan: isian.hewan }); setPilih(null); toast.success("Janji disimpan");
+      data.add(janji); setSibuk(false); setBukti({ ...janji, bayar: isian.bayar, ruang: isian.ruang, tekanan: isian.tekanan, zona: zona.map((z) => ZONA[z].toLowerCase()), nama: isian.nama.trim(), patokan: isian.patokan.trim(), hewan: isian.hewan }); setPilih(null); toast.success("Janji disimpan");
     }, 800);
   };
-  const surat = bukti && [`Janji pijat (contoh)`, `${orang(bukti.p).nama}, ${hari(bukti.tgl)} pukul ${bukti.jam}`, `${bukti.menit} menit untuk ${bukti.nama}`, `${bukti.patokan}, ${wil(bukti.kel).nama}`, bukti.hewan ? "Ada hewan peliharaan, mohon diikat." : "", `Dipijat di ${({ kamar: "kamar", tamu: "ruang tamu", teras: "teras" })[bukti.ruang]}`, `Total ${uang(HARGA[bukti.menit] + wil(bukti.kel).ongkos)}, ${bukti.bayar}`].filter(Boolean).join("\n");
+  const surat = bukti && [`Janji pijat (contoh)`, `${orang(bukti.p).nama}, ${hari(bukti.tgl)} pukul ${bukti.jam}`, `${bukti.menit} menit untuk ${bukti.nama}`, `${bukti.patokan}, ${wil(bukti.kel).nama}`, bukti.zona.length ? `Fokus: ${bukti.zona.join(", ")}` : "", bukti.tekanan ? `Tekanan ${bukti.tekanan}` : "", bukti.hewan ? "Ada hewan peliharaan, mohon diikat." : "", `Dipijat di ${({ kamar: "kamar", tamu: "ruang tamu", teras: "teras" })[bukti.ruang]}`, `Total ${uang(HARGA[bukti.menit] + wil(bukti.kel).ongkos)}, ${bukti.bayar}`].filter(Boolean).join("\n");
 
   return html`<section id="jam" className="luas blok">
     <h2>Jam kosong</h2>
@@ -270,7 +272,7 @@ function Jadwal({ data, zona, menit }) {
 }
 
 /* ---------- janji saya ---------- */
-function Janjiku({ data }) {
+function Janjiku({ data, rasa, setRasa }) {
   const [minta, setMinta] = useState(null);
   const [arsip, setArsip] = useState(false);
   const urut = [...data.rows].sort((a, b) => (a.tgl + a.jam).localeCompare(b.tgl + b.jam));
@@ -290,6 +292,10 @@ function Janjiku({ data }) {
     <div className="mt-2 flex flex-wrap items-center gap-2"><${K.StatusBadge} status=${s} map=${STATUS} />
       ${j.archived ? html`<${K.Button} size="sm" variant="outline" data-aksi="Memulihkan janji" onClick=${() => pulihkan(j)}>Pulihkan<//><${K.Button} size="sm" variant="ghost" data-aksi="Meminta hapus permanen janji" onClick=${() => setMinta(j)}>Hapus permanen<//>`
       : html`<${K.Button} size="sm" variant="outline" data-aksi=${lewat(j) ? "Mengarsipkan janji selesai" : "Meminta pembatalan janji"} onClick=${() => setMinta(j)}>${lewat(j) ? "Arsipkan" : "Batalkan"}<//>`}</div>
+    ${s === "selesai" && !j.archived && html`<div className="rasa mt-3 max-w-xl"><${AI.Questionnaire} className="gap-2" items=${[{ name: "r" + j.id, required: false, choices: [{ value: "pas" }, { value: "keras" }, { value: "lemah" }] }]} defaultItem=${"r" + j.id} onSubmit=${(e) => e.preventDefault()}>
+      <${AI.QuestionnaireItem} name=${"r" + j.id} className="gap-2"><${AI.QuestionnaireTitle} className="mb-0! text-sm">Tekanan ${orang(j.p).nama} waktu itu bagaimana?<//><${AI.QuestionnaireChoices} className="flex flex-wrap gap-2">
+        <${AI.QuestionnaireChoice} value="pas" onClick=${() => setRasa(`Dicatat untuk ${orang(j.p).nama}: tekanannya pas.`)}>Pas<//><${AI.QuestionnaireChoice} value="keras" onClick=${() => setRasa(`Dicatat untuk ${orang(j.p).nama}: kurangi tekanan.`)}>Terlalu kuat<//><${AI.QuestionnaireChoice} value="lemah" onClick=${() => setRasa(`Dicatat untuk ${orang(j.p).nama}: tambah tekanan.`)}>Kurang terasa<//><//><//><//>
+      <p role="status" className="mt-1 text-sm">${rasa}</p></div>`}
   </li>`; };
   return html`<section id="janji" className="luas blok">
     <h2>Janji saya</h2>
@@ -331,7 +337,7 @@ function Panduan() {
         <${K.AccordionItem} value="2"><${K.AccordionTrigger}>Kapan sebaiknya ditunda?<//><${K.AccordionContent}>Saat demam, ada luka terbuka di kaki, atau baru cedera. Tanyakan dokter lebih dulu.<//><//>
         <${K.AccordionItem} value="3"><${K.AccordionTrigger}>Bayaran sampai ke siapa?<//><${K.AccordionContent}>Harga pijat untuk pemijat, ongkos datang untuk pengantar.<//><//>
       <//>
-      <${P.ResizablePanelGroup} orientation="horizontal" className="mt-3 h-40! rounded-2xl border bg-card">
+      <${P.ResizablePanelGroup} orientation="horizontal" className="mt-3 h-28! rounded-2xl border bg-card">
         <${P.ResizablePanel} defaultSize="55%" minSize="25%"><div className="h-full overflow-hidden p-3 text-sm"><b>Di rumah</b><p>Lebih tenang, bisa langsung tidur sesudahnya.</p></div><//><${P.ResizableHandle} withHandle aria-label="Geser pembatas rumah dan pangkalan" />
         <${P.ResizablePanel} defaultSize="45%" minSize="25%"><div className="h-full overflow-hidden p-3 text-sm"><b>Di pangkalan</b><p>Tanpa ongkos, datang tanpa janji.</p></div><//><//>
     </div>
@@ -375,7 +381,7 @@ function Koordinator() {
 
 /* ---------- kaki ---------- */
 const LOMPAT = [["#telapak", "Telapak"], ["#jam", "Jam kosong"], ["#janji", "Janji saya"], ["#ongkos", "Ongkos"], ["#rini", "Koordinator"]];
-function Bawah({ rasa, setRasa }) {
+function Bawah() {
   const [perintah, setPerintah] = useState(false);
   const [login, setLogin] = useState(false);
   const [akun, setAkun] = useState({ u: "", s: "" });
@@ -392,11 +398,7 @@ function Bawah({ rasa, setRasa }) {
   };
   return html`<footer className="pita mt-20"><div className="luas py-8">
     <div className="rounded-3xl bg-card p-5 text-card-foreground">
-      <div className="rasa"><${AI.Questionnaire} items=${[{ name: "r", required: false, choices: [{ value: "pas" }, { value: "keras" }, { value: "lemah" }] }]} defaultItem="r" onSubmit=${(e) => e.preventDefault()}>
-        <${AI.QuestionnaireItem} name="r"><${AI.QuestionnaireTitle} className="text-base">Sudah pernah dipijat lewat sini? Tekanannya bagaimana<//><${AI.QuestionnaireChoices} className="flex flex-wrap gap-2">
-          <${AI.QuestionnaireChoice} value="pas" onClick=${() => setRasa("Dicatat: tekanannya pas.")}>Pas<//><${AI.QuestionnaireChoice} value="keras" onClick=${() => setRasa("Dicatat: kurangi tekanan.")}>Terlalu kuat<//><${AI.QuestionnaireChoice} value="lemah" onClick=${() => setRasa("Dicatat: tambah tekanan.")}>Kurang terasa<//><//><//><//></div>
-      <p role="status" className="text-sm">${rasa}</p>
-      <div className="mt-4 flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} data-aksi="Membuka alur kunjungan">Alur kunjungan<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-lg px-4 pb-8"><${P.DrawerHeader}><${P.DrawerTitle}>Dari janji sampai pulang<//><${P.DrawerDescription}>Urutan yang sama untuk semua pemijat.<//><//>
           <${AI.Trace}><${AI.TraceLine}><${AI.TraceTitle}>Janji disimpan<//><//><${AI.TraceLine}><${AI.TraceTitle}>Rini menelepon dan mengirim sandi pintu<//><//><${AI.TraceLine}><${AI.TraceTitle}>Pengantar menjemput pemijat<//><//><${AI.TraceLine}><${AI.TraceTitle}>Sambut, pijat, bayar, pemijat dijemput<//><//><//></div><//><//>
         <${K.Button} variant="outline" data-aksi="Membuka lompatan cepat" onClick=${() => setPerintah(true)}><${K.SearchIcon} />Lompat ke<//>
@@ -435,11 +437,11 @@ function Situs() {
     <main>
       <${Pembuka} zona=${zona} ubah=${tandai} menit=${menit} setMenit=${setMenit} besar=${besar} setBesar=${setBesar} />
       <${Jadwal} data=${data} zona=${zona} menit=${menit} />
-      <${Janjiku} data=${data} />
+      <${Janjiku} data=${data} rasa=${rasa} setRasa=${setRasa} />
       <${Panduan} />
       <${Koordinator} />
     </main>
-    <${Bawah} rasa=${rasa} setRasa=${setRasa} />
+    <${Bawah} />
   </div><//>`;
 }
 

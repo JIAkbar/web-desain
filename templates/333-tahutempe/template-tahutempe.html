@@ -123,6 +123,7 @@ const TAHAP = {
   antre: { label: "Menunggu diragi", tone: "info", Icon: K.CalendarIcon },
   peram: { label: "Sedang diperam", tone: "warning", Icon: K.Loader2Icon },
   sampai: { label: "Sudah diantar", tone: "success", Icon: K.CircleCheckIcon },
+  batal: { label: "Dibatalkan", tone: "neutral", Icon: K.XIcon },
 };
 const SLOT = { pagi: "Pagi 06.00 sampai 07.00", sore: "Sore 16.00 sampai 17.00" };
 const MATANG = { muda: "Muda, masih lunak", pas: "Pas, putih padat", semangit: "Semangit, untuk sambal tumpang" };
@@ -201,7 +202,8 @@ function Dapur({ pilih, lihat }) {
 
 /* ---------- formulir pesanan ---------- */
 const GANG = { k1: ["Kenanga 1", 0], k2: ["Kenanga 2", 0], k3: ["Kenanga 3", 0], sebelah: ["Gang Melati (sebelah)", 3000] };
-const BARU = { item: "", gang: "", n: 1, slot: "", umur: "", alamat: "", hp: "", pesan: "", wadah: false, ulang: false };
+const BARU = { item: "", gang: "", n: 1, slot: "", umur: "", masak: "", alamat: "", hp: "", pesan: "", wadah: false, ulang: false };
+const MASAK = { goreng: "digoreng tipis", bacem: "dibacem", tumpang: "sambal tumpang" };
 function Pesan({ data, f, setF, jam }) {
   const [tgl, setTgl] = useState();
   const [g, setG] = useState({});
@@ -230,11 +232,11 @@ function Pesan({ data, f, setF, jam }) {
     setKirim(true);
     setTimeout(() => {
       const p = { id: Date.now(), item: f.item, n: f.n, tgl: t, slot: f.slot, ongkos: GANG[f.gang][1] };
-      data.add(p); setKirim(false); setStruk({ ...p, umur, alamat: GANG[f.gang][0] + ", " + f.alamat.trim(), ulang: f.ulang, wadah: f.wadah }); toast.success("Pesanan diteruskan ke " + d.perajin);
+      data.add(p); setKirim(false); setStruk({ ...p, umur: d.jenis === "tempe" ? umur : "", masak: f.masak, alamat: GANG[f.gang][0] + ", " + f.alamat.trim(), ulang: f.ulang, wadah: f.wadah }); toast.success("Pesanan diteruskan ke " + d.perajin);
     }, 700);
   };
   const lagi = () => { setF(BARU); setTgl(undefined); setG({}); setStruk(null); };
-  const teks = struk && `Ragi Hangat, pesanan contoh\n${struk.n} x ${namaItem(struk.item).produk} (${namaItem(struk.item).satuan})\nAntar ${tanggal(struk.tgl)}, ${SLOT[struk.slot]}\nKe ${struk.alamat}${struk.ulang ? "\nDiulang tiap minggu" : ""}${struk.wadah ? "\nWadah sendiri disiapkan di teras" : ""}\nBayar ${rupiah(struk.n * namaItem(struk.item).harga + struk.ongkos)} di tempat${struk.ongkos ? ", sudah dengan ongkos" : ""}`;
+  const teks = struk && `Ragi Hangat, pesanan contoh\n${struk.n} x ${namaItem(struk.item).produk} (${namaItem(struk.item).satuan})${struk.umur ? "\nUmur " + MATANG[struk.umur].toLowerCase() : ""}${struk.masak ? "\nPotongan untuk " + MASAK[struk.masak] : ""}\nAntar ${tanggal(struk.tgl)}, ${SLOT[struk.slot]}\nKe ${struk.alamat}${struk.ulang ? "\nDiulang tiap minggu" : ""}${struk.wadah ? "\nWadah sendiri disiapkan di teras" : ""}\nBayar ${rupiah(struk.n * namaItem(struk.item).harga + struk.ongkos)} di tempat${struk.ongkos ? ", sudah dengan ongkos" : ""}`;
   return html`<section id="pesan" className="isi lapis">
     <h2>Pesan untuk diantar</h2>
     ${struk ? html`<div className="mx-auto max-w-xl">
@@ -258,7 +260,7 @@ function Pesan({ data, f, setF, jam }) {
         <${P.NativeSelectOption} value="">Ikuti pilihan di rak peraman<//>${Object.entries(MATANG).map(([v, t]) => html`<${P.NativeSelectOption} key=${v} value=${v}>${t}<//>`)}<//><${Galat} t=${g.umur} /><//>`}
       <div className="masak"><${AI.Questionnaire} className="gap-2" items=${[{ name: "masak", required: false, choices: [{ value: "goreng" }, { value: "bacem" }, { value: "tumpang" }] }]} defaultItem="masak" onSubmit=${(e) => e.preventDefault()}>
         <${AI.QuestionnaireItem} name="masak" className="gap-2"><${AI.QuestionnaireTitle} className="mb-0! text-sm">Mau dimasak apa? Perajin menyesuaikan potongan (boleh dilewati)<//><${AI.QuestionnaireChoices}>
-          <${AI.QuestionnaireChoice} value="goreng">Digoreng tipis<//><${AI.QuestionnaireChoice} value="bacem">Dibacem<//><${AI.QuestionnaireChoice} value="tumpang">Sambal tumpang<//><//><//><//></div>
+          <${AI.QuestionnaireChoice} value="goreng" onClick=${() => ubah("masak", "goreng")}>Digoreng tipis<//><${AI.QuestionnaireChoice} value="bacem" onClick=${() => ubah("masak", "bacem")}>Dibacem<//><${AI.QuestionnaireChoice} value="tumpang" onClick=${() => ubah("masak", "tumpang")}>Sambal tumpang<//><//><//><//></div>
       <div className="grid gap-5 sm:grid-cols-3">
         <${P.Field}><${P.FieldLabel} htmlFor="rh-gang">Gang<//><${K.Select} value=${f.gang} onValueChange=${(v) => ubah("gang", v)}><${K.SelectTrigger} id="rh-gang" className="w-full" aria-invalid=${!!g.gang} data-aksi="Membuka pilihan gang"><${K.SelectValue} placeholder="Pilih gang" /><//><${K.SelectContent}>${Object.entries(GANG).map(([v, [n, o]]) => html`<${K.SelectItem} key=${v} value=${v}>${n}, ${o ? rupiah(o) : "gratis"}<//>`)}<//><//><${Galat} t=${g.gang} /><//>
         <${P.Field}><${P.FieldLabel} htmlFor="rh-alamat">Nomor rumah<//><${K.Input} id="rh-alamat" aria-invalid=${!!g.alamat} value=${f.alamat} onChange=${(e) => ubah("alamat", e.target.value)} placeholder="Contoh: no. 12, pagar hijau" /><${Galat} t=${g.alamat} /><//>
@@ -292,7 +294,7 @@ function Punyaku({ data, minta }) {
         <${P.ItemContent} className="min-w-48"><${P.ItemTitle}>${p.n} x ${d.produk}<//><${P.ItemDescription}>${tanggal(p.tgl)}, ${p.slot}, ${rupiah(p.n * d.harga + (p.ongkos || 0))}<//>
           ${t === "peram" && d.jenis === "tempe" && html`<${K.Progress} className="mt-1" value=${p.tgl === "2026-12-15" ? 75 : 40} aria-label="Kemajuan peraman" />`}<//>
         <${P.ItemActions} className="flex-wrap">
-          <${K.StatusBadge} status=${t === "peram" && d.jenis === "tahu" ? "antre" : t} map=${d.jenis === "tahu" ? { ...TAHAP, antre: { ...TAHAP.antre, label: "Menunggu dimasak" } } : TAHAP} />
+          <${K.StatusBadge} status=${p.archived && t !== "sampai" ? "batal" : t === "peram" && d.jenis === "tahu" ? "antre" : t} map=${d.jenis === "tahu" ? { ...TAHAP, antre: { ...TAHAP.antre, label: "Menunggu dimasak" } } : TAHAP} />
           ${p.archived ? html`<${K.Button} size="sm" variant="outline" data-aksi="Memulihkan pesanan" onClick=${() => pulih(p)}>Pulihkan<//><${K.Button} size="sm" variant="ghost" data-aksi="Meminta hapus permanen pesanan" onClick=${() => minta(p)}>Hapus permanen<//>`
           : html`<${K.Button} size="sm" variant="ghost" data-aksi="Mengarsipkan pesanan" onClick=${() => { if (t !== "sampai") return minta(p); data.archive([p.id]); toast.success("Pesanan diarsipkan"); }}>${t === "sampai" ? "Arsipkan" : "Batalkan"}<//>`}
         <//><//>`;
@@ -311,7 +313,7 @@ function Cerita() {
     <div className="grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2">
       <div className="min-w-0">
         <h3 className="text-xl">Daun atau plastik</h3>
-        <${P.ResizablePanelGroup} orientation="horizontal" className="mt-2 h-44! rounded-lg border">
+        <${P.ResizablePanelGroup} orientation="horizontal" className="mt-2 h-36! rounded-lg border md:h-28!">
           <${P.ResizablePanel} defaultSize="50%" minSize="20%"><div className="h-full overflow-hidden p-3"><p className="font-bold">Daun</p><p className="text-sm">Aromanya ikut masuk. Tahan 1 hari di suhu ruang.</p></div><//>
           <${P.ResizableHandle} withHandle aria-label="Geser pembatas perbandingan" />
           <${P.ResizablePanel} defaultSize="50%" minSize="20%"><div className="h-full overflow-hidden bg-muted p-3"><p className="font-bold">Plastik</p><p className="text-sm">Bentuknya rata, mudah diiris. Tahan 3 hari di kulkas.</p></div><//><//>
@@ -369,7 +371,7 @@ function Warung() {
         <h3 className="text-xl">Ambil sendiri di teras</h3>
         <p className="text-sm text-muted-foreground">Ketik 4 angka dari telepon perajin. Coba 2815.</p>
         <${P.InputOTP} maxLength=${4} value=${kode} onChange=${setKode} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode ambil"><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
-        <p role="status" className="mt-2 font-bold">${kode.length < 4 ? "" : kode === "2815" ? "2 tahu putih menunggu di meja biru." : "Kode tidak cocok. Tanyakan lagi ke perajin."}</p>
+        <p role="status" className="mt-2 font-bold">${kode.length < 4 ? "" : kode === "2815" ? "Titipan atas nama Bu Rahma: 4 tempe daun di meja biru, sudah dibayar." : "Kode tidak cocok. Tanyakan lagi ke perajin."}</p>
       </div>
     </div>
   </section>`;
@@ -433,7 +435,7 @@ function Halaman() {
     <${Kaki} />
     <${P.Drawer} open=${!!dapur} onOpenChange=${(v) => { if (!v) setDapur(null); }}><${P.DrawerContent}>
       ${dapur && html`<div className="mx-auto w-full max-w-md px-4 pb-6"><${P.DrawerHeader}><${P.DrawerTitle}>${dapur.perajin}, ${dapur.produk}<//><${P.DrawerDescription}>${dapur.cerita}<//><//>
-        <${K.ScrollArea} className="h-44"><${AI.Trace}>${(dapur.jenis === "tempe" ? ["Kemarin 16.00: kedelai direndam", "Hari ini 05.00: kulit dikupas, direbus", "Hari ini 09.00: diberi ragi dan dibungkus", "Lusa: siap diantar"] : ["Kemarin malam: kedelai direndam", "Hari ini 03.00: digiling dan disaring", "Hari ini 04.00: digumpalkan dan dicetak"]).map((t) => html`<${AI.TraceLine} key=${t}><${AI.TraceTitle}>${t}<//><//>`)}<//><//>
+        <${K.ScrollArea} className="h-44"><${AI.Trace}>${(dapur.id === "tpg" ? ["Kemarin 15.00: ampas tahu dari Pak Slamet dikukus", "Kemarin 17.00: diberi ragi, dicetak di tampah", "Besok 05.00: siap diantar"] : dapur.jenis === "tempe" ? ["Kemarin 16.00: kedelai direndam", "Hari ini 05.00: kulit dikupas, direbus", "Hari ini 09.00: diberi ragi dan dibungkus", "Lusa: siap diantar"] : ["Kemarin malam: kedelai direndam", "Hari ini 03.00: digiling dan disaring", "Hari ini 04.00: digumpalkan dan dicetak"]).map((t) => html`<${AI.TraceLine} key=${t}><${AI.TraceTitle}>${t}<//><//>`)}<//><//>
         <${K.Button} className="mt-3 w-full" data-aksi="Memesan dari cerita perajin" onClick=${() => { const id = dapur.id; setDapur(null); setTimeout(() => pilih(id), 250); }}>Pesan barang ini<//></div>`}
     <//><//>
     <${K.AlertDialog} open=${!!hapus} onOpenChange=${(v) => { if (!v) setHapus(null); }}><${K.AlertDialogContent}>
