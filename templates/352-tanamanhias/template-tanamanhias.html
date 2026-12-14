@@ -226,7 +226,7 @@ function Tulis({ rows, tambah, mode, setMode, target, setTarget }) {
   const a = pergi?.from ? isoDari(pergi.from) : "", b = pergi?.to ? isoDari(pergi.to) : "";
   const lama = a && b ? rentang(a, b).length : 0;
   const isiDiri = (k, v) => setDiri((x) => ({ ...x, [k]: v }));
-  const bersih = () => { setDiri(DIRI); setTk(TUKAR); setTarget(""); setAntar(undefined); setPergi(undefined); setPenjaga(""); setPot(2); setFoto(""); setG({}); setJadi(null); };
+  const bersih = () => { setTimeout(() => gulir("tulis"), 60); setDiri(DIRI); setTk(TUKAR); setTarget(""); setAntar(undefined); setPergi(undefined); setPenjaga(""); setPot(2); setFoto(""); setG({}); setJadi(null); };
   const gantung = (e) => {
     e.preventDefault();
     const x = {};
@@ -250,7 +250,7 @@ function Tulis({ rows, tambah, mode, setMode, target, setTarget }) {
     setTimeout(() => {
       const id = Math.max(14, ...rows.map((r) => r.id)) + 1;
       const r = mode === "tukar" ? { id, jenis: "tukar", target, punya: tk.punya.trim(), tgl: isoDari(antar), jam: tk.jam, status: 0 } : { id, jenis: "titip", penjaga, pot, tgl: a, sampai: b, status: 0 };
-      tambah(r); setProses(false); setJadi({ ...r, nama: diri.nama.trim() }); toast.success(`Label PG-${id} digantung`);
+      tambah(r); setProses(false); setJadi({ ...r, nama: diri.nama.trim() }); toast.success(`Label PG-${id} digantung`); setTimeout(() => gulir("tulis"), 60);
     }, 500);
   };
   const teks = jadi && `PG-${jadi.id} dari ${jadi.nama}\n${judulLabel(jadi)}\n${jadi.jenis === "tukar" ? `Antar ${pendek(jadi.tgl)} pukul ${jadi.jam}` : `${pendek(jadi.tgl)} sampai ${pendek(jadi.sampai)}, ongkos ${rupiah(ONGKOS * jadi.pot * rentang(jadi.tgl, jadi.sampai).length)}`}`;
@@ -303,10 +303,10 @@ function Labelku({ data, tanya }) {
   const lihat = (r) => { setKode(""); setBuka(r); };
   const kolom = [
     { key: "status", header: "Keadaan", cell: (r) => html`<${K.StatusBadge} status=${r.status} map=${LENCANA_LABEL} />` },
-    { key: "id", header: "Label", cell: (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><div><h3 className="text-lg leading-snug">${judulLabel(r)}</h3><p className="text-sm text-muted-foreground">PG-${r.id}, ${r.jenis === "tukar" ? `antar ${pendek(r.tgl)} ${r.jam}` : `${pendek(r.tgl)} sampai ${pendek(r.sampai)}`}</p></div><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => lihat(r)}>Lihat perjalanan<//><//><//>` },
+    { key: "id", header: "Label", cell: (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><div><h3 className="text-lg leading-snug">${judulLabel(r)}</h3><p className="text-sm text-muted-foreground">PG-${r.id}, ${r.jenis === "tukar" ? `antar ${pendek(r.tgl)} ${r.jam}` : `${pendek(r.tgl)} sampai ${pendek(r.sampai)}`}</p></div><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => setTimeout(() => lihat(r), 0)}>Lihat perjalanan<//><//><//>` },
     { key: "aksi2", header: "Tindakan", cell: (r) => html`<div className="flex flex-wrap justify-center gap-2">
       <${K.Button} size="sm" variant=${r.status === 2 ? "secondary" : "outline"} data-aksi=${(r.status === 2 ? "Menyimpan PG-" : "Membatalkan PG-") + r.id} onClick=${() => tanya(r)}>${r.status === 2 ? "Arsipkan" : "Batalkan"}<//>
-      <${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="sm" variant="ghost" aria-label=${"Lainnya untuk PG-" + r.id} data-aksi=${"Membuka lainnya PG-" + r.id}><${K.MoreHorizontal} /><//><//><${K.DropdownMenuContent}><${K.DropdownMenuItem} onSelect=${() => lihat(r)}>Lihat perjalanan<//><${K.DropdownMenuItem} onSelect=${() => gulir("grup")}>Kabari di grup<//><//><//></div>` },
+      <${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="sm" variant="ghost" aria-label=${"Lainnya untuk PG-" + r.id} data-aksi=${"Membuka lainnya PG-" + r.id}><${K.MoreHorizontal} /><//><//><${K.DropdownMenuContent}><${K.DropdownMenuItem} onSelect=${() => setTimeout(() => lihat(r), 0)}>Lihat perjalanan<//><${K.DropdownMenuItem} onSelect=${() => gulir("grup")}>Kabari di grup<//><//><//></div>` },
   ];
   const kembali = (r) => {
     if (r.status < 2 && (r.jenis === "tukar" ? keadaan(data.rows, cari(r.target)) !== "ada" : sisaRak(data.rows, r.penjaga, r.tgl, r.sampai) < r.pot)) return toast.error(r.jenis === "tukar" ? "Tanamannya sudah ditawar lagi" : "Rak penjaga sudah penuh di tanggal itu");
@@ -314,7 +314,7 @@ function Labelku({ data, tanya }) {
   };
   return html`<section id="labelku" className="lebar ruas text-center">
     <h2>Label gantungku</h2>
-    <p className="mt-1 text-sm text-muted-foreground">${aktif.length} label tergantung. ${sentuh ? "Tekan lama judul untuk perjalanannya." : "Klik kanan judul untuk perjalanannya."}</p>
+    <p className="mt-1 text-sm text-muted-foreground">${aktif.filter((r) => r.status < 2).length} label tergantung${aktif.some((r) => r.status === 2) ? ", " + aktif.filter((r) => r.status === 2).length + " sudah selesai" : ""}. ${sentuh ? "Tekan lama judul untuk perjalanannya." : "Klik kanan judul untuk perjalanannya."}</p>
     <div className="label mt-4"><${K.DataTable} columns=${kolom} rows=${data.rows} itemName="label" loadMs=${300} pageSize=${30} /></div>
     <${K.Collapsible} className="mt-5"><${K.CollapsibleTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka kotak simpanan label"><${K.ArchiveIcon} />Kotak simpanan (${lalu.length})<//><//><${K.CollapsibleContent} className="mx-auto max-w-xl pt-3 text-left">
       ${lalu.length ? lalu.map((r) => html`<div key=${r.id} className="flex flex-wrap items-center gap-2 border-b py-2"><span className="mr-auto">PG-${r.id}, ${judulLabel(r)}${r.status < 2 ? " (dibatalkan)" : ""}</span>
@@ -359,7 +359,7 @@ function Rawat() {
 }
 
 /* ---------- grup warga ---------- */
-const CHAT = [["Bu Yati", "Paku boston saya sudah rimbun, siapa mau tukar?"], ["Pak Hadi", "Daun sirih saya menguning, kebanyakan air ya?"], ["Bu Sum", "Iya, tunggu tanahnya kering dulu. Rak saya penuh 19 sampai 27 Desember."]];
+const CHAT = [["Bu Yati", "Paku boston saya jadi ditukar Rabu sore. Monstera masih ada, siapa mau?"], ["Pak Hadi", "Daun sirih saya menguning, kebanyakan air ya?"], ["Bu Sum", "Iya, tunggu tanahnya kering dulu. Rak saya penuh 19 sampai 27 Desember."]];
 function Grup() {
   const [pesan, setPesan] = useState(CHAT);
   const [tulis, setTulis] = useState("");
@@ -448,7 +448,7 @@ function Halaman() {
     <${K.AlertDialog} open=${!!calon} onOpenChange=${(v) => { if (!v) setCalon(null); }}><${K.AlertDialogContent}><${K.AlertDialogHeader}>
       <${K.AlertDialogTitle}>${buang ? "Hapus permanen" : calon?.status === 2 ? "Arsipkan" : "Batalkan"} PG-${calon?.id}?<//>
       <${K.AlertDialogDescription}>${buang ? "Label hilang dan tidak bisa dikembalikan." : calon?.status === 2 ? "Label disimpan di kotak simpanan, bisa dipulihkan." : "Tetangga dikabari batal. Tanaman atau tempat rak dibuka lagi."}<//><//>
-      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Membiarkan label">Jangan<//><${K.AlertDialogAction} data-aksi="Menjalankan pembatalan atau hapus label" onClick=${jalan}>Lanjutkan<//><//><//><//>
+      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Membiarkan label">Jangan<//><${K.AlertDialogAction} variant=${buang ? "destructive" : "default"} data-aksi="Menjalankan pembatalan atau hapus label" onClick=${jalan}>Lanjutkan<//><//><//><//>
   </div><//>`;
 }
 

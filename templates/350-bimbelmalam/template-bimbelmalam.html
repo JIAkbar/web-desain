@@ -79,6 +79,7 @@ h1,h2,h3,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=drawer-titl
 .hadir table{table-layout:auto}
 .hadir td,.hadir th{white-space:normal}
 .hadir td::before{display:none!important}
+@media (max-width:639px){.hadir [data-slot=data-table] tbody tr{display:flex;flex-wrap:wrap;gap:.1rem .6rem;padding:.6rem .75rem}.hadir [data-slot=data-table] tbody td{font-size:.85rem;color:var(--muted-foreground)}.hadir [data-slot=data-table] tbody td[data-judul=Kelas]{order:-1;flex-basis:100%;font-size:1rem;font-weight:700;color:var(--foreground)}}
 @media (hover:none){[data-slot=kbd],.tombol-papan{display:none}}
 </style>
 <script>try{if(localStorage.getItem('lampubelajar-theme')==='dark')document.documentElement.className='dark'}catch(e){}</script>
@@ -272,7 +273,7 @@ function Anak({ data }) {
     <${K.Collapsible} open=${laci} onOpenChange=${setLaci} className="mt-3 text-center"><${K.CollapsibleTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka arsip pendaftaran"><${K.ArchiveIcon} />Berhenti belajar (${arsip.length})<//><//><${K.CollapsibleContent}>
       ${arsip.length ? arsip.map((r) => html`<div key=${r.id} className="flex flex-wrap items-center gap-2 border-b py-2 text-left"><span className="min-w-40 flex-1">${r.nama}, ${r.kode}</span><${Button} size="sm" variant="outline" data-aksi=${"Memulihkan " + r.kode} onClick=${() => pulih(r)}>Pulihkan<//><${Button} size="sm" variant="ghost" data-aksi=${"Meminta hapus " + r.kode} onClick=${() => setTanya(r)}>Hapus permanen<//></div>`) : html`<p className="text-sm">Arsip kosong.</p>`}<//><//>
     <${K.AlertDialog} open=${!!tanya} onOpenChange=${(v) => { if (!v) setTanya(null); }}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>${tanya?.archived ? "Hapus permanen" : "Arsipkan"} ${tanya?.kode}?<//><${K.AlertDialogDescription}>${tanya?.archived ? "Data anak ini hilang dan tidak bisa dikembalikan." : "Kursinya dilepas untuk anak lain. Bisa dipulihkan selama kursi masih ada."}<//><//>
-      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Batal mengubah pendaftaran">Batal<//><${K.AlertDialogAction} data-aksi="Menjalankan arsip atau hapus pendaftaran" onClick=${() => { tanya.archived ? data.remove([tanya.id]) : data.archive([tanya.id]); toast.success(tanya.archived ? "Dihapus permanen" : "Diarsipkan"); setTanya(null); }}>${tanya?.archived ? "Hapus" : "Arsipkan"}<//><//><//><//>
+      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Batal mengubah pendaftaran">Batal<//><${K.AlertDialogAction} variant=${tanya?.archived ? "destructive" : "default"} data-aksi="Menjalankan arsip atau hapus pendaftaran" onClick=${() => { tanya.archived ? data.remove([tanya.id]) : data.archive([tanya.id]); toast.success(tanya.archived ? "Dihapus permanen" : "Diarsipkan"); setTanya(null); }}>${tanya?.archived ? "Hapus" : "Arsipkan"}<//><//><//><//>
   </section>`;
 }
 
@@ -281,7 +282,7 @@ function Buku() {
   const [nota, setNota] = useState(false);
   return html`<section id="buku" className="lembar blok"><div className="isi"><h2>Buku hadir pekan lalu</h2>
     <${K.Tabs} defaultValue="catat" className="items-center"><${K.TabsList}><${K.TabsTrigger} value="catat">Catatan<//><${K.TabsTrigger} value="grafik">Per malam<//><//>
-      <${K.TabsContent} value="catat" className="w-full max-w-3xl"><div className="hadir rounded-2xl border bg-card p-2"><${K.DataTable} key=${hal} columns=${[{ key: "tanggal", header: "Malam", width: "28%" }, { key: "sesi", header: "Kelas", width: "40%" }, { key: "anak", header: "Anak", width: "12%" }, { key: "tutor", header: "Tutor", width: "20%" }]} rows=${HADIR.slice((hal - 1) * 5, hal * 5)} itemName="catatan" loadMs=${300} pageSize=${5} /></div>
+      <${K.TabsContent} value="catat" className="w-full max-w-3xl"><div className="hadir rounded-2xl border bg-card p-2"><${K.DataTable} key=${hal} columns=${[{ key: "tanggal", header: "Malam", width: "28%" }, { key: "sesi", header: "Kelas", width: "40%" }, { key: "anak", header: "Anak", width: "12%", cell: (r) => r.anak + " anak" }, { key: "tutor", header: "Tutor", width: "20%" }]} rows=${HADIR.slice((hal - 1) * 5, hal * 5)} itemName="catatan" loadMs=${300} pageSize=${5} /></div>
         <${K.Pagination} className="mt-3"><${K.PaginationContent}>${[[1, "9 sampai 11 Des"], [2, "7 sampai 9 Des"]].map(([n, t]) => html`<${K.PaginationItem} key=${n}><${K.PaginationLink} href="#buku" className="w-auto px-3" isActive=${hal === n} data-aksi=${"Melihat catatan " + t} onClick=${(e) => { e.preventDefault(); setHal(n); }}>${t}<//><//>`)}<//><//><//>
       <${K.TabsContent} value="grafik" className="w-full max-w-3xl"><${P.ChartContainer} config=${{ anak: { label: "Anak hadir", color: "var(--chart-1)" } }} className="aspect-auto h-60 w-full"><${P.Recharts.BarChart} data=${GRAFIK} accessibilityLayer margin=${{ top: 24 }}><${P.Recharts.XAxis} dataKey="h" tickLine=${false} axisLine=${false} /><${P.ChartTooltip} content=${html`<${P.ChartTooltipContent} />`} /><${P.Recharts.Bar} dataKey="anak" fill="var(--color-anak)" radius=${8} isAnimationActive=${false}><${P.Recharts.LabelList} position="top" fill="var(--foreground)" /><//><//><//><//>
     <//>

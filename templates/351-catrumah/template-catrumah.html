@@ -218,14 +218,15 @@ function Pesan({ w, nota }) {
   const [f, setF] = useState(BLANKO);
   const [hari, setHari] = useState([]);
   const [foto, setFoto] = useState("");
+  const [tembok, setTembok] = useState([]);
   const [g, setG] = useState({});
   const [kirim, setKirim] = useState(false);
   const [beres, setBeres] = useState(null);
-  const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
+  const set = (k, v) => { setF((x) => ({ ...x, [k]: v })); setG((x) => ({ ...x, [k]: "" })); };
   const penuh = f.tukang ? dipakai(nota.rows, f.tukang) : new Set();
   const tutup = (d) => iso(d) <= KINI || libur(d) || penuh.has(iso(d));
   const pilih = (v) => { set("tukang", v); setHari([]); };
-  const nol = () => { setF(BLANKO); setHari([]); setFoto(""); setG({}); setBeres(null); };
+  const nol = () => { setTimeout(() => document.getElementById("pesan")?.scrollIntoView(), 60); setF(BLANKO); setHari([]); setFoto(""); setTembok([]); setG({}); setBeres(null); };
   const pesan = (e) => {
     e.preventDefault();
     const x = {};
@@ -240,10 +241,10 @@ function Pesan({ w, nota }) {
     setKirim(true);
     setTimeout(() => {
       const r = { id: Math.max(19, ...nota.rows.map((n) => n.id)) + 1, tukang: f.tukang, hari: hari.map(iso).sort(), ruang: f.ruang, warna: w, status: 0 };
-      nota.add(r); setKirim(false); setBeres({ ...r, nama: f.nama.trim(), kampung: f.kampung, titip: f.titip, catatan: f.catatan.trim() }); toast.success(`Nota KT-${r.id} dibuat`);
+      nota.add(r); setKirim(false); setBeres({ ...r, nama: f.nama.trim(), kampung: f.kampung, titip: f.titip, catatan: f.catatan.trim(), tembok }); toast.success(`Nota KT-${r.id} dibuat`); setTimeout(() => document.getElementById("pesan")?.scrollIntoView(), 60);
     }, 500);
   };
-  const salinan = beres && `Nota KT-${beres.id} a.n. ${beres.nama}, ${beres.kampung}\n${TUKANG[beres.tukang].nama}, ${deret(beres.hari)}\n${beres.ruang}, warna ${namaWarna(beres.warna)}\nUpah ${rp(TUKANG[beres.tukang].upah * beres.hari.length)}${beres.titip ? ", cat dititip belikan" : ""}${beres.catatan ? "\nCatatan: " + beres.catatan : ""}`;
+  const salinan = beres && `Nota KT-${beres.id} a.n. ${beres.nama}, ${beres.kampung}\n${TUKANG[beres.tukang].nama}, ${deret(beres.hari)}\n${beres.ruang}, warna ${namaWarna(beres.warna)}\nUpah ${rp(TUKANG[beres.tukang].upah * beres.hari.length)}${beres.titip ? ", cat dititip belikan" : ""}${beres.tembok.length ? "\nTembok: " + beres.tembok.join(", ") : ""}${beres.catatan ? "\nCatatan: " + beres.catatan : ""}`;
   return html`<section id="pesan" className="wadah bagian">
     <h2 className="judul">Pesan tukang</h2>
     ${beres ? html`<div className="mt-4 max-w-xl">
@@ -258,7 +259,7 @@ function Pesan({ w, nota }) {
         <${Galat} pesan=${g.tukang} />
         <p className="mt-5 font-bold">Tanggal kerja</p>
         <p className="text-sm text-muted-foreground">${f.tukang ? `Yang pudar sudah dipesan tetangga, Minggu, atau libur. Boleh lebih dari satu.` : "Pilih tukang dulu supaya terlihat tanggal kosongnya."}</p>
-        <div aria-invalid=${!!g.hari} className="mt-2 w-fit max-w-full rounded-xl border p-1"><${K.Calendar} mode="multiple" locale=${bahasa} defaultMonth=${dari(KINI)} selected=${hari} onSelect=${(v) => setHari(v || [])} disabled=${f.tukang ? tutup : () => true} /></div>
+        <div aria-invalid=${!!g.hari} className="mt-2 w-fit max-w-full rounded-xl border p-1"><${K.Calendar} mode="multiple" locale=${bahasa} defaultMonth=${dari(KINI)} selected=${hari} onSelect=${(v) => { setHari(v || []); setG((x) => ({ ...x, hari: "" })); }} disabled=${f.tukang ? tutup : () => true} /></div>
         <p aria-live="polite" className="mt-1 text-sm font-medium">${hari.length ? `${hari.length} hari: ${deret(hari.map(iso).sort())}. Upah ${rp(TUKANG[f.tukang].upah * hari.length)}.` : "Belum ada tanggal."}</p>
         <${Galat} pesan=${g.hari} />
       </div>
@@ -270,7 +271,8 @@ function Pesan({ w, nota }) {
           <${P.Field}><${P.FieldLabel} htmlFor="kt-hp">Nomor telepon<//><${K.Input} id="kt-hp" inputMode="numeric" value=${f.hp} aria-invalid=${!!g.hp} onChange=${(e) => set("hp", e.target.value)} placeholder="Contoh: 0812 0000 3510" /><${Galat} pesan=${g.hp} /><//></div>
         <${P.Field}><${P.FieldLabel}>Gang atau blok<//><${K.Combobox} aria-label="Gang atau blok" aria-invalid=${!!g.kampung} className="w-full sm:w-full" placeholder="Cari gang" value=${f.kampung} onValueChange=${(v) => set("kampung", v)} options=${KAMPUNG.map((x) => ({ value: x, label: x }))} /><${Galat} pesan=${g.kampung} /><//>
         <${P.Field}><${P.FieldLabel} htmlFor="kt-catatan">Catatan untuk tukang (boleh dilewati)<//><${K.Textarea} id="kt-catatan" rows="2" value=${f.catatan} onChange=${(e) => set("catatan", e.target.value)} placeholder="Contoh: ada bayi, pakai cat tidak berbau" /><//>
-        <div className="dinding"><${AI.Questionnaire} items=${[{ name: "tembok", required: false, choices: [{ value: "jamur" }, { value: "retak" }, { value: "rembes" }] }]} defaultItem="tembok" onSubmit=${(e) => e.preventDefault()}><${AI.QuestionnaireItem} name="tembok" multiple><${AI.QuestionnaireTitle} className="mb-0! text-sm">Keadaan tembok (boleh dilewati)<//><${AI.QuestionnaireChoices}><${AI.QuestionnaireChoice} value="jamur">Berjamur<//><${AI.QuestionnaireChoice} value="retak">Retak rambut<//><${AI.QuestionnaireChoice} value="rembes">Rembes<//><//><//><//></div>
+        <div className="dinding" onChange=${(e) => setTembok([...e.currentTarget.querySelectorAll("input:checked")].map((i) => i.closest("[data-slot=questionnaire-choice]").textContent.trim().toLowerCase()))}><${AI.Questionnaire} items=${[{ name: "tembok", required: false, choices: [{ value: "jamur" }, { value: "retak" }, { value: "rembes" }] }]} defaultItem="tembok" onSubmit=${(e) => e.preventDefault()}><${AI.QuestionnaireItem} name="tembok" multiple><${AI.QuestionnaireTitle} className="mb-0! text-sm">Keadaan tembok (boleh dilewati)<//><${AI.QuestionnaireChoices}><${AI.QuestionnaireChoice} value="jamur">Berjamur<//><${AI.QuestionnaireChoice} value="retak">Retak rambut<//><${AI.QuestionnaireChoice} value="rembes">Rembes<//><//><//><//>
+          ${tembok.length > 0 && html`<p role="status" className="mt-2 text-sm">${tembok.includes("rembes") ? "Rembes dibereskan dulu. Tukang memeriksa sumber airnya di hari pertama, tanggal bisa digeser." : "Tukang membawa plamir dan cat dasar untuk tembok " + tembok.join(" dan ") + "."}</p>`}</div>
         <div><${K.Label} htmlFor="kt-foto">Foto tembok (boleh dilewati)<//><${K.Input} id="kt-foto" type="file" accept="image/*" className="mt-1" onChange=${(e) => setFoto(e.target.files[0]?.name || "")} />
           ${foto && html`<${AI.Attachment} className="mt-2"><${AI.AttachmentMedia}><${K.FrameIcon} /><//><${AI.AttachmentContent}><${AI.AttachmentTitle}>${foto}<//><${AI.AttachmentDescription}>Tidak diunggah, tetap di perangkatmu<//><//><//>`}</div>
         <label className="flex min-h-11 items-center gap-2 text-sm"><${K.Switch} checked=${f.titip} onCheckedChange=${(v) => set("titip", v)} />Tukang sekalian belikan cat (diganti sesuai struk)</label>
@@ -294,7 +296,7 @@ function Nota({ nota, minta, buka }) {
   const pulih = (r) => { if (r.status === 0 && r.hari.some((h) => dipakai(nota.rows, r.tukang).has(h))) return toast.error("Tanggalnya sudah dipakai, pesan tanggal lain"); nota.restore([r.id]); toast.success("Nota dikembalikan"); };
   return html`<section id="nota" className="wadah bagian">
     <h2 className="judul">Nota saya</h2>
-    <p className="mt-1 text-sm text-muted-foreground">${aktif.length} nota aktif. ${sentuh ? "Tekan lama judulnya untuk rincian." : "Klik kanan judulnya untuk rincian."}</p>
+    <p className="mt-1 text-sm text-muted-foreground">${aktif.filter((r) => r.status < 2).length} nota berjalan${aktif.some((r) => r.status === 2) ? ", " + aktif.filter((r) => r.status === 2).length + " selesai" : ""}. ${sentuh ? "Tekan lama judulnya untuk rincian." : "Klik kanan judulnya untuk rincian."}</p>
     <div className="nota mt-4"><${K.DataTable} columns=${kolom} rows=${nota.rows} itemName="nota" loadMs=${350} pageSize=${40} /></div>
     <${K.Collapsible} className="mt-4"><${K.CollapsibleTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka arsip nota"><${K.ArchiveIcon} />Arsip (${arsip.length})<//><//><${K.CollapsibleContent} className="pt-3">
       ${arsip.map((r) => html`<div key=${r.id} className="flex flex-wrap items-center gap-2 border-b py-2"><span className="mr-auto">KT-${r.id}, ${r.ruang} (${r.status === 2 ? "selesai" : "dibatalkan"})</span>
@@ -433,7 +435,7 @@ function Halaman() {
     <${K.AlertDialog} open=${!!hendak} onOpenChange=${(v) => { if (!v) setHendak(null); }}><${K.AlertDialogContent}><${K.AlertDialogHeader}>
       <${K.AlertDialogTitle}>${hapus ? "Hapus permanen" : hendak?.status === 0 ? "Batalkan" : "Arsipkan"} nota KT-${hendak?.id}?<//>
       <${K.AlertDialogDescription}>${hapus ? "Nota hilang dan tidak bisa dikembalikan." : hendak?.status === 0 ? "Tanggalnya dibuka untuk tetangga lain. Nota pindah ke arsip." : "Nota pindah ke arsip dan bisa dipulihkan."}<//><//>
-      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Membiarkan nota">Jangan<//><${K.AlertDialogAction} data-aksi="Menjalankan arsip atau hapus nota" onClick=${lakukan}>Lanjutkan<//><//><//><//>
+      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Membiarkan nota">Jangan<//><${K.AlertDialogAction} variant=${hapus ? "destructive" : "default"} data-aksi="Menjalankan arsip atau hapus nota" onClick=${lakukan}>Lanjutkan<//><//><//><//>
   </div><//>`;
 }
 

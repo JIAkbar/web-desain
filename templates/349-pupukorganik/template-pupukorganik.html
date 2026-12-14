@@ -204,11 +204,12 @@ function Pesan({ data, isi, setIsi }) {
       setNota([kode + " untuk " + f.nama.trim(), isiTeks(isi), tgl(h) + ", " + SLOT.find((s) => s[0] === f.slot)[1], f.dusun, "Total " + rp(total) + ", " + f.bayar, f.karungBekas ? "Karung lama dikembalikan" : ""].filter(Boolean).join("\n"));
       setSibuk(false); setF(KOSONG); setIsi({}); setRonde((n) => n + 1);
       toast.success("Pesanan " + kode + " tercatat");
+      setTimeout(lompat("pesan"), 60);
     }, 600);
   };
   if (nota) return html`<section id="pesan" className="blok"><div className="isi max-w-2xl"><h2>Pesanan tercatat</h2>
     <${P.CodeBlock}><${P.CodeBlockHeader}><${P.CodeBlockTitle}>Nota untuk disimpan<//><${P.CodeBlockActions}><${P.CodeBlockCopyButton} value=${nota} data-aksi="Menyalin nota pesanan" /><//><//><${P.CodeBlockContent} wrap>${nota}<//><//>
-    <div className="mt-4 flex flex-wrap gap-2"><${Button} data-aksi="Memesan lagi" onClick=${() => setNota("")}>Pesan lagi<//><${Button} variant="outline" data-aksi="Menuju daftar pesanan" onClick=${lompat("catatan")}>Lihat pesanan saya<//></div></div></section>`;
+    <div className="mt-4 flex flex-wrap gap-2"><${Button} data-aksi="Memesan lagi" onClick=${() => { setNota(""); setTimeout(lompat("pesan"), 60); }}>Pesan lagi<//><${Button} variant="outline" data-aksi="Menuju daftar pesanan" onClick=${lompat("catatan")}>Lihat pesanan saya<//></div></div></section>`;
   return html`<section id="pesan" className="blok"><form noValidate onSubmit=${kirim} className="isi grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
     <div className="min-w-0"><h2>Isi gerobak</h2>
       <div tabIndex="-1" aria-invalid=${!!salah.isi}><${P.ItemGroup} className="gap-2">${Object.entries(BARANG).map(([k, b]) => { const sisa = sisaStok(data.rows, k); const n = isi[k] || 0; return html`<${P.Item} key=${k} variant="outline" className="bg-card">
@@ -268,7 +269,7 @@ function Catatan({ data }) {
     <div className="kupon"><${K.DataTable} key=${bulan} columns=${[{ key: "tanggal", header: "Tanggal" }, { key: "nama", header: "Pengambil" }, { key: "isi", header: "Barang" }]} rows=${BUKU.filter((s) => (bulan === 2 ? s.d >= 7 : s.d < 7))} itemName="catatan" loadMs=${300} pageSize=${6} /></div>
     <${K.Pagination} className="mt-4"><${K.PaginationContent}>${[[1, "1 sampai 5 Des"], [2, "7 sampai 12 Des"]].map(([n, t]) => html`<${K.PaginationItem} key=${n}><${K.PaginationLink} href="#catatan" className="w-auto px-3" isActive=${bulan === n} data-aksi=${"Melihat " + t} onClick=${(e) => { e.preventDefault(); setBulan(n); }}>${t}<//><//>`)}<//><//>
     <${K.AlertDialog} open=${!!tanya} onOpenChange=${(v) => { if (!v) setTanya(null); }}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>${tanya?.archived ? "Hapus permanen" : "Arsipkan"} ${tanya?.kode}?<//><${K.AlertDialogDescription}>${tanya?.archived ? "Nota hilang dan tidak bisa dikembalikan." : "Pesanan dibatalkan dan stoknya dilepas. Bisa dipulihkan dari Arsip."}<//><//>
-      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Batal mengubah pesanan">Batal<//><${K.AlertDialogAction} data-aksi="Menjalankan arsip atau hapus pesanan" onClick=${() => { tanya.archived ? data.remove([tanya.id]) : data.archive([tanya.id]); toast.success(tanya.archived ? "Dihapus permanen" : "Diarsipkan"); setTanya(null); }}>${tanya?.archived ? "Hapus" : "Arsipkan"}<//><//><//><//>
+      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Batal mengubah pesanan">Batal<//><${K.AlertDialogAction} variant=${tanya?.archived ? "destructive" : "default"} data-aksi="Menjalankan arsip atau hapus pesanan" onClick=${() => { tanya.archived ? data.remove([tanya.id]) : data.archive([tanya.id]); toast.success(tanya.archived ? "Dihapus permanen" : "Diarsipkan"); setTanya(null); }}>${tanya?.archived ? "Hapus" : "Arsipkan"}<//><//><//><//>
   </div></section>`;
 }
 
