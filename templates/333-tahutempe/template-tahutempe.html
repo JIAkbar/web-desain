@@ -224,6 +224,8 @@ function Pesan({ data, f, setF, jam }) {
     if (!f.slot) x.slot = "Pilih jam antar.";
     if (d?.jenis === "tempe" && !umur) x.umur = "Pilih umur tempe.";
     if (!x.tgl && !x.slot && data.rows.some((p) => !p.archived && p.item === f.item && p.tgl === t && p.slot === f.slot)) x.slot = "Barang ini sudah kamu pesan untuk jam itu.";
+    const dipesan = t && d ? data.rows.filter((p) => !p.archived && p.item === f.item && p.tgl === t).reduce((n, p) => n + p.n, 0) : 0;
+    if (!x.n && dipesan && dipesan + f.n > d.kuota) x.n = `Kuota ${d.produk.toLowerCase()} hari itu tinggal ${Math.max(0, d.kuota - dipesan)} ${d.satuan}.`;
     if (!f.gang) x.gang = "Pilih gang.";
     if (f.alamat.trim().length < 2) x.alamat = "Tulis nomor atau ciri rumah.";
     if (!/^08\d{8,11}$/.test(f.hp.replace(/[\s-]/g, ""))) x.hp = "Nomor diawali 08, 10 sampai 13 angka.";
@@ -282,6 +284,7 @@ function Punyaku({ data, minta }) {
   const ada = { jalan: data.rows.filter((p) => !p.archived && tahapPesanan(p) !== "sampai"), lalu: data.rows.filter((p) => !p.archived && tahapPesanan(p) === "sampai"), arsip: data.rows.filter((p) => p.archived) };
   const pulih = (p) => {
     if (data.rows.some((x) => !x.archived && x.item === p.item && x.tgl === p.tgl && x.slot === p.slot)) return toast.error("Sudah ada pesanan sama untuk jam itu");
+    if (data.rows.filter((x) => !x.archived && x.item === p.item && x.tgl === p.tgl).reduce((n, x) => n + x.n, 0) + p.n > namaItem(p.item).kuota) return toast.error("Kuota barang itu di hari yang sama sudah habis");
     data.restore([p.id]); toast.success("Pesanan dipulihkan");
   };
   return html`<section id="pesananku" className="isi lapis">

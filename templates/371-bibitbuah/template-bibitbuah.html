@@ -490,11 +490,14 @@ function BukuBibit({ data }) {
   const slot = (r) => r.ambil.split(", ").slice(0, 2).join(", ");
   const pulihkan = (ids) => {
     const tolak = [], boleh = [];
+    const terpakai = data.rows.filter((x) => !x.archived).flatMap((x) => x.bibit || []);
     for (const r of data.rows.filter((x) => ids.includes(x.id))) {
-      const bentrok = data.rows.find((x) => !x.archived && slot(x) === slot(r));
+      const bentrok = data.rows.find((x) => (!x.archived || boleh.includes(x.id)) && x.id !== r.id && slot(x) === slot(r));
+      const habis = (r.bibit || []).find((k) => [...terpakai, ...r.bibit].filter((x) => x === k).length > BIBIT[k].stok);
       if (r.status === "ambil") tolak.push(`${r.kode} sudah diambil, tidak bisa dipulihkan.`);
       else if (bentrok) tolak.push(`${r.kode} bentrok dengan ${bentrok.kode} di ${slot(r)}.`);
-      else boleh.push(r.id);
+      else if (habis) tolak.push(`${r.kode}: stok ${BIBIT[habis].nama} sudah tidak cukup.`);
+      else { boleh.push(r.id); terpakai.push(...(r.bibit || [])); }
     }
     data.restore(boleh);
     /* shortcut: DataTable kit selalu menampilkan "dipulihkan"; pesan itu diganti di sini sampai kit bisa menolak pemulihan */
