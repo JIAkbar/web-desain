@@ -1639,13 +1639,16 @@ function App() {
   const arsip = (ids) => { setRacks((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: true } : r))); if (ids.includes(sel)) setSel(null); };
   const pulih = (ids) => setRacks((p) => {
     const dipakai = (x, o) => !o.archived && o.id !== x.id && o.col === x.col && o.row === x.row;
-    return p.map((r) => {
-      if (!ids.includes(r.id)) return r;
+    // out diperbarui per rak, supaya dua rak yang dipulihkan bersamaan tidak berebut sel yang sama
+    const out = [...p];
+    out.forEach((r, i) => {
+      if (!ids.includes(r.id)) return;
       let c = { col: r.col, row: r.row };
-      const penuh = p.some((o) => dipakai({ ...r, ...c }, o)) || (c.col === SPEC.col && c.row === SPEC.row);
-      if (penuh) { outer: for (let rw = 0; rw < ROWS; rw++) for (let cl = 0; cl < COLS; cl++) { if (cl === SPEC.col && rw === SPEC.row) continue; if (!p.some((o) => dipakai({ id: r.id, col: cl, row: rw }, o))) { c = { col: cl, row: rw }; break outer; } } }
-      return { ...r, ...c, archived: false };
+      const penuh = out.some((o) => dipakai({ ...r, ...c }, o)) || (c.col === SPEC.col && c.row === SPEC.row);
+      if (penuh) { c = null; outer: for (let rw = 0; rw < ROWS; rw++) for (let cl = 0; cl < COLS; cl++) { if (cl === SPEC.col && rw === SPEC.row) continue; if (!out.some((o) => dipakai({ id: r.id, col: cl, row: rw }, o))) { c = { col: cl, row: rw }; break outer; } } }
+      if (c) out[i] = { ...r, ...c, archived: false }; // gudang penuh: rak tetap di Arsip
     });
+    return out;
   });
   const hapus = (ids) => setRacks((p) => p.filter((r) => !ids.includes(r.id)));
   const reset = () => { setRacks(SEED); setSel(3); };

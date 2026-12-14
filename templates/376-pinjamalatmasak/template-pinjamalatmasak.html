@@ -259,6 +259,7 @@ function Buku({ data }) {
   const tampil = data.rows.filter((r) => lama === !!r.archived).map((r) => ({ ...r, archived: false, diarsip: !!r.archived })).sort((x, y) => susun === "baru" ? 0 : x.dari - y.dari);
   const pulihkan = (r) => {
     if (r.status !== "kembali" && Object.entries(r.isi).some(([k, n]) => dipakai(k, r.dari, r.sampai, data.rows) + n > ALAT[k].stok)) return toast.error("Stok di tanggal itu sudah terpakai. Catat pinjaman baru.");
+    if (r.status !== "kembali" && data.rows.some((q) => !q.archived && q.status !== "kembali" && q.nama.replace(" (contoh)", "").toLowerCase() === r.nama.replace(" (contoh)", "").toLowerCase() && q.dari <= r.sampai && q.sampai >= r.dari)) return toast.error("Nama ini sudah punya pinjaman di tanggal yang sama.");
     data.restore([r.id]); toast.success(r.kode + " dipulihkan");
   };
   const setuju = () => { if (minta.diarsip) data.remove([minta.id]); else data.archive([minta.id]); toast.success(minta.kode + (minta.diarsip ? " dihapus permanen" : " dipindah ke arsip")); setMinta(null); };

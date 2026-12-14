@@ -86,6 +86,7 @@ const MAP = [
   { id: "MW-28", surat: "sktm", untuk: "Bu Sari", tgl: 11, jam: "pagi", status: "siap", kode: "446017" },
   { id: "MW-22", surat: "ktp", untuk: "Bu Sari", tgl: 1, jam: "siang", status: "serah" },
 ];
+let nomorAkhir = 35;
 const terisi = (rows, t, j) => TERISI.includes(`${t} ${j}`) || rows.some((r) => !r.archived && r.status === "janji" && r.tgl === t && r.jam === j);
 
 function Pilih({ surat, setSurat, punya, setPunya }) {
@@ -209,7 +210,7 @@ function Janji({ data, surat, setSurat }) {
     if (terisi(data.rows, v.tgl, v.jam)) { setLangkah(2); setG({ jam: "Jam itu baru saja terisi." }); return; }
     setKirim(true);
     setTimeout(() => {
-      const id = "MW-" + (Math.max(35, ...data.rows.map((r) => +r.id.slice(3))) + 1);
+      const id = "MW-" + ++nomorAkhir; // tidak dipakai ulang sesudah hapus permanen
       const baru = { id, surat, untuk: `${v.nama.trim()} (${v.hubungan.toLowerCase()})`, tgl: v.tgl, jam: v.jam, status: "janji", tempat: v.tempat, hp: v.hp };
       data.add(baru); setJadi(baru); setV(AWAL_ISI); setIngat(false); setFotokopi([2]); setLangkah(1); setKirim(false); toast.success("Janji tersimpan (contoh)");
     }, 600);
@@ -266,7 +267,7 @@ function Tanya() {
       <//>
       <div className="mt-3 flex flex-wrap gap-2">
         <${K.Dialog} onOpenChange=${() => { setSandi(""); setErrS(""); setBuka(false); }}><${K.DialogTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka masuk pendamping">Masuk pendamping<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Rute loket hari ini<//><${K.DialogDescription}>Contoh. Sandi apa pun minimal 6 huruf.<//><//>
-          ${buka ? html`<p>Senin: antar berkas KK ke Dukcapil, ambil SKTM MW-28 sudah selesai, sisa antar ke rumah.</p>` : html`<form noValidate className="grid gap-2" onSubmit=${(e) => { e.preventDefault(); if (sandi.length < 6) { setErrS("Sandi kurang dari 6 huruf."); document.getElementById("kunci")?.focus(); return; } setBuka(true); }}><${K.Label} htmlFor="kunci">Sandi<//><${K.PasswordInput} id="kunci" value=${sandi} onChange=${(e) => { setSandi(e.target.value); setErrS(""); }} aria-invalid=${!!errS} /><${Galat} teks=${errS} /><${K.Button} type="submit" data-aksi="Masuk rute loket">Masuk<//></form>`}
+          ${buka ? html`<p>Senin: tunggu buku nikah MW-33 sebelum ke Dukcapil, ambil SKTM MW-28 sudah selesai, sisa antar ke rumah.</p>` : html`<form noValidate className="grid gap-2" onSubmit=${(e) => { e.preventDefault(); if (sandi.length < 6) { setErrS("Sandi kurang dari 6 huruf."); document.getElementById("kunci")?.focus(); return; } setBuka(true); }}><${K.Label} htmlFor="kunci">Sandi<//><${K.PasswordInput} id="kunci" value=${sandi} onChange=${(e) => { setSandi(e.target.value); setErrS(""); }} aria-invalid=${!!errS} /><${Galat} teks=${errS} /><${K.Button} type="submit" data-aksi="Masuk rute loket">Masuk<//></form>`}
         <//><//>
         <${K.Popover}><${K.PopoverTrigger} asChild><${K.Button} variant="ghost" data-aksi="Mencari surat">Cari surat<//><//><${K.PopoverContent} className="p-0"><${K.Command}><${K.CommandInput} placeholder="Ketik nama surat" /><${K.CommandList}><${K.CommandEmpty}>Belum kami layani.<//><${K.CommandGroup}>${Object.values(SURAT).map((s) => html`<${K.CommandItem} key=${s.nama} value=${s.nama} onSelect=${() => toast.message(`${s.nama}: ${s.hari} hari kerja, jasa ${rupiah(s.jasa)}`)}>${s.nama}<//>`)}<//><//><//><//><//>
       </div>

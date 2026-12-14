@@ -271,7 +271,7 @@ function useRows(init) {
     restore: (ids) => setRows((p) => p.map((r) => (ids.includes(r.id) ? { ...r, archived: false } : r))),
     remove: (ids) => setRows((p) => p.filter((r) => !ids.includes(r.id))),
     patch: (id, o) => setRows((p) => p.map((r) => (r.id === id ? { ...r, ...o } : r))),
-    patchStan: (stan, o) => setRows((p) => p.map((r) => (r.stan === stan ? { ...r, ...o } : r))),
+    patchStan: (stan, o, nomor) => setRows((p) => p.map((r) => (r.stan === stan && (!nomor || r.nomor === nomor) ? { ...r, ...o } : r))),
   };
 }
 
@@ -1419,7 +1419,7 @@ function App() {
   };
   const batalkan = () => {
     const ids = pesanan.stans;
-    ids.forEach((id) => data.patchStan(id, { status: "batal", archived: true }));
+    ids.forEach((id) => data.patchStan(id, { status: "batal", archived: true }, pesanan.kode));
     setOver((p) => ({ ...p, ...Object.fromEntries(ids.map((id) => [id, "tersedia"])) }));
     setPesanan(null); setBayar(false);
     toast.success("Pesanan dibatalkan, stan kembali tersedia");

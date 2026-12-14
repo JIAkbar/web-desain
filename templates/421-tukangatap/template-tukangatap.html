@@ -90,6 +90,7 @@ const AWAL = [
   { id: "AC-201", titik: "Dak beton", area: "Sukamaju", tgl: 14, sesi: "pagi", biaya: 540000, status: "kerja", tukang: "Pak Darmo", kode: "5821" },
   { id: "AC-188", titik: "Bubungan", area: "Sukamaju", tgl: 2, sesi: "sore", biaya: 275000, status: "selesai", tukang: "Pak Darmo", kode: "1186" },
 ];
+let nomorAkhir = 208;
 const adaPenuh = (rows, t, s) => HABIS_HARI.includes(`${t} ${s}`) || PENUH.includes(`${t} ${s}`) || rows.some((r) => !r.archived && r.status === "jadwal" && r.tgl === t && r.sesi === s);
 
 function Rumah({ titik, setTitik, cuaca, setCuaca }) {
@@ -187,7 +188,7 @@ function Panggil({ data, titik, setTitik, cuaca }) {
     if (k) { const el = document.getElementById("f-" + k); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); return; }
     setProses(true);
     setTimeout(() => {
-      const no = Math.max(208, ...data.rows.map((r) => +r.id.slice(3))) + 1;
+      const no = ++nomorAkhir; // tidak dipakai ulang sesudah hapus permanen
       const baru = { id: "AC-" + no, titik: TITIK[titik].nama, area: f.area, tgl: f.tgl, sesi: f.sesi, biaya: 0, status: "jadwal", tukang: "Pak Salim", kode: String(1000 + ((no * 613) % 8999)), terpal: f.terpal, hp: f.hp };
       data.add(baru); setHasil(baru); setF(KOSONG); setTinggi([4]); setProses(false); toast.success("Panggilan tercatat (contoh)");
     }, 600);
@@ -276,7 +277,7 @@ function Riwayat({ data }) {
       ${rows.length ? html`<div className="urut"><${K.DataTable} key=${tab + rows.map((r) => r.id).join()} columns=${[{ key: "id", header: "Panggilan", cell: butir }]} rows=${rows} pageSize=${50} loadMs=${300} itemName="panggilan" /></div>`
         : html`<${K.EmptyState} title="Tidak ada panggilan" description="Ganti tab atau hapus saringan tanggal." />`}
     </div>
-    <${K.AlertDialog} open=${!!akan} onOpenChange=${(v) => !v && setAkan(null)}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>${akan?.diarsip ? "Hapus selamanya?" : akan?.status === "jadwal" ? "Batalkan kunjungan?" : "Arsipkan panggilan?"}<//><${K.AlertDialogDescription}>${akan && ringkas(akan)}. ${akan?.diarsip ? "Tidak bisa dikembalikan, catatan garansi ikut hilang." : akan?.status === "jadwal" ? "Jamnya dilepas untuk rumah lain, datanya pindah ke Arsip." : "Bisa dipulihkan dari tab Arsip."}<//><//><${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Tidak jadi">Tidak jadi<//><${K.AlertDialogAction} data-aksi="Menjalankan perubahan" onClick=${lakukan}>${akan?.diarsip ? "Hapus permanen" : "Ya, arsipkan"}<//><//><//><//>
+    <${K.AlertDialog} open=${!!akan} onOpenChange=${(v) => !v && setAkan(null)}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>${akan?.diarsip ? "Hapus selamanya?" : akan?.status === "jadwal" ? "Batalkan kunjungan?" : "Arsipkan panggilan?"}<//><${K.AlertDialogDescription}>${akan && ringkas(akan)}. ${akan?.diarsip ? "Tidak bisa dikembalikan, catatan garansi ikut hilang." : akan?.status === "jadwal" ? "Jamnya dilepas untuk rumah lain, datanya pindah ke Arsip." : "Bisa dipulihkan dari tab Arsip."}<//><//><${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Tidak jadi">Tidak jadi<//><${K.AlertDialogAction} data-aksi="Menjalankan perubahan" onClick=${lakukan}>${akan?.diarsip ? "Hapus permanen" : akan?.status === "jadwal" ? "Ya, batalkan" : "Ya, arsipkan"}<//><//><//><//>
   </div></section>`;
 }
 

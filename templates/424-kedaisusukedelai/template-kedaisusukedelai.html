@@ -77,6 +77,7 @@ const GULA = ["tanpa gula", "gula sedikit", "gula sedang", "gula manis"];
 const harga = (x) => UKURAN[x.uk][1] + RASA[x.rasa][2];
 const sebut = (x) => `${x.n} x ${RASA[x.rasa][0]} ${UKURAN[x.uk][0].toLowerCase()}, ${GULA[x.gula]}, ${x.hangat ? "hangat" : "dingin"}`;
 const banyak = (isi) => isi.reduce((s, x) => s + x.n, 0);
+let nomorAkhir = 209;
 const terpakai = (rows, t, jam) => (t === 15 ? DASAR[jam] : Math.round(DASAR[jam] / 2)) + rows.filter((r) => !r.archived && ["jadwal", "antar"].includes(r.status) && r.t === t && r.jam === jam).reduce((s, r) => s + banyak(r.isi), 0);
 
 function Gelas({ rasa, uk, gula, hangat }) {
@@ -151,7 +152,7 @@ function Pesan({ data, keranjang, setKeranjang }) {
     if (salah) { const el = document.getElementById("p-" + salah); el?.scrollIntoView({ block: "center" }); (el?.matches("input,button,[tabindex]") ? el : el?.querySelector("button"))?.focus({ preventScroll: true }); return; }
     setSibuk(true);
     setTimeout(() => {
-      const no = Math.max(209, ...data.rows.map((r) => +r.id.slice(3))) + 1;
+      const no = ++nomorAkhir; // tidak dipakai ulang: status lama per nomor tersimpan di luar baris
       const s = { id: "KH-" + no, isi: keranjang, t, jam: f.jam, status: "jadwal", kode: String(1000 + ((no * 389) % 8999)), total, taruh: f.taruh };
       data.add(s); setBaru(s); setKeranjang([]); setF(FORM); setSibuk(false); toast.success("Struk dibuat (contoh)");
     }, 700);

@@ -264,7 +264,7 @@ function Les({ data }) {
   const [akan, setAkan] = useState(null);
   const arsip = data.rows.filter((r) => r.archived).length;
   const rows = data.rows.filter((r) => (laci === "arsip") === !!r.archived).map((r) => ({ ...r, archived: false, diarsip: !!r.archived }));
-  const pulih = (r) => { if (terpakai(r.slot, data.rows)) return toast.error("Petak itu sudah dipakai. Daftarkan di petak lain."); data.restore([r.id]); toast.success("Les dipulihkan"); };
+  const pulih = (r) => { if (terpakai(r.slot, data.rows)) return toast.error("Petak itu sudah dipakai. Daftarkan di petak lain."); if (data.rows.some((q) => !q.archived && q.anak.replace(" (contoh)", "").toLowerCase() === r.anak.replace(" (contoh)", "").toLowerCase() && q.slot.split("-")[0] === r.slot.split("-")[0])) return toast.error("Anak ini sudah punya les di hari yang sama."); data.restore([r.id]); toast.success("Les dipulihkan"); };
   const lanjut = () => { akan.diarsip ? data.remove([akan.id]) : data.archive([akan.id]); toast.success(akan.diarsip ? "Les dihapus permanen" : "Les masuk arsip, petaknya kosong lagi"); setAkan(null); };
   const baris = (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><div className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
     <p className="w-20 text-2xl font-bold tabular-nums">${r.slot.split("-")[1]}<span className="block text-sm font-normal text-muted-foreground">${hariDari(r.slot)[2]}</span></p>
