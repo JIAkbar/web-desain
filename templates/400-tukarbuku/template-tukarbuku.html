@@ -202,6 +202,7 @@ function SlipTukar({ rak, slips, f, setF, tambah }) {
     else if (pemesan(ambil.id, slips)) x.ambil = "Buku itu baru saja dipesan.";
     if (bawa.length < 3) x.bawa = "Tulis judul buku yang Anda bawa.";
     else if (rak.some((b) => b.judul.toLowerCase() === bawa.toLowerCase())) x.bawa = "Judul itu sudah ada di rak. Bawa judul lain.";
+    else if (slips.some((s) => !s.archived && s.status === "tunggu" && s.bawa.toLowerCase() === bawa.toLowerCase())) x.bawa = "Judul itu sudah dijanjikan di slip lain. Bawa judul lain.";
     if (!f.jenis) x.jenis = "Pilih jenis buku yang dibawa.";
     if (!f.kondisi) x.kondisi = "Pilih kondisi bukunya.";
     if (!f.tgl) x.tgl = "Pilih hari antar.";
@@ -256,6 +257,9 @@ function BukuBesar({ slips, ubah, rak, selesaikan }) {
   const arsip = slips.rows.filter((s) => s.archived);
   const pulih = (s) => {
     if (s.status === "tunggu" && (!rak.some((b) => b.id === s.ambil) || pemesan(s.ambil, slips.rows))) return toast.error(`${s.judulAmbil} sudah tidak bebas di rak.`);
+    if (s.status === "tunggu" && s.tgl < 15) return toast.error(`Hari antar ${s.tgl} Des sudah lewat. Tulis slip baru.`);
+    if (s.status === "tunggu" && slips.rows.some((x) => !x.archived && x.status === "tunggu" && x.bawa.toLowerCase() === s.bawa.toLowerCase())) return toast.error(`${s.bawa} sudah dijanjikan di slip lain.`);
+    if (s.status === "tunggu" && slips.rows.filter((x) => !x.archived && x.status === "tunggu" && x.nama === s.nama).length >= 2) return toast.error(`${s.nama} sudah punya dua slip menunggu.`);
     ubah.restore([s.id]); toast.success(s.kode + " dipulihkan");
   };
   const setuju = () => { if (minta.hapus) ubah.remove([minta.s.id]); else ubah.archive([minta.s.id]); toast.success(minta.s.kode + (minta.hapus ? " dihapus permanen" : " masuk arsip")); setMinta(null); };

@@ -95,6 +95,8 @@ const STATUS = {
   batal: { label: "Tawaran ditolak, diambil utuh", tone: "neutral", Icon: K.XIcon },
 };
 const TUNTAS = ["diambil", "batal"];
+// Nomor tertinggi yang pernah dibagikan, supaya nomor yang dihapus permanen tidak dipakai ulang.
+let nomorAkhir = 114;
 const NOTA = [
   { id: "SV-114", alat: "Radio tabung Philips", gejala: "Dengung", tgl: 10, sesi: "pagi", biaya: 185000, status: "tawaran", kode: "6035" },
   { id: "SV-111", alat: "Radio transistor Sharp", gejala: "Gemerisik", tgl: 16, sesi: "pagi", biaya: 0, status: "antre", kode: "7352" },
@@ -192,7 +194,7 @@ function Antar({ data, alat, gej, setGej, setAlat }) {
     if (salah) { const el = document.getElementById("a-" + salah); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); return; }
     setProses(true);
     setTimeout(() => {
-      const no = Math.max(114, ...data.rows.map((r) => +r.id.slice(3))) + 1;
+      const no = (nomorAkhir = Math.max(nomorAkhir, ...data.rows.map((r) => +r.id.slice(3))) + 1);
       const s = { id: "SV-" + no, alat: `${ALAT.find((a) => a[0] === alat)[1]} ${f.merek === "Tidak tahu" ? "" : f.merek}`.trim(), gejala: GEJALA[gej].nama, tgl: f.tgl, sesi: f.sesi, biaya: 0, batas: batas[0], status: "antre", kode: String(1000 + ((no * 457) % 8999)) };
       data.add(s); setHasil(s); setF(KOSONG); setBatas([200000]); setProses(false); toast.success("Nota antar dibuat (contoh)");
     }, 600);
@@ -263,7 +265,7 @@ function Nota({ data }) {
         ? html`<${K.Button} size="sm" data-aksi="Menyetujui harga" onClick=${() => ubah(r.id, "dikerjakan", "Harga disetujui, mulai dikerjakan")}>Setujui harga<//><${K.Button} size="sm" variant="outline" data-aksi="Menolak harga" onClick=${() => ubah(r.id, "batal", "Tawaran ditolak, alat dikembalikan utuh")}>Tolak<//>`
         : bisaArsip(r) && html`<${K.Button} size="sm" variant="outline" data-aksi="Meminta arsip nota" onClick=${() => setAkan(r)}>${r.status === "antre" ? "Batalkan" : "Arsipkan"}<//>`}</div></div>
     <div className="potong flex items-center justify-between gap-2 p-4 sm:flex-col sm:items-start sm:justify-center">
-      <div><p className="text-sm text-muted-foreground">Biaya</p><p className="text-xl font-bold whitespace-nowrap">${r.biaya ? rp(r.biaya) : "belum dicek"}</p>${r.status === "siap" && !r.diarsip && html`<p className="text-sm">Kode ambil <b>${r.kode}</b></p>`}</div>
+      <div><p className="text-sm text-muted-foreground">Biaya</p><p className="text-xl font-bold whitespace-nowrap">${r.status === "batal" ? "tanpa biaya" : r.biaya ? rp(r.biaya) : "belum dicek"}</p>${r.status === "siap" && !r.diarsip && html`<p className="text-sm">Kode ambil <b>${r.kode}</b></p>`}</div>
       <${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="icon-sm" variant="ghost" aria-label=${"Pilihan " + r.id} data-aksi="Membuka pilihan nota"><${K.MoreHorizontalIcon} /><//><//><${K.DropdownMenuContent}><${K.DropdownMenuItem} onSelect=${() => salin(r)}>Salin isi nota<//><${K.DropdownMenuItem} onSelect=${() => ke("tanya")}>Tanya teknisi<//><//><//>
     </div>
   </article><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => salin(r)}>Salin isi nota<//>${(r.diarsip || bisaArsip(r)) && html`<${P.ContextMenuItem} onSelect=${() => setAkan(r)}>${r.diarsip ? "Hapus permanen" : "Arsipkan"}<//>`}<//><//>`;

@@ -67,6 +67,8 @@ const JAM = ["09.00", "10.00", "13.00", "14.00"];
 // Jam antar yang sudah dipesan warga lain.
 const TERPAKAI = ["16 09.00", "19 13.00", "20 10.00"];
 const RUANG = 12;
+// Nomor tertinggi yang pernah dibagikan, supaya nomor yang dihapus permanen tidak dipakai ulang.
+let nomorAkhir = 21;
 
 const BENDA = [
   { no: "LI-001", nama: "Lampu teplok", th: 1938, asal: "Keluarga Mbah Karta", bahan: "kaca dan kuningan", bentuk: "lampu", cerita: "Menerangi pos ronda sampai listrik masuk dusun." },
@@ -180,8 +182,8 @@ function Titip({ data }) {
     if (salah) { const el = document.getElementById("t-" + salah); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); return; }
     setProses(true);
     setTimeout(() => {
-      const no = Math.max(21, ...data.rows.map((r) => +r.id.slice(3))) + 1;
-      const s = { id: "TT-0" + no, benda: f.benda.trim(), tgl: f.tgl, jam: f.jam, lama: f.lama, nama: f.nama.trim(), status: "menunggu", kode: String(1000 + ((no * 379) % 8999)) };
+      const no = (nomorAkhir = Math.max(nomorAkhir, ...data.rows.map((r) => +r.id.slice(3))) + 1);
+      const s = { id: "TT-" + String(no).padStart(3, "0"), benda: f.benda.trim(), tgl: f.tgl, jam: f.jam, lama: f.lama, nama: f.nama.trim(), status: "menunggu", kode: String(1000 + ((no * 379) % 8999)) };
       data.add(s); setHasil(s); setF(KOSONG); setProses(false); toast.success("Jam antar tercatat (contoh)");
     }, 600);
   };
@@ -246,7 +248,7 @@ function Tanda({ data }) {
   const lembar = (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><article className="tanda flex flex-col gap-2">
     <p className="flex flex-wrap items-center justify-between gap-2"><b>${r.id}</b><${K.StatusBadge} status=${r.status} map=${STATUS} /></p>
     <h3 className="text-xl">${r.benda}</h3>
-    <p className="text-sm text-muted-foreground">${r.status === "menunggu" ? "Antar" : "Diterima"} ${tg(r.tgl)}, ${r.jam}. Titip ${r.lama} bulan.${r.status === "dipajang" && !r.diarsip ? " Kode ambil " + r.kode + "." : ""}</p>
+    <p className="text-sm text-muted-foreground">${r.status === "menunggu" ? "Antar" : r.status === "kembali" ? "Kembali" : "Diterima"} ${tg(r.tgl)}, ${r.jam}. Titip ${r.lama} bulan.${r.status === "dipajang" && !r.diarsip ? " Kode ambil " + r.kode + "." : ""}</p>
     <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">${r.diarsip
       ? html`<${K.Button} size="sm" variant="outline" data-aksi="Memulihkan tanda titip" onClick=${() => pulihkan(r)}>Pulihkan<//><${K.Button} size="sm" variant="ghost" data-aksi="Meminta hapus permanen" onClick=${() => setAkan(r)}>Hapus permanen<//>`
       : html`${(r.status === "menunggu" || r.status === "kembali") && html`<${K.Button} size="sm" variant="outline" data-aksi="Meminta arsip tanda titip" onClick=${() => setAkan(r)}>${r.status === "kembali" ? "Arsipkan" : "Batalkan"}<//>`}<${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="icon-sm" variant="ghost" aria-label=${"Pilihan " + r.id} data-aksi="Membuka pilihan tanda titip"><${K.MoreHorizontalIcon} /><//><//><${K.DropdownMenuContent}><${K.DropdownMenuItem} onSelect=${() => salin(r)}>Salin isi tanda<//><${K.DropdownMenuItem} onSelect=${() => ke("lemari")}>Lihat lemari<//><//><//>`}</div>

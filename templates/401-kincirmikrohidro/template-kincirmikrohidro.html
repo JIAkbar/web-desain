@@ -198,7 +198,7 @@ function Iuran({ no, setNo, catatan, tambah }) {
     if (Object.values(x).some(Boolean)) return requestAnimationFrame(() => { const el = document.querySelector("#iuran [data-invalid=true] :is(input,button,select,textarea)"); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); });
     setSibuk(true);
     setTimeout(() => {
-      const c = { id: Date.now(), jenis: "setoran", no: w.no, bulan: dibayar, jumlah, hari: isi.hari.getDate(), status: "menunggu", kode: String(1000 + (Date.now() % 9000)) };
+      const c = { id: Date.now(), jenis: "setoran", no: w.no, bulan: dibayar, jumlah, hari: isi.hari.getDate(), status: "menunggu", kode: "" }; do c.kode = String(1000 + Math.floor(Math.random() * 9000)); while (catatan.some((x) => x.kode === c.kode));
       tambah(c); setKwit(c); setIsi(KOSONG); setRonde((n) => n + 1); setSibuk(false);
     }, 700);
   };
@@ -345,7 +345,7 @@ function Buku({ data, ubah, tanya }) {
     <${K.Sheet} open=${laci} onOpenChange=${setLaci}><${K.SheetContent} className="overflow-y-auto"><${K.SheetHeader}><${K.SheetTitle}>Arsip catatan<//><${K.SheetDescription}>Disimpan sampai Anda menghapusnya. Kwitansi lunas tidak bisa dihapus.<//><//>
       <${P.ItemGroup} className="gap-2 px-4 pb-4">${data.rows.filter((r) => r.archived).map((c) => html`<${P.Item} key=${c.id} variant="outline"><${P.ItemContent}><${P.ItemTitle}>${judul(c)}<//><${P.ItemDescription}>${c.no}, ${tgl(c.hari)}<//><//><${P.ItemActions} className="flex-wrap">
         <${Button} size="sm" variant="outline" data-aksi="Memulihkan catatan" onClick=${() => {
-          if (c.jenis === "setoran" && c.status !== "lunas" && c.bulan.some((b) => bulanTercakup(warga(c.no), aktif).has(b))) return toast.error("Bulan itu sudah diajukan lewat setoran lain");
+          if (c.jenis === "setoran" && c.status !== "lunas" && c.bulan.some((b) => bulanTercakup(warga(c.no), data.rows.filter((r) => r.id !== c.id)).has(b))) return toast.error("Bulan itu sudah diajukan lewat setoran lain");
           if (c.jenis === "lapor" && aktif.some((a) => a.jenis === "lapor" && a.no === c.no && a.judul === c.judul)) return toast.error("Laporan serupa masih terbuka");
           data.restore([c.id]); if (c.status === "nyala") ubah(c.id, { status: "dilaporkan" }); toast.success("Catatan dipulihkan"); }}>Pulihkan<//>
         <${Button} size="sm" variant="destructive" disabled=${c.status === "lunas"} data-aksi="Meminta konfirmasi hapus permanen" onClick=${() => tanya({ j: "Hapus permanen?", t: `${judul(c)} milik ${c.no} tidak bisa dikembalikan.`, y: "Hapus permanen", f: () => data.remove([c.id]) })}>Hapus<//><//><//>`)}<//>

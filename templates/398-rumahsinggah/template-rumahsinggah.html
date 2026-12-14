@@ -302,7 +302,7 @@ function Permohonan({ data, ubah, tanya }) {
     <${K.Sheet} open=${arsip} onOpenChange=${setArsip}><${K.SheetContent} className="overflow-y-auto"><${K.SheetHeader}><${K.SheetTitle}>Arsip permohonan<//><${K.SheetDescription}>Tidak menahan tempat tidur.<//><//>
       <${P.ItemGroup} className="gap-2 px-4 pb-4">${data.rows.filter((r) => r.archived).map((m) => html`<${P.Item} key=${m.id} variant="outline"><${P.ItemContent}><${P.ItemTitle}>${m.nama}<//><${P.ItemDescription}>${m.bed}, ${tglTeks(m.masuk)}, ${m.malam} malam<//><//><${P.ItemActions} className="flex-wrap">
         <${Button} size="sm" variant="outline" data-aksi="Memulihkan permohonan" onClick=${() => {
-          const b = BEDS.find((x) => x.id === m.bed), tabrak = m.masuk >= 14 && Array.from({ length: m.malam }, (_, i) => m.masuk + i).some((d) => pemakai(b, d, aktif));
+          const b = BEDS.find((x) => x.id === m.bed), tabrak = Array.from({ length: m.malam }, (_, i) => m.masuk + i).some((d) => d >= 14 && pemakai(b, d, aktif));
           if (tabrak) return toast.error(`${m.bed} sudah dipakai di tanggal itu, tidak bisa dipulihkan`);
           data.restore([m.id]); toast.success("Permohonan dipulihkan"); }}>Pulihkan<//>
         <${Button} size="sm" variant="destructive" data-aksi="Meminta konfirmasi hapus permanen" onClick=${() => tanya({ j: "Hapus permanen?", t: `Catatan ${m.nama} hilang dan tidak bisa dipulihkan.`, y: "Hapus", f: () => data.remove([m.id]) })}>Hapus<//><//><//>`)}<//>
@@ -467,7 +467,7 @@ function App() {
   const [isi, setIsi] = useState(AWAL);
   const [tanya, setTanya] = useState(null);
   const ajukan = () => { setIsi((x) => ({ ...x, bed: pilih, tgl: new Date(2026, 11, malam) })); ke("ajukan"); };
-  const kirim = (v) => { const kode = String(1000 + (Date.now() % 9000)); data.add({ ...v, id: Date.now(), kode, status: "menunggu" }); toast.success(`Permohonan terkirim, kode ${kode}`); setTimeout(() => ke("permohonan"), 200); };
+  const kirim = (v) => { let kode; do kode = String(1000 + Math.floor(Math.random() * 9000)); while (rows.some((r) => r.kode === kode)); data.add({ ...v, id: Date.now(), kode, status: "menunggu" }); toast.success(`Permohonan terkirim, kode ${kode}`); setTimeout(() => ke("permohonan"), 200); };
   return html`<${P.DirectionProvider} direction="ltr"><div>
     <${K.SiteHeader} brand="Atap Singgah" sub="Rumah keluarga pasien" themeKey="atapsinggah-theme"
       logo=${html`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M2 12 12 3l10 9M5 10v11h14V10" /><path d="M10 21v-6h4v6" /></svg>`}
