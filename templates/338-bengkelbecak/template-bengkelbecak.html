@@ -68,7 +68,7 @@ html,body{font-family:"Source Sans 3",ui-sans-serif,system-ui,sans-serif}
 button,input,textarea,select,pre,code,kbd,[data-slot=questionnaire-choice-shortcut]{font-family:inherit}
 h1,h2,h3,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=drawer-title],[data-slot=alert-dialog-title]{font-family:"Archivo",ui-sans-serif,sans-serif;font-weight:800;letter-spacing:-.015em}
 [data-slot=card]{box-shadow:none}
-.lebar{max-width:1280px;margin:0 auto;padding:0 1rem}
+.lebar{max-width:1280px;margin-inline:auto;padding-inline:1rem}
 .ruas{margin-top:3.5rem;scroll-margin-top:4.5rem}
 .ruas>h2{font-size:1.9rem;display:flex;align-items:center;gap:.75rem;margin-bottom:1rem}
 .ruas>h2::before{content:"";width:2.5rem;height:.6rem;background:var(--accent);border:1px solid var(--foreground);flex:none}
@@ -175,10 +175,12 @@ function Peta({ rute, setRute }) {
   </section>`;
 }
 
-const FORM_KOSONG = { tgl: 0, jam: "", sopir: "", orang: 0, jemput: "", nama: "", wa: "", bahasa: "", payung: false, paham: false };
+const FORM_KOSONG = { tgl: 0, jam: "", sopir: "", orang: 0, jemput: "", nama: "", wa: "", bahasa: "", payung: false, paham: false, rehat: 0 };
 
 function Karcis({ tur, rute }) {
-  const [f, setF] = useState(FORM_KOSONG);
+  const [mentah, setF] = useState(FORM_KOSONG);
+  const jamRute = rute === "malam" ? JAM.slice(3) : JAM.slice(0, 3);
+  const f = jamRute.includes(mentah.jam) ? mentah : { ...mentah, jam: "" };
   const [err, setErr] = useState({});
   const [tiket, setTiket] = useState("");
   const [proses, setProses] = useState(false);
@@ -187,7 +189,7 @@ function Karcis({ tur, rute }) {
   const r = RUTE[rute];
   const salah = (k) => err[k] && html`<p role="alert" className="mt-1 font-semibold text-destructive">${err[k]}</p>`;
   const libur = (p) => p.balik && (!f.tgl || f.tgl < p.balik);
-  const total = r.tarif + (f.payung ? 10000 : 0);
+  const total = r.tarif + (f.payung ? 10000 : 0) + f.rehat * 1000;
   const pesan = (e) => {
     e.preventDefault();
     const g = {}, wa = f.wa.replace(/\D/g, "");
@@ -207,7 +209,7 @@ function Karcis({ tur, rute }) {
     setTimeout(() => {
       const kode = "RT-" + (45 + tur.rows.filter((x) => x.baru).length).toString().padStart(3, "0");
       tur.add({ id: Date.now(), baru: true, kode, nama: f.nama.trim(), wa, rute, tgl: f.tgl, jam: f.jam, sopir: f.sopir, orang: f.orang });
-      setTiket(`KARCIS ${kode}\n${r.nama}, ${hariTgl(f.tgl)} pukul ${f.jam}\n${namaPengayuh(f.sopir)}, ${f.orang} penumpang\nJemput: ${f.jemput}${f.bahasa ? "\nCerita dalam bahasa " + f.bahasa : ""}\nBayar ${uang(total)} tunai ke pengayuh`);
+      setTiket(`KARCIS ${kode}\n${r.nama}, ${hariTgl(f.tgl)} pukul ${f.jam}\n${namaPengayuh(f.sopir)}, ${f.orang} penumpang\nJemput: ${f.jemput}${f.rehat ? "\nTambahan berhenti " + f.rehat + " menit" : ""}${f.bahasa ? "\nCerita dalam bahasa " + f.bahasa : ""}\nBayar ${uang(total)} tunai ke pengayuh`);
       setF(FORM_KOSONG); setPutaran((n) => n + 1); setProses(false); toast.success("Karcis " + kode + " terbit");
     }, 600);
   };
@@ -220,7 +222,7 @@ function Karcis({ tur, rute }) {
         <fieldset tabIndex="-1" aria-invalid=${!!err.sopir} className="min-w-0"><legend className="mb-2 text-lg font-bold">2. Siapa yang mengayuh</legend>
           <${K.RadioGroup} aria-label="Pengayuh" className="grid gap-2 sm:grid-cols-3" value=${f.sopir} onValueChange=${(v) => isi({ sopir: v, jam: "" })}>${PENGAYUH.map((p) => html`<label key=${p.id} className="flex items-center gap-3 border bg-card p-3"><${K.RadioGroupItem} value=${p.id} disabled=${libur(p)} /><${K.Avatar}><${K.AvatarFallback}>${p.nama.split(" ")[1].slice(0, 2)}<//><//><span className="min-w-0"><b className="block">${p.nama}</b><span className="block text-sm">${p.becak}, ${p.sejak}</span></span></label>`)}<//>${salah("sopir")}</fieldset>
         <div tabIndex="-1" aria-invalid=${!!err.jam}><p className="mb-2 font-semibold">Jam berangkat (yang pudar sudah dipesan)</p>
-          <${P.ButtonGroup} aria-label="Jam berangkat" className="flex-wrap">${JAM.map((j) => html`<${K.Button} key=${j} type="button" variant=${f.jam === j ? "default" : "outline"} aria-pressed=${f.jam === j} disabled=${(rute === "malam") !== (j === "18.30") || terpakai(tur.rows, f.tgl, j, f.sopir)} data-aksi=${"Memilih jam " + j} onClick=${() => isi({ jam: j })}>${j}<//>`)}<//>
+          <${P.ButtonGroup} aria-label="Jam berangkat" className="flex-wrap">${jamRute.map((j) => html`<${K.Button} key=${j} type="button" variant=${f.jam === j ? "default" : "outline"} aria-pressed=${f.jam === j} disabled=${terpakai(tur.rows, f.tgl, j, f.sopir)} data-aksi=${"Memilih jam " + j} onClick=${() => isi({ jam: j })}>${j}<//>`)}<//>
           <p className="mt-1 text-sm text-muted-foreground">Rute Lampu Malam hanya pukul 18.30, rute lain hanya siang.</p>${salah("jam")}</div>
         <div><p className="mb-2 text-lg font-bold">3. Penumpang</p>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -230,6 +232,9 @@ function Karcis({ tur, rute }) {
             <div><${K.Label} htmlFor="rt-wa">Nomor WhatsApp<//><${P.InputGroup} className="mt-1 bg-card"><${P.InputGroupInput} id="rt-wa" inputMode="numeric" placeholder="Contoh: 0821 0000 7788" value=${f.wa} aria-invalid=${!!err.wa} onChange=${(e) => isi({ wa: e.target.value })} /><${P.InputGroupAddon} align="inline-end">WA<//><//>${salah("wa")}</div>
           </div>
         </div>
+        <div><div className="flex justify-between gap-2 font-semibold"><span>Tambahan waktu berhenti untuk foto</span><span className="whitespace-nowrap">${f.rehat} menit</span></div>
+          <${K.Slider} className="mt-3" min=${0} max=${30} step=${10} value=${[f.rehat]} onValueChange=${([v]) => isi({ rehat: v })} aria-label="Tambahan menit berhenti" />
+          <p className="mt-1 text-sm text-muted-foreground">Rp10.000 tiap 10 menit, boleh nol.</p></div>
         <div className="bahasa" key=${putaran} onChange=${(e) => ["Indonesia", "Jawa", "Inggris"].includes(e.target.value) && isi({ bahasa: e.target.value })}>
           <${AI.Questionnaire} items=${[{ name: "bahasa", required: false, choices: [{ value: "Indonesia" }, { value: "Jawa" }, { value: "Inggris" }] }]} defaultItem="bahasa" onSubmit=${(e) => e.preventDefault()}>
             <${AI.QuestionnaireItem} name="bahasa"><${AI.QuestionnaireTitle} className="text-base">Mau diceritakan dalam bahasa apa? (boleh kosong)<//><${AI.QuestionnaireChoices}>${["Indonesia", "Jawa", "Inggris"].map((b) => html`<${AI.QuestionnaireChoice} key=${b} value=${b}>${b}<//>`)}<//><//>
@@ -302,11 +307,11 @@ function Bengkel() {
     setErr(g);
     if (Object.keys(g).length) return void setTimeout(() => { const el = document.querySelector("#bengkel form [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 60);
     const no = "SV-" + (20 + papan.rows.filter((r) => r.baru).length);
-    papan.add({ id: Date.now(), baru: true, no, becak: "Becak " + milik.trim(), kerja: SUKU.filter((s) => pilih.includes(s.id)).map((s) => s.nama).join(", ") + (keluhan.trim() ? ". " + keluhan.trim() : ""), tahap: "antre", ambil: masuk + 2 });
+    papan.add({ id: Date.now(), baru: true, no, becak: "Becak " + milik.trim(), kerja: SUKU.filter((s) => pilih.includes(s.id)).map((s) => s.nama).join(", ") + (keluhan.trim() ? ". " + keluhan.trim() : ""), tahap: "antre", ambil: tg(masuk + 2).getDay() === 0 ? masuk + 3 : masuk + 2 });
     setPilih([]); setMilik(""); setMasuk(0); setKeluhan(""); toast.success(no + " masuk papan bengkel");
   };
   const salah = (k) => err[k] && html`<p role="alert" className="mt-1 font-semibold text-destructive">${err[k]}</p>`;
-  const grafik = [["Sen", 2], ["Sel", 3], ["Rab", 1], ["Kam", 4], ["Jum", 2], ["Sab", 5]].map(([h, n]) => ({ h, n }));
+  const grafik = [["Sel", 90], ["Rab", 35], ["Kam", 55], ["Jum", 220], ["Sab", 25]].map(([h, n]) => ({ h, n }));
   return html`<section id="bengkel" className="lebar ruas"><h2>Bengkel belakang pangkalan</h2>
     <form noValidate onSubmit=${daftar} className="grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div className="min-w-0" tabIndex="-1" aria-invalid=${!!err.suku}>
@@ -332,8 +337,8 @@ function Bengkel() {
     <${K.Collapsible} open=${arsipBuka} onOpenChange=${setArsipBuka} className="mt-2"><${K.CollapsibleTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka arsip bengkel">Arsip bengkel (${arsip.length})<//><//><${K.CollapsibleContent}>${arsip.map((r) => html`<div key=${r.id} className="flex flex-wrap items-center gap-2 border-b py-2"><span className="flex-1">${r.no} · ${r.becak}</span><${K.Button} size="sm" variant="outline" data-aksi=${"Mengembalikan " + r.no} onClick=${() => { papan.restore([r.id]); toast.success(r.no + " kembali ke papan"); }}>Pulihkan<//><${K.Button} size="sm" variant="ghost" data-aksi=${"Menghapus " + r.no} onClick=${() => setBuang(r)}>Hapus permanen<//></div>`)}${!arsip.length && html`<p className="px-3">Belum ada.</p>`}<//><//>
     <${K.AlertDialog} open=${!!buang} onOpenChange=${() => setBuang(null)}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>Hapus catatan ${buang?.no}?<//><${K.AlertDialogDescription}>Catatan servis ini hilang selamanya.<//><//><${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Menyimpan catatan servis">Simpan<//><${K.AlertDialogAction} data-aksi="Menghapus catatan servis" onClick=${() => papan.remove([buang.id])}>Hapus<//><//><//><//>
     <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-2">
-      <div className="min-w-0"><p className="mb-2 font-bold">Becak masuk per hari, pekan lalu</p>
-        <${P.ChartContainer} config=${{ n: { label: "Becak", color: "var(--chart-2)" } }} className="aspect-auto h-64 w-full"><${P.Recharts.LineChart} data=${grafik} accessibilityLayer margin=${{ top: 22, left: 16, right: 16 }}><${P.Recharts.CartesianGrid} vertical=${false} /><${P.Recharts.XAxis} dataKey="h" tickLine=${false} /><${P.ChartTooltip} content=${html`<${P.ChartTooltipContent} />`} /><${P.Recharts.Line} dataKey="n" stroke="var(--color-n)" strokeWidth=${3} dot=${{ r: 4 }} isAnimationActive=${false}><${P.Recharts.LabelList} position="top" fill="var(--foreground)" /><//><//><//></div>
+      <div className="min-w-0"><p className="mb-2 font-bold">Nilai servis pekan lalu, ribu rupiah</p>
+        <${P.ChartContainer} config=${{ n: { label: "Ribu rupiah", color: "var(--chart-2)" } }} className="aspect-auto h-64 w-full"><${P.Recharts.LineChart} data=${grafik} accessibilityLayer margin=${{ top: 22, left: 16, right: 16 }}><${P.Recharts.CartesianGrid} vertical=${false} /><${P.Recharts.XAxis} dataKey="h" tickLine=${false} /><${P.ChartTooltip} content=${html`<${P.ChartTooltipContent} />`} /><${P.Recharts.Line} dataKey="n" stroke="var(--color-n)" strokeWidth=${3} dot=${{ r: 4 }} isAnimationActive=${false}><${P.Recharts.LabelList} position="top" fill="var(--foreground)" /><//><//><//></div>
       <div className="bukubengkel min-w-0"><p className="mb-2 font-bold">Buku bengkel</p>
         <${K.DataTable} columns=${[{ key: "tanggal", header: "Tanggal" }, { key: "kerja", header: "Pekerjaan" }, { key: "biaya", header: "Biaya" }]} rows=${BUKU.slice((lembar - 1) * 3, lembar * 3)} itemName="catatan" loadMs=${300} />
         <${K.Pagination}><${K.PaginationContent}>${[1, 2].map((n) => html`<${K.PaginationItem} key=${n}><${K.PaginationLink} href="#bengkel" isActive=${lembar === n} data-aksi=${"Membuka lembar " + n} onClick=${(e) => { e.preventDefault(); setLembar(n); }}>${n}<//><//>`)}<//><//></div>
@@ -377,7 +382,8 @@ function Warung() {
 
 const HALTE = [["#rute", "Rute"], ["#pesan", "Karcis"], ["#dompet", "Karcis saya"], ["#bengkel", "Bengkel"], ["#warung", "Ngobrol"]];
 
-function Ekor() {
+function Ekor({ rows }) {
+  const besok = rows.filter((x) => !x.archived && x.tgl === 15).length;
   const [buka, setBuka] = useState(false);
   const [akun, setAkun] = useState("");
   const [rahasia, setRahasia] = useState("");
@@ -409,11 +415,11 @@ function Ekor() {
           <${K.Alert}><${K.InfoIcon} /><${K.AlertTitle}>Libur Jumat 25 Desember<//><${K.AlertDescription}>Bengkel tutup, tur tetap jalan.<//><//>
           <p className="font-semibold">Cek karcis: tiga angka terakhir</p>
           <${P.InputOTP} maxLength=${3} pattern=${P.REGEXP_ONLY_DIGITS} value=${angka} onChange=${setAngka} aria-label="Tiga angka karcis"><${P.InputOTPGroup}><${P.InputOTPSlot} index=${0} /><${P.InputOTPSlot} index=${1} /><${P.InputOTPSlot} index=${2} /><//><//>
-          <p role="status">${angka.length < 3 ? "Contoh: 041." : angka === "041" ? "RT-041: Sel 15 Des, 09.30, Pak Jumadi." : "Tidak ada karcis contoh dengan nomor itu."}</p>
+          <p role="status">${angka.length < 3 ? "Contoh: 041." : (() => { const x = rows.find((t) => !t.archived && t.kode === "RT-" + angka); return x ? `${x.kode}: ${hariTgl(x.tgl)}, ${x.jam}, ${namaPengayuh(x.sopir)}.` : "Tidak ada karcis aktif dengan nomor itu."; })()}</p>
         </div>
         <div className="min-w-0 space-y-3">
           <p className="font-semibold">Kuota tur besok, Sel 15 Des</p>
-          <${K.Progress} value=${(1 / 8) * 100} aria-label="Jam tur terisi besok" /><p>1 dari 8 jam berangkat terisi (dua becak, empat jam).</p>
+          <${K.Progress} value=${(besok / 8) * 100} aria-label="Jam tur terisi besok" /><p>${besok} dari 8 jam berangkat terisi (dua becak, empat jam).</p>
           <${K.ScrollArea} className="h-28 border"><ol className="list-decimal py-2 pr-3 pl-8"><li>Rem dicek sebelum tur pertama.</li><li>Tudung dibersihkan tiap sore.</li><li>Lampu belakang wajib menyala malam hari.</li><li>Ban dipompa di pangkalan.</li><li>Jok dilap di antara dua tamu.</li></ol><//>
         </div>
         <div className="min-w-0 space-y-3">
@@ -440,7 +446,7 @@ function Situs() {
       nav=${[{ label: "Rute", href: "#rute" }, { label: "Karcis saya", href: "#dompet" }, { label: "Bengkel", href: "#bengkel" }, { label: "Ngobrol", href: "#warung" }]}
       cta=${{ label: "Pesan tur", href: "#pesan", aksi: "Menuju karcis dari kop" }} />
     <main><${Peta} rute=${rute} setRute=${(v) => setRute(v)} /><${Karcis} tur=${tur} rute=${rute} /><${Dompet} tur=${tur} /><${Bengkel} /><${Warung} /></main>
-    <${Ekor} />
+    <${Ekor} rows=${tur.rows} />
   </div><//>`;
 }
 
