@@ -227,7 +227,7 @@ function Slip({ f, set, d, setD, data }) {
       <//>
       <aside className="kertas lg:sticky lg:top-20"><h3 className="text-xl">Hitungan</h3>
         <p className="mt-2 flex justify-between gap-2"><span>${k + l} biji</span><span className="whitespace-nowrap tabular-nums">${rp(k * HARGA.ketupat + l * HARGA.lontong)}</span></p>
-        <p className="flex justify-between gap-2"><span>Antar</span><span className="whitespace-nowrap tabular-nums">${rp(ONGKOS)}</span></p>
+        <p className="flex justify-between gap-2"><span>Antar</span><span className="whitespace-nowrap tabular-nums">${rp(k + l ? ONGKOS : 0)}</span></p>
         <${K.Separator} className="my-2" />
         <p className="flex justify-between gap-2 font-extrabold"><span>Total</span><span className="whitespace-nowrap tabular-nums">${rp(k + l ? total({ ketupat: k, lontong: l }) : 0)}</span></p>
         <p className="mt-3 text-sm">Bungkus lontong</p>
@@ -269,10 +269,12 @@ function Dapur() {
     <div className="duo mt-4">
       <div className="min-w-0">
         <${K.Carousel} className="mx-12"><${K.CarouselContent}>${UKURAN.map(([j, c, bentuk]) => html`<${K.CarouselItem} key=${j}><${P.AspectRatio} ratio=${4 / 3} className="flex flex-col items-center justify-center rounded-lg border bg-card p-3 text-center"><svg viewBox="0 0 48 48" className="h-1/2" aria-hidden="true"><path d=${bentuk} fill="var(--accent)" stroke="var(--primary)" strokeWidth="2" /></svg><b>${j}</b><span className="text-sm text-muted-foreground">${c}</span><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//>
-        <div className="daftar-harga mt-5"><${K.DataTable} columns=${[{ key: "barang", header: "Barang" }, { key: "harga", header: "Harga" }, { key: "min", header: "Minimal" }]} rows=${HARGA_BARIS} pageSize=${3} loadMs=${500} itemName="harga" /></div>
       </div>
-      <${P.SidebarProvider} className="min-h-0 flex-col self-start overflow-hidden rounded-lg border bg-card sm:flex-row"><${P.Sidebar} collapsible="none" className="w-full sm:w-40"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Cara dapur<//><${P.SidebarMenu}>${Object.entries(DAPUR).map(([key, [j]]) => html`<${P.SidebarMenuItem} key=${key}><${P.SidebarMenuButton} isActive=${bab === key} data-aksi=${"Membaca cara " + j} onClick=${() => setBab(key)}>${j}<//><//>`)}<//><//><//><//>
+      <div className="min-w-0">
+        <div className="daftar-harga mb-5"><${K.DataTable} columns=${[{ key: "barang", header: "Barang" }, { key: "harga", header: "Harga" }, { key: "min", header: "Minimal" }]} rows=${HARGA_BARIS} pageSize=${3} loadMs=${500} itemName="harga" /></div>
+      <${P.SidebarProvider} className="min-h-0 flex-col overflow-hidden rounded-lg border bg-card sm:flex-row"><${P.Sidebar} collapsible="none" className="w-full sm:w-40"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Cara dapur<//><${P.SidebarMenu}>${Object.entries(DAPUR).map(([key, [j]]) => html`<${P.SidebarMenuItem} key=${key}><${P.SidebarMenuButton} isActive=${bab === key} data-aksi=${"Membaca cara " + j} onClick=${() => setBab(key)}>${j}<//><//>`)}<//><//><//><//>
         <div className="min-w-0 flex-1 p-4"><${P.Typography}><${P.TypographyH4}>${DAPUR[bab][0]}<//><${P.TypographyP}>${DAPUR[bab][1]}<//><//></div><//>
+      </div>
     </div>
   </section>`;
 }
@@ -304,14 +306,14 @@ function Obrolan() {
 
 const NAV = [["#tungku", "Tungku"], ["#pesan", "Slip"], ["#saya", "Pesanan"], ["#tanya", "Tanya"]];
 
-function Kaki() {
+function Kaki({ data }) {
   const [buka, setBuka] = useState(false);
   const [sandi, setSandi] = useState("");
   const [salah, setSalah] = useState("");
   const [kode, setKode] = useState("");
   const [lipat, setLipat] = useState(false);
   return html`<footer className="lajur babak grid gap-5">
-    <${P.ResizablePanelGroup} orientation="horizontal" className="h-64! rounded-lg border bg-card"><${P.ResizablePanel} defaultSize="55%" minSize="40%"><div className="grid content-start gap-2 p-3"><p className="font-semibold">Lacak nomor KS</p><${P.InputOTP} maxLength=${3} value=${kode} onChange=${setKode} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka nomor pesanan"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p className="text-sm" role="status">${kode.length < 3 ? "Contoh: 041." : kode === "041" ? "KS-041: janur dianyam, antar Rabu 16 Des 05.30." : kode === "044" ? "KS-044: antar Jumat 18 Des 04.30." : "Nomor tidak ditemukan."}</p></div><//><${P.ResizableHandle} withHandle aria-label="Geser lebar panel" /><${P.ResizablePanel} defaultSize="45%" minSize="30%"><${K.ScrollArea} className="h-full"><ul className="space-y-2 p-3 text-sm"><li className="font-semibold">Wilayah antar</li>${KAMPUNG.map((o) => html`<li key=${o.value}>${o.label}</li>`)}<//><//><//><//>
+    <${P.ResizablePanelGroup} orientation="horizontal" className="h-64! rounded-lg border bg-card"><${P.ResizablePanel} defaultSize="55%" minSize="40%"><div className="grid content-start gap-2 p-3"><p className="font-semibold">Lacak nomor KS</p><${P.InputOTP} maxLength=${3} value=${kode} onChange=${setKode} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka nomor pesanan"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p className="text-sm" role="status">${kode.length < 3 ? "Contoh: 041." : ((r) => !r ? "Nomor tidak ditemukan." : r.archived ? `${r.kode}: ${STATUS[r.status].label.toLowerCase()}, ada di arsip.` : `${r.kode}: ${STATUS[r.status].label.toLowerCase()}, antar ${HARI.find((x) => x.d === r.d).teks} ${r.jam}.`)(data.rows.find((r) => r.kode === "KS-" + kode))}</p></div><//><${P.ResizableHandle} withHandle aria-label="Geser lebar panel" /><${P.ResizablePanel} defaultSize="45%" minSize="30%"><${K.ScrollArea} className="h-full"><ul className="space-y-2 p-3 text-sm"><li className="font-semibold">Wilayah antar</li>${KAMPUNG.map((o) => html`<li key=${o.value}>${o.label}</li>`)}<//><//><//><//>
     <div className="flex flex-wrap items-center gap-2">
       <${K.Dialog} open=${buka} onOpenChange=${(v) => { setBuka(v); setSandi(""); setSalah(""); }}><${K.DialogTrigger} asChild><${K.Button} data-aksi="Membuka pintu masuk dapur">Masuk dapur<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Buku dapur<//><${K.DialogDescription}>Contoh, tidak ada data yang dikirim.<//><//><form noValidate className="grid gap-2" onSubmit=${(ev) => { ev.preventDefault(); if (sandi.length < 8) { setSalah("Sandi paling sedikit 8 karakter."); document.getElementById("ks-sandi")?.focus(); return; } setBuka(false); toast.success("Buku dapur terbuka (contoh)"); }}><${K.Label} htmlFor="ks-sandi">Kata sandi<//><${K.PasswordInput} id="ks-sandi" value=${sandi} aria-invalid=${!!salah} onChange=${(ev) => { setSandi(ev.target.value); setSalah(""); }} /><${Galat} t=${salah} /><${K.Button} type="submit" data-aksi="Masuk ke buku dapur">Masuk<//></form><//><//>
       <${K.Sheet}><${K.SheetTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka urutan pesan">Urutan pesan<//><//><${K.SheetContent}><${K.SheetHeader}><${K.SheetTitle}>Dari janur ke meja<//><${K.SheetDescription}>Tiga langkah.<//><//><ol className="list-decimal space-y-2 px-8"><li>Hitung dari jumlah tamu.</li><li>Kirim slip dan uang muka.</li><li>Terima keranjang subuh hari.</li></ol><//><//>
@@ -341,7 +343,7 @@ function Halaman() {
       nav=${NAV.map(([href, label]) => ({ href, label }))}
       cta=${{ label: "Isi slip", href: "#pesan", aksi: "Menuju slip dari kop" }} />
     <main><${Hitung} pakai=${(k, l) => set({ ketupat: String(k), lontong: String(l) })} /><${Tungku} d=${d} setD=${setD} data=${data} /><${Slip} f=${f} set=${set} d=${d} setD=${setD} data=${data} /><${Saya} data=${data} /><${Dapur} /><${Obrolan} /></main>
-    <${Kaki} />
+    <${Kaki} data=${data} />
   </div><//>`;
 }
 

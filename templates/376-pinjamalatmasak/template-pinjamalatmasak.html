@@ -35,6 +35,7 @@ html,body{font-family:"Work Sans",ui-sans-serif,system-ui,sans-serif}
 button,input,textarea,select,pre,code,kbd,[data-slot=questionnaire-choice-shortcut]{font-family:inherit}
 h1,h2,h3,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=drawer-title],[data-slot=alert-dialog-title]{font-family:"Bitter",ui-serif,serif;font-weight:800;letter-spacing:-.01em}
 [data-slot=card]{box-shadow:none}
+[data-slot=message-scroller-item]{content-visibility:visible}
 .wadah{width:100%;max-width:1200px;margin-inline:auto;padding-inline:1.25rem}
 .blok{padding-block:2.75rem;scroll-margin-top:4rem;border-bottom:1px solid var(--border)}
 .blok h2{font-size:1.75rem;line-height:1.2;margin-bottom:.35rem}
@@ -127,12 +128,13 @@ const daftarIsi = (isi) => Object.entries(isi).filter(([, n]) => n > 0).map(([k,
 const AWAL = [
   { id: 1, kode: "PB-118", nama: "Bu Darmi (contoh)", rt: "RT 02", dari: 19, sampai: 20, isi: { dandang: 2, wajan: 1, kompor: 3 }, status: "dipesan" },
   { id: 2, kode: "PB-117", nama: "Pak Slamet (contoh)", rt: "RT 05", dari: 14, sampai: 16, isi: { kuah: 1, kompor: 1 }, status: "dipinjam" },
-  { id: 3, kode: "PB-112", nama: "Bu Wati (contoh)", rt: "RT 01", dari: 5, sampai: 6, isi: { dandang: 1, centong: 2 }, status: "kembali" },
+  { id: 3, kode: "PB-112", nama: "Bu Wati (contoh)", rt: "RT 01", dari: 5, sampai: 6, isi: { dandang: 1, centong: 2 }, status: "kembali", archived: true },
 ];
 const STATUS = {
   dipesan: { label: "Dipesan", tone: "info", Icon: K.CalendarIcon },
   dipinjam: { label: "Sedang dibawa", tone: "warning", Icon: K.InfoIcon },
   kembali: { label: "Sudah kembali", tone: "success", Icon: K.CircleCheckIcon },
+  batal: { label: "Dibatalkan", tone: "destructive", Icon: K.XIcon },
 };
 
 function Panci({ k }) {
@@ -261,21 +263,21 @@ function Buku({ data }) {
   };
   const setuju = () => { if (minta.diarsip) data.remove([minta.id]); else data.archive([minta.id]); toast.success(minta.kode + (minta.diarsip ? " dihapus permanen" : " dipindah ke arsip")); setMinta(null); };
   /* status berubah lewat hapus lalu tambah, urutan terbaru di atas */
-  const kembalikan = (r) => { const { diarsip, ...x } = r; data.remove([r.id]); data.add({ ...x, status: "kembali" }); toast.success(r.kode + " sudah kembali, stok bertambah"); };
+  const kembalikan = (r) => { const { diarsip, ...x } = r; data.remove([r.id]); data.add({ ...x, status: "kembali", archived: true }); toast.success(r.kode + " sudah kembali, stok bertambah, catatan pindah ke arsip"); };
   const baris = (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><article className="lajur">
     <p className="text-center leading-tight"><b className="block text-3xl">${r.dari}</b><span className="text-sm">Des</span></p>
     <div className="min-w-0">
-      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg">${r.kode} · ${r.nama}</h3><${K.StatusBadge} status=${r.status} map=${STATUS} /></div>
+      <div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-lg">${r.kode} · ${r.nama}</h3><${K.StatusBadge} status=${r.diarsip && r.status !== "kembali" ? "batal" : r.status} map=${STATUS} /></div>
       <p className="text-sm">${r.rt}, ${rentang(r.dari, r.sampai)}: ${daftarIsi(r.isi)}</p>
       <div className="mt-2 flex flex-wrap gap-2">${r.diarsip
-        ? html`<${K.Button} size="sm" variant="outline" data-aksi=${"Memulihkan " + r.kode} onClick=${() => pulihkan(r)}><${K.ArchiveRestoreIcon} />Pulihkan<//><${K.Button} size="sm" variant="destructive" data-aksi=${"Meminta hapus " + r.kode} onClick=${() => setMinta(r)}><${K.Trash2Icon} />Hapus permanen<//>`
+        ? html`${r.status !== "kembali" && html`<${K.Button} size="sm" variant="outline" data-aksi=${"Memulihkan " + r.kode} onClick=${() => pulihkan(r)}><${K.ArchiveRestoreIcon} />Pulihkan<//>`}<${K.Button} size="sm" variant="destructive" data-aksi=${"Meminta hapus " + r.kode} onClick=${() => setMinta(r)}><${K.Trash2Icon} />Hapus permanen<//>`
         : html`${r.status === "dipinjam" && html`<${K.Button} size="sm" data-aksi=${"Menandai kembali " + r.kode} onClick=${() => kembalikan(r)}>Sudah kembali<//>`}
           ${r.status !== "dipinjam" && html`<${K.Button} size="sm" variant="outline" data-aksi=${"Meminta arsip " + r.kode} onClick=${() => setMinta(r)}><${K.ArchiveIcon} />${r.status === "dipesan" ? "Batalkan ke arsip" : "Arsipkan"}<//>`}
           <${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="icon" variant="ghost" aria-label=${"Rincian " + r.kode} data-aksi=${"Membuka rincian " + r.kode}><${K.MoreHorizontalIcon} /><//><//><${K.DropdownMenuContent}><${K.DropdownMenuItem} onSelect=${() => toast.message("Infak " + rupiah(Object.entries(r.isi).reduce((t, [k, n]) => t + ALAT[k].infak * n, 0)))}>Lihat infak<//><${K.DropdownMenuItem} onSelect=${() => toast.message("Kunci gudang dipegang Pak Wiryo.")}>Siapa penjaganya<//><//><//>`}</div>
     </div>
   </article><//><${P.ContextMenuContent}><${P.ContextMenuItem} disabled=${r.status === "dipinjam"} onSelect=${() => setMinta(r)}>${r.diarsip ? "Hapus permanen" : "Arsipkan"}<//><//><//>`;
   return html`<section id="buku" className="blok"><div className="wadah max-w-3xl!">
-    <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><h2>Buku pinjam</h2><p className="text-muted-foreground">Terbaca semua warga. Tekan lama satu baris untuk pilihan arsip.</p></div>
+    <div className="mb-4 flex flex-wrap items-end justify-between gap-3"><div><h2>Buku pinjam</h2><p className="text-muted-foreground">Terbaca semua warga. ${matchMedia("(hover:none)").matches ? "Tekan lama" : "Klik kanan"} satu baris untuk pilihan arsip.</p></div>
       <${K.Select} value=${susun} onValueChange=${setSusun}><${K.SelectTrigger} className="w-48 bg-card" aria-label="Urutan buku pinjam" data-aksi="Mengubah urutan buku"><${K.SelectValue} /><//><${K.SelectContent}><${K.SelectItem} value="baru">Terbaru dicatat<//><${K.SelectItem} value="ambil">Tanggal ambil<//><//><//>
       <label className="flex min-h-11 items-center gap-2"><${K.Switch} checked=${lama} onCheckedChange=${setLama} />Tampilkan arsip (${data.rows.filter((r) => r.archived).length})</label></div>
     ${tampil.length ? html`<div className="bukupinjam"><${K.DataTable} key=${susun + tampil.map((r) => r.id + r.status).join()} columns=${[{ key: "kode", header: "Catatan", cell: baris }]} rows=${tampil} pageSize=${30} loadMs=${200} itemName="pinjaman" /></div>`
@@ -287,7 +289,7 @@ function Buku({ data }) {
 const JAGA = [["14 sampai 20 Des", "Pak Wiryo", "WI"], ["21 sampai 27 Des", "Mas Anang", "AN"], ["28 Des sampai 3 Jan", "Bu Mirah", "MI"]];
 const RAWAT = { dandang: ["Dandang", "Rendam kerak dengan air hangat, jangan dikerok pisau."], wajan: ["Wajan", "Keringkan di atas api kecil, olesi sedikit minyak."], kompor: ["Kompor", "Tutup regulator dulu baru matikan keran kompor."], selang: ["Selang gas", "Periksa retak sebelum pasang. Bau gas berarti jangan dinyalakan."] };
 
-function Gudang() {
+function Gudang({ rows }) {
   const [kata, setKata] = useState("dandang");
   const [pekan, setPekan] = useState(0);
   const [kunci, setKunci] = useState("");
@@ -310,7 +312,7 @@ function Gudang() {
       <${P.ChartContainer} config=${{ n: { label: "Pinjaman", color: "var(--chart-2)" } }} className="aspect-auto h-56 w-full"><${P.Recharts.BarChart} layout="vertical" data=${[["Sep", 7], ["Okt", 9], ["Nov", 14], ["Des", 3]].map(([m, n]) => ({ m, n }))} accessibilityLayer margin=${{ right: 28 }}><${P.Recharts.YAxis} type="category" dataKey="m" width=${36} tickLine=${false} axisLine=${false} /><${P.Recharts.XAxis} type="number" hide /><${P.ChartTooltip} content=${html`<${P.ChartTooltipContent} />`} /><${P.Recharts.Bar} dataKey="n" fill="var(--color-n)" isAnimationActive=${false}><${P.Recharts.LabelList} position="right" fill="var(--foreground)" /><//><//><//>
       <p className="mt-3 mb-2 font-semibold">Cek nomor gantungan kunci</p>
       <${P.InputOTP} maxLength=${3} value=${kunci} onChange=${setKunci} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka slip pinjam"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
-      <p className="mt-2 text-sm" role="status">${kunci.length < 3 ? "Tiga angka slip, contoh 117." : kunci === "117" ? "PB-117: satu panci kuah, kembali 16 Des." : kunci === "118" ? "PB-118: diambil 19 Des." : "Slip itu tidak sedang berjalan."}</p>
+      <p className="mt-2 text-sm" role="status">${(() => { const r = rows.find((x) => !x.archived && x.kode === "PB-" + kunci); return kunci.length < 3 ? "Tiga angka slip, contoh 117." : !r ? "Slip itu tidak sedang berjalan." : `${r.kode}: ${daftarIsi(r.isi)}, ${rentang(r.dari, r.sampai)}, ${STATUS[r.status].label.toLowerCase()}.`; })()}</p>
     </div>
     <div className="min-w-0 lg:col-span-3"><h3 className="mb-2 text-xl">Letak di dalam gudang</h3>
       <${P.ResizablePanelGroup} orientation="horizontal" className="h-64! border bg-card"><${P.ResizablePanel} defaultSize="55%" minSize="35%"><div className="grid h-full grid-cols-2 gap-2 sm:grid-cols-3 p-3 text-center text-sm">${["Dandang", "Panci kuah", "Wajan", "Kompor", "Termos", "Centong"].map((x, i) => html`<p key=${x} className="flex items-center justify-center border-2 border-dashed p-1">${i + 1}. ${x}</p>`)}</div><//><${P.ResizableHandle} withHandle aria-label="Geser denah" /><${P.ResizablePanel} defaultSize="45%" minSize="30%"><${K.ScrollArea} className="h-full"><ol className="list-decimal p-3 pl-8 text-sm">${["Buka gembok, nyalakan lampu.", "Hitung alat bersama peminjam.", "Foto kondisi sebelum dibawa.", "Tulis nomor slip di gantungan.", "Saat kembali, cek kerak dan selang.", "Kembalikan jaminan.", "Kunci lagi, matikan lampu."].map((x) => html`<li key=${x} className="py-1">${x}</li>`)}</ol><//><//><//>
@@ -395,7 +397,7 @@ function Halaman() {
       logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M4 9h16v11H4zM2 12h2M20 12h2M7 9q5-6 10 0M12 6V3" /></svg>`}
       nav=${JALUR.slice(1).map(([href, label]) => ({ href, label }))}
       cta=${{ label: "Pinjam", href: "#rak", aksi: "Menuju rak dari kop" }} />
-    <main><${Dapur} tamu=${tamu} setTamu=${setTamu} menu=${menu} setMenu=${setMenu} isiGerobak=${isiGerobak} /><${Pinjam} data=${data} gerobak=${gerobak} setGerobak=${setGerobak} /><${Buku} data=${data} /><${Gudang} /><${Penjaga} /></main>
+    <main><${Dapur} tamu=${tamu} setTamu=${setTamu} menu=${menu} setMenu=${setMenu} isiGerobak=${isiGerobak} /><${Pinjam} data=${data} gerobak=${gerobak} setGerobak=${setGerobak} /><${Buku} data=${data} /><${Gudang} rows=${data.rows} /><${Penjaga} /></main>
     <${Bawah} />
   </div><//>`;
 }

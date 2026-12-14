@@ -61,6 +61,8 @@ html,body{font-family:"Nunito Sans",ui-sans-serif,system-ui,"Segoe UI",Arial,san
 h1,h2,h3,[data-slot=card-title],[data-slot=dialog-title],[data-slot=alert-dialog-title],[data-slot=sheet-title],[data-slot=drawer-title],.judul{font-family:"Gabarito",ui-sans-serif,system-ui,sans-serif;font-weight:800;letter-spacing:-.01em}
 [data-slot=card],[data-slot=stat-card]{box-shadow:none}
 code,kbd,pre,[data-slot=questionnaire-choice-shortcut]{font-family:inherit}
+.sinar [data-slot=questionnaire-choices]{display:flex;flex-wrap:wrap;gap:.4rem}
+.sinar [data-slot=questionnaire-choice-shortcut]{display:none}
 [data-slot=site-header]>div{max-width:1180px;padding-inline:1.25rem}
 .hitung,[data-slot=data-table]{font-variant-numeric:tabular-nums}
 .denah{background:var(--tanah);border:2px solid var(--daun-garis);border-radius:var(--radius)}
@@ -485,6 +487,19 @@ function BukuBibit({ data }) {
   const [buka, setBuka] = useState(null);
   const [terlama, setTerlama] = useState(false);
   const baris = terlama ? [...data.rows].reverse() : data.rows;
+  const slot = (r) => r.ambil.split(", ").slice(0, 2).join(", ");
+  const pulihkan = (ids) => {
+    const tolak = [], boleh = [];
+    for (const r of data.rows.filter((x) => ids.includes(x.id))) {
+      const bentrok = data.rows.find((x) => !x.archived && slot(x) === slot(r));
+      if (r.status === "ambil") tolak.push(`${r.kode} sudah diambil, tidak bisa dipulihkan.`);
+      else if (bentrok) tolak.push(`${r.kode} bentrok dengan ${bentrok.kode} di ${slot(r)}.`);
+      else boleh.push(r.id);
+    }
+    data.restore(boleh);
+    /* shortcut: DataTable kit selalu menampilkan "dipulihkan"; pesan itu diganti di sini sampai kit bisa menolak pemulihan */
+    if (tolak.length) setTimeout(() => { toast.dismiss(); toast.error(tolak.join(" ")); if (boleh.length) toast.success(`${boleh.length} pesanan dipulihkan`); }, 0);
+  };
   return html`<section id="buku" className="mx-auto max-w-[900px] scroll-mt-16 px-5 py-14">
     <div className="flex flex-wrap items-end justify-between gap-3">
       <div><h2 className="text-3xl">Buku bibit saya</h2><p className="mt-1 text-muted-foreground">Arsipkan pesanan yang batal atau selesai. Arsip bisa dipulihkan.</p></div>
@@ -501,7 +516,7 @@ function BukuBibit({ data }) {
       <//>
     </div>
     <div className="ladang mt-5">
-      <${K.DataTable} columns=${[{ key: "pesanan", header: "Pesanan", cell: (r) => html`<span className="font-bold">${r.pesanan}</span>` }, { key: "ambil", header: "Ambil" }, { key: "status", header: "Status" }]} rows=${baris} statusMap=${STATUS} rowLabel=${(r) => r.kode} itemName="pesanan" pageSize=${5} onArchive=${data.archive} onRestore=${data.restore} onDelete=${data.remove} onOpenRow=${setBuka} />
+      <${K.DataTable} columns=${[{ key: "pesanan", header: "Pesanan", cell: (r) => html`<span className="font-bold">${r.pesanan}</span>` }, { key: "ambil", header: "Ambil" }, { key: "status", header: "Status" }]} rows=${baris} statusMap=${STATUS} rowLabel=${(r) => r.kode} itemName="pesanan" pageSize=${5} onArchive=${data.archive} onRestore=${pulihkan} onDelete=${data.remove} onOpenRow=${setBuka} />
     </div>
     <${K.Dialog} open=${!!buka} onOpenChange=${(v) => !v && setBuka(null)}>
       <${K.DialogContent}>
@@ -546,24 +561,13 @@ function Penangkar({ tambah }) {
     tambahPesan({ dari: "karta", teks: k ? `Coba ${BIBIT[k].nama.toLowerCase()}. Buah pertama sekitar ${BIBIT[k].buah} tahun.` : "Untuk tempat teduh, bibit buah di sini belum cocok. Pangkas dulu peneduhnya." });
   };
   return html`<section id="tanya-penangkar" className="scroll-mt-16 bg-muted py-14">
-    <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-8 px-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+    <div className="mx-auto grid max-w-[860px] grid-cols-[minmax(0,1fr)] gap-5 px-5">
       <div>
         <h2 className="text-3xl">Tanya Pak Karta, penangkarnya</h2>
-        <p className="mt-2 text-muted-foreground">Percakapan contoh. Jawab satu pertanyaan soal sinar matahari, ia menyebut bibit yang cocok.</p>
-        <${AI.Questionnaire} className="mt-5 gap-3" items=${[{ name: "sinar", required: true, choices: [{ value: "penuh" }, { value: "separuh" }, { value: "teduh" }] }]} defaultItem="sinar" onSubmit=${jawab}>
-          <${AI.QuestionnaireItem} name="sinar" required>
-            <${AI.QuestionnaireTitle}>Berapa lama halaman kena matahari?<//>
-            <${AI.QuestionnaireChoices}>
-              <${AI.QuestionnaireChoice} value="penuh">Seharian<//><${AI.QuestionnaireChoice} value="separuh">Sampai siang<//><${AI.QuestionnaireChoice} value="teduh">Hampir selalu teduh<//>
-            <//>
-            <${AI.QuestionnaireError}>Pilih salah satu dulu.<//>
-          <//>
-          <${AI.QuestionnaireActions}><${AI.QuestionnaireSubmit} data-aksi="Mengirim jawaban sinar matahari">Kirim ke Pak Karta<//><//>
-        <//>
-        ${saran && html`<${K.Button} className="mt-3" variant="outline" data-aksi="Menanam bibit saran di denah" onClick=${() => { tambah(saran); ke("denah"); }}>Tanam ${BIBIT[saran].nama} di denah<//>`}
+        <p className="mt-2 text-muted-foreground">Percakapan contoh. Jawab pertanyaannya soal sinar matahari di kotak obrolan, ia menyebut bibit yang cocok.</p>
       </div>
       <div className="overflow-hidden rounded-[var(--radius)] border bg-card">
-        <div className="h-96">
+        <div className="h-80">
           <${AI.MessageScrollerProvider} autoScroll>
             <${AI.MessageScroller}>
               <${AI.MessageScrollerViewport} className="p-4" tabIndex=${0} aria-label="Percakapan dengan penangkar">
@@ -587,6 +591,19 @@ function Penangkar({ tambah }) {
               <${AI.MessageScrollerButton} data-aksi="Menggulir ke pesan terakhir" />
             <//>
           <//>
+        </div>
+        <div className="sinar border-t px-4 py-3">
+          <${AI.Questionnaire} className="gap-2" items=${[{ name: "sinar", required: true, choices: [{ value: "penuh" }, { value: "separuh" }, { value: "teduh" }] }]} defaultItem="sinar" onSubmit=${jawab}>
+          <${AI.QuestionnaireItem} name="sinar" required>
+            <${AI.QuestionnaireTitle} className="text-sm">Pak Karta bertanya: berapa lama halaman kena matahari?<//>
+            <${AI.QuestionnaireChoices}>
+              <${AI.QuestionnaireChoice} value="penuh">Seharian<//><${AI.QuestionnaireChoice} value="separuh">Sampai siang<//><${AI.QuestionnaireChoice} value="teduh">Hampir selalu teduh<//>
+            <//>
+            <${AI.QuestionnaireError}>Pilih salah satu dulu.<//>
+          <//>
+          <${AI.QuestionnaireActions}><${AI.QuestionnaireSubmit} data-aksi="Mengirim jawaban sinar matahari">Kirim ke Pak Karta<//><//>
+        <//>
+        ${saran && html`<${K.Button} className="mt-2" variant="outline" data-aksi="Menanam bibit saran di denah" onClick=${() => { tambah(saran); ke("denah"); }}>Tanam ${BIBIT[saran].nama} di denah<//>`}
         </div>
         <form onSubmit=${kirim} className="border-t p-3">
           <${P.InputGroup}>

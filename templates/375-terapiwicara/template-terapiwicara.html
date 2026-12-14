@@ -46,6 +46,7 @@ h1,h2,h3,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=drawer-titl
 .jalan .suku span{animation:sebut .6s ease-in-out both}
 @keyframes sebut{40%{transform:translateY(-.35em);color:var(--chart-2)}}
 @media (prefers-reduced-motion:reduce){.jalan .suku span{animation:none}}
+[data-slot=message-scroller-item]{content-visibility:visible}
 .sesi{display:grid;grid-template-columns:minmax(0,1fr);gap:.6rem}
 @media (min-width:720px){.sesi{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .tanya [data-slot=questionnaire-choices]{display:flex;flex-wrap:wrap;gap:.5rem}
@@ -131,11 +132,12 @@ const STATUS = {
   jadwal: { label: "Terjadwal", tone: "info", Icon: K.CalendarIcon },
   hadir: { label: "Sudah hadir", tone: "success", Icon: K.CircleCheckIcon },
   hari: { label: "Hari ini", tone: "warning", Icon: K.InfoIcon },
+  batal: { label: "Dibatalkan", tone: "destructive", Icon: K.XIcon },
 };
 const AWAL = [
   { id: 1, anak: "Rara (contoh)", slot: "14-13.00", tempat: "Rumah baca", status: "hari" },
   { id: 2, anak: "Bimo (contoh)", slot: "17-09.00", tempat: "Panggilan video", status: "jadwal" },
-  { id: 3, anak: "Rara (contoh)", slot: "8-13.00", tempat: "Rumah baca", status: "hadir" },
+  { id: 3, anak: "Rara (contoh)", slot: "8-13.00", tempat: "Rumah baca", status: "hadir", archived: true },
 ];
 const label = (s) => { const [d, j] = s.split("-"); return `${d === "8" ? "Sel 8 Des" : namaHari(d)}, ${j}`; };
 const terisi = (id, rows) => TERISI.includes(id) || rows.some((r) => !r.archived && r.slot === id);
@@ -251,14 +253,14 @@ function Sesi({ data }) {
   const pulih = (r) => { if (r.status !== "hadir" && terisi(r.slot, data.rows)) return toast.error("Jam itu sudah diisi. Pilih jam baru di jadwal."); data.restore([r.id]); toast.success("Sesi dipulihkan"); };
   const jalankan = () => { akan.diarsip ? data.remove([akan.id]) : data.archive([akan.id]); toast.success(akan.diarsip ? "Sesi dihapus permanen" : "Sesi masuk arsip"); setAkan(null); };
   const kartu = (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><${K.Card} className="gap-2 rounded-3xl border-2 p-4">
-    <div className="flex flex-wrap items-center justify-between gap-2"><b className="text-lg">${label(r.slot)}</b><${K.StatusBadge} status=${r.status} map=${STATUS} /></div>
+    <div className="flex flex-wrap items-center justify-between gap-2"><b className="text-lg">${label(r.slot)}</b><${K.StatusBadge} status=${r.diarsip && r.status !== "hadir" ? "batal" : r.status} map=${STATUS} /></div>
     <p>${r.anak}, ${r.tempat}</p>
     <div className="flex flex-wrap gap-2">${r.diarsip
-      ? html`<${K.Button} size="sm" variant="outline" data-aksi="Memulihkan sesi dari arsip" onClick=${() => pulih(r)}><${K.ArchiveRestoreIcon} />Pulihkan<//><${K.Button} size="sm" variant="ghost" data-aksi="Meminta hapus permanen sesi" onClick=${() => setAkan(r)}><${K.Trash2Icon} />Hapus permanen<//>`
+      ? html`${r.status !== "hadir" && html`<${K.Button} size="sm" variant="outline" data-aksi="Memulihkan sesi dari arsip" onClick=${() => pulih(r)}><${K.ArchiveRestoreIcon} />Pulihkan<//>`}<${K.Button} size="sm" variant="ghost" data-aksi="Meminta hapus permanen sesi" onClick=${() => setAkan(r)}><${K.Trash2Icon} />Hapus permanen<//>`
       : html`<${K.Button} size="sm" variant="outline" data-aksi="Meminta arsip sesi" onClick=${() => setAkan(r)}><${K.ArchiveIcon} />Arsipkan<//><${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="sm" variant="ghost" data-aksi="Membuka bekal sesi">Bekal<//><//><${K.DropdownMenuContent}><${K.DropdownMenuItem} onSelect=${() => toast.message("Bawa botol minum dan satu mainan kesukaan.")}>Apa yang dibawa<//><${K.DropdownMenuItem} onSelect=${() => toast.message("Rumah baca ada di Gang Melati 3 (contoh).")}>Letak rumah baca<//><//><//>`}</div>
   <//><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => setAkan(r)}>${r.diarsip ? "Hapus permanen" : "Arsipkan"}<//><//><//>`;
   return html`<section id="sesi" className="ruas border-t"><div className="lebar">
-    <h2>Sesi anak saya</h2><p className="mb-4 text-muted-foreground">Contoh isi untuk satu keluarga. Tekan lama kartu untuk mengarsipkan.</p>
+    <h2>Sesi anak saya</h2><p className="mb-4 text-muted-foreground">Contoh isi untuk satu keluarga. ${matchMedia("(hover:none)").matches ? "Tekan lama" : "Klik kanan"} kartu untuk mengarsipkan.</p>
     <${K.Tabs} value=${laci} onValueChange=${setLaci} className="mb-4"><${K.TabsList}>${[["jalan", `Berjalan (${data.rows.length - arsip})`], ["arsip", `Arsip (${arsip})`]].map(([v, t]) => html`<${K.TabsTrigger} key=${v} value=${v} className="px-4">${t}<//>`)}<//><//>
     ${rows.length ? html`<div className="lembar"><${K.DataTable} key=${laci + rows.map((r) => r.id).join()} columns=${[{ key: "slot", header: "Sesi", cell: kartu }]} rows=${rows} pageSize=${20} loadMs=${200} itemName="sesi" /></div>`
       : html`<${K.EmptyState} title=${laci === "arsip" ? "Arsip masih kosong" : "Belum ada sesi"} description=${laci === "arsip" ? "Sesi yang diarsipkan muncul di sini." : "Pilih jam di jadwal untuk mulai."} />`}

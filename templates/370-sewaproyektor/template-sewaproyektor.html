@@ -130,7 +130,9 @@ function Panggung() {
   const [lampu, setLampu] = pakai(false);
   const p = cariPaket(orang);
   const lebar = Math.round(jarak / 1.5 * 10) / 10;
-  const w = Math.round(lebar * 62), t = Math.round(w * 9 / 16), kepala = orang === "teras" ? 6 : orang === "halaman" ? 14 : 26;
+  const w = Math.round(lebar * 62), t = Math.round(w * 9 / 16), kepala = orang === "teras" ? 6 : orang === "halaman" ? 12 : 24;
+  /* 12 kursi per baris, lajur tengah dikosongkan untuk proyektor dan sorotnya */
+  const KURSI = [40, 86, 132, 178, 224, 270, 370, 416, 462, 508, 554, 600];
   return html`<section id="coba" className="isi bagian">
     <${K.Badge} variant="secondary">Sewa alat nonton bareng, contoh<//>
     <h1 className="mt-3 max-w-3xl text-4xl leading-none md:text-6xl">Pasang layar di halaman, ajak satu RT nonton</h1>
@@ -141,7 +143,7 @@ function Panggung() {
         <path d=${`M${320 - w / 2 + w * .1} ${40 + t * .85} l${w * .22} ${-t * .45} l${w * .15} ${t * .28} l${w * .18} ${-t * .35} l${w * .25} ${t * .52}z`} fill=${lampu ? "#6a7190" : "#23408e"} />
         <circle cx=${320 + w * .28} cy=${40 + t * .24} r=${w * .045} fill="#e0a12b" />
         <rect x="292" y="316" width="56" height="26" rx="6" fill="#c9d2ee" /><circle cx="320" cy="329" r="8" fill="#141c36" />
-        ${Array.from({ length: kepala }, (_, i) => html`<g key=${i} fill="#4a5785"><circle cx=${40 + (i % 13) * 46 + (i > 12 ? 22 : 0)} cy=${i > 12 ? 318 : 284} r="10" /><path d=${`M${24 + (i % 13) * 46 + (i > 12 ? 22 : 0)} ${i > 12 ? 350 : 312}q16-26 32 0z`} /></g>`)}
+        ${Array.from({ length: kepala }, (_, i) => { const x = KURSI[(i % 12 + (kepala === 6 ? 3 : 0)) % 12], y = i > 11 ? 322 : 284; return html`<g key=${i} fill="#4a5785"><circle cx=${x} cy=${y} r="10" /><path d=${`M${x - 16} ${y + 28}q16-26 32 0z`} /></g>`; })}
         ${lampu && html`<g><circle cx="590" cy="30" r="12" fill="#ffe3a6" /><text x="574" y="36" textAnchor="end" fill="#ffffff" fontSize="22">lampu teras</text></g>`}
       </svg></div>
       <div className="kotak grid content-start gap-4">
@@ -258,6 +260,8 @@ function Milik({ data }) {
   };
   const hidupkan = (s) => {
     if (terpakai(s.paket, s.tgl, data.rows)) return toast.error("Malam itu sudah terisi.");
+    const lain = data.rows.find((x) => !x.archived && x.wa === s.wa && x.tgl === s.tgl);
+    if (lain) return toast.error(`Nomor ini sudah punya ${lain.kode} di malam yang sama. Urungkan dulu yang itu.`);
     data.remove([s.id]); data.add({ ...s, archived: false, status: "tunggu" }); toast.success(s.kode + " aktif lagi");
   };
   const Kartu = (s) => html`<${P.ContextMenu} key=${s.id}><${P.ContextMenuTrigger} asChild><article className="tiket">
@@ -293,9 +297,9 @@ function Perlengkapan({ sewa }) {
     </div>
     <div className="petak tiga mt-6">
       <div className="min-w-0"><h3 className="mb-2 text-xl">Susunan malam nobar</h3>
-        <${P.ResizablePanelGroup} orientation="horizontal" className="kotak h-44! p-0!"><${P.ResizablePanel} defaultSize="50%" minSize="35%"><div className="p-3 text-sm"><b>Sebelum tayang</b><p>17.30 antar dan pasang</p><p>18.30 coba gambar, suara</p></div><//><${P.ResizableHandle} withHandle aria-label="Atur lebar kolom susunan" /><${P.ResizablePanel} defaultSize="50%" minSize="35%"><div className="p-3 text-sm"><b>Sesudah tayang</b><p>22.30 matikan, dinginkan</p><p>23.00 alat diangkut</p></div><//><//>
+        <${P.ResizablePanelGroup} orientation="horizontal" className="kotak h-32! p-0!"><${P.ResizablePanel} defaultSize="50%" minSize="35%"><div className="p-3 text-sm"><b>Sebelum tayang</b><p>17.30 antar dan pasang</p><p>18.30 coba gambar, suara</p></div><//><${P.ResizableHandle} withHandle aria-label="Atur lebar kolom susunan" /><${P.ResizablePanel} defaultSize="50%" minSize="35%"><div className="p-3 text-sm"><b>Sesudah tayang</b><p>22.30 matikan, dinginkan</p><p>23.00 alat diangkut</p></div><//><//>
         <${AI.Trace} className="mt-3"><${AI.TraceCollapsible}><${AI.TraceCollapsibleTrigger} data-aksi="Membuka cek alat hari ini"><${AI.TraceLine}><${AI.TraceTitle}>Cek alat, Senin 14 Des<//><//><//><${AI.TraceCollapsibleContent}><ul className="text-sm"><li>08.00 bersihkan lensa</li><li>09.15 jemur layar yang lembap</li></ul><//><//><//></div>
-      <div className="min-w-0"><h3 className="mb-2 text-xl">Ide acara</h3><${K.Carousel} className="mx-12"><${K.CarouselContent}>${IDE.map(([j, c]) => html`<${K.CarouselItem} key=${j}><${P.AspectRatio} ratio=${16 / 8} className="flex flex-col justify-end rounded-lg bg-accent p-4 text-accent-foreground"><b>${j}</b><span className="text-sm">${c}</span><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//></div>
+      <div className="min-w-0"><h3 className="mb-2 text-xl">Ide acara</h3><${K.Carousel} className="mx-12"><${K.CarouselContent}>${IDE.map(([j, c]) => html`<${K.CarouselItem} key=${j}><${P.AspectRatio} ratio=${16 / 5} className="flex flex-col justify-center rounded-lg bg-accent p-4 text-accent-foreground"><b>${j}</b><span className="text-sm">${c}</span><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//></div>
     </div>
   </section>`;
 }
@@ -329,14 +333,14 @@ function Operator() {
 
 const PETA = [["#papan", "Malam kosong"], ["#tiket", "Sewa"], ["#milik", "Tiket saya"], ["#operator", "Operator"]];
 
-function Bawah() {
+function Bawah({ sewa }) {
   const [pintu, setPintu] = pakai(false);
   const [kunci, setKunci] = pakai("");
   const [tolak, setTolak] = pakai("");
   const [angka, setAngka] = pakai("");
   const [ongkos, setOngkos] = pakai(false);
   return html`<footer className="isi bagian grid gap-5 border-t">
-    <${K.Card} className="flex-row flex-wrap items-center gap-4 p-4"><p className="font-semibold">Cek tiket LW</p><${P.InputOTP} maxLength=${3} value=${angka} onChange=${setAngka} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka tiket"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p className="text-sm" role="status">${angka.length < 3 ? "Contoh: 112." : angka === "112" ? "LW-112: pasti, Rabu 16 Des 19.00." : angka === "118" ? "LW-118: menunggu jaminan." : "Tiket itu tidak ditemukan."}</p><//>
+    <${K.Card} className="flex-row flex-wrap items-center gap-4 p-4"><p className="font-semibold">Cek tiket LW</p><${P.InputOTP} maxLength=${3} value=${angka} onChange=${setAngka} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka tiket"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p className="text-sm" role="status">${angka.length < 3 ? "Contoh: 112." : ((s) => !s ? "Tiket itu tidak ditemukan." : `${s.kode}: ${KEADAAN[s.status].label.toLowerCase()}, ${cariPaket(s.paket).nama} ${s.tgl} Des ${s.jam}${s.archived ? ", di riwayat" : ""}.`)(sewa.find((s) => s.kode === "LW-" + angka))}</p><//>
     <div className="flex flex-wrap items-center gap-2">
       <${K.Dialog} open=${pintu} onOpenChange=${(o) => { setPintu(o); setKunci(""); setTolak(""); }}><${K.DialogTrigger} asChild><${K.Button} variant="secondary" data-aksi="Membuka pintu operator">Masuk operator<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Ruang operator<//><${K.DialogDescription}>Sekadar contoh, tanpa pengiriman data.<//><//><form noValidate className="grid gap-3" onSubmit=${(e) => { e.preventDefault(); if (kunci.length < 8) { setTolak("Kata sandi kurang dari 8 karakter."); document.getElementById("lw-kunci")?.focus(); return; } setPintu(false); toast.success("Ruang operator terbuka (contoh)"); }}><${K.Label} htmlFor="lw-kunci">Kata sandi operator<//><${K.PasswordInput} id="lw-kunci" value=${kunci} aria-invalid=${!!tolak} onChange=${(e) => { setKunci(e.target.value); setTolak(""); }} /><${Keliru} isi=${tolak} /><${K.Button} type="submit" data-aksi="Masuk ruang operator">Masuk<//></form><//><//>
       <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka alamat gudang">Gudang alat<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md pb-8"><${P.DrawerHeader}><${P.DrawerTitle}>Ruko depan balai desa Sumberrejo (contoh)<//><${P.DrawerDescription}>Nomor contoh, tidak aktif: 0800 0000 370.<//><//></div><//><//>
@@ -364,7 +368,7 @@ function Aplikasi() {
       nav=${PETA.map(([href, label]) => ({ href, label }))}
       cta=${{ label: "Cek malam", href: "#papan", aksi: "Menuju papan dari kop" }} />
     <main><${Panggung} /><${Papan} sewa=${data.rows} pilih=${pilih} setPilih=${(x) => { setPilih(x); }} /><${Tiket} sewa=${data.rows} data=${data} pilih=${pilih} setPilih=${setPilih} /><${Milik} data=${data} /><${Perlengkapan} sewa=${data.rows} /><${Operator} /></main>
-    <${Bawah} />
+    <${Bawah} sewa=${data.rows} />
   </div><//>`;
 }
 

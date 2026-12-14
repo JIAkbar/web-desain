@@ -134,6 +134,7 @@ const STATUS = {
   t3: { label: "Diglasir", tone: "accent", Icon: K.CircleIcon },
   t4: { label: "Sudah diambil", tone: "success", Icon: K.CircleCheckIcon },
   kursi: { label: "Kursi dicatat", tone: "success", Icon: K.CheckIcon },
+  batal: { label: "Dibatalkan", tone: "danger", Icon: K.OctagonXIcon },
 };
 const MOTIF = ["Polos", "Garis jari", "Daun pisang", "Titik tekan", "Ombak", "Kawung", "Inisial nama"].map((m) => ({ value: m, label: m }));
 const AWAL = [
@@ -212,9 +213,10 @@ function Pesan({ b, data }) {
     if (Object.keys(x).length) return void fokusSalah("#pesan");
     setTunggu(true);
     setTimeout(() => {
-      const r = { id: Date.now(), kode: "TL-0" + (22 + data.rows.filter((q) => q.tipe === "gerabah" && q.id > 100).length), tipe: "gerabah", ...b, jumlah, untuk, motif, bayar, kabar, tahap: 0, nama: f.nama.trim(), wa, ambil: tgl(hari), catatan: f.catatan };
+      const r = { id: Date.now(), kode: "TL-" + String(Math.max(21, ...data.rows.filter((q) => q.tipe === "gerabah").map((q) => +q.kode.slice(3))) + 1).padStart(3, "0"), tipe: "gerabah", ...b, jumlah, untuk, motif, bayar, kabar, tahap: 0, nama: f.nama.trim(), wa, ambil: tgl(hari), catatan: f.catatan };
       data.add(r); setJadi(r); setTunggu(false); setF(KOSONG); setJumlah(1); setUntuk(""); setMotif(""); setBayar(""); setKabar(false); setHari(undefined); setPutaran((n) => n + 1);
       toast.success(r.kode + " masuk rak pesanan");
+      setTimeout(() => document.getElementById("pesan")?.scrollIntoView(), 50);
     }, 700);
   };
   const nota = jadi && `${jadi.kode}: ${jadi.jumlah} ${JENIS[jadi.jenis].nama.toLowerCase()} ${jadi.tinggi}x${jadi.lebar} cm, ${GLASIR[jadi.glasir].nama}, ambil ${jadi.ambil}, ${rupiah(hargaBuah(jadi) * jadi.jumlah)}`;
@@ -265,7 +267,7 @@ function Kelas({ data }) {
     else if (s && data.rows.some((r) => !r.archived && r.sesi === s.id && r.wa === wa)) x.wa = "Nomor ini sudah terdaftar di sesi itu.";
     setE(x);
     if (Object.keys(x).length) return void fokusSalah("#kelas");
-    const kode = "KP-" + (31 + data.rows.filter((r) => r.tipe === "kelas").length);
+    const kode = "KP-" + (Math.max(30, ...data.rows.filter((r) => r.tipe === "kelas").map((r) => +r.kode.slice(3))) + 1);
     data.add({ id: Date.now(), kode, tipe: "kelas", sesi: s.id, orang: n, nama: f.nama.trim(), wa });
     toast.success(`${kode}: kursi ${s.hari} pukul ${s.jam} dicatat`);
     setF(KLS); setPilih("");
@@ -306,7 +308,7 @@ function Rak({ data }) {
     <${K.Tabs} value=${tab} onValueChange=${setTab}><${K.TabsList}><${K.TabsTrigger} value="aktif">Berjalan (${data.rows.length - n})<//><${K.TabsTrigger} value="arsip">Arsip (${n})<//><//><//>
     ${!daftar.length ? html`<${K.EmptyState} className="papan mt-4" title=${tab === "arsip" ? "Arsip kosong" : "Rak masih kosong"} description=${tab === "arsip" ? "Pesanan batal atau sudah diambil disimpan di sini." : "Pesan gerabah atau daftar kelas untuk mengisinya."} />`
     : html`<ul className="mt-4 grid gap-3">${daftar.map((r) => html`<li key=${r.id}><${P.ContextMenu}><${P.ContextMenuTrigger} asChild><div className="papan grid gap-3 p-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)_auto] md:items-center">
-        <div className="min-w-0"><p className="font-bold">${judul(r)}</p><div className="my-1 flex flex-wrap gap-1"><${K.Badge} variant="outline">${r.kode}<//><${K.StatusBadge} status=${r.tipe === "kelas" ? "kursi" : "t" + r.tahap} map=${STATUS} /></div><p className="text-sm text-muted-foreground">${r.tipe === "gerabah" ? `${r.selesai ? "Diambil" : "Ambil"} ${r.ambil}${r.motif ? ", motif " + r.motif.toLowerCase() : ""}` : `Pukul ${SESI.find((s) => s.id === r.sesi).jam}`}</p></div>
+        <div className="min-w-0"><p className="font-bold">${judul(r)}</p><div className="my-1 flex flex-wrap gap-1"><${K.Badge} variant="outline">${r.kode}<//><${K.StatusBadge} status=${r.archived && !r.selesai ? "batal" : r.tipe === "kelas" ? "kursi" : "t" + r.tahap} map=${STATUS} /></div><p className="text-sm text-muted-foreground">${r.tipe === "gerabah" ? `${r.selesai ? "Diambil" : "Ambil"} ${r.ambil}${r.motif ? ", motif " + r.motif.toLowerCase() : ""}` : `Pukul ${SESI.find((s) => s.id === r.sesi).jam}`}</p></div>
         ${r.tipe === "gerabah" ? html`<ol className="tahap" aria-label=${"Tahap: " + TAHAP[r.tahap]}>${TAHAP.map((t, i) => html`<li key=${t} className=${i <= r.tahap ? "lewat" : ""}>${t}</li>`)}</ol>` : html`<p className="text-sm">Datang 10 menit sebelum mulai, pakai baju yang boleh kena tanah.</p>`}
         <div className="flex flex-wrap gap-2">${r.archived ? html`
           ${!r.selesai && html`<${K.Button} size="sm" variant="outline" data-aksi=${"Memulihkan " + r.kode} onClick=${() => pulih(r)}><${K.ArchiveRestoreIcon} />Pulihkan<//>`}<${K.Button} size="sm" variant="ghost" data-aksi=${"Meminta hapus permanen " + r.kode} onClick=${() => setMau(r)}><${K.Trash2Icon} />Hapus permanen<//>`
@@ -329,7 +331,7 @@ function Studio() {
   const contoh = { jenis: "mangkuk", tinggi: 8, lebar: 18, glasir };
   return html`<section id="studio" className="bungkus babak"><h2>Dari lempung sampai keluar tungku</h2>
     <${P.ResizablePanelGroup} orientation=${sempit ? "vertical" : "horizontal"} className=${"papan mt-4 " + (sempit ? "h-[30rem]!" : "h-80!")}><${P.ResizablePanel} defaultSize="50%" minSize="25%"><figure className="flex h-full flex-col items-center justify-center p-2"><${Pot} b=${contoh} mentah=${true} className="min-h-0 flex-1" /><figcaption>Sebelum dibakar</figcaption></figure><//><${P.ResizableHandle} withHandle aria-label="Geser pembanding mentah dan matang" /><${P.ResizablePanel} defaultSize="50%" minSize="25%"><figure className="flex h-full flex-col items-center justify-center p-2"><${Pot} b=${contoh} className="min-h-0 flex-1" /><figcaption>Sesudah 1.200 °C, ${GLASIR[glasir].nama.toLowerCase()}</figcaption></figure><//><//>
-    <${K.Carousel} className="mx-11 mt-4" opts=${{ align: "start" }}><${K.CarouselContent}>${Object.entries(GLASIR).map(([k, g]) => html`<${K.CarouselItem} key=${k} className="basis-full sm:basis-1/3"><${P.Item} variant="outline" className="papan"><${P.ItemMedia}><span className="size-10 rounded-full border-2 border-foreground" style=${{ background: g.warna }}></span><//><${P.ItemContent}><${P.ItemTitle}>${g.nama}<//><${P.ItemDescription}>${g.tambah ? "Tambah " + rupiah(g.tambah) : "Tanpa tambahan"}<//><//><${P.ItemActions}><${K.Button} size="sm" variant="outline" data-aksi=${"Membandingkan glasir " + g.nama} onClick=${() => { setGlasir(k); toast.message("Pembanding memakai " + g.nama); }}>Lihat<//><//><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//>
+    <${K.Carousel} className="mx-11 mt-4" opts=${{ align: "start" }}><${K.CarouselContent}>${Object.entries(GLASIR).map(([k, g]) => html`<${K.CarouselItem} key=${k} className="basis-full sm:basis-1/3"><${P.Item} variant="outline" className="papan w-full"><${P.ItemMedia}><span className="size-10 rounded-full border-2 border-foreground" style=${{ background: g.warna }}></span><//><${P.ItemContent}><${P.ItemTitle}>${g.nama}<//><${P.ItemDescription}>${g.tambah ? "Tambah " + rupiah(g.tambah) : "Tanpa tambahan"}<//><//><${P.ItemActions}><${K.Button} size="sm" variant="outline" data-aksi=${"Membandingkan glasir " + g.nama} onClick=${() => { setGlasir(k); toast.message("Pembanding memakai " + g.nama); }}>Lihat<//><//><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//>
     <div className="duo mt-8">
       <div className="min-w-0"><div className="flex flex-wrap items-center justify-between gap-2"><p className="font-semibold">Suhu tungku saat bakar glasir</p><${K.Toggle} variant="outline" pressed=${api} onPressedChange=${setApi} data-aksi="Menandai tahap suhu puncak">Tandai puncak<//></div>
         <${P.ChartContainer} config=${{ c: { label: "°C", color: "var(--chart-1)" } }} className="aspect-auto h-56 w-full"><${P.Recharts.AreaChart} data=${SUHU} margin=${{ left: 0, right: 14, top: 12 }} accessibilityLayer><${P.Recharts.CartesianGrid} vertical=${false} /><${P.Recharts.XAxis} dataKey="jam" tickLine=${false} /><${P.Recharts.YAxis} width=${40} tickLine=${false} axisLine=${false} /><${P.ChartTooltip} content=${html`<${P.ChartTooltipContent} />`} />${api && html`<${P.Recharts.ReferenceLine} y=${1200} stroke="var(--chart-2)" strokeDasharray="6 4" />`}<${P.Recharts.Area} dataKey="c" stroke="var(--color-c)" fill="var(--color-c)" fillOpacity=".25" isAnimationActive=${false} /><//><//>

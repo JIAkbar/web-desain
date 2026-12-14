@@ -56,7 +56,7 @@ h1,h2,h3,.angka,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=draw
 @media (hover:none),(max-width:640px){.papan-ketik{display:none}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
-<script>try{if(localStorage.getItem('lipatrapi')==='dark')document.documentElement.className='dark'}catch(e){}</script>
+<script>try{if(localStorage.getItem('lipatrapi-theme')==='dark')document.documentElement.className='dark'}catch(e){}</script>
 <style>html:not([data-ready]) #root{visibility:hidden}</style>
 <!-- Pustaka MIT (htm dan cva Apache-2.0, lucide ISC). Fon Chivo dan Karla (OFL). -->
 <script type="importmap">
@@ -120,8 +120,9 @@ const jadwal = (id) => JADWAL.find((j) => j.id === id);
 const RT = ["RT 01", "RT 02", "RT 03", "RT 04", "RT 05", "RT 06"].map((x, i) => ({ value: x, label: x + (i === 5 ? ", belum dilayani" : ""), disabled: i === 5 }));
 const berat = (m) => BARANG.reduce((t, b) => t + (m[b.id] || 0), 0);
 const nilai = (m) => BARANG.reduce((t, b) => t + (m[b.id] || 0) * b.harga, 0);
-const rinci = (m) => BARANG.filter((b) => m[b.id]).map((b) => `${b.nama.toLowerCase()} ${m[b.id]} kg`).join(", ");
-const sisaBak = (id, rows) => Math.max(0, jadwal(id).sisa - rows.filter((r) => r.baru && !r.archived && r.slot === id).reduce((t, r) => t + berat(r.muatan), 0));
+const rinci = (m) => BARANG.filter((b) => m[b.id]).map((b) => `${b.nama.toLowerCase().replace("pet", "PET")} ${m[b.id]} kg`).join(", ");
+/* sisa awal sudah memotong setoran contoh; setoran contoh yang batal membuka tempat lagi */
+const sisaBak = (id, rows) => Math.max(0, jadwal(id).sisa - rows.filter((r) => r.slot === id && (r.baru ? !r.archived : r.archived)).reduce((t, r) => t + (r.baru ? 1 : -1) * berat(r.muatan), 0));
 const AWAL = [
   { id: 1, kode: "LR-031", slot: "17p", muatan: { kardus: 12 }, nama: "Pak Yanto (contoh)", wa: "081400005555", status: "tunggu" },
   { id: 2, kode: "LR-027", slot: null, hari: "Sen 7 Des", muatan: { kardus: 9, botol: 3 }, nama: "Pak Yanto (contoh)", wa: "081400005555", status: "dibayar", archived: true },
@@ -288,8 +289,8 @@ function Buku() {
   </section>`;
 }
 
-function Ngobrol() {
-  const [log, setLog] = useState([{ dion: true, t: "Mas Dion di sini. Sore ini saya keliling RT 03 dan 04." }, { dion: false, t: "Mas, botol minyak goreng diambil?" }, { dion: true, t: "Diambil kalau sudah dicuci dan kering." }]);
+function Ngobrol({ rows }) {
+  const [log, setLog] = useState([{ dion: true, t: "Mas Dion di sini. Besok, Selasa sore, saya keliling RT 03 dan 04." }, { dion: false, t: "Mas, botol minyak goreng diambil?" }, { dion: true, t: "Diambil kalau sudah dicuci dan kering." }]);
   const [ketik, setKetik] = useState("");
   const [kurang, setKurang] = useState(false);
   const [tgl, setTgl] = useState();
@@ -308,7 +309,7 @@ function Ngobrol() {
     </div>
     <div className="min-w-0"><h2>Jadwal dan kode</h2>
       <${P.ResizablePanelGroup} orientation="vertical" className="kotak h-[38rem]!"><${P.ResizablePanel} defaultSize="76%" minSize="55%"><${K.ScrollArea} className="h-full"><div className="p-3"><p className="font-bold">Hari keliling: Selasa, Kamis, Sabtu</p><${K.Calendar} mode="single" defaultMonth=${new Date(2026, 11)} disabled=${[{ dayOfWeek: [0, 1, 3, 5] }, { before: new Date(2026, 11, 15) }, { after: new Date(2026, 11, 19) }]} className="p-0" />
-        <p className="mt-2">Mau cek tanggal lain?</p><${K.DatePicker} value=${tgl} onChange=${setTgl} aria-label="Tanggal yang dicek" placeholder="Pilih tanggal" /><p className="mt-1 text-sm" role="status">${hari || "Belum ada tanggal dipilih."}</p></div><//><//><${P.ResizableHandle} withHandle aria-label="Geser tinggi panel" /><${P.ResizablePanel} defaultSize="24%" minSize="20%"><div className="p-3"><p className="font-bold">Angka kode LR</p><${P.InputOTP} maxLength=${3} value=${pin} onChange=${setPin} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka kode setoran"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p className="text-sm" role="status">${pin.length < 3 ? "Contoh: 031." : pin === "031" ? "LR-031 dijadwalkan Kamis 17 Des pagi." : pin === "027" ? "LR-027 sudah dibayar 7 Des." : "Kode itu tidak ada."}</p></div><//><//>
+        <p className="mt-2">Mau cek tanggal lain?</p><${K.DatePicker} value=${tgl} onChange=${setTgl} aria-label="Tanggal yang dicek" placeholder="Pilih tanggal" /><p className="mt-1 text-sm" role="status">${hari || "Belum ada tanggal dipilih."}</p></div><//><//><${P.ResizableHandle} withHandle aria-label="Geser tinggi panel" /><${P.ResizablePanel} defaultSize="24%" minSize="20%"><div className="p-3"><p className="font-bold">Angka kode LR</p><${P.InputOTP} maxLength=${3} value=${pin} onChange=${setPin} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka kode setoran"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p className="text-sm" role="status">${(() => { const r = rows.find((x) => x.kode === "LR-" + pin); return pin.length < 3 ? "Contoh: 031." : !r ? "Kode itu tidak ada." : `${r.kode}: ${r.slot ? jadwal(r.slot).label : r.hari}, ${STATUS[r.status].label.toLowerCase()}.`; })()}</p></div><//><//>
     </div>
   </section>`;
 }
@@ -348,7 +349,7 @@ function Halaman() {
       logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M3 8l9-4 9 4v9l-9 4-9-4zM3 8l9 4 9-4M12 12v9" /></svg>`}
       nav=${PETA.slice(1).map(([href, label]) => ({ href, label }))}
       cta=${{ label: "Jemput", href: "#jemput", aksi: "Menuju formulir jemput dari kop" }} />
-    <main><${Timbangan} m=${m} setM=${setM} /><${Jemput} m=${m} setM=${setM} data=${data} /><${Setoran} data=${data} /><${Buku} /><${Ngobrol} /></main>
+    <main><${Timbangan} m=${m} setM=${setM} /><${Jemput} m=${m} setM=${setM} data=${data} /><${Setoran} data=${data} /><${Buku} /><${Ngobrol} rows=${data.rows} /></main>
     <${Bawah} />
   </div><//>`;
 }
