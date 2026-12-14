@@ -119,7 +119,7 @@ const STATUS = {
 const AWAL = [
   { id: 1, no: "SM-407", malam: "2026-12-19", petak: "A3", dagang: "Camilan", listrik: true, tenda: false, status: "lunas" },
   { id: 2, no: "SM-415", malam: "2026-12-26", petak: "A3", dagang: "Camilan", listrik: true, tenda: true, status: "bayar" },
-  { id: 3, no: "SM-388", malam: "2026-12-12", petak: "B9", dagang: "Camilan", listrik: false, tenda: false, status: "usai" },
+  { id: 3, no: "SM-388", malam: "2026-12-12", petak: "B9", dagang: "Camilan", listrik: false, tenda: false, status: "usai", diarsip: true },
   { id: 4, no: "SM-351", malam: "2026-12-05", petak: "B9", dagang: "Camilan", listrik: false, tenda: false, status: "usai", diarsip: true },
 ];
 const PIN_CONTOH = "1234";
@@ -219,17 +219,7 @@ function Pesan({ data, malam, petak, setPetak, saran, setSaran }) {
   return html`<section id="pesan" className="isi blok">
     <h2>Karcis lapak</h2>
     <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-      <div className="grid content-start gap-4">
-        <div className="saran rounded-xl border bg-card p-4">
-          <h3 className="text-xl">Bingung pilih petak?</h3>
-          <${AI.Questionnaire} items=${[{ name: "listrik", required: true, choices: [{ value: "ya" }, { value: "tidak" }] }, { name: "ramai", required: true, choices: [{ value: "ya" }, { value: "tidak" }] }]} defaultItem="listrik" onSubmit=${jawab}>
-            <${AI.QuestionnaireProgress} />
-            <${AI.QuestionnaireItem} name="listrik" required><${AI.QuestionnaireTitle}>Alat jualan Anda perlu colokan?<//><${AI.QuestionnaireChoices}><${AI.QuestionnaireChoice} value="ya">Ya, blender atau penggorengan listrik<//><${AI.QuestionnaireChoice} value="tidak">Tidak<//><//><${AI.QuestionnaireError}>Pilih salah satu.<//><//>
-            <${AI.QuestionnaireItem} name="ramai" required><${AI.QuestionnaireTitle}>Mau petak paling ramai walau lebih mahal?<//><${AI.QuestionnaireChoices}><${AI.QuestionnaireChoice} value="ya">Ya, dekat gerbang<//><${AI.QuestionnaireChoice} value="tidak">Cari yang hemat<//><//><${AI.QuestionnaireError}>Pilih salah satu.<//><//>
-            <${AI.QuestionnaireActions}><${AI.QuestionnairePrevious} data-aksi="Pertanyaan sebelumnya">Kembali<//><${AI.QuestionnaireNext} data-aksi="Pertanyaan berikutnya">Lanjut<//><${AI.QuestionnaireSubmit} data-aksi="Menampilkan saran petak">Lihat saran<//><//>
-          <//>
-          ${saran && html`<p className="mt-3 text-sm" role="status">Saran: zona <b>${saran}</b>. <a className="underline" href="#denah">Lihat di denah</a></p>`}
-        </div>
+      <div className="grid content-start gap-4 self-start lg:sticky lg:top-20">
         <${P.Typography}><${P.TypographyH4}>Tarif per malam<//><${P.TypographyTable} head=${["Zona", "Petak", "Sewa"]} rows=${[["Gerbang", "1 sampai 4", rp(45000)], ["Tengah", "5 sampai 8", rp(35000)], ["Ujung", "9 sampai 12", rp(25000)]]} /><${P.TypographyMuted}>Listrik 450 VA tambah ${rp(10000)}, tenda lipat tambah ${rp(15000)}.<//><//>
         <${Dialog}><${DialogTrigger} asChild><${Button} variant="outline" className="w-fit" data-aksi="Membuka aturan pasar">Aturan pasar<//><//><${DialogContent}>
           <${DialogHeader}><${DialogTitle}>Aturan pasar<//><${DialogDescription}>Disepakati paguyuban pedagang (contoh).<//><//>
@@ -237,14 +227,25 @@ function Pesan({ data, malam, petak, setPetak, saran, setSaran }) {
           <${DialogFooter}><${DialogClose} asChild><${Button} data-aksi="Menutup aturan">Tutup<//><//><//><//><//>
       </div>
       <${Card} className="gap-4 p-5">
+        ${!jadi && html`<div id="p-petak" tabIndex=${-1} className="saran grid gap-3 rounded-lg border border-dashed p-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            ${petak ? html`<p><b className="papan text-2xl">${petak}</b> <span className="text-sm">zona ${zona(petak)[0]}, ${namaMalam(malam)}</span></p>` : html`<p className="text-sm">Langkah 1: pilih petak untuk ${namaMalam(malam)}. Belum tahu yang mana? Jawab dua pertanyaan ini.</p>`}
+            <${Button} type="button" variant="outline" size="sm" asChild data-aksi="Menuju denah petak"><a href="#denah">${petak ? "Ganti petak" : "Buka denah"}</a><//>
+          </div>
+          ${!petak && html`<div>
+          <${AI.Questionnaire} items=${[{ name: "listrik", required: true, choices: [{ value: "ya" }, { value: "tidak" }] }, { name: "ramai", required: true, choices: [{ value: "ya" }, { value: "tidak" }] }]} defaultItem="listrik" onSubmit=${jawab}>
+              <${AI.QuestionnaireProgress} />
+              <${AI.QuestionnaireItem} name="listrik" required><${AI.QuestionnaireTitle}>Alat jualan Anda perlu colokan?<//><${AI.QuestionnaireChoices}><${AI.QuestionnaireChoice} value="ya">Ya, blender atau penggorengan listrik<//><${AI.QuestionnaireChoice} value="tidak">Tidak<//><//><${AI.QuestionnaireError}>Pilih salah satu.<//><//>
+              <${AI.QuestionnaireItem} name="ramai" required><${AI.QuestionnaireTitle}>Mau petak paling ramai walau lebih mahal?<//><${AI.QuestionnaireChoices}><${AI.QuestionnaireChoice} value="ya">Ya, dekat gerbang<//><${AI.QuestionnaireChoice} value="tidak">Cari yang hemat<//><//><${AI.QuestionnaireError}>Pilih salah satu.<//><//>
+              <${AI.QuestionnaireActions}><${AI.QuestionnairePrevious} data-aksi="Pertanyaan sebelumnya">Kembali<//><${AI.QuestionnaireNext} data-aksi="Pertanyaan berikutnya">Lanjut<//><${AI.QuestionnaireSubmit} data-aksi="Menampilkan saran petak">Lihat saran<//><//>
+            <//>
+            </div>`}
+          ${saran && !petak && html`<p className="text-sm" role="status">Saran: zona <b>${saran}</b>, dibingkai hijau. <a className="underline" href="#denah">Pilih petaknya di denah</a></p>`}
+          ${err.petak && g("petak")}
+        </div>`}
         ${jadi ? html`<div className="grid gap-4"><${Alert}><${K.CircleCheckIcon} /><${AlertTitle}>Karcis ${jadi.no} dibuat<//><${AlertDescription}>Petak ${jadi.petak}, ${namaMalam(jadi.malam)}, ${rp(jadi.total)}. ${jadi.bayar === "tunai" ? "Bayar ke Bu Rini sebelum Jumat sore." : "Transfer sebelum Jumat sore, lalu minta kode kuitansi."}<//><//>
           <div className="flex flex-wrap gap-2"><${Button} data-aksi="Membuka karcis kosong untuk memesan lagi" onClick=${() => { setJadi(null); setErr({}); }}>Pesan lagi<//><${Button} variant="outline" asChild data-aksi="Menuju karcis saya"><a href="#karcis">Lihat karcis saya</a><//></div></div>`
       : html`<form noValidate onSubmit=${kirim}><${P.FieldGroup} className="gap-4">
-          <div id="p-petak" tabIndex=${-1} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-dashed p-3">
-            ${petak ? html`<p><b className="papan text-2xl">${petak}</b> <span className="text-sm">zona ${zona(petak)[0]}, ${namaMalam(malam)}</span></p>` : html`<p className="text-sm">Belum ada petak dipilih untuk ${namaMalam(malam)}.</p>`}
-            <${Button} type="button" variant="outline" size="sm" asChild data-aksi="Menuju denah petak"><a href="#denah">${petak ? "Ganti petak" : "Buka denah"}</a><//>
-            ${err.petak && html`<div className="w-full">${g("petak")}</div>`}
-          </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <${P.Field} data-invalid=${!!err.nama}><${P.FieldLabel} htmlFor="p-nama">Nama lapak<//><${Input} id="p-nama" value=${f.nama} onChange=${ketik("nama")} placeholder="Contoh: Cilok Bu Ani" aria-invalid=${!!err.nama} />${g("nama")}<//>
             <${P.Field} data-invalid=${!!err.hp}><${P.FieldLabel} htmlFor="p-hp">Nomor HP<//><${Input} id="p-hp" inputMode="numeric" value=${f.hp} onChange=${(e) => set("hp")(e.target.value.replace(/\D/g, ""))} placeholder="Contoh: 08xxxxxxxxxx" aria-invalid=${!!err.hp} />${g("hp")}<//>

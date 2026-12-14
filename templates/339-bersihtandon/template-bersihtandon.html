@@ -282,7 +282,7 @@ function Pesan({ pilih, data }) {
           <${P.Field} data-invalid=${!!err.jam}><${P.FieldLabel}>Jam kunjungan<//>
             <${K.RadioGroup} id="f-jam" aria-label="Jam kunjungan" value=${f.jam} onValueChange=${set("jam")} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
               ${JAM.map((j) => { const penuh = hariOk && terisi(data.rows, f.t, j); return html`<${K.Label} key=${j} htmlFor=${"jam" + j} className=${cn("flex min-h-11 items-center gap-2 rounded-md border px-3 text-sm", penuh && "text-muted-foreground line-through")}><${K.RadioGroupItem} id=${"jam" + j} value=${j} disabled=${!hariOk || penuh} />${j}<//>`; })}<//>
-            ${galat("jam") || html`<${P.FieldDescription}>${!hariOk ? "Pilih tanggal dulu." : JAM.every((j) => terisi(data.rows, f.t, j)) ? "Hari ini penuh. Pilih tanggal lain." : "Jam bercoret sudah terisi."}<//>`}<//>
+            ${galat("jam") || html`<${P.FieldDescription}>${!hariOk ? "Pilih tanggal dulu." : JAM.every((j) => terisi(data.rows, f.t, j)) ? "Tanggal itu sudah penuh. Pilih tanggal lain." : "Jam bercoret sudah terisi."}<//>`}<//>
           <${P.Field}><${P.FieldLabel} htmlFor="f-akses">Jalan naik ke tandon (boleh kosong)<//><${P.NativeSelect} id="f-akses" className="w-full" value=${f.akses} onChange=${ketik("akses")}>
             ${[["", "Belum tahu"], ["tangga", "Ada tangga di rumah"], ["bawa", "Tim membawa tangga"], ["lubang", "Lewat lubang plafon"]].map(([v, t]) => html`<${P.NativeSelectOption} key=${v} value=${v}>${t}<//>`)}<//><//>
           <${K.Collapsible}><${K.CollapsibleTrigger} asChild><${K.Button} type="button" variant="ghost" size="sm" data-aksi="Membuka catatan untuk teknisi">Catatan untuk teknisi (boleh kosong)<${K.ChevronDownIcon} /><//><//><${K.CollapsibleContent} className="grid gap-3 pt-2">
@@ -338,7 +338,7 @@ function Buku({ data }) {
     <h2>Buku kuras rumah Anda</h2>
     <p className="mt-2 text-muted-foreground">Riwayat tiap tandon, supaya tahu kapan giliran berikutnya. ${sentuh ? "Tekan lama nama tandon" : "Klik kanan nama tandon"} untuk pilihan cepat.</p>
     <div className="mt-4 flex flex-wrap items-center gap-3">
-      <${K.Tabs} value=${tab} onValueChange=${setTab}><${K.TabsList}><${K.TabsTrigger} value="aktif">Berjalan (${aktif.length})<//><${K.TabsTrigger} value="arsip">Arsip (${arsip.length})<//><//><//>
+      <${K.Tabs} value=${tab} onValueChange=${setTab}><${K.TabsList}><${K.TabsTrigger} value="aktif">Catatan (${aktif.length})<//><${K.TabsTrigger} value="arsip">Arsip (${arsip.length})<//><//><//>
       <${P.Menubar}>
         <${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu urutan">Urutan<//><${P.MenubarContent}><${P.MenubarRadioGroup} value=${urut} onValueChange=${setUrut}><${P.MenubarRadioItem} value="baru">Terbaru dulu<//><${P.MenubarRadioItem} value="lama">Terlama dulu<//><//><//><//>
         <${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu buku">Buku<//><${P.MenubarContent}><${P.MenubarItem} onSelect=${() => setCari(true)}>Cari catatan<//><${P.MenubarItem} onSelect=${() => toast.success(`${data.rows.length} catatan diekspor (contoh, tanpa berkas)`)}>Ekspor buku<//><//><//>
@@ -349,7 +349,7 @@ function Buku({ data }) {
       <label className="ml-auto flex items-center gap-2 text-sm"><${K.Switch} checked=${ingat} onCheckedChange=${(v) => { setIngat(v); toast.message(v ? "Pengingat 6 bulan menyala: toren atap diingatkan Juni 2027" : "Pengingat dimatikan"); }} />Ingatkan tiap 6 bulan</label>
     </div>
     ${!rows.length && html`<${K.EmptyState} title=${tab === "arsip" ? "Arsip kosong" : "Belum ada kunjungan"} description=${tab === "arsip" ? "Catatan selesai yang diarsipkan muncul di sini." : "Pesan jadwal di atas untuk mengisi buku."} />`}
-    <${K.ScrollArea} className="mt-3 rounded-lg border bg-card [&>[data-slot=scroll-area-viewport]]:max-h-[26rem]"><div className=${cn("buku px-4", !rows.length && "hidden")}><${K.DataTable} columns=${kolom} rows=${rows.map((x) => ({ ...x, archived: false }))} itemName="catatan" pageSize=${50} loadMs=${300} /></div><//>
+    ${rows.length > 0 && html`<${K.ScrollArea} className="mt-3 rounded-lg border bg-card [&>[data-slot=scroll-area-viewport]]:max-h-[26rem]"><div className="buku px-4"><${K.DataTable} columns=${kolom} rows=${rows.map((x) => ({ ...x, archived: false }))} itemName="catatan" pageSize=${50} loadMs=${300} /></div><//>`}
     <${K.CommandDialog} open=${cari} onOpenChange=${setCari} title="Cari catatan" description="Ketik nomor atau nama tandon"><${K.CommandInput} placeholder="Contoh: dapur" /><${K.CommandList}><${K.CommandEmpty}>Tidak ada catatan itu.<//><${K.CommandGroup} heading="Catatan">${data.rows.map((x) => html`<${K.CommandItem} key=${x.id} value=${x.no + " " + x.nama} onSelect=${() => { setCari(false); setBuka(x.id); }}>${x.no} ${x.nama}${x.diarsip ? " (arsip)" : ""}<//>`)}<//><//><//>
     <${P.Drawer} open=${!!r} onOpenChange=${(v) => !v && tutup()}>
       <${P.DrawerContent}>${r && html`<div className="mx-auto w-full max-w-md overflow-y-auto">
@@ -450,7 +450,7 @@ function Kaki() {
     <div className="mt-3 flex flex-wrap items-center gap-3">
       <${K.Sheet}><${K.SheetTrigger} asChild><${K.Button} variant="outline" size="sm" data-aksi="Membuka daftar isi">Daftar isi<//><//><${K.SheetContent} side="left"><${K.SheetHeader}><${K.SheetTitle}>Daftar isi<//><${K.SheetDescription}>Lompat ke bagian halaman.<//><//>
         <${P.SidebarProvider} className="min-h-0 flex-col"><${P.Sidebar} collapsible="none" className="w-full"><${P.SidebarContent}><${P.SidebarMenu} className="px-2">${BAGIAN.map(([h, t]) => html`<${P.SidebarMenuItem} key=${h}><${P.SidebarMenuButton} asChild><a href=${h}>${t}</a><//><//>`)}<//><//><//><//><//><//>
-      <${K.Popover}><${K.PopoverTrigger} asChild><${K.Button} variant="ghost" size="sm" data-aksi="Membuka jam kerja tim">Jam kerja<//><//><${K.PopoverContent} className="w-60 text-sm">Selasa sampai Sabtu dan Senin, 08.00 sampai 17.00. Minggu libur (contoh).<//><//>
+      <${K.Popover}><${K.PopoverTrigger} asChild><${K.Button} variant="ghost" size="sm" data-aksi="Membuka jam kerja tim">Jam kerja<//><//><${K.PopoverContent} className="w-60 text-sm">Senin sampai Sabtu, 08.00 sampai 17.00. Minggu libur (contoh).<//><//>
       <${K.Breadcrumb}><${K.BreadcrumbList}><${K.BreadcrumbItem}><${K.BreadcrumbLink} href="#">Tandon Jernih<//><//><${K.BreadcrumbSeparator} /><${K.BreadcrumbItem}><${K.BreadcrumbPage}>Halaman contoh<//><//><//><//>
     </div>
     <p className="mt-3 text-sm text-muted-foreground">Semua nama, nomor, jadwal, dan harga di halaman ini fiktif.</p>

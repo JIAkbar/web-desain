@@ -57,7 +57,7 @@
   --sidebar-accent:#2c3d19;--sidebar-accent-foreground:#e3f2c8;--sidebar-border:#3d3521;--sidebar-ring:#f2b544;
 }
 </style>
-<style id="dapur">
+<style id="racikan">
 html,body{font-family:"Karla",ui-sans-serif,system-ui,sans-serif}
 button,input,textarea,select,pre,code,kbd,[data-slot=questionnaire-choice-shortcut]{font-family:inherit}
 h1,h2,h3,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=drawer-title],[data-slot=alert-dialog-title]{font-family:"Gloock",ui-serif,serif;font-weight:400}
@@ -122,8 +122,8 @@ const STATUS = {
   jeda: { label: "Dijeda", tone: "warning", Icon: K.TriangleAlertIcon },
 };
 const PELANGGAN = [
-  { id: 1, kode: "RJ-118", nama: "Bu Ningsih (contoh)", wa: "081200001111", pola: { sen: "kunyit", rab: "kencur", jum: "kunyit" }, mulai: 7, jam: "0530" },
-  { id: 2, kode: "RJ-121", nama: "Bu Ningsih (contoh)", wa: "081200001111", pola: { sab: "wedang" }, mulai: 7, jam: "0630" },
+  { id: 1, kode: "RJ-118", nama: "Bu Ningsih (contoh)", wa: "081200001111", pola: { sen: "kunyit", rab: "kencur", jum: "kunyit" }, mulai: 1, jam: "0530" },
+  { id: 2, kode: "RJ-121", nama: "Bu Ningsih (contoh)", wa: "081200001111", pola: { sab: "wedang" }, mulai: 1, jam: "0630" },
 ];
 const SAMPAI = [
   [14, "Sen 14 Des", "Kunyit Asam"], [12, "Sab 12 Des", "Jahe Sereh"], [11, "Jum 11 Des", "Kunyit Asam"], [9, "Rab 9 Des", "Beras Kencur"], [7, "Sen 7 Des", "Kunyit Asam"],
@@ -238,11 +238,10 @@ function Susun({ data, pilih, setPilih }) {
   </form></section>`;
 }
 
-function Jadwal({ data }) {
+function Jadwal({ data, jeda, setJeda }) {
   const [tanya, setTanya] = useState(null);
   const [laci, setLaci] = useState(false);
   const [pekan, setPekan] = useState(2);
-  const [jeda, setJeda] = useState({ 2: true });
   const aktif = data.rows.filter((r) => !r.archived);
   const arsip = data.rows.filter((r) => r.archived);
   const balik = (r) => { setJeda((j) => ({ ...j, [r.id]: !j[r.id] })); toast.success(r.kode + (jeda[r.id] ? " berjalan lagi" : " dijeda sampai dilanjutkan")); };
@@ -253,7 +252,7 @@ function Jadwal({ data }) {
     data.restore([r.id]); toast.success(r.kode + " dipulihkan");
   };
   return html`<section id="jadwal" className="isi blok"><h2>Antaran berikutnya</h2>
-    ${antar.length ? html`<${K.Table}><${K.TableHeader}><${K.TableRow}><${K.TableHead}>Pagi<//><${K.TableHead}>Isi botol<//><${K.TableHead} className="hidden sm:table-cell">Penerima<//><${K.TableHead}>Jam<//><//><//><${K.TableBody}>${antar.map((a) => html`<${K.TableRow} key=${a.r.kode + a.d}><${K.TableCell} className="font-semibold whitespace-nowrap">${tanggal(DES(a.d))}<//><${K.TableCell} className="whitespace-normal">${RAMUAN[a.k].nama}<//><${K.TableCell} className="hidden sm:table-cell">${a.r.nama}<//><${K.TableCell} className="whitespace-nowrap">${jamTeks(a.r.jam).slice(0, 5)}<//><//>`)}<//><//>`
+    ${antar.length ? html`<${K.Table}><${K.TableHeader}><${K.TableRow}><${K.TableHead}>Pagi<//><${K.TableHead}>Isi botol<//><${K.TableHead} className="hidden sm:table-cell">Penerima<//><${K.TableHead}>Jam<//><//><//><${K.TableBody}>${antar.map((a) => html`<${K.TableRow} key=${a.r.kode + a.d}><${K.TableCell} className="font-semibold whitespace-nowrap">${tanggal(DES(a.d))}<//><${K.TableCell} className="whitespace-normal">${RAMUAN[a.k].nama}<span className="block text-xs text-muted-foreground sm:hidden">${a.r.kode}</span><//><${K.TableCell} className="hidden sm:table-cell">${a.r.nama}<//><${K.TableCell} className="whitespace-nowrap">${jamTeks(a.r.jam).slice(0, 5)}<//><//>`)}<//><//>`
     : html`<${K.EmptyState} title="Tidak ada antaran terjadwal" description="Lanjutkan yang dijeda atau susun botol baru." />`}
     <p className="mt-2 text-sm text-muted-foreground">Libur antar: Minggu dan Jumat 25 Desember.</p>
     <h3 className="mt-8 mb-2 text-xl">Langganan Anda</h3>
@@ -267,8 +266,8 @@ function Jadwal({ data }) {
     <h3 className="mt-8 mb-1 text-xl">Sudah sampai</h3>
     <div className="buku"><${K.DataTable} columns=${[{ key: "hari", header: "Hari" }, { key: "isi", header: "Isi" }, { key: "ket", header: "Keterangan" }]} rows=${SAMPAI.filter((s) => (pekan === 2 ? s.d >= 7 : s.d < 7))} itemName="antaran" loadMs=${300} pageSize=${6} /></div>
     <${K.Pagination} className="mt-3"><${K.PaginationContent}>${[[1, "1 sampai 5 Des"], [2, "7 sampai 14 Des"]].map(([n, t]) => html`<${K.PaginationItem} key=${n}><${K.PaginationLink} href="#jadwal" className="w-auto px-3" isActive=${pekan === n} data-aksi=${"Melihat " + t} onClick=${(e) => { e.preventDefault(); setPekan(n); }}>${t}<//><//>`)}<//><//>
-    <${K.AlertDialog} open=${!!tanya} onOpenChange=${(v) => { if (!v) setTanya(null); }}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>${tanya?.archived ? "Hapus permanen" : "Arsipkan"} ${tanya?.kode}?<//><${K.AlertDialogDescription}>${tanya?.archived ? "Catatan langganan hilang dan tidak bisa dikembalikan." : "Antaran berhenti mulai besok. Bisa dipulihkan dari Arsip."}<//><//>
-      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Batal mengubah langganan">Batal<//><${K.AlertDialogAction} data-aksi="Menjalankan arsip atau hapus langganan" onClick=${() => { tanya.archived ? data.remove([tanya.id]) : data.archive([tanya.id]); toast.success(tanya.archived ? "Dihapus permanen" : "Diarsipkan"); setTanya(null); }}>${tanya?.archived ? "Hapus" : "Arsipkan"}<//><//><//><//>
+    <${K.AlertDialog} open=${!!tanya} onOpenChange=${(v) => { if (!v) setTanya(null); }}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>${tanya?.archived ? "Hapus permanen" : "Arsipkan"} <span className="whitespace-nowrap">${tanya?.kode}?</span><//><${K.AlertDialogDescription}>${tanya?.archived ? "Catatan langganan hilang dan tidak bisa dikembalikan." : "Antaran berhenti mulai besok. Bisa dipulihkan dari Arsip."}<//><//>
+      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Batal mengubah langganan">Batal<//><${K.AlertDialogAction} variant=${tanya?.archived ? "destructive" : "default"} data-aksi="Menjalankan arsip atau hapus langganan" onClick=${() => { tanya.archived ? data.remove([tanya.id]) : data.archive([tanya.id]); toast.success(tanya.archived ? "Dihapus permanen" : "Diarsipkan"); setTanya(null); }}>${tanya?.archived ? "Hapus" : "Arsipkan"}<//><//><//><//>
   </section>`;
 }
 
@@ -322,7 +321,8 @@ function Peramu() {
 
 const TAUT = [["#ramuan", "Ramuan"], ["#susun", "Susun botol"], ["#jadwal", "Jadwal"], ["#dapur", "Dapur"], ["#peramu", "Tanya"]];
 
-function Bawah() {
+function Bawah({ data, jeda }) {
+  const [ingat, setIngat] = useState("wa");
   const [masuk, setMasuk] = useState(false);
   const [u, setU] = useState({ surel: "", sandi: "" });
   const [e2, setE2] = useState({});
@@ -334,19 +334,19 @@ function Bawah() {
     const g = { surel: u.surel.includes("@") ? "" : "Surel perlu tanda @.", sandi: u.sandi.length >= 8 ? "" : "Kata sandi minimal 8 karakter." };
     setE2(g);
     if (g.surel || g.sandi) return void document.getElementById(g.surel ? "rj-surel" : "rj-sandi")?.focus();
-    setMasuk(false); setU({ surel: "", sandi: "" }); toast.success("Masuk (akun contoh)");
+    setMasuk(false); setU({ surel: "", sandi: "" }); toast.success("Masuk (akun contoh). Langganan Anda ada di Jadwal."); lompat("jadwal")();
   };
   return html`<footer className="border-t bg-muted"><div className="isi grid grid-cols-[minmax(0,1fr)] gap-6 py-10 md:grid-cols-2">
     <div className="grid min-w-0 content-start justify-items-start gap-3">
       <p className="font-semibold">Lacak botol: tiga angka di tutupnya</p>
       <${P.InputOTP} maxLength=${3} value=${otp} onChange=${setOtp} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka tutup botol"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
-      <p role="status" className="text-sm">${otp.length < 3 ? "Contoh: 118." : otp === "118" ? "RJ-118: antaran berikutnya Rab 16 Des pukul 05.30." : "Nomor itu tidak ditemukan."}</p>
+      <p role="status" className="text-sm">${(() => { if (otp.length < 3) return "Contoh: 118."; const r = data.rows.find((x) => !x.archived && x.kode === "RJ-" + otp); if (!r) return "Tidak ada langganan aktif dengan nomor itu."; if (jeda[r.id]) return r.kode + " sedang dijeda."; const n = berikutnya(r, 1)[0]; return n ? `${r.kode}: antaran berikutnya ${tanggal(DES(n[0]))} pukul ${jamTeks(r.jam).slice(0, 5)}.` : r.kode + " sudah selesai."; })()}</p>
       <${P.ResizablePanelGroup} orientation="horizontal" className="h-28! rounded-xl border bg-card"><${P.ResizablePanel} defaultSize="50%" minSize="35%"><p className="p-3 text-sm"><b>Dapur</b><br />Gang Empon 9, kota contoh</p><//><${P.ResizableHandle} withHandle aria-label="Geser pembatas" /><${P.ResizablePanel} defaultSize="50%" minSize="35%"><p className="p-3 text-sm"><b>Wilayah antar</b><br />Radius 4 km dari dapur</p><//><//>
       <${K.ScrollArea} className="h-24 w-full rounded-xl border bg-card"><ul className="p-3 text-sm">${["Empon-empon dicuci sore hari.", "Botol kaca direbus sebelum diisi.", "Sisa ampas diberikan ke kebun warga.", "Gula aren dibeli dari satu pengepul.", "Dandang dicuci tanpa sabun wangi."].map((t) => html`<li key=${t}>${t}</li>`)}</ul><//>
     </div>
     <div className="grid min-w-0 content-start justify-items-start gap-3">
       <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu tampilan">Tampilan<//><${P.MenubarContent}><${P.MenubarRadioGroup} value=${besar ? "b" : "a"} onValueChange=${(v) => { setBesar(v === "b"); document.documentElement.style.fontSize = v === "b" ? "112.5%" : ""; }}><${P.MenubarRadioItem} value="a">Huruf biasa<//><${P.MenubarRadioItem} value="b">Huruf besar<//><//><//><//><//>
-      <${P.NativeSelect} aria-label="Pengingat jeda" value="wa" onChange=${() => toast.success("Pengingat diubah")}><${P.NativeSelectOption} value="wa">Ingatkan lewat WhatsApp<//><${P.NativeSelectOption} value="sms">Ingatkan lewat SMS<//><//>
+      <${P.NativeSelect} aria-label="Pengingat jeda" value=${ingat} onChange=${(e) => { setIngat(e.target.value); toast.success("Pengingat jeda lewat " + (e.target.value === "wa" ? "WhatsApp" : "SMS")); }}><${P.NativeSelectOption} value="wa">Ingatkan lewat WhatsApp<//><${P.NativeSelectOption} value="sms">Ingatkan lewat SMS<//><//>
       <div className="flex flex-wrap gap-2">
         <${K.Dialog} open=${masuk} onOpenChange=${(v) => { setMasuk(v); setE2({}); }}><${K.DialogTrigger} asChild><${Button} data-aksi="Membuka pintu masuk pelanggan">Masuk pelanggan<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Masuk pelanggan<//><${K.DialogDescription}>Contoh, tidak ada data yang dikirim.<//><//>
           <form noValidate onSubmit=${login} className="grid gap-2"><${K.Label} htmlFor="rj-surel">Surel<//><${K.Input} id="rj-surel" type="email" value=${u.surel} onChange=${(e) => setU({ ...u, surel: e.target.value })} aria-invalid=${!!e2.surel} placeholder="Contoh: ratna@contoh.id" />${e2.surel && html`<p role="alert" className="text-sm text-destructive">${e2.surel}</p>`}
@@ -367,14 +367,15 @@ function Bawah() {
 
 function Halaman() {
   const data = useDataRows(PELANGGAN);
+  const [jeda, setJeda] = useState({ 2: true });
   const [pilih, setPilih] = useState("kunyit");
   return html`<${P.DirectionProvider} dir="ltr"><div>
     <${K.SiteHeader} brand="Racik Jamu" sub="Antar pagi, contoh" themeKey="racikjamu-theme" width="max-w-[1180px]"
       logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M10 2h4v5q5 2 5 7v6q0 2-2 2H7q-2 0-2-2v-6q0-5 5-7zM5 15h14" /></svg>`}
       nav=${TAUT.slice(1).map(([href, label]) => ({ href, label }))}
       cta=${{ label: "Langganan", href: "#susun", aksi: "Menuju langganan dari kop" }} />
-    <main><${Pembuka} pilih=${pilih} setPilih=${setPilih} /><${Susun} data=${data} pilih=${pilih} setPilih=${setPilih} /><${Jadwal} data=${data} /><${Dapur} setPilih=${setPilih} /><${Peramu} /></main>
-    <${Bawah} />
+    <main><${Pembuka} pilih=${pilih} setPilih=${setPilih} /><${Susun} data=${data} pilih=${pilih} setPilih=${setPilih} /><${Jadwal} data=${data} jeda=${jeda} setJeda=${setJeda} /><${Dapur} setPilih=${setPilih} /><${Peramu} /></main>
+    <${Bawah} data=${data} jeda=${jeda} />
   </div><//>`;
 }
 
