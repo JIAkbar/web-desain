@@ -207,7 +207,7 @@ function Kerja() {
         <${K.Progress} value=${(langkah + 1) * 25} aria-label="Urutan langkah kerja" />
         <${P.ItemGroup} className="mt-3">${LANGKAH.map(([t, d, l], i) => html`<${P.Item} key=${t} variant=${langkah === i ? "muted" : "default"} size="sm">
           <${P.ItemMedia} variant="icon">${i + 1}<//>
-          <${P.ItemContent}><${P.ItemTitle}>${t}<//>${langkah === i && html`<${P.ItemDescription}>${d}<//>`}<//>
+          <${P.ItemContent}><${P.ItemTitle}>${t}<//>${langkah === i && html`<${P.ItemDescription} className="line-clamp-none">${d}<//>`}<//>
           <${P.ItemActions}><${K.Button} size="sm" variant="ghost" data-aksi=${"Membaca langkah " + t} onClick=${() => { setLangkah(i); toast.message(`Langkah ${i + 1}: ${l}`); }}>${l}<//><//>
         <//>`)}<//>
       </div>
@@ -324,7 +324,7 @@ function Buku({ data }) {
   const arsipkan = (x) => { if (x.status !== "selesai") return toast.error("Kunjungan yang belum selesai belum bisa diarsipkan"); ubah(x.id, { diarsip: true }); toast(`${x.no} masuk arsip`); };
   const pulih = (x) => { ubah(x.id, { diarsip: false }); toast.success(`${x.no} dipulihkan`); };
   const batal = (x) => { data.remove([x.id]); tutup(); toast(`Jadwal ${x.no} dibatalkan, jam ${x.jam} kosong lagi`); };
-  const selesai = () => { if (kode !== "4729") return setSalah("Kode belum cocok. Minta 4 angka yang dikirim saat memesan (contoh: 4729)."); ubah(r.id, { status: "selesai" }); tutup(); toast.success(`${r.no} ditandai selesai`); };
+  const selesai = () => { if (kode !== "4729") return void (setKode(""), setSalah("Kode belum cocok. Minta 4 angka yang dikirim saat memesan (contoh: 4729).")); ubah(r.id, { status: "selesai" }); tutup(); toast.success(`${r.no} ditandai selesai`); };
   const kolom = [
     { key: "nama", header: "Kunjungan", cell: (x) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><div><p className="font-semibold">${x.nama}</p><p className="text-sm text-muted-foreground">${x.no} · ${tgl(x.t)}, ${x.jam}</p></div><//>
       <${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => setBuka(x.id)}>Buka catatan<//><${P.ContextMenuItem} onSelect=${() => (x.diarsip ? pulih(x) : arsipkan(x))}>${x.diarsip ? "Pulihkan" : "Arsipkan"}<//><//><//>` },
@@ -368,7 +368,7 @@ function Buku({ data }) {
         <//></div>`}<//><//>
     <${K.AlertDialog} open=${!!hapus} onOpenChange=${(v) => !v && setHapus(null)}><${K.AlertDialogContent}>
       <${K.AlertDialogHeader}><${K.AlertDialogTitle}>Hapus ${hapus?.no} selamanya?<//><${K.AlertDialogDescription}>Riwayat kuras ${hapus?.nama} pada kunjungan ini hilang dan tidak bisa dikembalikan.<//><//>
-      <${K.AlertDialogFooter}><${K.AlertDialogCancel}>Batal<//><${K.AlertDialogAction} variant="destructive" data-aksi="Menghapus permanen catatan" onClick=${() => { data.remove([hapus.id]); toast(`${hapus.no} dihapus`); setHapus(null); }}>Hapus<//><//><//><//>
+      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Menutup konfirmasi tanpa menghapus">Batal<//><${K.AlertDialogAction} variant="destructive" data-aksi="Menghapus permanen catatan" onClick=${() => { data.remove([hapus.id]); toast(`${hapus.no} dihapus`); setHapus(null); }}>Hapus<//><//><//><//>
   </section>`;
 }
 
