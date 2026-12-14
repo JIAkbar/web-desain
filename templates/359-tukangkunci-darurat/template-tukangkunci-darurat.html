@@ -633,7 +633,20 @@ function CariCepat() {
 function App() {
   const dasar = useDataRows(SEED);
   const [ubah, setUbah] = useState({});
-  const data = { ...dasar, rows: dasar.rows.map((r) => (ubah[r.id] ? { ...r, ...ubah[r.id] } : r)), patch: (id, v) => setUbah((p) => ({ ...p, [id]: v })), restore: (ids) => { setUbah((p) => { const n = { ...p }; ids.forEach((i) => delete n[i]); return n; }); dasar.restore(ids); } };
+  const rows = dasar.rows.map((r) => (ubah[r.id] ? { ...r, ...ubah[r.id] } : r));
+  // panggilan batal yang dipulihkan tidak boleh menabrak janji tukang di jam yang sama atau panggilan yang sedang berjalan
+  const restore = (ids) => {
+    let jalan = rows, ok = [], tolak = [];
+    for (const id of ids) {
+      const r = dasar.rows.find((x) => x.id === id), hidup = !["selesai", "batal"].includes(r.status);
+      const tabrak = hidup && jalan.some((x) => x.id !== id && !x.archived && !["selesai", "batal"].includes(x.status) && ((x.t === r.t && x.hari === r.hari && x.jam === r.jam) || (x.hari === r.hari && x.alamat === r.alamat && x.masalah === r.masalah)));
+      if (tabrak) { tolak.push(`BP-${id} tetap di Arsip: ${tk(r.t).nama} atau alamat itu sudah punya panggilan di waktu yang sama.`); continue; }
+      ok.push(id); jalan = jalan.map((x) => (x.id === id ? { ...r, archived: false } : x));
+    }
+    setUbah((p) => { const n = { ...p }; ok.forEach((i) => delete n[i]); return n; }); dasar.restore(ok);
+    if (tolak.length) setTimeout(() => { toast.dismiss(); toast.error(tolak.join(" ")); }, 0);
+  };
+  const data = { ...dasar, rows, patch: (id, v) => setUbah((p) => ({ ...p, [id]: v })), restore };
   const [m, setM] = useState("rumah");
   const [gang, setGang] = useState("Gang Mawar");
   const [isian, setIsian] = useState(null);

@@ -312,6 +312,7 @@ function Langganan({ k, setK, butir, setButir, data }) {
   const periksa = () => {
     const e = {};
     if (!kandang) e.kandang = "Belum memilih kandang.";
+    else if (!sisa(kdg(kandang))) e.kandang = `Kuota ${kdg(kandang).nama} sudah penuh. Pilih kandang lain.`;
     if (!isi) e.isi = "Tentukan isi baki, 5 sampai 30 butir.";
     if (f.nama.trim().length < 3) e.nama = "Tulis nama penerima, paling sedikit 3 huruf.";
     if (!/^08\d{8,11}$/.test(f.hp)) e.hp = "Nomor WhatsApp diawali 08, 10 sampai 13 angka.";
@@ -416,7 +417,7 @@ function Langganan({ k, setK, butir, setButir, data }) {
 function Buku({ data }) {
   const [detail, setDetail] = useState(null);
   const [rinci, setRinci] = useState(true);
-  const depan = data.rows.filter((r) => !r.archived).sort((a, b) => a.tgl - b.tgl);
+  const depan = data.rows.filter((r) => !r.archived && r.status !== "terima").sort((a, b) => a.tgl - b.tgl);
   const cols = [{ key: "antaran", header: "Antaran" }, { key: "isi", header: "Isi" }, { key: "status", header: "Status" }];
   const x = detail && kdg(detail.k);
   return html`<section id="buku" className="mx-auto max-w-[900px] scroll-mt-16 px-5 py-14">
@@ -603,7 +604,21 @@ function Tetangga() {
 }
 
 function App() {
-  const data = useDataRows(SEED);
+  const dasar = useDataRows(SEED);
+  // pulihkan langganan baru hanya bila kuota kandangnya masih ada dan tanggalnya belum terpakai
+  const restore = (ids) => {
+    const n = {}, ok = [], tolak = [];
+    KANDANG.forEach((o) => (n[o.k] = o.terisi));
+    for (const id of ids) {
+      const r = dasar.rows.find((x) => x.id === id), kembar = dasar.rows.some((x) => x.id !== id && !x.archived && x.k === r.k && x.tgl.getTime() === r.tgl.getTime());
+      if (kembar || (id > 100 && n[r.k] >= kdg(r.k).kuota)) { tolak.push(`${r.antaran} tetap di Arsip: ${kembar ? `sudah ada antaran ${kdg(r.k).nama} di tanggal itu` : `kuota ${kdg(r.k).nama} penuh`}.`); continue; }
+      if (id > 100) n[r.k]++;
+      ok.push(id);
+    }
+    dasar.restore(ok);
+    if (tolak.length) setTimeout(() => { toast.dismiss(); toast.error(tolak.join(" ")); }, 0);
+  };
+  const data = { ...dasar, restore };
   const [k, setK] = useState("sri");
   const [butir, setButir] = useState(10);
   // kuota ikut bertambah oleh langganan yang dibuat di halaman ini

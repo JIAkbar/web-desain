@@ -119,7 +119,7 @@ const jam = (m) => `${String(Math.floor(m / 60)).padStart(2, "0")}.${String(m % 
 const rp = (n) => "Rp" + n.toLocaleString("id-ID");
 const kg = (n) => `${n.toLocaleString("id-ID")} kg`;
 const HARI = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
-const tglPanjang = (d) => `${HARI[d] ?? HARI[new Date(2026, 11, d).getDay()]} ${d} Des`;
+
 const tgl = (d) => `${HARI[new Date(2026, 11, d).getDay()]} ${d} Des`;
 const HARI_LAUT = [15, 16, 17, 19]; // Jumat 18 perahu libur
 const DUSUN = ["Kampung Bahari", "Dusun Cemara", "Gang Dermaga", "Pasar Lama", "Perum Nelayan"].map((v) => ({ value: v, label: v }));
@@ -289,7 +289,7 @@ function Pesan({ isi, ubah, kosongkan, data, sisa }) {
       const r = pesanan(id, d, { ...isi }, "catat", f.cara, f.hp);
       data.add(r); kosongkan();
       const siap = Math.max(...Object.keys(r.isi).map((k) => pr(IKAN[k].p).jam)) + (f.cara === "antar" ? 45 : 15);
-      setHasil({ id, teks: `PS-${id}  ${tglPanjang(d)}\n${sebut(r.isi)}\n${f.cara === "antar" ? `Diantar ke ${f.dusun}` : "Ambil di dermaga"} sekitar ${jam(siap)}\nBayar ${rp(r.total)} saat diterima`, siap: jam(siap) });
+      setHasil({ id, teks: `PS-${id}  ${tgl(d)}\n${sebut(r.isi)}\n${f.cara === "antar" ? `Diantar ke ${f.dusun}` : "Ambil di dermaga"} sekitar ${jam(siap)}\nBayar ${rp(r.total)} saat diterima`, siap: jam(siap) });
       setSibuk(false);
     }, 700);
   };
@@ -591,14 +591,36 @@ function App() {
   const dasar = useDataRows(SEED);
   const [batalId, setBatalId] = useState([]);
   const rows = dasar.rows.map((r) => (batalId.includes(r.id) ? { ...r, status: "batal", archived: true } : r));
-  const data = { ...dasar, rows, batalkan: (id) => setBatalId((p) => [...p, id]), restore: (ids) => { setBatalId((p) => p.filter((i) => !ids.includes(i))); dasar.restore(ids); } };
+  // jatah per hari = jatah perahu dikurangi pesanan yang masih menunggu pada hari itu
+  const sisaDari = (daftar, k, d) => Math.max(0, IKAN[k].jatah - daftar.filter((r) => !r.archived && r.status === "catat" && r.d === d).reduce((a, r) => a + (r.isi[k] || 0), 0));
+  const sisa = (k, d) => sisaDari(rows, k, d);
+  // pulihkan pesanan menunggu/dibatalkan hanya bila jatah hari itu masih cukup dan nomornya belum punya pesanan hari itu
+  const restore = (ids) => {
+    let jalan = rows, ok = [], tolak = [];
+    for (const id of ids) {
+      const r = jalan.find((x) => x.id === id), baru = { ...r, archived: false, status: batalId.includes(id) ? "catat" : r.status };
+      if (baru.status === "catat") {
+        const kurang = Object.entries(r.isi).find(([k, n]) => n > sisaDari(jalan, k, r.d));
+        const kembar = jalan.some((x) => x.id !== id && !x.archived && x.status === "catat" && x.hp === r.hp && x.d === r.d);
+        if (kurang || kembar) { tolak.push(kurang ? `PS-${id} tetap di Arsip: ${IKAN[kurang[0]].nama} ${tgl(r.d)} tinggal ${kg(sisaDari(jalan, kurang[0], r.d))}.` : `PS-${id} tetap di Arsip: nomor ini sudah punya pesanan ${tgl(r.d)}.`); continue; }
+      }
+      ok.push(id); jalan = jalan.map((x) => (x.id === id ? baru : x));
+    }
+    setBatalId((p) => p.filter((i) => !ok.includes(i))); dasar.restore(ok);
+    if (tolak.length) setTimeout(() => { toast.dismiss(); toast.error(tolak.join(" ")); }, 0);
+  };
+  const data = { ...dasar, rows, batalkan: (id) => setBatalId((p) => [...p, id]), restore };
   const [hari, setHari] = useState(15);
   const [isi, setIsi] = useState({});
-  // jatah per hari = jatah perahu dikurangi pesanan yang masih menunggu pada hari itu
-  const sisa = (k, d) => Math.max(0, IKAN[k].jatah - rows.filter((r) => !r.archived && r.status === "catat" && r.d === d).reduce((a, r) => a + (r.isi[k] || 0), 0));
   const ubah = (k, n) => setIsi((p) => { const q = { ...p }; if (n > 0) q[k] = n; else delete q[k]; return q; });
   const tambah = (k) => { const n = (isi[k] || 0) + 0.5; if (n > sisa(k, hari)) return toast.error(`Jatah ${IKAN[k].nama} tidak cukup`); ubah(k, n); toast.success(`${IKAN[k].nama} ${kg(n)} di timbangan`); };
-  const isiLagi = (lama, d) => { setIsi({ ...lama }); setHari(HARI_LAUT.includes(d) ? d : 15); gulir("pesan"); };
+  // pesan ulang dipotong ke sisa jatah hari itu (kelipatan setengah kilo)
+  const isiLagi = (lama, d0) => {
+    const d = HARI_LAUT.includes(d0) ? d0 : 15, q = {}, potong = [];
+    for (const [k, n] of Object.entries(lama)) { const m = Math.min(n, Math.floor(sisa(k, d) * 2) / 2); if (m > 0) q[k] = m; if (m < n) potong.push(`${IKAN[k].nama} ${m ? `jadi ${kg(m)}` : "habis"}`); }
+    setIsi(q); setHari(d); gulir("pesan");
+    if (potong.length) toast.message(`Jatah ${tgl(d)} tidak cukup: ${potong.join(", ")}.`);
+  };
   return html`<${P.DirectionProvider} direction="ltr"><div>
     <${K.SiteHeader} brand="Pasang Surut" sub="Ikan dari perahu pagi, contoh" themeKey="pasangsurut-theme" logo=${html`<${Ikan} />`}
       nav=${[{ label: "Tangkapan", href: "#dermaga" }, { label: "Pesanan", href: "#daftar" }, { label: "Perahu", href: "#perahu" }, { label: "Dapur", href: "#dapur" }]}

@@ -339,12 +339,14 @@ function Kartu({ rows, ubah }) {
   const arsip = (ids) => ubah((p) => p.map((r) => ids.includes(r.id) ? { ...r, archived: true, lama: r.status, status: r.status === "pesan" ? "batal" : "kembali" } : r));
   const pulih = (ids) => ubah((p) => {
     const bentrok = [];
+    let n = p.filter((o) => !o.archived).length;
     const hasil = p.map((r) => {
       if (!ids.includes(r.id)) return r;
-      if (!r.lama || p.some((o) => !o.archived && o.unit === r.unit)) { bentrok.push(r.unit); return r; }
+      if (!r.lama || n >= 3 || p.some((o) => !o.archived && o.unit === r.unit)) { bentrok.push(r.unit); return r; }
+      n++;
       return { ...r, archived: false, status: r.lama };
     });
-    if (bentrok.length) setTimeout(() => { toast.dismiss(); toast.error(`${bentrok.join(", ")} tidak bisa dipulihkan: sudah selesai lama atau unitnya dipakai pinjaman lain.`); }, 0);
+    if (bentrok.length) setTimeout(() => { toast.dismiss(); toast.error(`${bentrok.join(", ")} tidak bisa dipulihkan: sudah selesai lama, unitnya dipakai pinjaman lain, atau kartu sudah berisi tiga alat.`); }, 0);
     return hasil;
   });
   return html`<section id="kartu" className="scroll-mt-16 bg-muted py-12">
