@@ -286,7 +286,7 @@ function Surat({ rupa, data }) {
     else if (!bolehTgl(s.tgl)) x.tgl = `${namaTgl(s.tgl.getDate())} tidak muat untuk ${lama} hari. Pilih hari lain.`;
     if (!s.dok) x.dok = "Pilih landasan A atau B.";
     else if (s.tgl && !muat(data.rows, s.dok, s.tgl.getDate(), lama)) x.dok = `Landasan ${s.dok} sudah dipakai pada rentang itu.`;
-    if (s.melaut && s.tgl && s.melaut.getDate() < s.tgl.getDate() + lama && s.melaut.getMonth() === 11) x.melaut = `Pekerjaan baru selesai ${namaTgl(s.tgl.getDate() + lama - 1)}. Mundurkan hari melaut atau pilih hari lebih awal.`;
+    if (s.melaut && s.tgl && s.melaut < new Date(2026, 11, s.tgl.getDate() + lama)) x.melaut = `Pekerjaan baru selesai ${namaTgl(s.tgl.getDate() + lama - 1)}. Mundurkan hari melaut atau pilih hari lebih awal.`;
     if (!s.tarik) x.tarik = "Pilih cara menaikkan perahu.";
     if (s.kapal.trim().length < 3) x.kapal = "Nama perahu minimal 3 huruf.";
     if (s.pemilik.trim().length < 3) x.pemilik = "Isi nama pemilik perahu.";
@@ -405,9 +405,11 @@ function Surat({ rupa, data }) {
 function BukuGalangan({ data }) {
   const [buka, setBuka] = useState(null);
   const kembalikan = (ids) => {
-    const tabrak = data.rows.find((r) => ids.includes(r.id) && !muat(data.rows, r.dok, r.mulai, r.lama));
-    if (tabrak) setTimeout(() => { data.archive([tabrak.id]); toast.error(`${tabrak.no} kembali ke arsip: landasan ${tabrak.dok} sudah diisi perahu lain`); }, 0);
-    data.restore(ids);
+    // yang dipulihkan bersamaan juga diperiksa satu sama lain
+    const isi = data.rows.filter((r) => !r.archived), boleh = [], tolak = [];
+    data.rows.filter((r) => ids.includes(r.id)).forEach((r) => { if (muat(isi, r.dok, r.mulai, r.lama)) { isi.push({ ...r, archived: false }); boleh.push(r.id); } else tolak.push(r); });
+    if (boleh.length) data.restore(boleh);
+    if (tolak.length) toast.error(`${tolak.map((r) => r.no).join(", ")} tetap di arsip: landasannya sudah diisi perahu lain`);
   };
   const tahap = ["Surat diterima", "Perahu dinaikkan", "Dikerjakan", "Cat kering, siap turun"];
   return html`<section id="buku" className="border-t-2 bg-muted">

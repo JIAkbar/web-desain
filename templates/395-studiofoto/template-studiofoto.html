@@ -361,9 +361,11 @@ function Pesan({ order, data, terpakai }) {
 function Pesanan({ data, terpakai }) {
   const [buka, setBuka] = useState(null);
   const pulih = (ids) => {
-    const bentrok = data.rows.find((r) => ids.includes(r.id) && terpakai.includes(r.slot));
-    if (bentrok) { setTimeout(() => { data.archive(ids); toast.error(`${bentrok.no} tetap di arsip: jam ${bentrok.waktu} sudah dipakai`); }, 0); }
-    data.restore(ids);
+    // dua pesanan arsip berjam sama tidak boleh pulih bersamaan
+    const pakai = [...terpakai], boleh = [], tolak = [];
+    data.rows.filter((r) => ids.includes(r.id)).forEach((r) => { if (pakai.includes(r.slot)) tolak.push(r); else { pakai.push(r.slot); boleh.push(r.id); } });
+    if (boleh.length) data.restore(boleh);
+    if (tolak.length) toast.error(`${tolak.map((r) => r.no).join(", ")} tetap di arsip: jamnya sudah dipakai`);
   };
   const langkah = ["Jam tercatat", "Dipotret", "Dicetak dan dipotong", "Siap diambil"];
   return html`<section id="pesanan" className="mx-auto max-w-[1200px] scroll-mt-16 px-5 py-12">
