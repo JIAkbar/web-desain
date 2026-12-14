@@ -167,6 +167,26 @@ function Cap({ tulisan, bentuk, warna = "#b32a18", bintang = true, label }) {
   </svg>`;
 }
 
+/* papan nama: bilah kayu bergantung dua lubang, huruf dicukil sehingga warna kayu dalam yang terang tampak */
+function Papan({ tulisan, bentuk, kayu, bintang }) {
+  const t = tulisan.trim() || "NAMA ANDA";
+  const w = KAYU[kayu][2];
+  const kata = t.split(/\s+/);
+  const tengah = Math.ceil(kata.length / 2);
+  const baris = kata.length > 1 && t.length > 12 ? [kata.slice(0, tengah).join(" "), kata.slice(tengah).join(" ")] : [t];
+  const ukuran = Math.min(30, (170 / Math.max(...baris.map((b) => b.length))) * 1.6);
+  return html`<svg viewBox="0 0 240 200" className="size-full" role="img" aria-label=${"Contoh papan nama: " + t}>
+    <path d="M120 22 62 70M120 22l58 48" stroke="#6b5a48" strokeWidth="1.5" fill="none" /><circle cx="120" cy="22" r="4" fill="#6b5a48" />
+    ${bentuk === "bulat" ? html`<ellipse cx="120" cy="122" rx="110" ry="62" fill=${w} />` : html`<rect x="10" y="62" width="220" height="120" rx=${bentuk === "lonjong" ? 56 : 6} fill=${w} />`}
+    <path d="M24 92q50 8 96 0t96 4M18 132q60-8 110 2t96-4M30 166q44 6 90-2t90 2" fill="none" stroke="#f6e3b8" strokeOpacity=".35" strokeWidth="1.2" />
+    <circle cx="62" cy="74" r="4" fill="#f7f3ea" /><circle cx="178" cy="74" r="4" fill="#f7f3ea" />
+    <g fill="#f6e3b8" textAnchor="middle" fontWeight="800" style=${{ fontFamily: "Bricolage Grotesque, sans-serif" }}>
+      ${baris.map((b, i) => html`<text key=${i} x="120" y=${124 + (i - (baris.length - 1) / 2) * (ukuran + 4) + ukuran * 0.35} fontSize=${ukuran}>${b}</text>`)}
+      ${bintang && html`<g fontSize="14"><text x="30" y="128">★</text><text x="210" y="128">★</text></g>`}
+    </g>
+  </svg>`;
+}
+
 /* ---------- meja ukir ---------- */
 function Meja({ pesanan, set }) {
   const { tulisan, jenis, ukuran, bentuk, bintang, tinta } = pesanan;
@@ -184,12 +204,12 @@ function Meja({ pesanan, set }) {
             <div><p className="mb-1 text-sm font-medium">Hiasan</p><${Toggle} variant="outline" pressed=${bintang} onPressedChange=${(v) => set({ bintang: v })} data-aksi="Menambah atau membuang bintang">Bintang<//></div>
           </div>
           <div><div className="flex items-center justify-between gap-2"><p className="text-sm font-medium">Ukuran: ${J.ukuran[ukuran][0]}</p><${P.ButtonGroup} aria-label="Ganti ukuran"><${Button} variant="outline" size="sm" data-aksi="Memperkecil ukuran" disabled=${ukuran === 0} onClick=${() => set({ ukuran: ukuran - 1 })}>Kecilkan<//><${Button} variant="outline" size="sm" data-aksi="Memperbesar ukuran" disabled=${ukuran === 2} onClick=${() => set({ ukuran: ukuran + 1 })}>Besarkan<//><//></div><${Slider} className="mt-3" min=${0} max=${2} step=${1} value=${[ukuran]} onValueChange=${([v]) => set({ ukuran: v })} aria-label="Ukuran" /></div>
-          <div><p className="text-sm font-medium">Tinta contoh</p><${RadioGroup} className="mt-2 flex flex-wrap gap-4" aria-label="Warna tinta" value=${tinta} onValueChange=${(v) => set({ tinta: v })}>${[["#b32a18", "Merah"], ["#26308f", "Biru"], ["#1c1a17", "Hitam"]].map(([v, t]) => html`<label key=${v} className="flex items-center gap-2"><${RadioGroupItem} value=${v} />${t}</label>`)}<//></div>
+          ${jenis === "stempel" && html`<div><p className="text-sm font-medium">Tinta contoh</p><${RadioGroup} className="mt-2 flex flex-wrap gap-4" aria-label="Warna tinta" value=${tinta} onValueChange=${(v) => set({ tinta: v })}>${[["#b32a18", "Merah"], ["#26308f", "Biru"], ["#1c1a17", "Hitam"]].map(([v, t]) => html`<label key=${v} className="flex items-center gap-2"><${RadioGroupItem} value=${v} />${t}</label>`)}<//></div>`}
         </div>
       </div>
       <div className="min-w-0 self-start md:sticky md:top-4">
         <${Card} className="kertas py-4" aria-live="polite"><${CardContent} className="px-4">
-          <${P.AspectRatio} ratio=${6 / 5}><${Cap} tulisan=${tulisan} bentuk=${bentuk} warna=${tinta} bintang=${bintang} /><//>
+          <${P.AspectRatio} ratio=${6 / 5}>${jenis === "papan" ? html`<${Papan} tulisan=${tulisan} bentuk=${bentuk} kayu=${pesanan.kayu} bintang=${bintang} />` : html`<${Cap} tulisan=${tulisan} bentuk=${bentuk} warna=${tinta} bintang=${bintang} />`}<//>
         <//><//>
         <div className="flex flex-wrap items-center justify-between gap-3 border-2 border-t-0 border-foreground p-3">
           <p className="text-3xl font-extrabold">${rupiah(J.ukuran[ukuran][1] + KAYU[pesanan.kayu][1])}</p>
@@ -237,7 +257,7 @@ function Nota({ data, pesanan, set }) {
       data.add({ id: Date.now(), baru: true, nomor, nama: nama.trim(), tulisan: pesanan.tulisan.trim(), jenis: pesanan.jenis, harga, ambil: ambil.getDate(), status: "antre" });
       setNota(`${nomor}\n${nama.trim()}\n${J.nama} ${J.ukuran[pesanan.ukuran][0]}, ${KAYU[pesanan.kayu][0]}\nTulisan: ${pesanan.tulisan.trim()}\nAmbil ${tgl(ambil)}\n${rupiah(harga)}, ${bayar}${foto ? "\nFoto contoh ukiran dikirim dulu" : ""}${catatan.trim() ? "\nCatatan: " + catatan.trim() : ""}`);
       setSibuk(false); setNama(""); setWa(""); setAmbil(undefined); setBayar(""); setFoto(false); setSetuju(false); setCatatan(""); set({ tulisan: "" });
-      toast.success(`Nota ${nomor} masuk antrean`);
+      toast.success(`Nota ${nomor} masuk antrean`); requestAnimationFrame(gulir("nota"));
     }, 600);
   };
   return html`<section id="nota" className="wadah bab"><h2>Nota pesanan</h2>

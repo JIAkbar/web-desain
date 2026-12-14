@@ -383,7 +383,13 @@ function Mandor() {
 }
 
 /* ---------- foto pekerjaan digambar + kaki ---------- */
-const ALAT = [["Mesin bor putar", "M40 90V20h20v70M20 90h120M50 20l40 70"], ["Pipa dan saringan", "M70 10h30v80H70zM70 40h30M70 55h30M70 70h30"], ["Pompa celup", "M68 30h34v50H68zM85 30V8M60 80h50"], ["Tandon", "M45 30h80v50H45zM60 80v12M110 80v12M45 45h80"]];
+/* gambar garis alat: rangka (stroke) + bidang isi (fill muted/primary) supaya terbaca sebagai benda */
+const ALAT = [
+  ["Mesin bor putar", html`<path d="M8 90h154" /><path d="M72 90v8" strokeDasharray="2 3" /><rect x="28" y="80" width="96" height="9" rx="2" fill="var(--muted)" /><path d="M54 80 72 12l18 68M61 56h22M66 36h12" /><rect x="65" y="6" width="14" height="7" rx="1" fill="var(--primary)" /><path d="M72 13v67" strokeWidth="2" /><rect x="100" y="58" width="30" height="22" rx="2" fill="var(--primary)" /><path d="M124 58v-9h5M104 66l-29-4" /><circle cx="108" cy="69" r="4" fill="var(--background)" /><path d="M130 76q14 0 16 14" />`],
+  ["Pipa dan saringan", html`<rect x="10" y="16" width="150" height="14" rx="2" fill="var(--muted)" /><path d="M58 13v20M60 13v20M110 13v20M112 13v20" /><rect x="10" y="52" width="150" height="14" rx="2" fill="var(--muted)" />${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16].map((i) => html`<path key=${i} d=${`M${26 + i * 7.5} 55v8`} strokeWidth="1.6" />`)}${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((i) => html`<circle key=${"k" + i} cx=${18 + i * 13.5} cy=${80 + (i % 3) * 4} r="2.4" fill="var(--primary)" stroke="none" />`)}`],
+  ["Pompa celup", html`<path d="M10 24q8-4 16 0t16 0M128 30q8-4 16 0t16 0M14 70q8-4 16 0t16 0" strokeWidth="1.6" /><path d="M85 12V2" /><rect x="79" y="11" width="12" height="9" rx="1" fill="var(--primary)" /><rect x="72" y="20" width="26" height="66" rx="5" fill="var(--muted)" /><path d="M76 42h18M76 47h18M76 52h18" strokeWidth="1.6" /><rect x="72" y="62" width="26" height="24" rx="5" fill="var(--primary)" /><path d="M98 72q22-6 22-38t20-30" />`],
+  ["Tandon", html`<path d="M8 92h154M56 92l7-40M114 92l-7-40M60 74h50" /><rect x="46" y="14" width="78" height="38" rx="7" fill="var(--muted)" /><path d="M46 27h78M46 40h78" strokeWidth="1.6" /><rect x="74" y="7" width="22" height="7" rx="1" fill="var(--primary)" /><path d="M20 20h26M124 46h16v28" /><path d="M134 74h12M140 74v5" strokeWidth="2.4" />`],
+];
 const TAUT = [["#lapisan", "Lapisan tanah"], ["#debit", "Debit"], ["#buku-bor", "Catatan bor"], ["#giliran", "Giliran"], ["#sumur", "Buku sumur"], ["#mandor", "Mandor"]];
 function Bawah() {
   const [hal, setHal] = useState(1);
@@ -395,7 +401,7 @@ function Bawah() {
   return html`<div>
     <section className="isi lapis"><h2>Alat yang kami bawa</h2>
       <${K.Carousel} className="mt-3 px-11" opts=${{ align: "start" }}><${K.CarouselContent}>${ALAT.map(([n, d]) => html`<${K.CarouselItem} key=${n} className="sm:basis-1/2 lg:basis-1/3"><div className="border-2 border-foreground p-2">
-        <${P.AspectRatio} ratio=${17 / 10}><svg viewBox="0 0 170 100" className="size-full" role="img" aria-label=${"Gambar " + n} fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round"><path d=${d} /></svg><//>
+        <${P.AspectRatio} ratio=${17 / 10}><svg viewBox="0 0 170 100" className="size-full" role="img" aria-label=${"Gambar " + n} fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round">${d}</svg><//>
         <${K.HoverCard}><${K.HoverCardTrigger} asChild><${K.Button} variant="link" data-aksi=${"Membaca keterangan " + n} onClick=${() => toast(n + " milik sendiri, bukan sewaan")}>${n}<//><//><${K.HoverCardContent} className="text-sm">Milik sendiri, dirawat tiap selesai dua sumur.<//><//></div><//>`)}<//><${K.CarouselPrevious} className="left-0" /><${K.CarouselNext} className="right-0" /><//></section>
     <footer className="mt-12 bg-secondary"><div className="isi flex flex-col gap-4 py-8">
       <div className="flex flex-wrap items-center gap-2">
@@ -447,7 +453,7 @@ function Halaman() {
     <${Bawah} />
     <${K.AlertDialog} open=${!!aksi} onOpenChange=${(v) => { if (!v) setAksi(null); }}><${K.AlertDialogContent}>
       ${aksi && html`<${K.AlertDialogHeader}><${K.AlertDialogTitle}>${aksi[0] === "hapus" ? "Hapus permanen" : "Batalkan"} giliran ${aksi[1].nama}?<//><${K.AlertDialogDescription}>${aksi[0] === "hapus" ? "Catatan ini tidak bisa dikembalikan." : "Dua harinya terbuka lagi. Giliran bisa dipulihkan selama belum dipakai."}<//><//>`}
-      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Menutup tanpa perubahan">Jangan<//><${K.AlertDialogAction} data-aksi="Menjalankan pembatalan atau penghapusan" onClick=${jalankan}>Ya, lanjutkan<//><//>
+      <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Menutup tanpa perubahan">Jangan<//><${K.AlertDialogAction} data-aksi="Menjalankan pembatalan atau penghapusan" onClick=${jalankan}>${aksi?.[0] === "hapus" ? "Hapus permanen" : "Batalkan giliran"}<//><//>
     <//><//>
   </div><//>`;
 }
