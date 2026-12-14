@@ -169,7 +169,8 @@ function Panggung({ pakaiRuang }) {
 }
 
 /* ---------- pilih jam dan pesan ---------- */
-const BARU = { band: "", hp: "", metode: "", catatan: "", aturan: false };
+const BARU = { band: "", hp: "", metode: "", catatan: "", aturan: false, alat: "" };
+const ALAT = { stik: "Stik drum", kabel: "Kabel jack", pedal: "Pedal efek" };
 function Pesan({ sesi, tambah, ruang, setRuang }) {
   const [tgl, setTgl] = useState(hariIni);
   const [mulai, setMulai] = useState("");
@@ -196,12 +197,12 @@ function Pesan({ sesi, tambah, ruang, setRuang }) {
     if (salah) return setTimeout(() => { const el = document.getElementById("pj-" + salah); el.scrollIntoView({ block: "center" }); (el.matches("input") ? el : el.querySelector("button:not(:disabled)"))?.focus({ preventScroll: true }); }, 50);
     setSibuk(true);
     setTimeout(() => {
-      const s = { id: Date.now(), band: f.band.trim(), ruang, tgl, mulai: +mulai, lama, bayar: f.metode === "transfer" ? "lunas" : "belum", tiket: "BL-" + (328 + sesi.length) };
+      const s = { id: Date.now(), band: f.band.trim(), ruang, tgl, mulai: +mulai, lama, bayar: f.metode === "transfer" ? "lunas" : "belum", alat: f.alat, tiket: "BL-" + (328 + sesi.length) };
       tambah(s); setJadi(s); setSibuk(false); toast.success(`${s.tiket} tercatat untuk ${s.band}`); setTimeout(lompat("jam"), 60);
     }, 600);
   };
   const ulang = () => { setJadi(null); setF(BARU); setErr({}); setMulai(""); setLama(2); setTgl(hariIni); setPutaran(putaran + 1); };
-  const bukti = jadi && `${jadi.tiket} ${jadi.band}\n${RUANG[jadi.ruang].nama}, ${sebut(jadi.tgl)}\n${pk(jadi.mulai)} sampai ${pk(jadi.mulai + jadi.lama)}\nTotal ${rp(RUANG[jadi.ruang].tarif * jadi.lama)}`;
+  const bukti = jadi && `${jadi.tiket} ${jadi.band}\n${RUANG[jadi.ruang].nama}, ${sebut(jadi.tgl)}\n${pk(jadi.mulai)} sampai ${pk(jadi.mulai + jadi.lama)}${jadi.alat ? `\nPinjam ${ALAT[jadi.alat]}, ambil di meja` : ""}\nTotal ${rp(RUANG[jadi.ruang].tarif * jadi.lama)}`;
   return html`<section id="jam" className="pita lagu"><div className="wadah">
     <h2>Pilih bilik, hari, dan jam</h2>
     ${jadi ? html`<div className="mt-4 max-w-md">
@@ -231,7 +232,7 @@ function Pesan({ sesi, tambah, ruang, setRuang }) {
         <${P.InputGroup} className="mt-1"><${P.InputGroupInput} id="pj-hp" inputMode="numeric" value=${f.hp} onChange=${ubah("hp")} aria-invalid=${!!err.hp} placeholder="Contoh: 0821 0000 6677" /><${P.InputGroupAddon}>Tel<//><//><${Galat} teks=${err.hp} />
         <div id="pj-metode" className="mt-4"><p className="text-sm font-semibold">Bayar</p>
           <${K.RadioGroup} value=${f.metode} onValueChange=${ubah("metode")} aria-label="Cara bayar" aria-invalid=${!!err.metode} className="flex flex-wrap gap-x-5">${[["meja", "Tunai di meja"], ["transfer", "Transfer sekarang"]].map(([v, t]) => html`<label key=${v} className="flex min-h-11 items-center gap-2"><${K.RadioGroupItem} value=${v} />${t}</label>`)}<//><${Galat} teks=${err.metode} /></div>
-        <div className="butuh mt-2">
+        <div className="butuh mt-2" onChange=${(e) => e.target.value in ALAT && ubah("alat")(e.target.value)}>
           <${AI.Questionnaire} key=${putaran} items=${[{ name: "alat", required: false, choices: [{ value: "stik" }, { value: "kabel" }, { value: "pedal" }] }]} defaultItem="alat" onSubmit=${(e) => e.preventDefault()}>
             <${AI.QuestionnaireItem} name="alat" className="gap-2"><${AI.QuestionnaireTitle} className="mb-0! text-sm">Pinjam satu barang, gratis (boleh dilewati)<//><${AI.QuestionnaireChoices} className="gap-1">
               <${AI.QuestionnaireChoice} value="stik">Stik drum<//><${AI.QuestionnaireChoice} value="kabel">Kabel jack<//><${AI.QuestionnaireChoice} value="pedal">Pedal efek<//><//><//><//></div>
@@ -269,7 +270,7 @@ function Karcis({ sesi, minta, pulihkan }) {
     <div className="mt-4 flex flex-wrap items-center gap-2">
       <${K.Combobox} aria-label="Saring bilik" searchPlaceholder="Cari bilik" value=${rng} onValueChange=${(v) => setRng(v || "semua")} options=${[{ value: "semua", label: "Semua bilik" }, ...Object.entries(RUANG).map(([k, x]) => ({ value: k, label: x.nama }))]} />
       <${K.Button} variant="outline" data-aksi="Mencari nama band" onClick=${() => setCari(true)}><${K.SearchIcon} />Cari band<//>
-      <p className="text-sm text-muted-foreground">${tampil} sesi. ${navigator.maxTouchPoints > 0 ? "Tekan lama" : "Klik kanan"} nama band untuk membatalkan.</p>
+      <p className="text-sm text-muted-foreground">${tampil} sesi. ${matchMedia("(hover:none)").matches ? "Tekan lama" : "Klik kanan"} nama band untuk membatalkan.</p>
     </div>
     <div className="karcis mt-4"><${K.DataTable} columns=${kolom} rows=${urut} itemName="sesi" loadMs=${400} pageSize=${60} extraFilter=${(s) => rng === "semua" || s.ruang === rng} /></div>
     ${tampil === 0 && html`<${K.EmptyState} title="Bilik ini belum ada yang pesan" description="Pilih jam di atas untuk jadi yang pertama." />`}

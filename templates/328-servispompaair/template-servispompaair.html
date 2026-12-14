@@ -132,7 +132,7 @@ const sorot = (wadah) => window.setTimeout(() => {
   const salah = document.querySelector(wadah + " [aria-invalid=true]");
   if (!salah) return;
   salah.scrollIntoView({ block: "center" });
-  const kendali = salah.matches("input,textarea,button") ? salah : salah.querySelector("input,button");
+  const kendali = salah.matches("input,textarea,button") ? salah : salah.querySelector("input:not(:disabled),button:not(:disabled)");
   if (kendali) kendali.focus({ preventScroll: true });
 }, 70);
 const Keliru = ({ pesan }) => pesan ? html`<p role="alert" className="text-sm font-semibold text-destructive">${pesan}</p>` : null;
@@ -208,11 +208,11 @@ function Jadwal({ data, gejala }) {
     if (!isi.akses) s.akses = "Pilih letak pompa.";
     if (!isi.izin) s.izin = "Persetujuan biaya cek perlu dicentang.";
     setSalah(s);
-    if (Object.values(s).some(Boolean)) return sorot("#formulir");
+    if (Object.values(s).some(Boolean)) return sorot("#jadwal");
     setSibuk(true);
     window.setTimeout(() => {
       const baru = sv(Date.now(), slot.hari, slot.jam, slot.teknisi, "Rumah " + isi.nama.trim(), isi.wilayah, isi.keluhan, "janji", "Pompa di " + isi.akses + ".");
-      data.add(baru); setBukti(baru); setSibuk(false); toast.success("Jadwal tercatat di buku servis");
+      data.add(baru); setBukti(baru); setSlot(null); setSibuk(false); toast.success("Jadwal tercatat di buku servis");
     }, 550);
   };
   const ulang = () => { setIsi({ nama: "", wilayah: "", alamat: "", hp: "", keluhan: "", akses: "", izin: false }); setSlot(null); setSalah({}); setBukti(null); };
@@ -352,7 +352,7 @@ function Catatan() {
   return html`<section id="garansi" className="pita"><div className="kolom blok grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2">
     <div className="min-w-0"><h2>Keluhan November</h2><p className="text-muted-foreground">33 kunjungan selesai.</p>
       <${P.ChartContainer} config=${{ n: { label: "Kunjungan", color: "var(--chart-1)" } }} className="mt-3 aspect-auto h-56 w-full">
-        <${P.Recharts.BarChart} data=${BULAN} layout="vertical" accessibilityLayer><${P.Recharts.XAxis} type="number" hide/><${P.Recharts.YAxis} type="category" dataKey="g" width=${88} tickLine=${false} axisLine=${false}/><${P.ChartTooltip} content=${html`<${P.ChartTooltipContent}/>`}/><${P.Recharts.Bar} dataKey="n" fill="var(--color-n)" radius=${4} isAnimationActive=${false}/><//><//>
+        <${P.Recharts.BarChart} data=${BULAN} layout="vertical" accessibilityLayer margin=${{ right: 28 }}><${P.Recharts.XAxis} type="number" hide/><${P.Recharts.YAxis} type="category" dataKey="g" width=${88} tickLine=${false} axisLine=${false}/><${P.ChartTooltip} content=${html`<${P.ChartTooltipContent}/>`}/><${P.Recharts.Bar} dataKey="n" fill="var(--color-n)" radius=${4} isAnimationActive=${false}><${P.Recharts.LabelList} position="right" fill="var(--foreground)"/><//><//><//>
       <p className="mt-2">29 dari 33 beres di kunjungan pertama.</p><${K.Progress} value=${88} aria-label="Beres di kunjungan pertama 88 persen"/>
     </div>
     <div className="min-w-0"><h2>Cek garansi</h2>
@@ -382,7 +382,7 @@ function Obrolan() {
   const [menunggu, setMenunggu] = useState(false);
   const lontar = (teks) => {
     setPesan((p) => p.concat({ dari: "warga", teks })); setMenunggu(true);
-    window.setTimeout(() => { setMenunggu(false); setPesan((p) => p.concat({ dari: "rio", teks: /bocor|basah/i.test(teks) ? "Matikan saklar pompa dulu, lalu ambil jam kosong di atas." : "Siap, saya jawab setelah dari rumah Pak Dadang." })); }, 850);
+    window.setTimeout(() => { setMenunggu(false); setPesan((p) => p.concat({ dari: "rio", teks: /bocor|basah/i.test(teks) ? "Matikan saklar pompa dulu, lalu ambil jam kosong di atas." : /bau|besi/i.test(teks) ? "Bau besi biasanya dari air sumur. Toren dikuras dulu, lalu pasang saringan pasir besi. Pilih gejala air keruh saat ambil jam." : "Siap, saya jawab setelah dari rumah Pak Dadang." })); }, 850);
   };
   return html`<section id="obrolan" className="kolom blok grid grid-cols-[minmax(0,1fr)] gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
     <div><h2>Tanya Mas Rio dulu</h2><p className="text-muted-foreground">Dibalas di sela pekerjaan, 08.00 sampai 17.00.</p>

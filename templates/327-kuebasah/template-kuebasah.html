@@ -212,7 +212,7 @@ function Daftar({ isi, setIsi }) {
         </div>
       <//><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => masukkan(k)}>Masukkan ke kotak<//><${P.ContextMenuItem} onSelect=${() => setLihat(k)}>Lihat keterangan<//><//><//>
     <//>`)}<//><${K.CarouselPrevious} className="left-0"/><${K.CarouselNext} className="right-0"/><//>
-    <p className="papan-tik mt-2 text-sm text-muted-foreground">Klik kanan kartu kue untuk langsung memasukkannya ke kotak.</p>
+    <p className="mt-2 text-sm text-muted-foreground">${matchMedia("(hover:none)").matches ? "Tekan lama" : "Klik kanan"} kartu kue untuk langsung memasukkannya ke kotak.</p>
     <${K.CommandDialog} open=${cari} onOpenChange=${setCari} title="Cari kue" description="Pilih kue untuk dimasukkan ke kotak">
       <${K.CommandInput} placeholder="Contoh: pandan"/><${K.CommandList}><${K.CommandEmpty}>Belum kami buat.<//><${K.CommandGroup} heading="Kue">
         ${KUE.map((k) => html`<${K.CommandItem} key=${k.id} value=${k.nama + " " + k.isi} disabled=${k.libur} onSelect=${() => { setCari(false); masukkan(k); }}>${k.nama}${k.libur ? " (libur)" : ""}<//>`)}<//><//>
@@ -227,8 +227,10 @@ function Daftar({ isi, setIsi }) {
 
 /* ---------- pesan ---------- */
 const BERSIH = { kotak: "", nama: "", kampung: "", alamat: "", jam: "", bayar: "", hp: "", setuju: false };
-function Pesan({ isi, data }) {
+function Pesan({ isi, data, usul }) {
   const [v, setV] = useState(BERSIH);
+  // jumlah dari hitung tamu masuk ke isian kotak (dibatasi kapasitas dapur)
+  React.useEffect(() => { if (usul) { setNota(null); setV((x) => ({ ...x, kotak: String(Math.min(usul.n, PENUH)) })); setGalat((g) => ({ ...g, kotak: "" })); } }, [usul]);
   const [tgl, setTgl] = useState();
   const [galat, setGalat] = useState({});
   const [proses, setProses] = useState(false);
@@ -340,7 +342,7 @@ function Antaran({ data }) {
 }
 
 /* ---------- hitung tamu ---------- */
-function Hitung() {
+function Hitung({ pakai }) {
   const [tamu, setTamu] = useState([30]);
   const [acara, setAcara] = useState("rapat");
   const [kode, setKode] = useState("");
@@ -356,7 +358,8 @@ function Hitung() {
         <p className="mt-4 text-sm">Tamu diundang: <b>${tamu[0]} orang</b></p>
         <${K.Slider} className="mt-2" min=${10} max=${120} step=${5} value=${tamu} onValueChange=${setTamu} aria-label="Jumlah tamu"/>
         <p className="kepala mt-4 text-3xl" aria-live="polite">${kotak} kotak</p>
-        <p className="text-sm text-muted-foreground">Sudah ditambah cadangan ${acara === "arisan" ? "20" : "10"} persen.</p>
+        <p className="text-sm text-muted-foreground">Sudah ditambah cadangan ${acara === "arisan" ? "20" : "10"} persen.${kotak > PENUH ? ` Dapur paling banyak ${PENUH} kotak sehari.` : ""}</p>
+        <${K.Button} className="mt-3" variant="outline" data-aksi="Memakai hitungan kotak di formulir pesanan" onClick=${() => pakai(kotak)}>Pakai ${Math.min(kotak, PENUH)} kotak di pesanan<//>
       </div><//>
       <${P.ResizableHandle} withHandle aria-label="Geser pembatas hitungan"/>
       <${P.ResizablePanel} defaultSize=${sempit ? "50%" : "45%"} minSize="25%"><${K.ScrollArea} className="h-full"><div className="p-4">
@@ -389,7 +392,7 @@ function Dapur() {
   const [balas, setBalas] = useState(false);
   const kirim = (t) => {
     setObrol((o) => [...o, ["saya", t]]); setBalas(true);
-    setTimeout(() => { setObrol((o) => [...o, ["ibu", /pedas|cabai/i.test(t) ? "Cabai rawit kami pisahkan, tidak dicampur di adonan." : "Saya cek di dapur dulu, dibalas sesudah antaran pagi."]]); setBalas(false); }, 800);
+    setTimeout(() => { setObrol((o) => [...o, ["ibu", /pedas|cabai/i.test(t) ? "Cabai rawit kami pisahkan, tidak dicampur di adonan." : /manis/i.test(t) ? "Untuk lidah manis: kue lapis, putu ayu, dan dadar gulung. Tinggal centang di susun kotak." : /gurih/i.test(t) ? "Untuk yang gurih: lemper ayam, risoles sayur, dan pastel. Tinggal centang di susun kotak." : "Saya cek di dapur dulu, dibalas sesudah antaran pagi."]]); setBalas(false); }, 800);
   };
   return html`<section id="tanya" className="lebar seksi">
     <h2>Tanya Bu Ningsih di dapur</h2>
@@ -461,12 +464,13 @@ function Kaki() {
 function Halaman() {
   const data = useDataRows(SEMULA);
   const [isi, setIsi] = useState(["lemper", "risoles", "lapis"]);
+  const [usul, setUsul] = useState(null);
   return html`<${P.DirectionProvider} dir="ltr"><div>
     <${K.SiteHeader} brand="Nampan Pagi" sub="Kue basah pesanan, contoh" themeKey="nampanpagi-theme" width="max-w-[1120px]"
       logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round"><path d="M2 14h20l-3 6H5zM6 14a6 6 0 0112 0M12 5v3"/></svg>`}
       nav=${[{ label: "Daftar kue", href: "#kue" }, { label: "Buku antar", href: "#antaran" }, { label: "Hitung tamu", href: "#arisan" }, { label: "Tanya", href: "#tanya" }]}
       cta=${{ label: "Pesan", href: "#pesan", aksi: "Menuju formulir dari kop" }}/>
-    <main><${Susun} isi=${isi} setIsi=${setIsi}/><${Daftar} isi=${isi} setIsi=${setIsi}/><${Pesan} isi=${isi} data=${data}/><${Antaran} data=${data}/><${Hitung}/><${Dapur}/></main>
+    <main><${Susun} isi=${isi} setIsi=${setIsi}/><${Daftar} isi=${isi} setIsi=${setIsi}/><${Pesan} isi=${isi} data=${data} usul=${usul}/><${Antaran} data=${data}/><${Hitung} pakai=${(n) => { setUsul({ n }); document.getElementById("pesan")?.scrollIntoView(); }}/><${Dapur}/></main>
     <${Kaki}/>
   </div><//>`;
 }
