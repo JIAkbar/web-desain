@@ -117,6 +117,7 @@ const KEADAAN = {
   antre: { label: "Menunggu giliran", tone: "info", Icon: K.CircleIcon },
   siap: { label: "Siap diambil", tone: "success", Icon: K.CircleCheckIcon },
   diambil: { label: "Sudah diambil", tone: "neutral", Icon: K.CheckIcon },
+  batal: { label: "Dibatalkan", tone: "danger", Icon: K.XIcon },
 };
 const tiket = (id, no, hp, rusak, status, extra) => ({ id, no, hp, rusak, status, kelas: 1, tgl: HARI_INI, wa: "", milik: false, ...extra });
 const MULA = [
@@ -136,7 +137,7 @@ function jadwal(rows) {
   const kerja = rows.filter((r) => r.status === "kerja" && !r.archived);
   kerja.forEach((r) => { out[r.id] = [600, 660]; });
   if (!kerja.length) jam = SEKARANG;
-  rows.filter((r) => r.status === "antre" && !r.archived && samaHari(r.tgl, HARI_INI)).sort((a, b) => a.id - b.id).forEach((r) => { const mulai = Math.max(jam, r.datang || 0); out[r.id] = [mulai, mulai + RUSAK[r.rusak][1]]; jam = out[r.id][1]; });
+  rows.filter((r) => r.status === "antre" && !r.archived && samaHari(r.tgl, HARI_INI)).sort((a, b) => a.id - b.id).forEach((r) => { let mulai = Math.max(jam, r.datang || 0); if (mulai < 750 && mulai + RUSAK[r.rusak][1] > 720) mulai = 750; /* montir istirahat 12.00-12.30 */ out[r.id] = [mulai, mulai + RUSAK[r.rusak][1]]; jam = out[r.id][1]; });
   return { slot: out, kosong: jam };
 }
 const sentuh = matchMedia("(hover: none)").matches;
@@ -219,7 +220,7 @@ function Periksa({ pilih, setPilih, kelas, setKelas }) {
           <${K.Alert} className="mt-4"><${K.InfoIcon} /><${K.AlertTitle}>${pilih === "layar" || pilih === "mati" ? "Cadangkan data dulu bila HP masih bisa dibuka" : "Data di HP tidak disentuh"}<//><${K.AlertDescription}>Garansi 30 hari untuk suku cadang yang kami pasang.<//><//>
           <div className="mt-4 flex flex-wrap gap-2"><${K.Button} asChild size="lg" data-aksi="Menuju formulir nomor antrean"><a href="#nomor">Lanjut ambil nomor</a><//><${K.Button} variant="ghost" size="lg" data-aksi="Mengulang pilihan kerusakan" onClick=${() => setPilih("")}>Pilih ulang<//></div>
         </div>`
-      : html`<div className="tebak mt-5 border p-4"><p className="tebal">Tidak yakin bagian mana? Jawab dua hal, atau ketuk gambar.</p>
+      : html`<div className="tebak mt-5 border-t-2 pt-4"><p className="tebal">Tidak yakin bagian mana? Jawab dua hal, atau ketuk gambar.</p>
           <${AI.Questionnaire} className="mt-3" defaultItem="nyala" items=${[{ name: "nyala", required: true, choices: [{ value: "ya" }, { value: "tidak" }] }, { name: "keluhan", required: true, choices: [{ value: "daya" }, { value: "bunyi" }, { value: "foto" }] }]} onSubmit=${tebak}>
             <${AI.QuestionnaireProgress} />
             <${AI.QuestionnaireItem} name="nyala" required><${AI.QuestionnaireTitle}>Layarnya masih bisa menyala?<//><${AI.QuestionnaireChoices}><${AI.QuestionnaireChoice} value="ya">Masih<//><${AI.QuestionnaireChoice} value="tidak">Gelap terus<//><//><${AI.QuestionnaireError}>Pilih salah satu dulu.<//><//>
@@ -368,8 +369,8 @@ function Saya({ data }) {
   const lepas = () => { setRinci(null); setSandi(""); setKeliru(false); };
   const serah = () => { if (sandi !== "6052") { setKeliru(true); return; } set(d.id, { status: "diambil" }); lepas(); toast.success(`${d.no} sudah diambil. Ada di tab Sudah diambil.`); };
   const arsipkan = (r) => { set(r.id, { archived: true }); toast(`${r.no} diarsipkan`); };
-  const keluarkan = (r) => { set(r.id, { archived: false }); toast.success(`${r.no} kembali ke daftar`); };
-  const ket = (r) => (r.status === "antre" ? (slot[r.id] ? `mulai sekitar ${pukul(slot[r.id][0])}` : `${tanggal(r.tgl)}, ${pukul(r.datang)}`) : r.status === "siap" ? "sejak 09.50, simpan sampai 28 Desember" : tanggal(r.tgl));
+  const keluarkan = (r) => { set(r.id, { archived: false, ...(r.status === "batal" ? { status: "antre" } : {}) }); toast.success(`${r.no} kembali ke daftar`); };
+  const ket = (r) => (r.status === "antre" ? (slot[r.id] ? `mulai sekitar ${pukul(slot[r.id][0])}` : `${tanggal(r.tgl)}, ${pukul(r.datang)}`) : r.status === "siap" ? "siap sejak 09.50, dititip gratis sampai 13 Januari" : tanggal(r.tgl));
   const kolom = [
     { key: "no", header: "Tiket", cell: (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <b className="tebal text-2xl">${r.no}</b><span className="tebal">${r.nama}</span><${K.StatusBadge} status=${r.status} map=${KEADAAN} />
@@ -381,7 +382,7 @@ function Saya({ data }) {
         ${r.status === "antre" && html`<${K.Button} size="sm" variant="outline" data-aksi=${"Meminta konfirmasi batal " + r.no} onClick=${() => setTanya({ aksi: "batal", r })}>Batalkan<//>`}
         ${r.status === "diambil" && html`<${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="sm" variant="outline" data-aksi=${"Membuka pilihan " + r.no}>Lainnya<${K.ChevronDownIcon} /><//><//><${K.DropdownMenuContent}><${K.DropdownMenuItem} onSelect=${() => arsipkan(r)}>Arsipkan<//><${K.DropdownMenuItem} onSelect=${() => setRinci(r.id)}>Kartu garansi<//><//><//>`}`}</div>` },
   ];
-  const jalankan = () => { const { aksi, r } = tanya; data.remove([r.id]); toast(aksi === "batal" ? `${r.no} dibatalkan, antrean di belakangnya maju` : `${r.no} dihapus permanen`); setTanya(null); };
+  const jalankan = () => { const { aksi, r } = tanya; if (aksi === "batal") set(r.id, { archived: true, status: "batal" }); else data.remove([r.id]); toast(aksi === "batal" ? `${r.no} dibatalkan dan pindah ke Arsip, antrean di belakangnya maju` : `${r.no} dihapus permanen`); setTanya(null); };
   return html`<section id="saya" className="kolom-isi blok">
     <h2>Servis saya</h2>
     <div className="flex flex-wrap items-center gap-3">
@@ -407,7 +408,7 @@ function Saya({ data }) {
       </div>
       <${P.DrawerFooter}><${P.DrawerClose} asChild><${K.Button} variant="ghost" data-aksi="Menutup tiket">Tutup<//><//><//></div>`}<//><//>
     <${K.AlertDialog} open=${!!tanya} onOpenChange=${(o) => !o && setTanya(null)}><${K.AlertDialogContent}>
-      <${K.AlertDialogHeader}><${K.AlertDialogTitle}>${tanya?.aksi === "batal" ? `Batalkan antrean ${tanya.r.no}?` : `Hapus tiket ${tanya?.r.no}?`}<//><${K.AlertDialogDescription}>${tanya?.aksi === "batal" ? "Nomor dilepas dan tidak bisa dipakai lagi." : "Catatan garansi tiket ini ikut hilang."}<//><//>
+      <${K.AlertDialogHeader}><${K.AlertDialogTitle}>${tanya?.aksi === "batal" ? `Batalkan antrean ${tanya.r.no}?` : `Hapus tiket ${tanya?.r.no}?`}<//><${K.AlertDialogDescription}>${tanya?.aksi === "batal" ? "Antrean di belakangnya maju. Tiket pindah ke Arsip dan bisa dipulihkan bila jam masih muat." : "Catatan garansi tiket ini ikut hilang."}<//><//>
       <${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Tidak jadi">Tidak jadi<//><${K.AlertDialogAction} variant="destructive" data-aksi="Menjalankan tindakan tiket" onClick=${jalankan}>${tanya?.aksi === "batal" ? "Batalkan antrean" : "Hapus permanen"}<//><//><//><//>
   </section>`;
 }

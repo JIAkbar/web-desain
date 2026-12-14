@@ -78,7 +78,7 @@ h1,h2,h3{font-weight:900;letter-spacing:-.015em}
 .lokasi [data-slot=questionnaire-choice]{min-height:2.75rem;align-items:center}
 .lokasi [data-slot=questionnaire-choice-shortcut]{display:none}
 [data-slot=attachment-description]{color:var(--muted-foreground)!important;opacity:1}
-@media (hover:none){[data-slot=kbd],.papan-tik{display:none}}
+@media (hover:none),(pointer:coarse){[data-slot=kbd],.papan-tik{display:none!important}}
 </style>
 <script>(function(){try{if(localStorage.getItem('besirapi-theme')==='dark')document.documentElement.className='dark'}catch(e){}})()</script>
 <style>html:not([data-ready]) #root{visibility:hidden}</style>
@@ -137,7 +137,7 @@ function Pagar({ d, ukur, rumah }) {
   const puncak = (i) => (d.motif === "lengkung" ? y0 + 16 - Math.sin((i / n) * Math.PI) * 16 : y0);
   return html`<svg viewBox="0 0 400 220" role="img" aria-label=${"Gambar " + sebut(d)} className="block w-full">
     ${rumah && html`<g fill="var(--muted)" stroke="var(--border)"><path d="M60 190V80L200 20L340 80V190Z" /><path d="M170 190v-60h60v60M90 95h50v35H90zM260 95h50v35h-50z" fill="var(--background)" /></g>`}
-    <g stroke=${warna} fill="none" style=${{ filter: d.cat === "putih" ? "drop-shadow(0 0 1px #000)" : "drop-shadow(0 0 1px #fff)" }}>
+    <g stroke=${warna} fill="none" style=${{ filter: d.cat === "putih" ? "drop-shadow(0 0 1px #000)" : "drop-shadow(0 0 1px var(--foreground)) drop-shadow(0 0 .5px var(--foreground))" }}>
       ${tiang.map((x, i) => html`<path key=${i} d=${`M${x} 190V${puncak(i)}`} strokeWidth="2.4" />`)}
       ${d.motif === "tombak" && tiang.map((x, i) => html`<path key=${"t" + i} d=${`M${x - 3} ${y0 + 2}L${x} ${y0 - 9}L${x + 3} ${y0 + 2}Z`} strokeWidth="1.5" />`)}
       <path d=${`M${x0} 180H${x0 + w}M${x0} ${y0 + 22}H${x0 + w}`} strokeWidth="5" />
@@ -305,7 +305,7 @@ function KartuKerja({ kartu, minta, buka }) {
 function Rincian({ r, tutup }) {
   const [kode, setKode] = useState("");
   return html`<${K.Sheet} open=${!!r} onOpenChange=${(v) => { if (!v) { setKode(""); tutup(); } }}><${K.SheetContent}>
-    ${r && html`<${K.SheetHeader}><${K.SheetTitle}>Kartu BR-${r.id}<//><${K.SheetDescription}>${sebut(r.desain)}. Taksiran ${rp(hargaGambar(r.desain))}.<//><//>
+    ${r && html`<${K.SheetHeader}><${K.SheetTitle}>Kartu BR-${r.id}<//><${K.SheetDescription}>${sebut(r.desain)}. Taksiran ${rp(hargaGambar(r.desain))}. ${r.tahap === 0 ? `Tukang datang mengukur ${panjangTgl(r.tgl)}, ${r.jam}.` : r.tahap === 4 ? `Dipasang ${panjangTgl(r.tgl)}.` : `Uang muka masuk ${panjangTgl(r.tgl)}.`}<//><//>
       <${K.ScrollArea} className="min-h-0 flex-1 px-4"><${AI.Trace}>${TAHAP.map((t, i) => html`<${AI.TraceLine} key=${t}><${AI.TraceTitle}>${t}: ${i < r.tahap || r.tahap === 4 ? "sudah" : i === r.tahap ? "sekarang" : "belum"}<//><//>`)}<//>
         ${r.tahap === 4 && html`<div className="mt-4"><p className="text-sm font-bold">Klaim garansi las: kode di nota (contoh 4173)</p><${P.InputOTP} maxLength=${4} value=${kode} onChange=${setKode} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode nota"><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p role="status" className="mt-1 text-sm">${kode === "4173" ? "Garansi las berlaku sampai 2 Juni 2027." : kode.length === 4 ? "Kode tidak cocok dengan nota ini." : ""}</p></div>`}<//>`}
   <//><//>`;

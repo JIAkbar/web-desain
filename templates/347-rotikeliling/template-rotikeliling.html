@@ -244,7 +244,7 @@ function Kantong({ data }) {
     if (awal) { setTimeout(() => { const el = document.querySelector("#k-" + awal); el?.scrollIntoView({ block: "center" }); (el?.matches("input,button,textarea") ? el : el?.querySelector("input,button:not(:disabled)") || el)?.focus({ preventScroll: true }); }); return; }
     setProses(true);
     setTimeout(() => {
-      const no = "LR-" + String(32 + data.rows.filter((r) => r.id > 100).length).padStart(3, "0");
+      const no = "LR-" + String(Math.max(31, ...data.rows.map((r) => Number(r.no.slice(3)))) + 1).padStart(3, "0");
       data.add({ id: Date.now(), no, nama: f.nama.trim(), gang: f.gang, rumah: f.rumah.trim(), hari: HARI.filter((h) => f.hari.includes(h)), items, taruh: f.taruh, status: "aktif", terima: false, mulai: f.mulai });
       setJadi({ no, total: pekan, mulai: f.mulai, gang: f.gang }); setF(KOSONG); setItems({}); setProses(false);
       toast.success(`Langganan ${no} tercatat`);
@@ -314,6 +314,7 @@ function Karcis({ data }) {
   const [kode, setKode] = useState("");
   const [salah, setSalah] = useState("");
   const [ingat, setIngat] = useState(false);
+  const [foto, setFoto] = useState({ 1: true });
   const ubah = (id, x) => { const r = data.rows.find((y) => y.id === id); data.remove([id]); data.add({ ...r, ...x }); };
   const jalan = data.rows.filter((r) => !r.archived), arsip = data.rows.filter((r) => r.archived);
   /* archived diganti "diarsip" supaya tab bawaan DataTable (disembunyikan) tidak menyaring */
@@ -355,6 +356,7 @@ function Karcis({ data }) {
       <${P.DrawerHeader}><${P.DrawerTitle}>${r.nama} · ${r.no}<//><${P.DrawerDescription}>${GANG[r.gang].nama} No. ${r.rumah}, sejak ${tglPanjang(r.mulai)}<//><//>
       <div className="grid gap-3 px-4 text-sm">
         <p>${isiTeks(r.items)}. ${r.taruh === "pagar" ? "Digantung di pagar." : "Abang mengetuk pintu."}</p>
+        ${r.taruh === "pagar" && html`<${AI.AttachmentGroup}>${foto[r.id] ? html`<${AI.Attachment}><${AI.AttachmentMedia}><${K.FrameIcon} /><//><${AI.AttachmentContent}><${AI.AttachmentTitle}>kait-pagar-${r.no}.jpg<//><${AI.AttachmentDescription}>Foto kait untuk abang, contoh<//><//><${AI.AttachmentActions}><${AI.AttachmentAction} aria-label="Lepas foto kait" data-aksi="Melepas foto kait" onClick=${() => setFoto((x) => ({ ...x, [r.id]: false }))}><${K.XIcon} /><//><//><//>` : html`<${K.Button} variant="outline" size="sm" data-aksi="Melampirkan foto kait" onClick=${() => { setFoto((x) => ({ ...x, [r.id]: true })); toast.success("Foto kait dilampirkan (contoh)"); }}><${K.PlusIcon} />Lampirkan foto kait pagar<//>`}<//>`}
         ${r.status === "aktif" && !r.archived && r.hari.includes("Sen") && r.mulai <= new Date(2026, 11, 14) ? (r.terima ? html`<${K.Alert}><${K.CircleCheckIcon} /><${K.AlertTitle}>Kantong 14 Desember sudah diterima<//><//>` : html`<${P.Field} data-invalid=${!!salah}><${P.FieldLabel}>Kode kartu gantung hari ini<//>
           <${P.InputOTP} maxLength=${4} pattern=${P.REGEXP_ONLY_DIGITS} value=${kode} onChange=${(v) => { setKode(v); setSalah(""); }} aria-label="Kode 4 angka kartu gantung"><${P.InputOTPGroup}><${P.InputOTPSlot} index=${0} /><${P.InputOTPSlot} index=${1} /><//><${P.InputOTPSeparator} /><${P.InputOTPGroup}><${P.InputOTPSlot} index=${2} /><${P.InputOTPSlot} index=${3} /><//><//>
           ${salah ? html`<${P.FieldError}>${salah}<//>` : html`<${P.FieldDescription}>Contoh: 2718.<//>`}
@@ -379,7 +381,6 @@ function Obrolan() {
   const [tulis, setTulis] = useState(false);
   const [terisi, setTerisi] = useState(false);
   const [jejak, setJejak] = useState(false);
-  const [foto, setFoto] = useState(true);
   const tambah = (t, balas) => { setPesan((p) => [...p, { id: Date.now(), anda: true, teks: t, jam: "05.36" }]); setTulis(true); setTimeout(() => { setPesan((p) => [...p, { id: Date.now() + 1, anda: false, teks: balas, jam: "05.36" }]); setTulis(false); }, 800); };
   const jawab = (e) => { e.preventDefault(); const x = new FormData(e.currentTarget); setTerisi(true); tambah(`Daftar tunggu: ${x.get("hari")}, ${x.get("isi")}.`, "Sudah saya catat di daftar tunggu Flamboyan."); };
   const kirim = (e) => { e.preventDefault(); const t = teks.trim(); if (!t) return toast.error("Tulis pesan dulu"); setTeks(""); tambah(t, "Siap. Saya balas lengkap sesudah putaran selesai, sekitar pukul 08.00 (contoh)."); };
@@ -412,7 +413,6 @@ function Obrolan() {
           <${AI.TraceCollapsible} open=${jejak} onOpenChange=${setJejak}><${AI.TraceCollapsibleTrigger} data-aksi="Membuka catatan putaran"><${AI.TraceLine}><${AI.TraceTitle}>Catatan putaran<//><//><//><${AI.TraceCollapsibleContent}><p>Donat habis di Anggrek. Dua pelanggan diganti roti srikaya atas persetujuan mereka.</p><//><//>
           <${AI.TraceLine}><${AI.TraceIcon}><${K.CheckIcon} /><//><${AI.TraceTitle}>Kembali ke dapur<//><${AI.TraceDescription}>07.52<//><//>
         <//>
-        <${AI.AttachmentGroup}>${foto ? html`<${AI.Attachment}><${AI.AttachmentMedia}><${K.FrameIcon} /><//><${AI.AttachmentContent}><${AI.AttachmentTitle}>kait-pagar-contoh.jpg<//><${AI.AttachmentDescription}>Gambar, 96 KB<//><//><${AI.AttachmentActions}><${AI.AttachmentAction} aria-label="Lepas foto kait" data-aksi="Melepas foto kait" onClick=${() => setFoto(false)}><${K.XIcon} /><//><//><//>` : html`<${K.Button} variant="outline" data-aksi="Melampirkan foto kait lagi" onClick=${() => setFoto(true)}><${K.PlusIcon} />Lampirkan foto kait<//>`}<//>
         <${P.CodeBlock}><${P.CodeBlockHeader}><${P.CodeBlockTitle}>Ajakan untuk tetangga<//><${P.CodeBlockActions}><${P.CodeBlockCopyButton} value="Gerobak Lonceng Roti lewat tiap pagi kecuali Minggu. Mau ikut langganan?" data-aksi="Menyalin ajakan" onClick=${() => toast.success("Ajakan disalin")} /><//><//><${P.CodeBlockContent}><${P.CodeBlockLine}>Gerobak Lonceng Roti lewat tiap pagi<//><${P.CodeBlockLine}>kecuali Minggu. Mau ikut langganan?<//><//><//>
       </div>
     </div>

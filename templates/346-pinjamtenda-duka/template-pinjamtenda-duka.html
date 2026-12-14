@@ -125,7 +125,7 @@ function sorot(akar) {
     const el = document.querySelector(akar + " [aria-invalid=true]");
     if (!el) return;
     el.scrollIntoView({ block: "center" });
-    const t = el.matches("input,textarea,button") ? el : el.querySelector("button:not(:disabled),input,select");
+    const t = el.matches("input,textarea,button,[tabindex]") ? el : el.querySelector("button:not(:disabled),input,select");
     t?.focus({ preventScroll: true });
   }, 100);
 }
@@ -283,7 +283,7 @@ function BukuPinjam({ pinjam }) {
       </div>` },
   ];
   return html`<section id="buku" className="kolom blok">
-    <h2>Buku pinjam keluarga ini</h2>
+    <h2>Buku pinjam gudang RW 06</h2>
     <p className="mt-1 text-muted-foreground">${aktif.length} pinjaman berjalan. ${matchMedia("(hover: none)").matches ? "Tekan lama nomor untuk catatan regu." : "Klik kanan nomor untuk catatan regu."}</p>
     <div className="bukupinjam mt-3"><${K.DataTable} rows=${pinjam.rows} columns=${kolom} loadMs=${300} pageSize=${40} itemName="pinjaman" /></div>
     ${aktif.length === 0 && html`<${K.EmptyState} title="Tidak ada pinjaman berjalan" description="Semua barang sudah kembali ke gudang RW." />`}
@@ -325,7 +325,8 @@ function Siapkan({ tamu }) {
   const [hari, setHari] = useState("satu");
   const kursi = Math.ceil(tamu / 10) * 10;
   const kursiTamu = Math.round((kursi * sisiTamu) / 100);
-  const titik = (n, w) => Array.from({ length: Math.min(n, 150) }, (_, i) => { const k = Math.max(1, Math.floor(w / 14)); return html`<rect key=${i} x=${6 + (i % k) * 14} y=${8 + Math.floor(i / k) * 14} width="9" height="9" rx="2" fill="var(--primary)" />`; });
+  /* sel titik menyesuaikan jumlah kursi agar denah terisi, tidak menyisakan panel kosong */
+  const titik = (n, w) => { const c = Math.min(24, Math.max(9, Math.floor(Math.sqrt((w * 150) / Math.max(n, 1))))), k = Math.max(1, Math.floor(w / c)); return Array.from({ length: Math.min(n, 150) }, (_, i) => html`<rect key=${i} x=${4 + (i % k) * c} y=${6 + Math.floor(i / k) * c} width=${c * 0.68} height=${c * 0.68} rx="2" fill="var(--primary)" />`); };
   const acara = wafat ? [3, 7, 40].map((n) => ({ n, t: geser(ymd(wafat), n - 1) })) : [];
   const TUGAS = { satu: ["Lapor Ketua RT dan minta surat kematian", "Hubungi modin atau pemuka agama", "Kosongkan ruang depan"], tiga: ["Tambah kursi bila tamu meluber", "Cek lampu halaman"], tujuh: ["Hitung kursi dan meja", "Lipat terpal dalam keadaan kering", "Hubungi regu untuk jemput"] };
   return html`<section id="siapkan" className="kolom blok">
