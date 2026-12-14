@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Map Warga: bantuan mengurus surat kependudukan (contoh)</title>
+<meta name="description" content="Contoh halaman jasa pendampingan surat kependudukan: pilih surat, centang berkas yang sudah ada, buat janji pendamping, dan pantau map sampai surat diambil. Semua nama dan angka fiktif.">
+<meta name="theme-color" content="#14574f">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Bitter:wght@600;700&family=Public+Sans:wght@400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_shadcn/kit.css">
+<style>
+:root{--radius:.75rem;--background:#fbfaf5;--foreground:#1d241f;--card:#fff;--card-foreground:#1d241f;--popover:#fff;--popover-foreground:#1d241f;--primary:#14574f;--primary-foreground:#fff;--secondary:#f0d99c;--secondary-foreground:#3b2d05;--muted:#f0eee4;--muted-foreground:#525b52;--accent:#e8efe9;--accent-foreground:#1d241f;--destructive:#a3271f;--border:#dcd8c6;--input:#97957f;--ring:#14574f;--chart-1:#14574f;--chart-2:#9a6b00;--sidebar:#fff;--sidebar-foreground:#1d241f;--sidebar-primary:#14574f;--sidebar-primary-foreground:#fff;--sidebar-accent:#f0d99c;--sidebar-accent-foreground:#3b2d05;--sidebar-border:#dcd8c6;--sidebar-ring:#14574f;--map:#ecd596;--map-teks:#33270a}
+.dark{--background:#111614;--foreground:#e8ede7;--card:#1a211e;--card-foreground:#e8ede7;--popover:#1a211e;--popover-foreground:#e8ede7;--primary:#7fcdbf;--primary-foreground:#06302a;--secondary:#4b3d12;--secondary-foreground:#f4e2a9;--muted:#232b27;--muted-foreground:#aab5ab;--accent:#27322d;--accent-foreground:#e8ede7;--destructive:#b43c33;--border:#333e38;--input:#5e6c63;--ring:#7fcdbf;--chart-1:#7fcdbf;--chart-2:#e0b852;--sidebar:#1a211e;--sidebar-foreground:#e8ede7;--sidebar-primary:#7fcdbf;--sidebar-primary-foreground:#06302a;--sidebar-accent:#4b3d12;--sidebar-accent-foreground:#f4e2a9;--sidebar-border:#333e38;--sidebar-ring:#7fcdbf;--map:#57481c;--map-teks:#f7e9bd}
+html,body{font-family:"Public Sans",system-ui,sans-serif;background:var(--background);color:var(--foreground)}
+h1,h2,h3{font-family:"Bitter",Georgia,serif;font-weight:700}
+h2{font-size:clamp(1.5rem,2.8vw,2rem);line-height:1.2}
+code,kbd,pre,button,input,textarea,select{font-family:inherit}
+section{scroll-margin-top:4.5rem}
+[data-slot=questionnaire-choice-shortcut],[data-slot=questionnaire-choice-indicator]{display:none}
+[data-slot=questionnaire-choice]{border-radius:.5rem;min-height:2.5rem;padding:.5rem .8rem}
+[data-slot=message-scroller-item]{content-visibility:visible}
+[data-slot=attachment-description]{transition:none!important}
+.isi{max-width:1040px;margin-inline:auto;padding-inline:1.25rem}
+.jarak{padding-block:2.75rem}
+.lidah [data-slot=toggle-group-item]{border-radius:.75rem .75rem 0 0!important;border:1px solid var(--border);background:var(--muted);min-height:2.75rem}
+.lidah [data-slot=toggle-group-item][data-state=on]{background:var(--map);color:var(--map-teks);border-color:var(--map);font-weight:700}
+.map{background:var(--map);color:var(--map-teks);border-radius:0 .75rem .75rem .75rem;padding:.75rem}
+.lembar{background:var(--card);color:var(--card-foreground);border-radius:.5rem;padding:1.25rem}
+.rak [data-slot=data-table-toolbar],.rak [data-slot=data-table]>[data-slot=tabs],.rak [data-slot=data-table]>div:last-child,.rak thead,.rak colgroup{display:none}
+.rak [data-slot=data-table] div:has(table){border:0;overflow:visible}
+.rak table{display:block;width:100%}
+.rak tbody{display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem;width:100%}
+@media (min-width:768px){.rak tbody{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rak tr{display:block;border:0!important;background:transparent!important}
+.rak td{display:none!important;border:0;padding:0!important;white-space:normal;max-width:none}
+.rak td[data-judul=Map]{display:block!important;height:100%}
+.rak td::before{display:none!important}
+.berkas{height:100%;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--border);border-top:10px solid var(--map);border-radius:.75rem;padding:1rem}
+html:not([data-ready]) #root{visibility:hidden}
+.sentuh{display:none}
+@media (hover:none),(pointer:coarse){.tik{display:none}.sentuh{display:inline}}
+</style>
+<script>try{if(localStorage.getItem('mapwarga-theme')==='dark')document.documentElement.className='dark'}catch(e){}</script>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<!-- Pustaka MIT (htm dan cva Apache-2.0, lucide ISC). Fon Bitter dan Public Sans (OFL). -->
+<script type="importmap">{"imports":{"react":"https://esm.sh/react@19.2.9","react/jsx-runtime":"https://esm.sh/react@19.2.9/jsx-runtime","react-dom":"https://esm.sh/react-dom@19.2.9?external=react","react-dom/client":"https://esm.sh/react-dom@19.2.9/client?external=react","htm":"https://esm.sh/htm@3.1.1","clsx":"https://esm.sh/clsx@2.1.1","tailwind-merge":"https://esm.sh/tailwind-merge@3.7.3","class-variance-authority":"https://esm.sh/class-variance-authority@0.7.1","radix-ui":"https://esm.sh/radix-ui@1.8.2?external=react,react-dom","lucide-react":"https://esm.sh/lucide-react@1.88.0?external=react&exports=ArchiveIcon,ArchiveRestoreIcon,MinusIcon,ArrowLeft,ArrowRight,CalendarIcon,CheckIcon,ChevronDownIcon,ChevronLeftIcon,ChevronRight,ChevronRightIcon,ChevronUpIcon,ChevronsUpDownIcon,CircleCheckIcon,CircleIcon,DownloadIcon,ExternalLinkIcon,EyeIcon,EyeOffIcon,FrameIcon,InboxIcon,InfoIcon,Loader2Icon,MoonIcon,MoreHorizontal,MoreHorizontalIcon,OctagonXIcon,PlusIcon,SearchIcon,SunIcon,Trash2Icon,TriangleAlertIcon,XIcon","sonner":"https://esm.sh/sonner@2.0.8?external=react,react-dom","cmdk":"https://esm.sh/cmdk@1.1.1?external=react,react-dom","react-day-picker":"https://esm.sh/react-day-picker@9.14.0?external=react","react-day-picker/locale":"https://esm.sh/react-day-picker@9.14.0/locale?external=react","embla-carousel-react":"https://esm.sh/embla-carousel-react@8.6.0?external=react","recharts":"https://esm.sh/recharts@3.8.0?external=react,react-dom","vaul":"https://esm.sh/vaul@1.1.2?external=react,react-dom","input-otp":"https://esm.sh/input-otp@1.4.2?external=react,react-dom","react-resizable-panels":"https://esm.sh/react-resizable-panels@4.27.1?external=react,react-dom","@shadcn/react/message-scroller":"https://esm.sh/@shadcn/react@0.3.1/message-scroller?external=react,react-dom","@shadcn/react/questionnaire":"https://esm.sh/@shadcn/react@0.3.1/questionnaire?external=react,react-dom"}}</script>
+</head>
+<body>
+<div id="root"></div>
+<noscript>Halaman ini membutuhkan JavaScript.</noscript>
+<script type="module">
+import * as K from "../_shadcn/kit.js";
+import * as P from "../_shadcn/kit-plus.js";
+import * as AI from "../_shadcn/kit-ai.js";
+const { React, html, toast } = K;
+const { useState, useEffect } = React;
+
+const tuju = (id) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+const Galat = ({ teks }) => (teks ? html`<p role="alert" className="mt-1 text-sm font-bold text-destructive dark:text-red-300">${teks}</p>` : null);
+const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
+const NAMA_HARI = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+const des = (n) => `${NAMA_HARI[new Date(2026, 11, n).getDay()]} ${n} Des`;
+
+// Hari ini Senin 14 Des 2026 (contoh).
+const SURAT = {
+  akta: { nama: "Akta lahir", tempat: "Dinas Dukcapil", hari: 7, jasa: 75000, berkas: ["Surat lahir dari bidan atau rumah sakit", "Kartu Keluarga", "KTP kedua orang tua", "Buku nikah"] },
+  kk: { nama: "Ubah KK", tempat: "Dinas Dukcapil", hari: 5, jasa: 75000, berkas: ["KK lama", "Akta lahir anggota baru", "Buku nikah", "Surat pengantar RT"] },
+  ktp: { nama: "KTP hilang", tempat: "Kantor kecamatan", hari: 3, jasa: 50000, berkas: ["Fotokopi Kartu Keluarga", "Surat kehilangan dari polisi", "Surat pengantar RT"] },
+  pindah: { nama: "Pindah alamat", tempat: "Dinas Dukcapil", hari: 4, jasa: 90000, berkas: ["Kartu Keluarga", "KTP yang pindah", "Alamat tujuan lengkap"] },
+  sktm: { nama: "SKTM", tempat: "Kantor kelurahan", hari: 1, jasa: 35000, berkas: ["Kartu Keluarga", "KTP", "Surat pengantar RT", "Foto tampak depan rumah"] },
+};
+const JAM = [["pagi", "09.00 sampai 11.00"], ["siang", "13.00 sampai 15.00"]];
+const TERISI = ["15 pagi", "17 siang"];
+const TANDA = {
+  janji: { label: "Janji bertemu", tone: "info", Icon: K.CalendarIcon },
+  kurang: { label: "Berkas kurang", tone: "warning", Icon: K.TriangleAlertIcon },
+  proses: { label: "Diproses kantor", tone: "info", Icon: K.InfoIcon },
+  siap: { label: "Siap diambil", tone: "success", Icon: K.InboxIcon },
+  serah: { label: "Sudah diterima", tone: "success", Icon: K.CircleCheckIcon },
+};
+const MAP = [
+  { id: "MW-35", surat: "pindah", untuk: "Sdr. Bagas", tgl: 16, jam: "pagi", status: "janji" },
+  { id: "MW-33", surat: "kk", untuk: "Keluarga Bu Sari", tgl: 9, jam: "siang", status: "kurang" },
+  { id: "MW-31", surat: "akta", untuk: "Anak Bu Sari", tgl: 10, jam: "pagi", status: "proses" },
+  { id: "MW-28", surat: "sktm", untuk: "Bu Sari", tgl: 11, jam: "pagi", status: "siap", kode: "446017" },
+  { id: "MW-22", surat: "ktp", untuk: "Bu Sari", tgl: 1, jam: "siang", status: "serah" },
+];
+const terisi = (rows, t, j) => TERISI.includes(`${t} ${j}`) || rows.some((r) => !r.archived && r.status === "janji" && r.tgl === t && r.jam === j);
+
+function Pilih({ surat, setSurat, punya, setPunya }) {
+  const s = SURAT[surat];
+  const ada = s.berkas.filter((b) => punya[surat + b]).length;
+  const [muat, setMuat] = useState(false);
+  useEffect(() => { setMuat(true); const t = setTimeout(() => setMuat(false), 250); return () => clearTimeout(t); }, [surat]);
+  return html`<section id="berkas" className="jarak"><div className="isi">
+    <div className="max-w-2xl"><p className="mb-2"><${K.Badge} variant="secondary">Pendamping surat warga, contoh<//></p>
+      <h1 className="text-4xl leading-[1.1] md:text-5xl">Sekali datang ke loket, berkas sudah lengkap.</h1>
+      <p className="mt-3 text-lg text-muted-foreground">Buka map surat yang Anda perlukan, centang yang sudah ada di rumah. Sisanya kami bantu carikan.</p></div>
+    <${K.ToggleGroup} type="single" value=${surat} onValueChange=${(v) => v && setSurat(v)} aria-label="Jenis surat" className="lidah mt-6 flex w-full flex-wrap items-end justify-start gap-1 !shadow-none">${Object.entries(SURAT).map(([k, v]) => html`<${K.ToggleGroupItem} key=${k} value=${k} className="flex-none px-4" data-aksi=${"Membuka map " + v.nama}>${v.nama}<//>`)}<//>
+    <div className="map grid grid-cols-[minmax(0,1fr)] gap-3 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
+      <div className="lembar">
+        <h2 className="!text-xl">Berkas untuk ${s.nama.toLowerCase()}</h2>
+        <div className="my-3"><${K.Progress} value=${(ada / s.berkas.length) * 100} aria-label="Kelengkapan berkas" /><p className="mt-1 text-sm text-muted-foreground" role="status">${ada} dari ${s.berkas.length} sudah ada.</p></div>
+        ${muat ? html`<div className="grid gap-2">${s.berkas.map((b) => html`<${K.Skeleton} key=${b} className="h-9 w-full" />`)}</div>` : s.berkas.map((b) => html`<${K.Label} key=${surat + b} className="flex min-h-11 items-center gap-3 border-b text-base font-normal last:border-0"><${K.Checkbox} checked=${!!punya[surat + b]} onCheckedChange=${(v) => setPunya((x) => ({ ...x, [surat + b]: v === true }))} />${b}<//>`)}
+      </div>
+      <div className="lembar flex flex-col gap-3">
+        <p><span className="block text-sm text-muted-foreground">Diurus di</span><b>${s.tempat}</b></p>
+        <p><span className="block text-sm text-muted-foreground">Perkiraan jadi</span><b>${s.hari} hari kerja</b></p>
+        <p><span className="block text-sm text-muted-foreground">Jasa pendamping</span><b>${rupiah(s.jasa)}</b>. Biaya resmi di loket Rp0.</p>
+        <${K.Button} className="mt-auto" data-aksi="Membuat janji untuk surat ini" onClick=${() => tuju("janji")}>Buat janji pendamping<//>
+        <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="outline" data-aksi="Melihat alur surat">Lihat alurnya<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md px-4 pb-8"><${P.DrawerHeader}><${P.DrawerTitle}>Alur ${s.nama.toLowerCase()}<//><${P.DrawerDescription}>${s.hari} hari kerja dihitung sejak berkas diterima loket.<//><//>
+          <${P.AspectRatio} ratio=${16 / 10}><svg viewBox="0 0 320 200" className="size-full" role="img" aria-label=${"Rumah, pengantar, " + s.tempat + ", surat diterima"}>${["Berkas dari rumah", "Diperiksa pendamping", s.tempat, "Surat diantar ke Anda"].map((n, i) => html`<g key=${i}><rect x="8" y=${8 + i * 50} width="304" height="34" rx="8" fill=${i === 2 ? "var(--map)" : "var(--muted)"} /><text x="160" y=${30 + i * 50} textAnchor="middle" fontSize="15" fill=${i === 2 ? "var(--map-teks)" : "var(--foreground)"}>${n}</text>${i < 3 && html`<path d=${`M160 ${42 + i * 50}v16`} stroke="var(--primary)" strokeWidth="2" />`}</g>`)}</svg><//>
+        </div><//><//>
+      </div>
+    </div>
+  </div></section>`;
+}
+
+function Rak({ data }) {
+  const [tab, setTab] = useState("urus");
+  const [tanggal, setTanggal] = useState();
+  const [tanya, setTanya] = useState(null);
+  const [kode, setKode] = useState("");
+  const [pesan, setPesan] = useState("");
+  const semua = data.rows;
+  const cocok = (r, t) => (t === "arsip" ? r.archived : !r.archived && (t === "beres") === (r.status === "serah"));
+  const rows = semua.filter((r) => cocok(r, tab) && (!tanggal || (tanggal.getMonth() === 11 && r.tgl === tanggal.getDate()))).map((r) => ({ ...r, archived: false, lama: !!r.archived }));
+  const judul = (r) => `${r.id}, ${SURAT[r.surat].nama} untuk ${r.untuk}`;
+  const bisa = (r) => r.status === "janji" || r.status === "serah";
+  const salin = (r) => { navigator.clipboard?.writeText(judul(r)).catch(() => {}); toast.success("Nomor map disalin"); };
+  const pulih = (r) => {
+    if (r.status === "janji" && terisi(semua, r.tgl, r.jam)) return toast.error("Jam itu sudah dipakai warga lain");
+    data.restore([r.id]); toast.success(r.id + " kembali ke rak");
+  };
+  const ya = () => { tanya.lama ? data.remove([tanya.id]) : data.archive([tanya.id]); toast.success(tanya.lama ? "Map dihapus permanen" : "Map diarsipkan"); setTanya(null); };
+  const terima = () => {
+    const r = semua.find((x) => !x.archived && x.status === "siap" && x.kode === kode);
+    if (!r) return setPesan("Kode tidak cocok dengan surat yang siap.");
+    data.ubah(r.id, "serah"); setPesan(`${SURAT[r.surat].nama} diterima. Jasa ${rupiah(SURAT[r.surat].jasa)} dibayar ke pendamping.`); setKode("");
+  };
+  const info = { janji: (r) => `Bertemu ${des(r.tgl)}, ${JAM.find((j) => j[0] === r.jam)[1]}.`, kurang: () => "Fotokopi buku nikah belum ada. Loket belum bisa menerima.", proses: (r) => `Masuk loket ${des(r.tgl)}. Perkiraan jadi Sen 21 Des.`, siap: () => "Surat sudah di tangan pendamping.", serah: (r) => `Diterima pemohon, janji ${des(r.tgl)}.` };
+  const sampul = (r) => html`<${P.ContextMenu}><${P.ContextMenuTrigger} asChild><article className="berkas">
+    <div className="flex items-start justify-between gap-2"><p className="text-sm text-muted-foreground">${r.id}</p>
+      <${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="icon-sm" variant="ghost" aria-label=${"Menu " + r.id} data-aksi="Membuka menu map"><${K.MoreHorizontalIcon} /><//><//><${K.DropdownMenuContent} align="end"><${K.DropdownMenuItem} onSelect=${() => salin(r)}>Salin nomor map<//><${K.DropdownMenuItem} onSelect=${() => tuju("tanya")}>Tanya pendamping<//><//><//></div>
+    <h3 className="text-xl">${SURAT[r.surat].nama}</h3><p>${r.untuk}</p>
+    <p className="my-2"><${K.StatusBadge} status=${r.status} map=${TANDA} /></p>
+    <p className="mb-3 text-sm text-muted-foreground">${info[r.status](r)}${r.status === "siap" && !r.lama ? html` Kode terima <b className="text-foreground">${r.kode}</b>.` : ""}</p>
+    <div className="mt-auto flex flex-wrap gap-2">
+      ${r.lama && html`<${K.Button} size="sm" variant="outline" data-aksi="Memulihkan map" onClick=${() => pulih(r)}>Pulihkan<//><${K.Button} size="sm" variant="ghost" data-aksi="Meminta hapus map" onClick=${() => setTanya(r)}>Hapus permanen<//>`}
+      ${!r.lama && r.status === "kurang" && html`<${K.Button} size="sm" data-aksi="Menandai berkas sudah diserahkan" onClick=${() => { data.ubah(r.id, "proses", { tgl: 14 }); toast.success("Berkas lengkap, map masuk loket hari ini"); }}>Sudah saya serahkan<//>`}
+      ${!r.lama && bisa(r) && html`<${K.Button} size="sm" variant="outline" data-aksi="Meminta arsip map" onClick=${() => setTanya(r)}>${r.status === "janji" ? "Batalkan janji" : "Arsipkan"}<//>`}
+    </div>
+  </article><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => salin(r)}>Salin nomor map<//>${(r.lama || bisa(r)) && html`<${P.ContextMenuItem} onSelect=${() => setTanya(r)}>${r.lama ? "Hapus permanen" : "Arsipkan"}<//>`}<//><//>`;
+  return html`<section id="rak" className="jarak border-y bg-muted"><div className="isi">
+    <div className="flex flex-wrap items-end justify-between gap-3"><div><h2>Map di rak saya</h2><p className="text-muted-foreground">Contoh milik keluarga Bu Sari.</p></div><${K.DatePicker} value=${tanggal} onChange=${setTanggal} placeholder="Semua tanggal" aria-label="Saring menurut tanggal" /></div>
+    <${K.Tabs} value=${tab} onValueChange=${setTab} className="my-4"><${K.TabsList} className="bg-card">${[["urus", "Diurus"], ["beres", "Beres"], ["arsip", "Arsip"]].map(([v, t]) => html`<${K.TabsTrigger} key=${v} value=${v}>${t} (${semua.filter((r) => cocok(r, v)).length})<//>`)}<//><//>
+    ${rows.length ? html`<div className="rak"><${K.DataTable} key=${tab + rows.map((r) => r.id + r.status).join()} columns=${[{ key: "id", header: "Map", cell: sampul }]} rows=${rows} pageSize=${50} loadMs=${300} itemName="map" /></div>`
+      : html`<${K.EmptyState} title="Rak ini kosong" description="Pilih tab lain atau lepas saringan tanggal." />`}
+    <div className="mt-6 flex flex-wrap items-center gap-3 rounded-xl border bg-card p-4">
+      <p className="min-w-52 flex-1"><b>Surat sudah diantar?</b><span className="block text-sm text-muted-foreground">Ketik kode terima 6 angka dari map yang siap.</span></p>
+      <${P.InputOTP} maxLength=${6} value=${kode} onChange=${(v) => { setKode(v); setPesan(""); }} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode terima surat"><${P.InputOTPGroup}>${[0, 1, 2, 3, 4, 5].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
+      <${K.Button} disabled=${kode.length < 6} data-aksi="Mengonfirmasi surat diterima" onClick=${terima}>Saya terima<//>
+      <p role="status" className="w-full text-sm empty:hidden">${pesan}</p>
+    </div>
+    <${K.AlertDialog} open=${!!tanya} onOpenChange=${(v) => !v && setTanya(null)}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>${tanya?.lama ? "Hapus map selamanya?" : "Pindahkan ke arsip?"}<//><${K.AlertDialogDescription}>${tanya && judul(tanya)}. ${tanya?.lama ? "Riwayatnya hilang dan tidak bisa dikembalikan." : tanya?.status === "janji" ? "Jam janjinya dilepas. Map masih bisa dipulihkan." : "Map bisa dipulihkan kapan saja."}<//><//><${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Kembali tanpa mengubah">Kembali<//><${K.AlertDialogAction} data-aksi="Melanjutkan perubahan map" onClick=${ya}>${tanya?.lama ? "Hapus permanen" : "Arsipkan"}<//><//><//><//>
+  </div></section>`;
+}
+
+function Loket() {
+  const [hal, setHal] = useState(1);
+  const daftar = Object.values(SURAT);
+  return html`<section id="waktu" className="jarak"><div className="isi">
+    <h2>Lama dan biaya tiap surat</h2><p className="mb-5 text-muted-foreground">Hari kerja Senin sampai Jumat. Perkiraan, bukan janji kantor.</p>
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-2">
+      <div className="min-w-0"><${K.Table} className="table-fixed"><${K.TableHeader}><${K.TableRow}><${K.TableHead}>Surat<//><${K.TableHead} className="w-24 text-right">Jasa<//><//><//><${K.TableBody}>${daftar.slice((hal - 1) * 3, hal * 3).map((s) => html`<${K.TableRow} key=${s.nama}><${K.TableCell} className="whitespace-normal"><b>${s.nama}</b><span className="block text-sm text-muted-foreground">${s.tempat}, ${s.hari} hari kerja</span><//><${K.TableCell} className="whitespace-nowrap text-right">${rupiah(s.jasa)}<//><//>`)}<//><//>
+        <${K.Pagination} className="mt-2"><${K.PaginationContent}>${[1, 2].map((n) => html`<${K.PaginationItem} key=${n}><${K.PaginationLink} href="#waktu" isActive=${hal === n} onClick=${(e) => { e.preventDefault(); setHal(n); }}>${n}<//><//>`)}<//><//></div>
+      <div className="min-w-0"><${P.ChartContainer} config=${{ h: { label: "Hari kerja", color: "var(--chart-1)" } }} className="aspect-auto h-56 w-full"><${P.Recharts.BarChart} layout="vertical" data=${daftar.map((s) => ({ s: s.nama, h: s.hari }))} margin=${{ left: 8, right: 16 }} accessibilityLayer><${P.Recharts.XAxis} type="number" allowDecimals=${false} tickLine=${false} /><${P.Recharts.YAxis} type="category" dataKey="s" width=${104} tickLine=${false} axisLine=${false} /><${P.ChartTooltip} content=${html`<${P.ChartTooltipContent} />`} /><${P.Recharts.Bar} dataKey="h" fill="var(--color-h)" radius=${4} isAnimationActive=${false} /><//><//>
+        <p className="text-center text-sm text-muted-foreground">Hari kerja sampai surat jadi</p></div>
+    </div>
+    <h3 className="mb-3 mt-8 text-xl">Pendamping pekan ini</h3>
+    <${P.ItemGroup} className="grid grid-cols-[minmax(0,1fr)] gap-3 sm:grid-cols-2">${[["Bu Lastri", "BL", "Dukcapil: akta, KK, pindah. Senin, Rabu, Jumat."], ["Mas Dani", "MD", "Kelurahan dan kecamatan: SKTM, KTP. Selasa sampai Kamis."]].map(([n, a, k]) => html`<${P.Item} key=${n} variant="muted"><${P.ItemMedia}><${K.Avatar}><${K.AvatarFallback}>${a}<//><//><//><${P.ItemContent}><${P.ItemTitle}>${n}<//><${P.ItemDescription} className="line-clamp-none">${k}<//><//><//>`)}<//>
+    <${K.Carousel} className="mx-12 mt-6"><${K.CarouselContent}>${[["Fotokopi", "Buat dua rangkap. Bawa juga aslinya, loket mencocokkan."], ["Nama beda ejaan", "Samakan dulu dengan akta atau ijazah sebelum mengajukan."], ["Surat kuasa", "Pendamping tidak bisa mengambil tanpa tanda tangan pemohon."]].map(([j, t]) => html`<${K.CarouselItem} key=${j} className="sm:basis-1/2"><${K.Card} className="h-full gap-1 p-4"><h4 className="font-bold">${j}</h4><p className="text-muted-foreground">${t}</p><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//>
+  </div></section>`;
+}
+
+const AWAL_ISI = { kel: "", hubungan: "", tgl: 0, jam: "", tempat: "", nama: "", hp: "", catatan: "", setuju: false };
+function Janji({ data, surat, setSurat }) {
+  const [langkah, setLangkah] = useState(1);
+  const [v, setV] = useState(AWAL_ISI);
+  const [g, setG] = useState({});
+  const [ingat, setIngat] = useState(false);
+  const [fotokopi, setFotokopi] = useState([2]);
+  const [kirim, setKirim] = useState(false);
+  const [jadi, setJadi] = useState(null);
+  const ubah = (k) => (x) => { setV((s) => ({ ...s, [k]: x, ...(k === "tgl" ? { jam: "" } : {}) })); setG((s) => ({ ...s, [k]: "" })); };
+  const periksa = () => [
+    null,
+    { kel: v.kel ? "" : "Pilih kelurahan tempat tinggal.", hubungan: v.hubungan ? "" : "Pilih surat ini untuk siapa." },
+    { tgl: v.tgl ? "" : "Pilih tanggal, Senin sampai Jumat.", jam: !v.jam ? "Pilih jam bertemu." : terisi(data.rows, v.tgl, v.jam) ? "Jam itu sudah terisi." : "", tempat: v.tempat ? "" : "Pilih tempat bertemu." },
+    { nama: v.nama.trim().length >= 3 ? "" : "Nama pemohon minimal 3 huruf.", hp: /^08\d{8,11}$/.test(v.hp) ? "" : "Nomor HP 10 sampai 13 angka, diawali 08.", setuju: v.setuju ? "" : "Centang dulu pernyataan ini." },
+  ][langkah];
+  const maju = (e) => {
+    e.preventDefault();
+    const x = periksa(); setG(x);
+    const k = Object.keys(x).find((n) => x[n]);
+    if (k) { const el = document.getElementById("j-" + k); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); return; }
+    if (langkah < 3) { setLangkah(langkah + 1); setTimeout(() => tuju("janji"), 30); return; }
+    if (terisi(data.rows, v.tgl, v.jam)) { setLangkah(2); setG({ jam: "Jam itu baru saja terisi." }); return; }
+    setKirim(true);
+    setTimeout(() => {
+      const id = "MW-" + (Math.max(35, ...data.rows.map((r) => +r.id.slice(3))) + 1);
+      const baru = { id, surat, untuk: `${v.nama.trim()} (${v.hubungan.toLowerCase()})`, tgl: v.tgl, jam: v.jam, status: "janji", tempat: v.tempat, hp: v.hp };
+      data.add(baru); setJadi(baru); setV(AWAL_ISI); setIngat(false); setFotokopi([2]); setLangkah(1); setKirim(false); toast.success("Janji tersimpan (contoh)");
+    }, 600);
+  };
+  const kolom = (k, label, isi) => html`<${P.Field} data-invalid=${!!g[k]}><${P.FieldLabel} htmlFor=${"j-" + k}>${label}<//>${isi}<${Galat} teks=${g[k]} /><//>`;
+  const pilihan = (k, label, ops, mati = () => false) => html`<${P.FieldSet} id=${"j-" + k} tabIndex="-1"><${P.FieldLegend} variant="label">${label}<//><${K.RadioGroup} value=${v[k]} onValueChange=${ubah(k)} className="flex flex-wrap gap-x-5 gap-y-1">${ops.map(([n, t]) => html`<${K.Label} key=${n} className="flex min-h-10 items-center gap-2 font-normal"><${K.RadioGroupItem} value=${n} disabled=${mati(n)} />${t}${mati(n) ? ", terisi" : ""}<//>`)}<//><${Galat} teks=${g[k]} /><//>`;
+  return html`<section id="janji" className="jarak border-y bg-card"><div className="mx-auto max-w-xl px-5">
+    <h2>Janji dengan pendamping</h2>
+    <p className="mb-4 text-muted-foreground">${SURAT[surat].nama}, jasa ${rupiah(SURAT[surat].jasa)}. NIK tidak diminta di sini. Halaman contoh, tidak ada yang dikirim.</p>
+    ${jadi ? html`<${K.Alert}><${K.CircleCheckIcon} /><${K.AlertTitle}>${jadi.id}: ${des(jadi.tgl)}, ${JAM.find((j) => j[0] === jadi.jam)[1]}<//><${K.AlertDescription}>${SURAT[jadi.surat].nama} untuk ${jadi.untuk}, bertemu di ${jadi.tempat.toLowerCase()}.
+      <div className="mt-2 flex flex-wrap gap-2"><${K.Button} size="sm" data-aksi="Membuat janji lain" onClick=${() => { setJadi(null); setG({}); }}>Buat janji lain<//><${K.Button} size="sm" variant="outline" data-aksi="Melihat rak" onClick=${() => tuju("rak")}>Lihat di rak<//></div><//><//>` : html`
+    <p className="mb-1 text-sm font-bold">Langkah ${langkah} dari 3: ${["", "surat", "waktu", "kontak"][langkah]}</p><${K.Progress} value=${langkah * 33.4} aria-label="Kemajuan formulir" className="mb-5" />
+    <form noValidate onSubmit=${maju} className="grid gap-4">
+      ${langkah === 1 && html`
+        <${P.Field}><${P.FieldLabel} htmlFor="j-surat">Surat<//><${K.Select} value=${surat} onValueChange=${setSurat}><${K.SelectTrigger} id="j-surat" className="w-full" data-aksi="Membuka daftar surat"><${K.SelectValue} /><//><${K.SelectContent}>${Object.entries(SURAT).map(([k, s]) => html`<${K.SelectItem} key=${k} value=${k}>${s.nama}<//>`)}<//><//><//>
+        ${kolom("kel", "Kelurahan", html`<${K.Combobox} id="j-kel" options=${["Sukamaju", "Karanganyar", "Mekarsari", "Sidodadi", "Tegalrejo", "Purwosari"].map((n) => ({ value: n, label: n }))} value=${v.kel} onValueChange=${ubah("kel")} placeholder="Cari kelurahan" aria-invalid=${!!g.kel} className="w-full" data-aksi="Membuka daftar kelurahan" />`)}
+        ${kolom("hubungan", "Surat ini untuk", html`<${P.NativeSelect} id="j-hubungan" value=${v.hubungan} onChange=${(e) => ubah("hubungan")(e.target.value)} aria-invalid=${!!g.hubungan} className="w-full"><${P.NativeSelectOption} value="">Belum dipilih<//>${["Diri sendiri", "Anak", "Orang tua", "Sekeluarga"].map((n) => html`<${P.NativeSelectOption} key=${n} value=${n}>${n}<//>`)}<//>`)}`}
+      ${langkah === 2 && html`
+        <div id="j-tgl" tabIndex="-1"><p className="mb-1 text-sm font-medium">Tanggal</p><div className="mx-auto w-fit rounded-lg border"><${K.Calendar} mode="single" selected=${v.tgl ? new Date(2026, 11, v.tgl) : undefined} onSelect=${(d) => ubah("tgl")(d ? d.getDate() : 0)} today=${new Date(2026, 11, 14)} defaultMonth=${new Date(2026, 11, 14)} disabled=${[{ before: new Date(2026, 11, 15) }, { after: new Date(2026, 11, 23) }, { dayOfWeek: [0, 6] }]} /></div><${Galat} teks=${g.tgl} /></div>
+        ${v.tgl ? pilihan("jam", "Jam bertemu", JAM, (j) => terisi(data.rows, v.tgl, j)) : html`<div id="j-jam" tabIndex="-1"><p className="text-sm text-muted-foreground">Jam muncul sesudah tanggal dipilih.</p><${Galat} teks=${g.jam} /></div>`}
+        ${pilihan("tempat", "Bertemu di", [["Rumah saya", "Rumah saya"], ["Balai warga", "Balai warga"]])}`}
+      ${langkah === 3 && html`
+        ${kolom("nama", "Nama pemohon", html`<${K.Input} id="j-nama" value=${v.nama} onChange=${(e) => ubah("nama")(e.target.value)} aria-invalid=${!!g.nama} placeholder="Contoh: Bu Wening" autoComplete="off" />`)}
+        ${kolom("hp", "Nomor HP", html`<${P.InputGroup}><${P.InputGroupAddon}><${P.InputGroupText}>WA<//><//><${P.InputGroupInput} id="j-hp" inputMode="numeric" value=${v.hp} onChange=${(e) => ubah("hp")(e.target.value.replace(/\D/g, ""))} aria-invalid=${!!g.hp} placeholder="Contoh: 082145670000" /><//>`)}
+        <div><p className="mb-2 text-sm font-medium">Fotokopi dibuatkan: <b>${fotokopi[0]} rangkap</b></p><${K.Slider} value=${fotokopi} onValueChange=${setFotokopi} min=${1} max=${5} step=${1} aria-label="Jumlah rangkap fotokopi" /></div>
+        ${kolom("catatan", "Catatan (boleh kosong)", html`<${K.Textarea} id="j-catatan" rows="2" value=${v.catatan} onChange=${(e) => ubah("catatan")(e.target.value)} placeholder="Contoh: nama di ijazah beda satu huruf" />`)}
+        <${K.Label} className="flex items-center gap-2 font-normal"><${K.Switch} checked=${ingat} onCheckedChange=${setIngat} />Ingatkan lewat WA sehari sebelumnya<//>
+        <div><${K.Label} className="flex items-start gap-2 font-normal"><${K.Checkbox} id="j-setuju" checked=${v.setuju} onCheckedChange=${(x) => ubah("setuju")(x === true)} aria-invalid=${!!g.setuju} />Saya tahu pendamping bukan petugas kantor dan tidak bisa mempercepat antrean<//><${Galat} teks=${g.setuju} /></div>`}
+      <${P.ButtonGroup} className="w-full">${langkah > 1 && html`<${K.Button} type="button" variant="outline" data-aksi="Kembali satu langkah" onClick=${() => { setLangkah(langkah - 1); setG({}); }}>Kembali<//>`}<${K.Button} type="submit" className="flex-1" disabled=${kirim} data-aksi="Melanjutkan formulir janji">${kirim && html`<${P.Spinner} />`}${langkah < 3 ? "Lanjut" : "Simpan janji"}<//><//>
+    </form>`}
+  </div></section>`;
+}
+
+const CEPAT = { "Buku nikah hilang": "Minta duplikat di KUA tempat menikah dulu. Bawa KTP dan surat kehilangan.", "Lahir di luar kota": "Akta tetap bisa diurus di domisili KK. Surat lahir aslinya dibawa.", "Belum punya pengantar RT": "Pak RT contoh menerima warga sesudah pukul 18.30. Bawa KK." };
+const SURAT_KUASA = "Saya (nama) memberi kuasa kepada pendamping Map Warga untuk menyerahkan berkas (nama surat) atas nama saya. Tanggal, tanda tangan.";
+function Tanya() {
+  const [obrol, setObrol] = useState([["dia", "Halo, saya Lastri. Surat apa yang sedang diurus?"], ["saya", "Akta lahir anak saya."], ["dia", "Sudah masuk loket Kamis lalu. Ini tanda terimanya."]]);
+  const [teks, setTeks] = useState("");
+  const [err, setErr] = useState("");
+  const [sandi, setSandi] = useState("");
+  const [errS, setErrS] = useState("");
+  const [buka, setBuka] = useState(false);
+  const [lihat, setLihat] = useState(false);
+  const kirim = (e) => { e.preventDefault(); if (!teks.trim()) { setErr("Isi pesan dulu."); e.currentTarget.elements.tanya.focus(); return; } setObrol((l) => [...l, ["saya", teks.trim()], ["dia", "Saya cek di map Anda, balasannya hari ini sebelum pukul 15.00."]]); setTeks(""); };
+  return html`<section id="tanya" className="jarak"><div className="isi grid grid-cols-[minmax(0,1fr)] gap-10 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    <div className="min-w-0">
+      <h2 className="mb-3">Yang sering ditanyakan</h2>
+      <${K.Accordion} type="single" collapsible>${[["Apakah surat resminya gratis?", "Ya, penerbitan dokumen kependudukan tidak dipungut biaya. Anda hanya membayar jasa pendamping."], ["Berkas asli saya disimpan?", "Tidak. Asli hanya ditunjukkan di loket lalu dikembalikan hari itu."], ["Kalau ditolak loket?", "Alasannya kami tulis di map, dan pengajuan ulang tidak dikenai jasa lagi."], ["Bisa tanpa pendamping?", "Bisa. Daftar berkas di atas boleh dipakai untuk mengurus sendiri."]].map(([q, a]) => html`<${K.AccordionItem} key=${q} value=${q}><${K.AccordionTrigger}>${q}<//><${K.AccordionContent}>${a}<//><//>`)}<//>
+      <h3 className="mb-2 mt-6 text-lg">Contoh surat kuasa</h3>
+      <${P.ResizablePanelGroup} orientation="vertical" className="h-72! rounded-lg border bg-card">
+        <${P.ResizablePanel} defaultSize="65%" minSize="30%"><${K.ScrollArea} className="h-full"><div className="p-3"><${P.CodeBlock}><${P.CodeBlockHeader}><${P.CodeBlockTitle}>Surat kuasa<//><${P.CodeBlockActions}><${P.CodeBlockCopyButton} value=${SURAT_KUASA} /><//><//><${P.CodeBlockContent} wrap>${SURAT_KUASA}<//><//></div><//><//>
+        <${P.ResizableHandle} withHandle aria-label="Geser contoh surat dan petunjuk" />
+        <${P.ResizablePanel} defaultSize="35%" minSize="20%"><p className="p-3 text-sm">Salin, lalu tempel <span className="tik">dengan <${P.Kbd}>Ctrl<//> + <${P.Kbd}>V<//></span><span className="sentuh">dengan tekan lama lalu Tempel</span> di catatan HP, atau tulis tangan.</p><//>
+      <//>
+      <div className="mt-3 flex flex-wrap gap-2">
+        <${K.Dialog} onOpenChange=${() => { setSandi(""); setErrS(""); setBuka(false); }}><${K.DialogTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka masuk pendamping">Masuk pendamping<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Rute loket hari ini<//><${K.DialogDescription}>Contoh. Sandi apa pun minimal 6 huruf.<//><//>
+          ${buka ? html`<p>Senin: antar berkas KK ke Dukcapil, ambil SKTM MW-28 sudah selesai, sisa antar ke rumah.</p>` : html`<form noValidate className="grid gap-2" onSubmit=${(e) => { e.preventDefault(); if (sandi.length < 6) { setErrS("Sandi kurang dari 6 huruf."); document.getElementById("kunci")?.focus(); return; } setBuka(true); }}><${K.Label} htmlFor="kunci">Sandi<//><${K.PasswordInput} id="kunci" value=${sandi} onChange=${(e) => { setSandi(e.target.value); setErrS(""); }} aria-invalid=${!!errS} /><${Galat} teks=${errS} /><${K.Button} type="submit" data-aksi="Masuk rute loket">Masuk<//></form>`}
+        <//><//>
+        <${K.Popover}><${K.PopoverTrigger} asChild><${K.Button} variant="ghost" data-aksi="Mencari surat">Cari surat<//><//><${K.PopoverContent} className="p-0"><${K.Command}><${K.CommandInput} placeholder="Ketik nama surat" /><${K.CommandList}><${K.CommandEmpty}>Belum kami layani.<//><${K.CommandGroup}>${Object.values(SURAT).map((s) => html`<${K.CommandItem} key=${s.nama} value=${s.nama} onSelect=${() => toast.message(`${s.nama}: ${s.hari} hari kerja, jasa ${rupiah(s.jasa)}`)}>${s.nama}<//>`)}<//><//><//><//><//>
+      </div>
+    </div>
+    <div className="min-w-0">
+      <h2 className="mb-3">Pesan ke Bu Lastri</h2>
+      <div className="h-[22rem] rounded-xl border bg-muted"><${AI.MessageScrollerProvider} autoScroll><${AI.MessageScroller}><${AI.MessageScrollerViewport} tabIndex=${0} aria-label="Percakapan dengan pendamping"><${AI.MessageScrollerContent} className="gap-3 p-4">
+        <${AI.MessageScrollerItem} messageId="awal"><${AI.Marker} variant="separator"><${AI.MarkerContent}>14 Desember<//><//><//>
+        ${obrol.map(([dari, t], i) => html`<${AI.MessageScrollerItem} key=${i} messageId=${"o" + i} scrollAnchor=${i === obrol.length - 1}><${AI.Message} align=${dari === "saya" ? "end" : "start"}>
+          ${dari === "dia" && html`<${AI.MessageAvatar}><${K.Avatar}><${K.AvatarFallback}>BL<//><//><//>`}
+          <${AI.MessageContent}><${AI.Bubble} variant=${dari === "saya" ? "default" : "outline"} align=${dari === "saya" ? "end" : "start"}><${AI.BubbleContent}>${t}<//><//>
+            ${i === 2 && html`<${AI.Attachment}><${AI.AttachmentMedia}><${K.DownloadIcon} /><//><${AI.AttachmentContent}><${AI.AttachmentTitle}>Tanda terima MW-31<//><${AI.AttachmentDescription}>Contoh, loket 10 Des<//><//><//>`}<//><//><//>`)}
+      <//><//><${AI.MessageScrollerButton} data-aksi="Turun ke pesan terakhir" /><//><//></div>
+      <${AI.Questionnaire} className="mt-3" items=${[{ name: "kendala", required: false, choices: Object.keys(CEPAT).map((v) => ({ value: v })) }]} defaultItem="kendala" onSubmit=${(e) => e.preventDefault()}><${AI.QuestionnaireItem} name="kendala"><${AI.QuestionnaireTitle} className="text-sm">Kendala yang biasa, ketuk untuk bertanya<//><${AI.QuestionnaireChoices} className="grid gap-1.5">${Object.keys(CEPAT).map((q) => html`<${AI.QuestionnaireChoice} key=${q} value=${q} onClick=${() => setObrol((l) => (l.some((x) => x[1] === CEPAT[q]) ? l : [...l, ["saya", q + "."], ["dia", CEPAT[q]]]))}>${q}<//>`)}<//><//><//>
+      <form noValidate onSubmit=${kirim} className="mt-3 flex gap-2"><${K.Input} name="tanya" aria-label="Pesan untuk pendamping" aria-invalid=${!!err} value=${teks} onChange=${(e) => { setTeks(e.target.value); setErr(""); }} placeholder="Contoh: bisa hari Sabtu?" className="bg-card" /><${K.Button} type="submit" data-aksi="Mengirim pesan ke pendamping">Kirim<//></form><${Galat} teks=${err} />
+      <${AI.Trace} className="mt-3"><${AI.TraceCollapsible}><${AI.TraceCollapsibleTrigger} data-aksi="Membuka jejak MW-31"><${AI.TraceLine}><${AI.TraceTitle}>Jejak map MW-31<//><//><//><${AI.TraceCollapsibleContent}><p className="text-sm">Kam 10 Des berkas diperiksa, lalu diterima loket Dukcapil. Jum 11 Des masuk antrean cetak.</p><//><//><//>
+      <${K.Collapsible} open=${lihat} onOpenChange=${setLihat} className="mt-2"><${K.CollapsibleTrigger} asChild><${K.Button} variant="link" className="px-0" data-aksi="Membuka jam balas">Jam balas pesan<//><//><${K.CollapsibleContent}><p className="text-sm">Senin sampai Jumat, 08.00 sampai 15.00.</p><//><//>
+    </div>
+  </div></section>`;
+}
+
+const BAGIAN = [["#berkas", "Berkas"], ["#rak", "Rak saya"], ["#waktu", "Lama dan biaya"], ["#janji", "Janji"], ["#tanya", "Tanya"]];
+function Bawah({ setSurat }) {
+  return html`<footer className="jarak border-t bg-muted"><div className="isi grid grid-cols-[minmax(0,1fr)] gap-6 md:grid-cols-3">
+    <${P.Typography}><${P.TypographyH4}>Map rapi, urusan selesai<//><${P.TypographyMuted}>Map Warga adalah usaha contoh, bukan instansi pemerintah.<//><//>
+    <${K.NavigationMenu} viewport=${false} orientation="vertical" aria-label="Isi halaman" className="max-w-full items-start justify-start"><${K.NavigationMenuList} className="flex-col items-start">${BAGIAN.map(([h, t]) => html`<${K.NavigationMenuItem} key=${h}><${K.NavigationMenuLink} href=${h}>${t}<//><//>`)}<//><//>
+    <div className="flex flex-col items-start gap-3">
+      <div className="flex flex-wrap gap-2">
+        <${K.Sheet}><${K.SheetTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka indeks surat">Indeks surat<//><//><${K.SheetContent} side="left"><${K.SheetHeader}><${K.SheetTitle}>Lima map<//><${K.SheetDescription}>Ketuk untuk membuka daftar berkasnya.<//><//>
+          <${P.SidebarProvider} className="min-h-0 px-3"><${P.Sidebar} collapsible="none" className="w-full"><${P.SidebarContent}><${P.SidebarMenu}>${Object.entries(SURAT).map(([k, s]) => html`<${P.SidebarMenuItem} key=${k}><${K.SheetClose} asChild><${P.SidebarMenuButton} data-aksi=${"Indeks " + s.nama} onClick=${() => { setSurat(k); setTimeout(() => tuju("berkas"), 350); }}>${s.nama}<//><//><//>`)}<//><//><//><//><//><//>
+        <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu lainnya">Lainnya<//><${P.MenubarContent}><${P.MenubarItem} onSelect=${() => print()}>Cetak daftar berkas<//><${P.MenubarItem} onSelect=${() => tuju("rak")}>Buka rak saya<//><//><//><//>
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <${K.Toggle} variant="outline" data-aksi="Memperbesar huruf" onPressedChange=${(on) => { document.documentElement.style.fontSize = on ? "112.5%" : ""; }}>Huruf besar<//>
+        <${K.HoverCard}><${K.HoverCardTrigger} asChild><${K.Button} variant="outline" data-aksi="Melihat alamat posko" onClick=${() => toast.message("Posko contoh: balai warga RW 2.")}>Posko<//><//><${K.HoverCardContent} className="text-sm">Posko contoh: balai warga RW 2.<//><//>
+        <${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} size="icon" variant="ghost" aria-label="Kembali ke atas" data-aksi="Naik ke atas" onClick=${() => tuju("berkas")}><${K.ChevronUpIcon} /><//><//><${K.TooltipContent}>Ke atas<//><//>
+      </div>
+    </div>
+  </div><div className="isi mt-6"><${K.Separator} className="mb-3" />
+    <${K.Breadcrumb}><${K.BreadcrumbList}><${K.BreadcrumbItem}><${K.BreadcrumbLink} href="#berkas">Map Warga<//><//><${K.BreadcrumbSeparator} /><${K.BreadcrumbItem}><${K.BreadcrumbPage}>Posko RW 2<//><//><//><//>
+    <p className="mt-2 text-sm text-muted-foreground">Nama, jadwal, lama proses, dan jasa di halaman ini contoh. Syarat asli dicek di kantor setempat.</p></div></footer>`;
+}
+
+function Halaman() {
+  const dasar = K.useDataRows(MAP);
+  const [ganti, setGanti] = useState({});
+  const data = { ...dasar, rows: dasar.rows.map((r) => ({ ...r, ...ganti[r.id] })), ubah: (id, status, lain) => setGanti((x) => ({ ...x, [id]: { ...x[id], status, ...lain } })) };
+  const [surat, setSurat] = useState("akta");
+  const [punya, setPunya] = useState({});
+  return html`<${P.DirectionProvider} dir="ltr"><div>
+    <${K.SiteHeader} brand="Map Warga" sub="Pendamping surat warga" themeKey="mapwarga-theme" width="max-w-[1040px]"
+      logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h7l2 3h9v11H3zM8 15l2 2 4-4" /></svg>`}
+      nav=${BAGIAN.map(([href, label]) => ({ href, label }))}
+      cta=${{ label: "Buat janji", href: "#janji", aksi: "Menuju formulir janji" }} />
+    <main><${Pilih} surat=${surat} setSurat=${setSurat} punya=${punya} setPunya=${setPunya} /><${Rak} data=${data} /><${Loket} /><${Janji} data=${data} surat=${surat} setSurat=${setSurat} /><${Tanya} /></main>
+    <${Bawah} setSurat=${setSurat} />
+  </div><//>`;
+}
+
+K.mountPage("mapwarga", Halaman);
+</script>
+</body>
+</html>
