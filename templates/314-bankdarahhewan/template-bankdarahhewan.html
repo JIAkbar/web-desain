@@ -143,6 +143,8 @@ const AJUAN = [
 const HARI_LAMA = { 12: "Sabtu 12 Des" };
 const namaHari = (h) => HARI[h] || HARI_LAMA[h];
 const bisaDiajukan = (k) => k.status === "tersedia";
+/* dibaca sekali saat muat: hasil hover berubah-ubah sesudah ketukan di sebagian peramban */
+const SENTUH = matchMedia("(hover: none)").matches;
 const gulir = (id) => () => document.getElementById(id)?.scrollIntoView();
 
 function Meong({ k, mata = true }) {
@@ -287,11 +289,11 @@ function Kunjungan({ data, rows, setStatus }) {
       <${Button} size="sm" variant="ghost" aria-label=${"Arsipkan pengajuan " + r.nama} data-aksi=${"Menanyakan arsip " + r.nama} onClick=${() => setTanya(r)}>Arsipkan<//></div>` },
   ];
   const grafik = Object.keys(HARI).map((h) => ({ hari: HARI[h].split(" ")[0].slice(0, 3) + " " + h, tamu: rows.filter((r) => r.hari === h && !r.archived).length }));
-  return html`<section id="kunjungan" className="ruas isi max-w-3xl!"><h2>Kunjungan yang antre</h2><p>Satu jam hanya untuk satu keluarga. ${matchMedia("(hover: none)").matches ? "Tekan lama nama" : "Klik kanan nama"} atau pakai tombol Tindakan.</p>
-    <div className="jejak mt-6"><${DataTable} columns=${kolom} rows=${urut} itemName="pengajuan" loadMs=${300} pageSize=${60} extraFilter=${cocok} /></div>
-    ${!rows.some((r) => !r.archived && cocok(r)) && html`<${EmptyState} className="bg-card" title="Belum ada kunjungan" description="Pengajuan baru muncul di sini." />`}
-    <div className="mb-4 flex justify-center"><${ToggleGroup} type="single" variant="outline" aria-label="Jenis pengajuan yang tampil" value=${hanya} onValueChange=${(v) => v ? setHanya(v) : toast.message("Saringan ini sedang dipakai")}>${[["semua", "Semua"], ["adopsi", "Adopsi"], ["titip-asuh", "Titip-asuh"]].map(([v, t]) => html`<${ToggleGroupItem} key=${v} value=${v} data-aksi=${"Menampilkan " + t}>${t}<//>`)}<//></div>
-    <${Collapsible}><${CollapsibleTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka arsip kunjungan"><${ArchiveIcon} />Arsip (${arsip.length})<//><//>
+  return html`<section id="kunjungan" className="ruas isi max-w-3xl!"><h2>Kunjungan yang antre</h2><p>Satu jam hanya untuk satu keluarga. ${SENTUH ? "Tekan lama nama" : "Klik kanan nama"} atau pakai tombol Tindakan.</p>
+    <div className="mt-6 flex flex-col"><div className="jejak"><${DataTable} columns=${kolom} rows=${urut} itemName="pengajuan" loadMs=${300} pageSize=${60} extraFilter=${cocok} /></div>
+    <div className="order-first mb-6 flex justify-center"><${ToggleGroup} type="single" variant="outline" aria-label="Jenis pengajuan yang tampil" value=${hanya} onValueChange=${(v) => v ? setHanya(v) : toast.message("Saringan ini sedang dipakai")}>${[["semua", "Semua"], ["adopsi", "Adopsi"], ["titip-asuh", "Titip-asuh"]].map(([v, t]) => html`<${ToggleGroupItem} key=${v} value=${v} data-aksi=${"Menampilkan " + t}>${t}<//>`)}<//></div>
+    ${!rows.some((r) => !r.archived && cocok(r)) && html`<${EmptyState} className="bg-card" title="Belum ada kunjungan" description="Pengajuan baru muncul di sini." />`}</div>
+    <${Collapsible} className="mt-2"><${CollapsibleTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka arsip kunjungan"><${ArchiveIcon} />Arsip (${arsip.length})<//><//>
       <${CollapsibleContent}>${arsip.length ? arsip.map((r) => html`<div key=${r.id} className="flex flex-wrap items-center gap-2 border-b py-2"><span className="min-w-48 flex-1">${r.nama} dan ${kucing(r.kucing).nama}, ${namaHari(r.hari)} <${StatusBadge} status=${r.status} map=${STATUS_AJU} /></span>
         <${Button} size="sm" variant="outline" data-aksi=${"Memulihkan pengajuan " + r.nama} onClick=${() => pulihkan(r)}>Pulihkan<//><${Button} size="sm" variant="ghost" data-aksi=${"Menanyakan hapus permanen " + r.nama} onClick=${() => setTanya(r)}>Hapus<//></div>`) : html`<p className="p-3">Arsip kosong.</p>`}<//><//>
     <h3 className="mt-8 text-center text-lg">Tamu per hari kunjungan</h3>
@@ -343,7 +345,7 @@ function Relawan() {
 }
 
 /* ---------- kaki ---------- */
-function Kaki({ setPilih }) {
+function Kaki({ setPilih, rows }) {
   const [cari, setCari] = useState(false);
   const [masuk, setMasuk] = useState(false);
   const [surel, setSurel] = useState("");
@@ -352,6 +354,7 @@ function Kaki({ setPilih }) {
   const [g, setG] = useState({});
   const [kode, setKode] = useState("");
   const [besar, setBesar] = useState(false);
+  const ketemu = rows.find((r) => r.hari + r.jam.slice(0, 2) === kode);
   const LOMPAT = [["#jendela", "Jendela"], ["#ajukan", "Ajukan"], ["#kunjungan", "Kunjungan"], ["#relawan", "Persiapan"]];
   const kirim = (e) => {
     e.preventDefault();
@@ -373,7 +376,7 @@ function Kaki({ setPilih }) {
       <${Sheet}><${SheetTrigger} asChild><${Button} variant="outline" data-aksi="Membuka peta halaman">Peta halaman<//><//><${SheetContent} side="right"><${SheetHeader}><${SheetTitle}>Peta halaman<//><${SheetDescription}>Pindah ke bagian.<//><//>
         <${P.SidebarProvider} className="min-h-0 flex-col"><${P.Sidebar} collapsible="none" className="w-full"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Sahabat Bulu<//><${P.SidebarMenu}>${LOMPAT.map(([h, t]) => html`<${P.SidebarMenuItem} key=${h}><${P.SidebarMenuButton} asChild><a href=${h}>${t}</a><//><//>`)}<//><//><//><//><//><//><//>
       <${P.Drawer}><${P.DrawerTrigger} asChild><${Button} variant="outline" data-aksi="Membuka kontak darurat">Kucing terluka?<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md px-4 pb-6"><${P.DrawerHeader}><${P.DrawerTitle}>Nomor contoh<//><${P.DrawerDescription}>Tidak aktif.<//><//><${ScrollArea} className="h-32"><ul className="grid gap-2"><li>Posko relawan: 0800 2000 001</li><li>Klinik hewan mitra: 0800 2000 002</li><li>Jangan beri susu sapi.</li><li>Bungkus handuk, masukkan kardus berlubang.</li></ul><//></div><//><//>
-      <${Popover}><${PopoverTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka cek kode kunjungan">Cek kode<//><//><${PopoverContent} className="w-64"><p className="mb-2 text-sm">Empat angka sesudah SB. Contoh: 1510.</p><${P.InputOTP} maxLength=${4} value=${kode} onChange=${setKode} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode kunjungan"><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p role="status" className="mt-2 text-sm">${kode.length < 4 ? "Belum lengkap." : kode === "1510" ? "Selasa 15 Des 10.00, Moli." : "Kode tidak dikenal."}</p><//><//>
+      <${Popover}><${PopoverTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka cek kode kunjungan">Cek kode<//><//><${PopoverContent} className="w-64"><p className="mb-2 text-sm">Empat angka sesudah SB. Contoh: 1510.</p><${P.InputOTP} maxLength=${4} value=${kode} onChange=${setKode} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode kunjungan"><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p role="status" className="mt-2 text-sm">${kode.length < 4 ? "Belum lengkap." : ketemu ? `${namaHari(ketemu.hari)} ${ketemu.jam}, ${kucing(ketemu.kucing).nama}: ${STATUS_AJU[ketemu.status].label.toLowerCase()}.` : "Kode tidak dikenal."}</p><//><//>
       <${Tooltip}><${TooltipTrigger} asChild><${Button} variant="ghost" size="icon" aria-label="Kembali ke jendela" data-aksi="Kembali ke jendela" onClick=${gulir("jendela")}><${HouseIcon} /><//><//><${TooltipContent}>Ke jendela<//><//>
     </div>
     <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka pilihan bacaan">Bacaan<//><${P.MenubarContent}><${P.MenubarCheckboxItem} checked=${besar} onCheckedChange=${(v) => { setBesar(v); document.documentElement.style.fontSize = v ? "112.5%" : ""; }}>Huruf besar<//><//><//><//>
@@ -405,7 +408,7 @@ function Aplikasi() {
       <${Kunjungan} data=${data} rows=${rows} setStatus=${(id, s) => setStatusMap((m) => ({ ...m, [id]: s }))} />
       <${Relawan} />
     </main>
-    <${Kaki} setPilih=${setPilih} />
+    <${Kaki} setPilih=${setPilih} rows=${rows} />
   </div><//>`;
 }
 

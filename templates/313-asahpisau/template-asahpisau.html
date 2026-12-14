@@ -139,6 +139,8 @@ const sisa = (rows, id) => MUAT - terisi(rows, id);
 const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
 const banyak = (tumpuk) => Object.values(tumpuk).reduce((a, b) => a + b, 0);
 const biaya = (tumpuk, kondisi, ambil) => Object.entries(tumpuk).reduce((n, [k, j]) => n + j * (JENIS[k][1] + KONDISI[kondisi][1]), 0) + (banyak(tumpuk) ? AMBIL[ambil][1] : 0);
+/* dibaca sekali saat muat: hasil hover berubah-ubah sesudah ketukan di sebagian peramban */
+const SENTUH = matchMedia("(hover: none)").matches;
 const gulir = (id) => () => document.getElementById(id)?.scrollIntoView();
 const fokusSalah = (id) => setTimeout(() => { const el = document.querySelector(`#${id} [aria-invalid=true]`); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 80);
 
@@ -149,11 +151,11 @@ const KEADAAN = {
   diambil: { label: "Sudah diambil", tone: "neutral", Icon: ArchiveIcon },
 };
 const TITIPAN = [
-  ["a", "Bu Wati", 3, "dapur", "diasah"], ["a", "Pak Darto", 2, "golok", "siap"], ["a", "Bu Lina", 1, "kain", "diambil", true],
+  ["a", "Bu Wati", 3, "dapur", "diasah"], ["a", "Pak Darto", 2, "golok", "siap", false, "2026"], ["a", "Bu Lina", 1, "kain", "diambil", true],
   ["b", "Bu Yuni", 4, "dapur", "menunggu"], ["b", "Jahit Rapi", 6, "kain", "menunggu"],
   ["c", "Pak Salim", 2, "rumput", "menunggu"], ["d", "Lapak Daging", 12, "dapur", "menunggu"], ["d", "Bu Nur", 2, "dapur", "menunggu"],
   ["e", "Pak Anton", 3, "rumput", "menunggu"], ["g", "Kak Sari", 5, "kain", "menunggu"], ["i", "Panitia RW", 20, "golok", "menunggu"],
-].map(([t, nama, jumlah, jenis, status, archived], i) => ({ id: i + 1, titik: t, nama, jumlah, jenis, status, archived }));
+].map(([t, nama, jumlah, jenis, status, archived, kode], i) => ({ id: i + 1, titik: t, nama, jumlah, jenis, status, archived, kode: kode || String(1990 + i) }));
 
 /* ---------- hero: bilah ---------- */
 function Bilah({ jenis, kondisi }) {
@@ -271,9 +273,9 @@ function Nota({ rows, tumpuk, ubah, kosongkan, kondisi, pilih, setPilih, setHari
     if (Object.keys(g).length) return fokusSalah("nota");
     setKirim(true);
     setTimeout(() => {
-      const t = titik(pilih), isi = Object.entries(tumpuk).filter(([, j]) => j);
-      simpan(isi.map(([k, j], i) => ({ id: Date.now() + i, titik: pilih, nama: nama.trim(), hp: nomor, jumlah: j, jenis: k, status: "menunggu" })));
-      setNota(`NOTA MT-${String(Date.now()).slice(-4)}\n${nama.trim()} (${nomor})\n${isi.map(([k, j]) => `${j} x ${JENIS[k][0]}`).join("\n")}\n${KONDISI[kondisi][0]} · ${AMBIL[ambil][0]}\n${NAMA_HARI[t.hari]} ${t.jam}, ${t.nama}\nTotal ${rupiah(total)}, ${bayar}${ingat ? "\nDiingatkan lewat pesan" : ""}`);
+      const t = titik(pilih), isi = Object.entries(tumpuk).filter(([, j]) => j), kode = String(Math.max(...rows.map((r) => +r.kode)) + 1);
+      simpan(isi.map(([k, j], i) => ({ id: Date.now() + i, kode, titik: pilih, nama: nama.trim(), hp: nomor, jumlah: j, jenis: k, status: "menunggu" })));
+      setNota(`NOTA MT-${kode}\n${nama.trim()} (${nomor})\n${isi.map(([k, j]) => `${j} x ${JENIS[k][0]}`).join("\n")}\n${KONDISI[kondisi][0]} · ${AMBIL[ambil][0]}\n${NAMA_HARI[t.hari]} ${t.jam}, ${t.nama}\nTotal ${rupiah(total)}, ${bayar}${ingat ? "\nDiingatkan lewat pesan" : ""}`);
       kosongkan(); setNama(""); setHp(""); setBayar(""); setBungkus(false); setIngat(false); setPilih(""); setKirim(false);
       toast.success("Titipan tercatat di gantungan");
     }, 600);
@@ -329,7 +331,7 @@ function Gantungan({ data, rows, setStatus }) {
   ];
   const grafik = HARI.map(([k, l]) => ({ hari: l, bilah: rows.filter((r) => titik(r.titik).hari === k && !(r.archived && r.status !== "diambil")).reduce((n, r) => n + r.jumlah, 0) }));
   return html`<section id="gantungan" className="wadah blok"><h2>Gantungan titipan</h2>
-    <p className="mt-2 text-muted-foreground">${matchMedia("(hover: none)").matches ? "Tekan lama nama" : "Klik kanan nama"} atau pakai tombol Pilihan.</p>
+    <p className="mt-2 text-muted-foreground">${SENTUH ? "Tekan lama nama" : "Klik kanan nama"} atau pakai tombol Pilihan.</p>
     <div className="my-4 max-w-xs"><${Combobox} aria-label="Saring hari" className="w-full bg-card sm:w-full" value=${saring} onValueChange=${(v) => setSaring(v || "semua")} searchPlaceholder="Cari hari" options=${[{ value: "semua", label: "Semua hari" }, ...HARI.map(([k]) => ({ value: k, label: NAMA_HARI[k] }))]} /></div>
     <div className="gantungan"><${DataTable} columns=${kolom} rows=${data.rows.map((r) => rows.find((x) => x.id === r.id))} itemName="titipan" loadMs=${300} pageSize=${60} extraFilter=${cocok} /></div>
     ${!rows.some((r) => !r.archived && cocok(r)) && html`<${EmptyState} className="bg-card" title="Gantungan kosong" description="Belum ada titipan untuk hari ini." />`}
@@ -389,6 +391,7 @@ function Kaki({ rows, setPilih, setHari }) {
   const [g, setG] = useState({});
   const [kode, setKode] = useState("");
   const [besar, setBesar] = useState(false);
+  const ambilan = rows.filter((r) => r.kode === kode);
   const LOMPAT = [["#asah", "Bilah"], ["#jalur", "Jalur"], ["#nota", "Nota"], ["#gantungan", "Gantungan"]];
   const kirim = (e) => {
     e.preventDefault();
@@ -410,7 +413,7 @@ function Kaki({ rows, setPilih, setHari }) {
       <${Sheet}><${SheetTrigger} asChild><${Button} variant="outline" data-aksi="Membuka daftar isi">Daftar isi<//><//><${SheetContent} side="left"><${SheetHeader}><${SheetTitle}>Daftar isi<//><${SheetDescription}>Lompat ke bagian.<//><//>
         <${P.SidebarProvider} className="min-h-0 flex-col"><${P.Sidebar} collapsible="none" className="w-full"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Mata Tajam<//><${P.SidebarMenu}>${LOMPAT.map(([h, t]) => html`<${P.SidebarMenuItem} key=${h}><${P.SidebarMenuButton} asChild><a href=${h}>${t}</a><//><//>`)}<//><//><//><//><//><//><//>
       <${P.Drawer}><${P.DrawerTrigger} asChild><${Button} variant="outline" data-aksi="Membuka nomor gerobak">Telepon gerobak<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md px-4 pb-6"><${P.DrawerHeader}><${P.DrawerTitle}>Nomor contoh<//><${P.DrawerDescription}>Tidak aktif.<//><//><${ScrollArea} className="h-32"><ul className="grid gap-2"><li>Mas Tarno: 0800 1000 001</li><li>Pangkalan gerobak: 0800 1000 002</li><li>Barang tertinggal disimpan tujuh hari.</li><li>Telepon dijawab 07.00 sampai 17.00.</li></ul><//></div><//><//>
-      <${Popover}><${PopoverTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka kode ambil">Kode ambil<//><//><${PopoverContent} className="w-64"><p className="mb-2 text-sm">Empat angka di nota. Contoh: 2026.</p><${P.InputOTP} maxLength=${4} value=${kode} onChange=${setKode} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode ambil"><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p role="status" className="mt-2 text-sm">${kode.length < 4 ? "Belum lengkap." : kode === "2026" ? "Titipan Pak Darto siap diambil." : "Kode tidak dikenal."}</p><//><//>
+      <${Popover}><${PopoverTrigger} asChild><${Button} variant="ghost" data-aksi="Membuka kode ambil">Kode ambil<//><//><${PopoverContent} className="w-64"><p className="mb-2 text-sm">Empat angka sesudah MT- di nota. Contoh: 2026.</p><${P.InputOTP} maxLength=${4} value=${kode} onChange=${setKode} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode ambil"><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p role="status" className="mt-2 text-sm">${kode.length < 4 ? "Belum lengkap." : ambilan.length ? `${ambilan[0].nama}: ${ambilan.map((r) => `${r.jumlah} ${JENIS[r.jenis][0].toLowerCase()}, ${KEADAAN[r.status].label.toLowerCase()}`).join("; ")}.` : "Kode tidak dikenal."}</p><//><//>
       <${Tooltip}><${TooltipTrigger} asChild><${Button} variant="ghost" size="icon" aria-label="Kembali ke atas" data-aksi="Kembali ke atas" onClick=${gulir("asah")}><${ArrowRight} className="-rotate-90" /><//><//><${TooltipContent}>Ke atas<//><//>
     </div>
     <${P.Menubar} className="w-fit"><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka ukuran huruf">Ukuran huruf<//><${P.MenubarContent}><${P.MenubarRadioGroup} value=${besar ? "b" : "a"} onValueChange=${(v) => { setBesar(v === "b"); document.documentElement.style.fontSize = v === "b" ? "112.5%" : ""; }}><${P.MenubarRadioItem} value="a">Biasa<//><${P.MenubarRadioItem} value="b">Besar<//><//><//><//><//>

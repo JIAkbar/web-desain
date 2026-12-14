@@ -138,7 +138,8 @@ const terisi = (rows, h, s) => (LAIN[`${h} ${s}`] || 0) + rows.filter((r) => !r.
 const harga = (isi) => Object.entries(isi).reduce((n, [k, v]) => n + v * cari(k).harga, 0);
 const daftarIsi = (isi) => Object.entries(isi).map(([k, v]) => `${cari(k).nama} ${kg(v)}`).join(", ") || "belum ditaksir";
 const gulir = (id) => () => document.getElementById(id)?.scrollIntoView();
-const fokusSalah = (sel) => setTimeout(() => { const el = document.querySelector(sel + " [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); el?.focus(); }, 60);
+/* gulir ke atas isian (bukan tengah): kalender lebih tinggi dari separuh layar */
+const fokusSalah = (sel) => setTimeout(() => { const el = document.querySelector(sel + " [aria-invalid=true]"); if (!el) return; window.scrollBy(0, el.getBoundingClientRect().top - 96); el.focus({ preventScroll: true }); }, 60);
 
 const KEADAAN = {
   ditunggu: { label: "Ditunggu di kebun", tone: "info", Icon: ClockIcon },
@@ -222,7 +223,7 @@ function Datang({ rows, tambah, keranjang, kosongkan }) {
     if (Object.keys(g).length) return fokusSalah("#datang");
     setTunggu(true);
     setTimeout(() => {
-      const kode = String(2800 + rows.length);
+      const kode = String(Math.max(2800, ...rows.map((r) => +r.kode)) + 1);
       tambah({ id: Date.now(), kode, nama: f.nama.trim(), hari, sesi, orang, isi: keranjang, status: "ditunggu" });
       setTiket(`TIKET ${kode}\n${f.nama.trim()}, ${orang} orang\n${fmt(dari(hari))} pukul ${sesi}\nKeranjang: ${daftarIsi(keranjang)}\n${wadah === "sendiri" ? "Bawa wadah sendiri" : "Pakai besek kebun +Rp5.000"}`);
       setF({ nama: "", hp: "", asal: "", catatan: "" }); setHari(""); setSesi(""); setOrang(2); setPaham(false); setSarung(false); setWadah("sendiri"); kosongkan(); setUlang((n) => n + 1); setTunggu(false);
@@ -239,7 +240,7 @@ function Datang({ rows, tambah, keranjang, kosongkan }) {
         </div>
         <div className="min-w-0">
           <p className="font-semibold" aria-live="polite">${hari ? fmt(dari(hari)) : "Pilih hari yang bergaris bawah"}</p>
-          <${RadioGroup} value=${sesi} onValueChange=${setSesi} aria-label="Sesi" aria-invalid=${!!salah.sesi} tabIndex="-1" className="mt-2 gap-2">${SESI.map((s) => { const k = hari ? KURSI - terisi(rows, hari, s) : null; return html`<label key=${s} className="flex items-center gap-3 rounded-2xl border bg-card p-3"><${RadioGroupItem} value=${s} disabled=${!hari || k < 1} /><span className="min-w-0 flex-1"><b>${s === "07.00" ? "Pagi 07.00" : "Sore 15.30"}</b><span className="block text-sm text-muted-foreground">${k === null ? "pilih hari dulu" : k < 1 ? "penuh" : `${k} tempat tersisa`}</span>${k !== null && html`<${Progress} className="mt-1" value=${((KURSI - k) / KURSI) * 100} aria-label=${"Terisi sesi " + s} />`}</span></label>`; })}<//>
+          <${RadioGroup} value=${sesi} onValueChange=${setSesi} aria-label="Sesi" aria-invalid=${!!salah.sesi} tabIndex="-1" className="mt-2 gap-2">${SESI.map((s) => { const k = hari ? KURSI - terisi(rows, hari, s) : null; const punya = hari && rows.some((r) => !r.archived && r.hari === hari && r.sesi === s); return html`<label key=${s} className="flex items-center gap-3 rounded-2xl border bg-card p-3"><${RadioGroupItem} value=${s} disabled=${!hari || k < 1 || punya} /><span className="min-w-0 flex-1"><b>${s === "07.00" ? "Pagi 07.00" : "Sore 15.30"}</b><span className="block text-sm text-muted-foreground">${k === null ? "pilih hari dulu" : punya ? "tiket Anda sudah ada di sesi ini" : k < 1 ? "penuh" : `${k} tempat tersisa`}</span>${k !== null && html`<${Progress} className="mt-1" value=${((KURSI - k) / KURSI) * 100} aria-label=${"Terisi sesi " + s} />`}</span></label>`; })}<//>
           ${Merah("sesi")}
           <p id="ps-orang" className="mt-3 font-semibold">${orang} orang</p>
           <${Slider} className="mt-2" min=${1} max=${8} value=${[orang]} onValueChange=${(v) => setOrang(v[0])} aria-labelledby="ps-orang" />
@@ -341,7 +342,7 @@ function Musim() {
   const [rute, setRute] = useState(false);
   const baris = SAYUR.filter((s) => jenis === "semua" || (jenis === "daun") === (s.bentuk === "daun"));
   const bln = cek ? [11, 0, 1, 2].indexOf(cek.getMonth()) : -1;
-  return html`<section id="musim" className="wadah blok"><h2>Bulan depan panen apa</h2>
+  return html`<section id="musim" className="wadah blok"><h2>Panen apa sampai Maret</h2>
     <div className="mx-auto mt-4 flex max-w-3xl flex-wrap items-center justify-center gap-2">
       <${Select} value=${jenis} onValueChange=${setJenis}><${SelectTrigger} aria-label="Jenis sayur" className="w-40 bg-card" data-aksi="Membuka daftar jenis sayur"><${SelectValue} /><//><${SelectContent}><${SelectItem} value="semua">Semua sayur<//><${SelectItem} value="daun">Sayur daun<//><${SelectItem} value="buah">Sayur buah<//><//><//>
       <${DatePicker} value=${cek} onChange=${setCek} aria-label="Cek bulan panen" placeholder="Cek satu tanggal" />
@@ -358,7 +359,7 @@ function Musim() {
           <text x="14" y="176" fontSize="15" fill="var(--foreground)">Pasar</text><text x="154" y="105" fontSize="15" fill="var(--foreground)">Jembatan</text><text x="242" y="22" fontSize="15" fill="var(--foreground)">Kebun</text></svg><//></div></div><//>
         <${P.ResizableHandle} withHandle aria-label="Ubah lebar peta" />
         <${P.ResizablePanel} defaultSize=${lebar ? "45%" : "55%"} minSize="30%"><${ScrollArea} className="h-full"><div className="p-5 text-left"><p className="font-extrabold">Dari pasar sepuluh menit</p>
-          <p className="mt-1 text-sm">Ikuti jalan desa sampai jembatan, belok kiri, kebun di kanan jalan setelah pos ronda.</p>
+          <p className="mt-1 text-sm">Ikuti jalan desa, belok kiri ke arah jembatan. Sesudah jembatan belok kanan, kebun di ujung jalan.</p>
           <${AI.Trace} className="mt-3"><${AI.TraceCollapsible} open=${rute} onOpenChange=${setRute}><${AI.TraceCollapsibleTrigger} data-aksi="Membuka urutan kunjungan"><${AI.TraceLine}><${AI.TraceTitle}>Urutan sampai pulang<//><//><//><${AI.TraceCollapsibleContent}><ol className="list-decimal pl-5 text-sm"><li>Lapor di saung, ambil keranjang</li><li>Petik didampingi petani, kira-kira 45 menit</li><li>Timbang dan bayar di saung</li></ol><//><//><//>
           <${Alert} className="mt-3"><${InfoIcon} /><${AlertTitle}>Kalau hujan deras<//><${AlertDescription}>Sesi diundur, Anda dikabari dua jam sebelumnya.<//><//></div><//><//>
       <//>
