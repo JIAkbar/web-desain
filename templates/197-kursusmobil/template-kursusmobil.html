@@ -682,7 +682,9 @@ function App() {
   const [hapusOpen, setHapusOpen] = useState(false);
   const pesan = (c) => { setCatatan(typeof c === "string" ? c : ""); setFormOpen(true); };
   const tambah = ({ nama, tgl, instruktur, kelas, catatan: cat }) => {
-    const mnt = 9 * 60;
+    // geser per 2 jam bila instruktur sudah terpakai di jam itu, supaya jadwal tidak bentrok
+    let mnt = 9 * 60;
+    while (mnt < 15 * 60 && data.rows.some((r) => r.instruktur === instruktur && r.tgl.toDateString() === tgl.toDateString() && Math.abs(r.mnt - mnt) < 120)) mnt += 120;
     data.add({ id: Date.now(), murid: nama, kegiatan: `Kelas perdana ${KELAS[kelas].nama.toLowerCase()}${cat ? " · " + cat.slice(0, 18) : ""}`, instruktur, tgl, mnt, jam: `${fmtMnt(mnt)}–${fmtMnt(mnt + 120)}`, status: "terjadwal" });
     setFormOpen(false);
     toast.success(`Pesanan ${nama} masuk sebagai Terjadwal (contoh, tidak ada yang dikirim)`);
