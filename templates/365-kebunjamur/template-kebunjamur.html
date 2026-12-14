@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="id" class="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jamur Lembap · Pesan jamur tiram panen hari ini (contoh)</title>
+<meta name="description" content="Jamur Lembap: contoh halaman pesan jamur tiram dari kumbung warga. Pilih hari panen, lihat sisa kilogram, pesan, lalu pantau. Nama dan harga fiktif.">
+<meta name="theme-color" content="#5a3459">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../_shadcn/kit.css">
+<style id="warna">
+:root{
+  --radius:.75rem;
+  --background:#f3f0ec;--foreground:#2a1f2b;--card:#fdfcfa;--card-foreground:#2a1f2b;
+  --popover:#fdfcfa;--popover-foreground:#2a1f2b;--primary:#5a3459;--primary-foreground:#ffffff;
+  --secondary:#e5dde0;--secondary-foreground:#2a1f2b;--muted:#e9e4e0;--muted-foreground:#5b4d5c;
+  --accent:#dbe8d5;--accent-foreground:#1f3d1c;--destructive:#a0142c;
+  --border:#d6ccd2;--input:#81707f;--ring:#5a3459;--chart-1:#5a3459;--chart-2:#3f6b37;
+  --sidebar:#fdfcfa;--sidebar-foreground:#2a1f2b;--sidebar-primary:#5a3459;--sidebar-primary-foreground:#ffffff;
+  --sidebar-accent:#dbe8d5;--sidebar-accent-foreground:#1f3d1c;--sidebar-border:#d6ccd2;--sidebar-ring:#5a3459;
+}
+.dark{
+  --background:#171117;--foreground:#f1e9f0;--card:#201820;--card-foreground:#f1e9f0;
+  --popover:#2a202a;--popover-foreground:#f1e9f0;--primary:#dcb0d8;--primary-foreground:#2b102a;
+  --secondary:#36293a;--secondary-foreground:#f1e9f0;--muted:#2a202b;--muted-foreground:#c0adbf;
+  --accent:#27401f;--accent-foreground:#d6f0cc;--destructive:#ffa6b0;
+  --border:#453545;--input:#8d768b;--ring:#dcb0d8;--chart-1:#dcb0d8;--chart-2:#9fd08f;
+  --sidebar:#201820;--sidebar-foreground:#f1e9f0;--sidebar-primary:#dcb0d8;--sidebar-primary-foreground:#2b102a;
+  --sidebar-accent:#27401f;--sidebar-accent-foreground:#d6f0cc;--sidebar-border:#453545;--sidebar-ring:#dcb0d8;
+}
+</style>
+<style id="rupa">
+html,body{font-family:"Figtree",ui-sans-serif,system-ui,sans-serif}
+button,input,textarea,select,pre,code,kbd,[data-slot=questionnaire-choice-shortcut]{font-family:inherit}
+h1,h2,h3,[data-slot=dialog-title],[data-slot=sheet-title],[data-slot=drawer-title],[data-slot=alert-dialog-title]{font-family:"Fraunces",ui-serif,serif;font-weight:700}
+[data-slot=card]{box-shadow:none}
+.wadah{width:100%;max-width:1180px;margin-inline:auto;padding-inline:1.25rem}
+.seksi{padding-block:3rem;scroll-margin-top:4.5rem}
+.seksi h2{font-size:1.9rem;line-height:1.15;margin-bottom:.35rem}
+.kolom{display:grid;grid-template-columns:minmax(0,1fr);gap:2rem}
+@media (min-width:920px){.hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center}.pesan{grid-template-columns:minmax(0,1fr) 21rem;align-items:start}.dua{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kumbung svg{display:block;width:100%;height:auto}
+.hari{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.3rem;width:100%}
+.hari [data-slot=toggle-group-item]{height:auto;flex-direction:column;padding:.45rem .1rem;border:1px solid var(--input);border-radius:var(--radius)!important;background:var(--card);line-height:1.2}
+.hari [data-slot=toggle-group-item][data-state=on]{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+.nota{background:var(--card);border:1px solid var(--border);border-radius:var(--radius)}
+.gelap{background:var(--secondary)}
+.tali{border-left:3px solid var(--border);margin-left:.5rem;padding-left:1.25rem}
+.tali>li{position:relative;padding-bottom:1.5rem}
+.tali>li::before{content:"";position:absolute;left:calc(-1.25rem - 9px);top:.3rem;width:15px;height:15px;border-radius:999px;background:var(--card);border:3px solid var(--primary)}
+.ukur [data-slot=questionnaire-choices]{display:grid;grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));gap:.4rem}
+.ukur [data-slot=questionnaire-choice-shortcut]{display:none}
+.lembar [data-slot=data-table-toolbar],.lembar [data-slot=data-table]>[data-slot=tabs],.lembar td[data-judul=Pilih],.lembar td[data-judul=Aksi],.lembar thead th:first-child,.lembar thead th:last-child,.lembar col:first-child,.lembar col:last-child{display:none}
+.lembar [data-slot=data-table] p,.lembar nav{display:none}
+@media (max-width:639px){.lembar tbody tr{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr));gap:.25rem;margin-bottom:.35rem!important;padding:.4rem .6rem!important}.lembar tbody td{display:block!important;padding:0!important;border:0!important}.lembar tbody td[data-judul=Pilih],.lembar tbody td[data-judul=Aksi]{display:none!important}}
+@media (hover:none){.papan-ketik{display:none}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
+<script>try{if(localStorage.getItem('jamurlembap-theme')==='dark')document.documentElement.className='dark'}catch(e){}</script>
+<style>html:not([data-ready]) #root{visibility:hidden}</style>
+<!-- Pustaka MIT (htm dan cva Apache-2.0, lucide ISC). Fon Fraunces dan Figtree (OFL). -->
+<script type="importmap">
+{ "imports": {
+  "react": "https://esm.sh/react@19.2.9",
+  "react/jsx-runtime": "https://esm.sh/react@19.2.9/jsx-runtime",
+  "react-dom": "https://esm.sh/react-dom@19.2.9?external=react",
+  "react-dom/client": "https://esm.sh/react-dom@19.2.9/client?external=react",
+  "htm": "https://esm.sh/htm@3.1.1",
+  "clsx": "https://esm.sh/clsx@2.1.1",
+  "tailwind-merge": "https://esm.sh/tailwind-merge@3.7.3",
+  "class-variance-authority": "https://esm.sh/class-variance-authority@0.7.1",
+  "radix-ui": "https://esm.sh/radix-ui@1.8.2?external=react,react-dom",
+  "lucide-react": "https://esm.sh/lucide-react@1.88.0?external=react&exports=ArchiveIcon,ArchiveRestoreIcon,MinusIcon,ArrowLeft,ArrowRight,CalendarIcon,CheckIcon,ChevronDownIcon,ChevronLeftIcon,ChevronRight,ChevronRightIcon,ChevronUpIcon,ChevronsUpDownIcon,CircleCheckIcon,CircleIcon,DownloadIcon,ExternalLinkIcon,EyeIcon,EyeOffIcon,FrameIcon,InboxIcon,InfoIcon,Loader2Icon,MoonIcon,MoreHorizontal,MoreHorizontalIcon,OctagonXIcon,PlusIcon,SearchIcon,SunIcon,Trash2Icon,TriangleAlertIcon,XIcon",
+  "sonner": "https://esm.sh/sonner@2.0.8?external=react,react-dom",
+  "cmdk": "https://esm.sh/cmdk@1.1.1?external=react,react-dom",
+  "react-day-picker": "https://esm.sh/react-day-picker@9.14.0?external=react",
+  "react-day-picker/locale": "https://esm.sh/react-day-picker@9.14.0/locale?external=react",
+  "embla-carousel-react": "https://esm.sh/embla-carousel-react@8.6.0?external=react",
+  "recharts": "https://esm.sh/recharts@3.8.0?external=react,react-dom",
+  "vaul": "https://esm.sh/vaul@1.1.2?external=react,react-dom",
+  "input-otp": "https://esm.sh/input-otp@1.4.2?external=react,react-dom",
+  "react-resizable-panels": "https://esm.sh/react-resizable-panels@4.27.1?external=react,react-dom",
+  "@shadcn/react/message-scroller": "https://esm.sh/@shadcn/react@0.3.1/message-scroller?external=react,react-dom",
+  "@shadcn/react/questionnaire": "https://esm.sh/@shadcn/react@0.3.1/questionnaire?external=react,react-dom"
+} }
+</script>
+</head>
+<body>
+<div id="root"></div>
+<noscript>Halaman Jamur Lembap memerlukan JavaScript.</noscript>
+<script type="module">
+import * as K from "../_shadcn/kit.js";
+import * as P from "../_shadcn/kit-plus.js";
+import * as AI from "../_shadcn/kit-ai.js";
+
+const { React, html, toast } = K;
+const { useState } = React;
+const rupiah = (n) => "Rp" + n.toLocaleString("id-ID");
+const kg = (g) => (g / 1000).toLocaleString("id-ID") + " kg";
+const ke = (id) => () => document.getElementById(id)?.scrollIntoView();
+const Salah = ({ t }) => t ? html`<${P.FieldError}>${t}<//>` : null;
+
+/* hari ini Senin 14 Des 2026. stok = gram yang masih bisa dipesan sebelum pesanan di halaman ini */
+const HARI = [
+  { d: 14, n: "Sen", panjang: "Senin 14 Des", stok: 4000 },
+  { d: 15, n: "Sel", panjang: "Selasa 15 Des", stok: 8000 },
+  { d: 16, n: "Rab", panjang: "Rabu 16 Des", stok: 0 },
+  { d: 17, n: "Kam", panjang: "Kamis 17 Des", stok: 9000 },
+  { d: 18, n: "Jum", panjang: "Jumat 18 Des", stok: 6000 },
+  { d: 19, n: "Sab", panjang: "Sabtu 19 Des", stok: 12000 },
+  { d: 20, n: "Min", panjang: "Minggu 20 Des", stok: 0 },
+];
+const KANTONG = { 250: 6000, 500: 11500, 1000: 22000 };
+const RT = ["RT 01", "RT 02", "RT 03", "RT 04", "RT 05", "RT 06", "RT 07"].map((x, i) => ({ value: x, label: x + (i > 4 ? ", di luar jalur antar" : ""), disabled: i > 4 }));
+const AWAL = [
+  { id: 1, kode: "JL-018", d: 14, gram: 500, qty: 2, cara: "ambil", nama: "Bu Sri (contoh)", wa: "081300002222", status: "siap" },
+  { id: 2, kode: "JL-015", d: 17, gram: 1000, qty: 1, cara: "antar", nama: "Bu Sri (contoh)", wa: "081300002222", status: "jadwal" },
+  { id: 3, kode: "JL-009", d: 11, gram: 250, qty: 3, cara: "ambil", nama: "Bu Sri (contoh)", wa: "081300002222", status: "selesai", archived: true },
+];
+const STATUS = {
+  jadwal: { label: "Menunggu panen", tone: "neutral", Icon: K.CalendarIcon },
+  siap: { label: "Siap diambil", tone: "success", Icon: K.CircleCheckIcon },
+  batal: { label: "Dibatalkan", tone: "neutral", Icon: K.XIcon },
+  selesai: { label: "Sudah diambil", tone: "neutral", Icon: K.CheckIcon },
+};
+const sisa = (d, rows) => Math.max(0, HARI.find((h) => h.d === d).stok - rows.filter((r) => r.baru && !r.archived && r.d === d).reduce((t, r) => t + r.gram * r.qty, 0));
+const total = (r) => KANTONG[r.gram] * r.qty + (r.cara === "antar" ? 4000 : 0);
+
+function Kumbung({ gram, label }) {
+  const n = Math.min(15, Math.ceil(gram / 800));
+  return html`<svg viewBox="0 0 460 300" role="img" aria-label=${`Rak kumbung ${label}, sisa ${kg(gram)}`}>
+    <path d="M10 70 230 10l220 60" fill="none" stroke="var(--foreground)" strokeWidth="5" strokeLinejoin="round" />
+    <path d="M28 66v224M432 66v224" stroke="var(--foreground)" strokeWidth="6" />
+    ${[0, 1, 2].map((r) => html`<g key=${r} transform=${`translate(0 ${70 + r * 70})`}>
+      <path d="M28 58h404" stroke="var(--foreground)" strokeWidth="5" />
+      ${[0, 1, 2, 3, 4].map((c) => { const ada = r * 5 + c < n; return html`<g key=${c} transform=${`translate(${48 + c * 76} 0)`}>
+        <rect x="0" y="18" width="50" height="40" rx="9" fill="var(--card)" stroke="var(--input)" strokeWidth="2" />
+        <path d="M8 28h34M8 38h34M8 48h34" stroke="var(--border)" strokeWidth="3" />
+        ${ada && html`<g fill="var(--primary)" stroke="var(--card)" strokeWidth="1.5"><path d="M44 30c2-16 28-16 30-2q-15 6-30 2z" /><path d="M42 44c6-12 28-10 26 4q-14 6-26-4z" /></g>`}
+      </g>`; })}
+    </g>`)}
+  </svg>`;
+}
+
+function Atas({ d, setD, rows }) {
+  const h = HARI.find((x) => x.d === d), s = sisa(d, rows);
+  return html`<section id="panen" className="wadah seksi kolom hero">
+    <div className="min-w-0">
+      <${K.Badge} variant="secondary">Kumbung Pak Darto, RT 03<//>
+      <h1 className="mt-3 text-4xl leading-tight md:text-5xl">Jamur tiram dipetik pagi, dimasak siang</h1>
+      <p className="mt-3 text-lg text-muted-foreground">Pilih hari panen. Yang masih bisa dipesan terlihat di rak.</p>
+      <${K.ToggleGroup} type="single" className="hari mt-5" aria-label="Hari panen" value=${String(d)} onValueChange=${(v) => v && setD(+v)}>${HARI.map((x) => { const r = sisa(x.d, rows); return html`<${K.ToggleGroupItem} key=${x.d} value=${String(x.d)} disabled=${r <= 0} aria-label=${x.panjang + (x.d === 20 ? ", libur" : r ? ", sisa " + kg(r) : ", habis")} data-aksi=${"Memilih panen " + x.panjang}><span className="text-xs">${x.n}</span><b>${x.d}</b><span className="text-xs">${x.d === 20 ? "libur" : r ? kg(r) : "habis"}</span><//>`; })}<//>
+      <p className="mt-4" role="status"><b>${h.panjang}:</b> sisa ${kg(s)}. ${d === 14 ? "Sudah dipetik, ambil sampai 17.00." : "Dipetik 05.30, siap mulai 08.00."}</p>
+      <div className="mt-4 flex flex-wrap gap-2"><${K.Button} size="lg" data-aksi="Menuju formulir pesanan jamur" onClick=${ke("pesan")}>Pesan untuk ${h.n} ${h.d}<//>
+        <${K.HoverCard}><${K.HoverCardTrigger} asChild><${K.Button} variant="ghost" size="lg" data-aksi="Membuka keterangan kesegaran" onClick=${() => toast.message("Simpan di kulkas dalam kantong kertas, pakai dalam 3 hari.")}>Tahan berapa lama?<//><//><${K.HoverCardContent} className="w-64 text-sm">Sekitar 3 hari di kulkas, dalam kantong kertas.<//><//></div>
+    </div>
+    <div className="kumbung nota p-4 min-w-0"><${Kumbung} gram=${s} label=${h.panjang} />
+      <p className="mt-2 text-center text-sm text-muted-foreground">Satu log berjamur di gambar mewakili sampai 0,8 kg.</p></div>
+  </section>`;
+}
+
+const BLANK = { bungkus: "kertas", gram: "", rt: "", nama: "", wa: "", catatan: "", setuju: false };
+
+function Pesan({ d, setD, data }) {
+  const [f, setF] = useState(BLANK);
+  const [qty, setQty] = useState(1);
+  const [cara, setCara] = useState("");
+  const [e, setE] = useState({});
+  const [sibuk, setSibuk] = useState(false);
+  const [jadi, setJadi] = useState(null);
+  const [n, setN] = useState(0);
+  const set = (x) => setF((s) => ({ ...s, ...x }));
+  const h = HARI.find((x) => x.d === d);
+  const harga = f.gram ? total({ gram: +f.gram, qty, cara }) : 0;
+  const kirim = (ev) => {
+    ev.preventDefault();
+    const x = {}, wa = f.wa.replace(/\D/g, "");
+    if (!f.gram) x.gram = "Pilih ukuran kantong.";
+    else if (+f.gram * qty > sisa(d, data.rows)) x.gram = `Sisa ${h.panjang} tinggal ${kg(sisa(d, data.rows))}. Kurangi jumlah atau pilih hari lain.`;
+    if (!cara) x.cara = "Pilih ambil sendiri atau diantar.";
+    if (cara === "antar" && !f.rt) x.rt = "Pilih RT tujuan antar.";
+    if (f.nama.trim().length < 3) x.nama = "Tulis nama, minimal 3 huruf.";
+    if (!/^08\d{8,11}$/.test(wa)) x.wa = "Nomor harus diawali 08 dan 10 sampai 13 angka.";
+    if (!f.setuju) x.setuju = "Centang dulu, jamur segar tidak bisa ditukar.";
+    if (data.rows.some((r) => !r.archived && r.status !== "selesai" && r.wa === wa && r.d === d && r.gram === +f.gram)) x.wa = "Nomor ini sudah punya pesanan kantong yang sama di hari itu.";
+    setE(x);
+    if (Object.keys(x).length) return void setTimeout(() => { const el = document.querySelector("#pesan [aria-invalid=true]"); el?.scrollIntoView({ block: "center" }); el?.focus({ preventScroll: true }); }, 60);
+    setSibuk(true);
+    setTimeout(() => {
+      const r = { id: Date.now(), baru: true, kode: "JL-0" + (19 + data.rows.filter((q) => q.baru).length), d, gram: +f.gram, qty, cara, rt: f.rt, nama: f.nama.trim(), wa, status: d === 14 ? "siap" : "jadwal" };
+      data.add(r); setJadi(r); setSibuk(false); setF(BLANK); setQty(1); setCara(""); setN((v) => v + 1);
+      toast.success(r.kode + " dicatat");
+    }, 700);
+  };
+  return html`<section id="pesan" className="gelap"><div className="wadah seksi"><h2>Isi keranjang</h2>
+    <p className="mb-6 text-muted-foreground">Untuk ${h.panjang}. <${K.Button} variant="link" className="h-auto p-0" data-aksi="Kembali memilih hari panen" onClick=${ke("panen")}>Ganti hari<//></p>
+    ${jadi ? html`<div className="nota max-w-xl p-5" role="status"><p className="text-xl font-bold">${jadi.kode} masuk antrean kumbung</p>
+      <${P.CodeBlock} className="mt-3"><${P.CodeBlockHeader}><${P.CodeBlockTitle}>Teks untuk disalin<//><${P.CodeBlockActions}><${P.CodeBlockCopyButton} value=${`${jadi.kode}: ${jadi.qty} x ${jadi.gram} g, ${HARI.find((x) => x.d === jadi.d)?.panjang}, ${rupiah(total(jadi))}`} data-aksi="Menyalin nomor pesanan" /><//><//><${P.CodeBlockContent} wrap>${jadi.kode}: ${jadi.qty} x ${jadi.gram} g, ${jadi.cara === "antar" ? "diantar ke " + jadi.rt : "diambil di kumbung"}, ${rupiah(total(jadi))}, bayar tunai<//><//>
+      <div className="mt-4 flex flex-wrap gap-2"><${K.Button} data-aksi="Membuat pesanan jamur baru" onClick=${() => setJadi(null)}>Pesan lagi<//><${K.Button} variant="outline" data-aksi="Melihat pesanan saya" onClick=${ke("saya")}>Lihat di pesanan saya<//></div></div>`
+    : html`<form noValidate onSubmit=${kirim} className="kolom pesan">
+      <${P.FieldGroup} className="nota min-w-0 p-5">
+        <div tabIndex="-1" aria-invalid=${!!e.gram}><p className="mb-1 font-semibold">Ukuran kantong</p>
+          <${K.Select} value=${f.gram} onValueChange=${(v) => set({ gram: v })}><${K.SelectTrigger} className="w-full sm:w-72" aria-label="Ukuran kantong" data-aksi="Membuka pilihan ukuran kantong"><${K.SelectValue} placeholder="Pilih ukuran" /><//><${K.SelectContent}>${Object.entries(KANTONG).map(([g, p]) => html`<${K.SelectItem} key=${g} value=${g}>${g} gram, ${rupiah(p)}<//>`)}<//><//><${Salah} t=${e.gram} /></div>
+        <div className="flex flex-wrap items-center gap-3"><span className="font-semibold">Jumlah kantong</span>
+          <${P.ButtonGroup} aria-label="Jumlah kantong"><${K.Button} type="button" variant="outline" size="icon" aria-label="Kurangi kantong" data-aksi="Mengurangi kantong" disabled=${qty <= 1} onClick=${() => setQty(qty - 1)}><${K.MinusIcon} /><//><${P.ButtonGroupText}>${qty}<//><${K.Button} type="button" variant="outline" size="icon" aria-label="Tambah kantong" data-aksi="Menambah kantong" disabled=${qty >= 8} onClick=${() => setQty(qty + 1)}><${K.PlusIcon} /><//><//></div>
+        <div className="ukur" key=${n} tabIndex="-1" aria-invalid=${!!e.cara} onChange=${(ev) => ["ambil", "antar"].includes(ev.target.value) && setCara(ev.target.value)}>
+          <${AI.Questionnaire} items=${[{ name: "cara", required: false, choices: [{ value: "ambil" }, { value: "antar" }] }]} defaultItem="cara" onSubmit=${(ev) => ev.preventDefault()}>
+            <${AI.QuestionnaireItem} name="cara"><${AI.QuestionnaireTitle} className="text-base">Sampai ke dapur lewat mana?<//><${AI.QuestionnaireChoices}><${AI.QuestionnaireChoice} value="ambil">Ambil di kumbung<//><${AI.QuestionnaireChoice} value="antar">Diantar, tambah Rp4.000<//><//><//>
+          <//><${Salah} t=${e.cara} /></div>
+        <div tabIndex="-1" aria-invalid=${!!e.rt}><p className="mb-1 font-semibold">RT tujuan, kalau diantar</p><${K.Combobox} aria-label="RT tujuan" className="w-full sm:w-72" options=${RT} value=${f.rt} onValueChange=${(v) => set({ rt: v })} placeholder="Pilih RT" searchPlaceholder="Contoh: RT 02" /><${Salah} t=${e.rt} /></div>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <${P.Field}><${P.FieldLabel} htmlFor="jm-nama">Nama<//><${K.Input} id="jm-nama" value=${f.nama} aria-invalid=${!!e.nama} onChange=${(ev) => set({ nama: ev.target.value })} placeholder="Contoh: Pak Hadi" /><${Salah} t=${e.nama} /><//>
+          <${P.Field}><${P.FieldLabel} htmlFor="jm-wa">Nomor WhatsApp<//><${P.InputGroup}><${P.InputGroupAddon}>WA<//><${P.InputGroupInput} id="jm-wa" inputMode="numeric" value=${f.wa} aria-invalid=${!!e.wa} onChange=${(ev) => set({ wa: ev.target.value })} placeholder="Contoh: 0812 0000 9999" /><//><${Salah} t=${e.wa} /><//>
+        </div>
+        <${P.Field}><${P.FieldLabel} htmlFor="jm-cat">Catatan (boleh kosong)<//><${K.Textarea} id="jm-cat" rows="2" value=${f.catatan} onChange=${(ev) => set({ catatan: ev.target.value })} placeholder="Contoh: yang tudungnya kecil" /><//>
+      <//>
+      <aside className="nota p-5 lg:sticky lg:top-20"><h3 className="text-lg">Nota</h3>
+        <p className="mt-2 flex justify-between gap-2"><span>${f.gram ? `${qty} x ${f.gram} g` : "Belum pilih kantong"}</span><b className="tabular-nums whitespace-nowrap">${rupiah(harga)}</b></p>
+        <p className="text-sm text-muted-foreground">Bayar tunai saat jamur diterima.</p>
+        <${K.Separator} className="my-3" />
+        <p className="mb-2 font-semibold">Bungkus</p><${K.RadioGroup} value=${f.bungkus} onValueChange=${(v) => set({ bungkus: v })} aria-label="Bungkus jamur" className="mb-3 gap-2">${[["kertas", "Kantong kertas"], ["daun", "Daun pisang, bila ada"]].map(([v, t]) => html`<label key=${v} className="flex items-center gap-2"><${K.RadioGroupItem} value=${v} />${t}</label>`)}<//>
+        <label className="flex items-start gap-2"><${K.Checkbox} className="mt-1" checked=${f.setuju} aria-invalid=${!!e.setuju} onCheckedChange=${(v) => set({ setuju: v === true })} />Saya tahu jamur segar tidak bisa ditukar</label><${Salah} t=${e.setuju} />
+        <${K.Button} type="submit" className="mt-4 w-full" disabled=${sibuk} data-aksi="Mengirim pesanan jamur">${sibuk && html`<${P.Spinner} />`}Kirim pesanan<//>
+        ${sibuk && html`<${K.Skeleton} className="mt-3 h-4 w-3/4" />`}
+      </aside></form>`}
+  </div></section>`;
+}
+
+function Saya({ data }) {
+  const [arsip, setArsip] = useState(false);
+  const [mau, setMau] = useState(null);
+  const daftar = data.rows.filter((r) => !!r.archived === arsip);
+  const jumlahArsip = data.rows.filter((r) => r.archived).length;
+  const ambil = (r) => { data.remove([r.id]); data.add({ ...r, status: "selesai", archived: true }); toast.success(r.kode + " ditandai sudah diambil, pindah ke arsip"); };
+  const ya = () => { if (mau.archived) data.remove([mau.id]); else data.archive([mau.id]); toast.success(mau.kode + (mau.archived ? " dihapus permanen" : " disimpan di arsip")); setMau(null); };
+  return html`<section id="saya" className="wadah seksi"><h2>Pesanan saya</h2>
+    <div className="mb-5 flex flex-wrap items-center gap-3"><label className="flex items-center gap-2"><${K.Switch} checked=${arsip} onCheckedChange=${setArsip} />Tampilkan arsip (${jumlahArsip})</label><span className="text-sm text-muted-foreground">Tekan lama satu pesanan untuk menu cepat.</span></div>
+    ${daftar.length === 0 ? html`<${K.EmptyState} title=${arsip ? "Arsip kosong" : "Tidak ada pesanan berjalan"} description=${arsip ? "Pesanan yang sudah diambil atau dibatalkan tersimpan di sini." : "Pilih hari panen lalu isi keranjang."} action=${!arsip && html`<${K.Button} size="sm" data-aksi="Mulai memesan dari daftar kosong" onClick=${ke("pesan")}>Pesan jamur<//>`} />`
+    : html`<ul className="tali">${daftar.map((r) => html`<li key=${r.id}><${P.ContextMenu}><${P.ContextMenuTrigger} asChild><div>
+        <p className="flex flex-wrap items-center gap-2"><b>${HARI.find((x) => x.d === r.d)?.panjang || r.d + " Des"}</b><${K.StatusBadge} status=${r.archived && r.status !== "selesai" ? "batal" : r.status} map=${STATUS} /></p>
+        <p>${r.kode}, ${r.qty} x ${r.gram} g, ${r.cara === "antar" ? "diantar" : "diambil sendiri"}, <span className="whitespace-nowrap">${rupiah(total(r))}</span></p>
+        <div className="mt-2 flex flex-wrap gap-2">${r.archived ? html`
+          ${r.status !== "selesai" && html`<${K.Button} size="sm" variant="outline" data-aksi=${"Memulihkan " + r.kode} onClick=${() => { if (r.gram * r.qty > sisa(r.d, data.rows)) return toast.error("Sisa hari itu sudah tidak cukup."); data.restore([r.id]); toast.success(r.kode + " aktif lagi"); }}><${K.ArchiveRestoreIcon} />Pulihkan<//>`}
+          <${K.Button} size="sm" variant="ghost" data-aksi=${"Meminta hapus permanen " + r.kode} onClick=${() => setMau(r)}><${K.Trash2Icon} />Hapus permanen<//>`
+        : html`${r.status === "siap" && html`<${K.Button} size="sm" data-aksi=${"Menandai diambil " + r.kode} onClick=${() => ambil(r)}>Sudah saya ambil<//>`}
+          <${K.Button} size="sm" variant="ghost" data-aksi=${"Meminta batal " + r.kode} onClick=${() => setMau(r)}>Batalkan<//><${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} size="sm" variant="outline" aria-label=${"Atur " + r.kode} data-aksi=${"Membuka pilihan " + r.kode}>Atur<//><//><${K.DropdownMenuContent} align="start"><${K.DropdownMenuItem} onSelect=${() => toast.message(r.cara === "antar" ? "Kurir lewat 09.00 sampai 11.00." : "Kumbung Pak Darto, gang belakang pos ronda.")}>Info serah terima<//><${K.DropdownMenuItem} onSelect=${() => toast.message("Ubah pesanan lewat obrolan di bawah.")}>Ubah jumlah<//><//><//>`}</div>
+      </div><//><${P.ContextMenuContent}><${P.ContextMenuItem} onSelect=${() => setMau(r)}>${r.archived ? "Hapus permanen" : "Batalkan ke arsip"}<//><//><//></li>`)}</ul>`}
+    <${K.AlertDialog} open=${!!mau} onOpenChange=${(v) => !v && setMau(null)}><${K.AlertDialogContent}><${K.AlertDialogHeader}><${K.AlertDialogTitle}>${mau?.archived ? "Hapus permanen " : "Batalkan "}${mau?.kode}?<//><${K.AlertDialogDescription}>${mau?.archived ? "Catatan ini tidak bisa dikembalikan." : "Pesanan pindah ke arsip dan jatah kilogramnya kembali ke rak."}<//><//><${K.AlertDialogFooter}><${K.AlertDialogCancel} data-aksi="Mengurungkan">Urungkan<//><${K.AlertDialogAction} data-aksi="Menyetujui batal atau hapus" onClick=${ya}>${mau?.archived ? "Hapus" : "Batalkan pesanan"}<//><//><//><//>
+  </section>`;
+}
+
+/* panen nyata 8 sampai 14 Des; 13 Des libur */
+const PANEN = [[8, 11, 27, 86], [9, 9, 28, 84], [10, 12, 26, 88], [11, 10, 27, 85], [12, 14, 25, 90], [14, 9, 26, 87]].map(([d, k, s, l]) => ({ id: d, tgl: d + " Des", kg: k + " kg", suhu: s + " °C", lembap: l + "%", n: k }));
+
+function Kebun() {
+  const [semprot, setSemprot] = useState(true);
+  const [lihat, setLihat] = useState("n");
+  const [porsi, setPorsi] = useState(4);
+  const [bab, setBab] = useState("petik");
+  const BAB = { petik: ["Cara kami memetik", "Dipetik utuh satu rumpun saat tudung masih melengkung ke bawah, sebelum menebar spora."], log: ["Umur baglog", "Satu log dipanen 4 sampai 5 kali dalam empat bulan, lalu jadi campuran kompos."], siram: ["Penyiraman", "Lantai dan udara disemprot kabut pagi dan sore. Log tidak disiram langsung."] };
+  return html`<section id="kebun" className="gelap"><div className="wadah seksi"><h2>Buku kumbung pekan ini</h2>
+    <div className="kolom dua mt-4">
+      <div className="nota min-w-0 p-4"><${K.Tabs} value=${lihat} onValueChange=${setLihat}><${K.TabsList}><${K.TabsTrigger} value="n">Kilogram<//><${K.TabsTrigger} value="l">Kelembapan<//><//><//><p className="mt-2 font-semibold">${lihat === "n" ? "Kilogram dipetik per hari" : "Kelembapan pagi, persen"}</p>
+        <${P.ChartContainer} config=${{ [lihat]: { label: lihat === "n" ? "kg" : "%", color: "var(--chart-2)" } }} className="aspect-auto h-52 w-full"><${P.Recharts.BarChart} data=${PANEN.map((r) => ({ tgl: r.tgl, n: r.n, l: parseInt(r.lembap) }))} accessibilityLayer margin=${{ top: 18 }}><${P.Recharts.XAxis} dataKey="tgl" tickLine=${false} axisLine=${false} /><${P.ChartTooltip} content=${html`<${P.ChartTooltipContent} />`} /><${P.Recharts.Bar} key=${lihat} dataKey=${lihat} fill=${`var(--color-${lihat})`} radius=${6} isAnimationActive=${false}><${P.Recharts.LabelList} position="top" fill="var(--foreground)" /><//><//><//>
+        <p className="mt-3 text-sm">Kelembapan pagi ini 87%, sasaran 80 sampai 90%.</p><${K.Progress} value=${87} className="mt-1" aria-label="Kelembapan kumbung 87 persen" />
+        <${AI.Trace} className="mt-4"><${AI.TraceCollapsible} open=${semprot} onOpenChange=${setSemprot}><${AI.TraceCollapsibleTrigger} data-aksi="Membuka catatan pagi ini"><${AI.TraceLine}><${AI.TraceTitle}>Catatan pagi ini, 14 Des<//><//><//><${AI.TraceCollapsibleContent}><ul className="text-sm"><li>05.30 petik 9 kg</li><li>06.15 semprot kabut, 10 menit</li><li>07.00 timbang dan kantongi</li></ul><//><//><//>
+      </div>
+      <div className="nota lembar min-w-0 p-4"><p className="mb-2 font-semibold">Lembar timbang</p>
+        <${K.DataTable} columns=${[{ key: "tgl", header: "Tanggal" }, { key: "kg", header: "Panen" }, { key: "suhu", header: "Suhu" }, { key: "lembap", header: "Lembap" }]} rows=${PANEN} pageSize=${6} loadMs=${500} itemName="catatan" />
+        <p className="mt-2 text-sm text-muted-foreground">Minggu 13 Des libur petik.</p></div>
+    </div>
+    <div className="kolom dua mt-6">
+      <${P.SidebarProvider} className="nota min-h-0 flex-col overflow-hidden sm:flex-row"><${P.Sidebar} collapsible="none" className="w-full sm:w-44"><${P.SidebarContent}><${P.SidebarGroup}><${P.SidebarGroupLabel}>Tentang kumbung<//><${P.SidebarMenu}>${Object.entries(BAB).map(([k, [j]]) => html`<${P.SidebarMenuItem} key=${k}><${P.SidebarMenuButton} isActive=${bab === k} data-aksi=${"Membaca " + j} onClick=${() => setBab(k)}>${j}<//><//>`)}<//><//><//><//><div className="min-w-0 flex-1 p-4"><${P.Typography}><${P.TypographyH4}>${BAB[bab][0]}<//><${P.TypographyP}>${BAB[bab][1]}<//><//></div><//>
+      <div className="nota min-w-0 p-4"><h3 className="text-lg">Untuk ${porsi} orang</h3><p className="text-muted-foreground" role="status">Siapkan sekitar ${porsi * 100} gram jamur untuk lauk sekali makan.</p>
+        <${K.Slider} className="my-4" min=${1} max=${12} step=${1} value=${[porsi]} onValueChange=${([v]) => setPorsi(v)} aria-label="Jumlah orang makan" />
+        <${K.Carousel} className="mx-11"><${K.CarouselContent}>${[["Tumis bawang", "10 menit, api besar"], ["Jamur crispy", "Tepung tipis, goreng dua kali"], ["Pepes", "Kemangi, kukus 20 menit"], ["Sup bening", "Masuk paling akhir"]].map(([j, c], i) => html`<${K.CarouselItem} key=${j}><${P.AspectRatio} ratio=${16 / 7} className="flex flex-col justify-center rounded-lg border bg-accent px-4 text-accent-foreground"><b>${j}</b><span className="text-sm">${c}</span><//><//>`)}<//><${K.CarouselPrevious} /><${K.CarouselNext} /><//></div>
+    </div>
+  </div></section>`;
+}
+
+const ISTILAH = [["Baglog", "Kantong serbuk gergaji tempat jamur tumbuh."], ["Kumbung", "Rumah bambu tertutup untuk jamur."], ["Flush", "Satu gelombang panen dari satu log."]];
+
+function Tanya() {
+  const [pesan, setPesan] = useState([{ dari: "darto", isi: "Pagi, Bu. Rabu sudah habis dipesan warung." }, { dari: "saya", isi: "Kalau Kamis masih ada dua kilo?" }, { dari: "darto", isi: "Ada. Kamis masih longgar." }]);
+  const [tulis, setTulis] = useState("");
+  const [kosong, setKosong] = useState(false);
+  const [istilah, setIstilah] = useState(ISTILAH[0]);
+  const [kunjung, setKunjung] = useState();
+  const lempar = (q, a) => setPesan((p) => [...p, { dari: "saya", isi: q }, { dari: "darto", isi: a || "Tercatat. Saya balas sesudah semprot sore." }]);
+  return html`<section id="tanya" className="wadah seksi kolom dua">
+    <div className="min-w-0"><h2>Tanya Pak Darto</h2>
+      <div className="nota mt-3 h-80"><${AI.MessageScrollerProvider} autoScroll><${AI.MessageScroller}><${AI.MessageScrollerViewport} tabIndex=${0} aria-label="Obrolan dengan Pak Darto"><${AI.MessageScrollerContent} className="gap-3 p-4">
+        <${AI.MessageScrollerItem} messageId="tgl"><${AI.Marker} variant="separator"><${AI.MarkerContent}>Senin 14 Des<//><//><//>
+        ${pesan.map((m, i) => { const aku = m.dari === "saya"; return html`<${AI.MessageScrollerItem} key=${i} messageId=${"p" + i} scrollAnchor=${i === pesan.length - 1}><${AI.Message} align=${aku ? "end" : "start"}>${!aku && html`<${AI.MessageAvatar}><${K.Avatar}><${K.AvatarFallback}>PD<//><//><//>`}<${AI.MessageContent}><${AI.Bubble} variant=${aku ? "default" : "muted"} align=${aku ? "end" : "start"}><${AI.BubbleContent}>${m.isi}<//><//>
+          ${i === 0 && html`<${AI.Attachment}><${AI.AttachmentMedia}><${K.DownloadIcon} /><//><${AI.AttachmentContent}><${AI.AttachmentTitle}>jadwal-petik.txt<//><${AI.AttachmentDescription}>Contoh berkas<//><//><//>`}<//><//><//>`; })}
+      <//><//><${AI.MessageScrollerButton} data-aksi="Lompat ke pesan terakhir" /><//><//></div>
+      <div className="mt-3 flex flex-wrap gap-2">${[["Bisa untuk hajatan?", "Bisa sampai 10 kg, pesan seminggu sebelumnya."], ["Jual baglog juga?", "Ada, Rp5.000 per log siap tumbuh."]].map(([q, a]) => html`<${K.Button} key=${q} size="sm" variant="outline" className="h-auto whitespace-normal py-1.5" data-aksi=${"Menanyakan: " + q} onClick=${() => lempar(q, a)}>${q}<//>`)}</div>
+      <form noValidate className="mt-2" onSubmit=${(ev) => { ev.preventDefault(); if (!tulis.trim()) { setKosong(true); ev.currentTarget.elements.tanya.focus(); return; } lempar(tulis.trim()); setTulis(""); }}>
+        <${P.InputGroup}><${P.InputGroupInput} name="tanya" aria-label="Pertanyaan untuk Pak Darto" value=${tulis} aria-invalid=${kosong} onChange=${(ev) => { setTulis(ev.target.value); setKosong(false); }} placeholder="Contoh: besok masih ada?" /><${P.InputGroupAddon} align="inline-end"><${P.InputGroupButton} type="submit" variant="default" data-aksi="Mengirim pesan ke Pak Darto">Kirim<//><//><//><${Salah} t=${kosong ? "Tulis pertanyaannya dulu." : ""} /></form>
+    </div>
+    <div className="min-w-0"><h2>Mampir ke kumbung</h2>
+      <${K.Card} className="mt-3 gap-3 p-4"><${P.Item} className="p-0"><${P.ItemMedia}><${K.Avatar} className="size-11"><${K.AvatarFallback}>PD<//><//><//><${P.ItemContent}><${P.ItemTitle}>Pak Darto, petani<//><${P.ItemDescription}>Senin sampai Sabtu, 15.00 sampai 17.00.<//><//><//>
+        <${K.DatePicker} value=${kunjung} onChange=${setKunjung} aria-label="Hari kunjungan" placeholder="Pilih hari kunjungan" />
+        <p className="text-sm" role="status">${!kunjung ? "Belum ada hari dipilih." : kunjung.getDay() === 0 ? "Minggu kumbung libur, pilih hari lain." : kunjung < new Date(2026, 11, 14) ? "Tanggal itu sudah lewat." : `Ditunggu tanggal ${kunjung.getDate()}, mulai 15.00.`}</p><//>
+      <h2 className="mt-8">Istilah kumbung</h2>
+      <${K.Command} className="nota mt-3 h-auto"><${K.CommandInput} placeholder="Cari istilah" /><${K.CommandList}><${K.CommandEmpty}>Belum ada, tanyakan di obrolan.<//><${K.CommandGroup}>${ISTILAH.map((t) => html`<${K.CommandItem} key=${t[0]} onSelect=${() => setIstilah(t)}>${t[0]}<//>`)}<//><//><//>
+      <${K.Alert} className="mt-3"><${K.InfoIcon} /><${K.AlertTitle}>${istilah[0]}<//><${K.AlertDescription}>${istilah[1]}<//><//>
+      <${K.Accordion} type="single" collapsible className="mt-3">${[["a", "Bagaimana kalau tidak sempat ambil?", "Kabari sebelum 15.00, jamur disimpan di kulkas sampai besok pagi."], ["b", "Kalau panen kurang?", "Pesanan paling awal didahulukan, sisanya digeser dan dikabari."]].map(([v, q, a]) => html`<${K.AccordionItem} key=${v} value=${v}><${K.AccordionTrigger}>${q}<//><${K.AccordionContent}>${a}<//><//>`)}<//>
+    </div>
+  </section>`;
+}
+
+const TAUT = [["#panen", "Panen"], ["#pesan", "Pesan"], ["#saya", "Pesanan saya"], ["#kebun", "Kumbung"], ["#tanya", "Tanya"]];
+
+function Kaki({ rows }) {
+  const [buka, setBuka] = useState(false);
+  const [sandi, setSandi] = useState("");
+  const [galat, setGalat] = useState("");
+  const [pin, setPin] = useState("");
+  const [lebih, setLebih] = useState(false);
+  const [tgl, setTgl] = useState();
+  const nomor = rows.find((r) => r.kode === "JL-" + pin);
+  return html`<footer className="gelap"><div className="wadah seksi grid gap-6">
+    <${P.ResizablePanelGroup} orientation=${matchMedia("(min-width:640px)").matches ? "horizontal" : "vertical"} className="nota h-[36rem]! sm:h-96!"><${P.ResizablePanel} defaultSize=${matchMedia("(min-width:640px)").matches ? "50%" : "68%"} minSize="40%"><${K.ScrollArea} className="h-full"><div className="p-3"><p className="font-semibold">Kalender libur</p><${K.Calendar} mode="single" selected=${tgl} onSelect=${setTgl} defaultMonth=${new Date(2026, 11)} disabled=${{ dayOfWeek: [0] }} className="p-0" /><p className="text-sm" role="status">${tgl ? `Tanggal ${tgl.getDate()}: kumbung buka.` : "Ketuk tanggal untuk cek buka."}</p></div><//><//><${P.ResizableHandle} withHandle aria-label="Geser pembatas" /><${P.ResizablePanel} defaultSize=${matchMedia("(min-width:640px)").matches ? "50%" : "32%"} minSize="28%"><div className="grid content-start gap-2 p-3"><p className="font-semibold">Cek nomor JL</p><${P.InputOTP} maxLength=${3} value=${pin} onChange=${setPin} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Tiga angka nomor pesanan"><${P.InputOTPGroup}>${[0, 1, 2].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//><p className="text-sm" role="status">${pin.length < 3 ? "Contoh: 018." : nomor ? "JL-" + pin + ": " + STATUS[nomor.archived && nomor.status !== "selesai" ? "batal" : nomor.status].label + "." : "Nomor tidak dikenal."}</p></div><//><//>
+    <div className="flex flex-wrap items-center gap-2">
+      <${K.Dialog} open=${buka} onOpenChange=${(v) => { setBuka(v); setSandi(""); setGalat(""); }}><${K.DialogTrigger} asChild><${K.Button} data-aksi="Membuka pintu kumbung untuk petani">Masuk petani<//><//><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Buku timbang<//><${K.DialogDescription}>Contoh saja, tidak ada yang dikirim.<//><//><form noValidate className="grid gap-2" onSubmit=${(ev) => { ev.preventDefault(); if (sandi.length < 8) { setGalat("Sandi minimal 8 karakter."); document.getElementById("jm-sandi")?.focus(); return; } setBuka(false); setSandi(""); toast.success("Masuk ke buku timbang (contoh)"); }}><${K.Label} htmlFor="jm-sandi">Kata sandi<//><${K.PasswordInput} id="jm-sandi" value=${sandi} aria-invalid=${!!galat} onChange=${(ev) => { setSandi(ev.target.value); setGalat(""); }} /><${Salah} t=${galat} /><${K.Button} type="submit" data-aksi="Masuk ke buku timbang">Masuk<//></form><//><//>
+      <${K.Sheet}><${K.SheetTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka alur pesan">Alur pesan<//><//><${K.SheetContent}><${K.SheetHeader}><${K.SheetTitle}>Dari kumbung ke wajan<//><${K.SheetDescription}>Tiga langkah.<//><//><ol className="list-decimal space-y-2 px-8"><li>Pilih hari panen yang masih ada sisanya.</li><li>Isi keranjang, simpan nomor pesanannya.</li><li>Ambil atau tunggu kurir, bayar tunai.</li></ol><//><//>
+      <${P.Drawer}><${P.DrawerTrigger} asChild><${K.Button} variant="outline" data-aksi="Membuka alamat kumbung">Alamat<//><//><${P.DrawerContent}><div className="mx-auto w-full max-w-md pb-8"><${P.DrawerHeader}><${P.DrawerTitle}>Gang Melati belakang pos ronda (contoh)<//><${P.DrawerDescription}>Nomor contoh, tidak aktif: 0800 0000 365.<//><//></div><//><//>
+      <${K.Popover}><${K.PopoverTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka ongkos antar">Ongkos antar<//><//><${K.PopoverContent} className="w-64 text-sm">Rp4.000 untuk RT 01 sampai 05, 09.00 sampai 11.00.<//><//>
+      <${K.Collapsible} open=${lebih} onOpenChange=${setLebih}><${K.CollapsibleTrigger} asChild><${K.Button} variant="ghost" data-aksi="Membuka harga per kantong">Harga kantong<//><//><${K.CollapsibleContent}><${K.Table}><${K.TableHeader}><${K.TableRow}><${K.TableHead}>Kantong<//><${K.TableHead}>Harga<//><//><//><${K.TableBody}>${Object.entries(KANTONG).map(([g, p]) => html`<${K.TableRow} key=${g}><${K.TableCell}>${g} g<//><${K.TableCell} className="tabular-nums whitespace-nowrap">${rupiah(p)}<//><//>`)}<//><//><//><//>
+      <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka menu sebarkan">Sebarkan<//><${P.MenubarContent}><${P.MenubarItem} onSelect=${() => { navigator.clipboard?.writeText(location.href).catch(() => {}); toast.success("Tautan disalin"); }}>Salin tautan<//><${P.MenubarItem} onSelect=${() => print()}>Cetak daftar<//><//><//><//>
+      <${P.NativeSelect} aria-label="Kabar panen" defaultValue="panen" onChange=${() => toast.success("Pilihan kabar disimpan")}><${P.NativeSelectOption} value="panen">Kabari saat panen<//><${P.NativeSelectOption} value="habis">Kabari kalau hampir habis<//><//>
+      <${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} variant="ghost" size="icon" aria-label="Ke atas" data-aksi="Kembali ke rak panen" onClick=${() => { scrollTo(0, 0); toast.message("Kembali ke rak panen"); }}><${K.ChevronUpIcon} /><//><//><${K.TooltipContent}>Ke atas<//><//>
+      <${K.Toggle} variant="outline" aria-label="Huruf besar" data-aksi="Mengubah ukuran huruf" onPressedChange=${(v) => { document.documentElement.style.fontSize = v ? "18px" : ""; }}>Huruf besar<//>
+      <span className="papan-ketik text-sm"><${P.Kbd}>Esc<//> menutup jendela</span>
+    </div>
+    <${K.Separator} />
+    <${K.NavigationMenu} viewport=${false} aria-label="Peta halaman" className="max-w-full justify-start"><${K.NavigationMenuList} className="flex-wrap justify-start">${TAUT.map(([h, t]) => html`<${K.NavigationMenuItem} key=${h}><${K.NavigationMenuLink} href=${h}>${t}<//><//>`)}<//><//>
+    <${K.Breadcrumb}><${K.BreadcrumbList}><${K.BreadcrumbItem}><${K.BreadcrumbLink} href="#panen">Jamur Lembap<//><//><${K.BreadcrumbSeparator} /><${K.BreadcrumbItem}><${K.BreadcrumbPage}>Panen pekan 14 Des<//><//><//><//>
+    <p className="text-sm text-muted-foreground">Nama, alamat, nomor, harga, dan angka panen di halaman ini fiktif, dibuat untuk contoh desain.</p>
+  </div></footer>`;
+}
+
+function Halaman() {
+  const data = K.useDataRows(AWAL);
+  const [d, setD] = useState(15);
+  return html`<${P.DirectionProvider} dir="ltr"><div>
+    <${K.SiteHeader} brand="Jamur Lembap" sub="Kumbung warga, contoh" themeKey="jamurlembap-theme" width="max-w-[1180px]"
+      logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12c0-11 18-11 18 0zM9 12c1 4 0 7-1 9h8c-1-2-2-5-1-9" /></svg>`}
+      nav=${TAUT.slice(1).map(([href, label]) => ({ href, label }))}
+      cta=${{ label: "Pesan", href: "#pesan", aksi: "Menuju keranjang dari kop" }} />
+    <main><${Atas} d=${d} setD=${setD} rows=${data.rows} /><${Pesan} d=${d} setD=${setD} data=${data} /><${Saya} data=${data} /><${Kebun} /><${Tanya} /></main>
+    <${Kaki} rows=${data.rows} />
+  </div><//>`;
+}
+
+K.mountPage("kebunjamur", Halaman);
+</script>
+</body>
+</html>
