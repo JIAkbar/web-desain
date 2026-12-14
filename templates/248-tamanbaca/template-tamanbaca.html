@@ -260,7 +260,7 @@ function Meja({ buka, tutup, data }) {
   const nadia = data.rows.find((r) => r.id === "P-31");
   const selesai = () => { setTahap("sandi"); setSalah(""); setKode(""); tutup(); };
   const masuk = (e) => { e.preventDefault(); if (String(new FormData(e.currentTarget).get("kunci") || "").length < 8) { setSalah("Sandi pengurus minimal 8 karakter."); return; } setSibuk(true); setTimeout(() => { setSibuk(false); setSalah(""); setTahap("kode"); }, 500); };
-  const tandai = () => { if (kode !== "2468") { setSalah("Kode anggota Nadia bukan itu."); return; } data.ubah("P-31", { status: "kembali" }); toast.success("Perahu Kertas Sari tercatat kembali"); selesai(); };
+  const tandai = () => { if (!nadia || nadia.archived) { setSalah("Kartu pinjam Nadia (P-31) sudah tidak ada di buku."); return; } if (kode !== "2468") { setSalah("Kode anggota Nadia bukan itu."); return; } data.ubah("P-31", { status: "kembali" }); toast.success("Perahu Kertas Sari tercatat kembali"); selesai(); };
   return html`<${K.Dialog} open=${buka} onOpenChange=${(v) => !v && selesai()}><${K.DialogContent} className="sm:max-w-sm">
     <${K.DialogHeader}><${K.DialogTitle}>Meja pengurus<//><${K.DialogDescription}>Tandai buku Nadia sudah kembali.<//><//>
     ${tahap === "sandi" ? html`<form noValidate onSubmit=${masuk} className="grid gap-3"><${P.Field} data-invalid=${!!salah}><${P.FieldLabel} htmlFor="kunci">Sandi pengurus<//><${K.PasswordInput} id="kunci" name="kunci" autoComplete="current-password" />${salah ? html`<${P.FieldError}>${salah}<//>` : html`<${P.FieldDescription}>Contoh: 8 karakter apa saja.<//>`}<//><${K.Button} type="submit" disabled=${sibuk} data-aksi="Masuk sebagai pengurus">${sibuk && html`<${P.Spinner} />`}Masuk<//></form>`

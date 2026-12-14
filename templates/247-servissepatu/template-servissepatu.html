@@ -282,7 +282,7 @@ function Ambil({ buka, tutup, data }) {
   const siap = data.rows.find((r) => r.id === "SB-218");
   const selesai = () => { setLangkah(1); setGalat(""); setKode(""); tutup(); };
   const masuk = (e) => { e.preventDefault(); if (String(new FormData(e.currentTarget).get("sandi") || "").length < 6) return setGalat("Kata sandi pelanggan minimal 6 karakter."); setSandiSibuk(true); setTimeout(() => { setSandiSibuk(false); setGalat(""); setLangkah(2); }, 500); };
-  const serah = (e) => { e.preventDefault(); if (kode !== "7142") return setGalat("Kode tidak cocok dengan nota SB-218."); data.archive(["SB-218"]); toast.success("SB-218 diserahkan dan dipindah ke arsip"); selesai(); };
+  const serah = (e) => { e.preventDefault(); if (!siap || siap.archived) return setGalat("Nota SB-218 sudah tidak ada di rak (diarsipkan atau dihapus)."); if (kode !== "7142") return setGalat("Kode tidak cocok dengan nota SB-218."); data.archive(["SB-218"]); toast.success("SB-218 diserahkan dan dipindah ke arsip"); selesai(); };
   return html`<${Dialog} open=${buka} onOpenChange=${(v) => !v && selesai()}><${DialogContent} className="sm:max-w-md">
     <${DialogHeader}><${DialogTitle}>Ambil sepatu<//><${DialogDescription}>Akun contoh Rara, nota SB-218 (sandal gunung).<//><//>
     ${langkah === 1 ? html`<form noValidate onSubmit=${masuk} className="grid gap-3"><${P.Field} data-invalid=${!!galat}><${P.FieldLabel} htmlFor="a-sandi">Kata sandi<//><${K.PasswordInput} id="a-sandi" name="sandi" autoComplete="current-password" />${galat ? html`<${P.FieldError}>${galat}<//>` : html`<${P.FieldDescription}>Contoh: ketik 6 karakter apa saja.<//>`}<//><${Button} type="submit" disabled=${sandiSibuk} data-aksi="Masuk akun pelanggan">${sandiSibuk && html`<${P.Spinner} />`}Lanjut<//></form>`

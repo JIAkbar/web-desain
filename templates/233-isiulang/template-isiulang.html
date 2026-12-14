@@ -353,7 +353,7 @@ function Pakai({ garis }) {
     <div className="mt-4 grid gap-1"><p className="text-sm">Wadah di rumah: 4 dari 6 jatah jaminan</p><${K.Progress} value=${66} aria-label="Jatah wadah terpakai" /></div>
   </div>`;
 }
-function Serah() {
+function Serah({ data }) {
   const [kode, setKode] = useState("");
   const [hasil, setHasil] = useState("");
   const [sibuk, setSibuk] = useState(false);
@@ -368,10 +368,10 @@ function Serah() {
       <${K.Button} data-aksi="Memeriksa kode serah terima" disabled=${sibuk} onClick=${cek}>${sibuk && html`<${P.Spinner} />`}Cocokkan<//>
       <${K.Button} variant="outline" data-aksi="Mengosongkan kode" onClick=${() => { setKode(""); setHasil("kosong"); }}>Ulangi<//>
     <//>
-    <p role="status" className="mt-3 text-sm font-medium">${{ kurang: "Isi empat angka dulu.", salah: "Kode tidak cocok.", cocok: "Cocok. Pesanan IU-2041 boleh diterima.", kosong: "Kode dikosongkan." }[hasil] || ""}</p>
+    <p role="status" className="mt-3 text-sm font-medium">${{ kurang: "Isi empat angka dulu.", salah: "Kode tidak cocok.", cocok: data.rows.some((r) => r.kode === "IU-2041" && !r.archived) ? "Cocok. Pesanan IU-2041 boleh diterima." : "Kode cocok, tetapi pesanan IU-2041 sudah dibatalkan atau dihapus.", kosong: "Kode dikosongkan." }[hasil] || ""}</p>
   </div>`;
 }
-function Rumah({ bukaPesan, bukaLabel, bukaMasuk }) {
+function Rumah({ data, bukaPesan, bukaLabel, bukaMasuk }) {
   const [hal, setHal] = useState("rute");
   const [garis, setGaris] = useState(false);
   const [cari, setCari] = useState("");
@@ -400,7 +400,7 @@ function Rumah({ bukaPesan, bukaLabel, bukaMasuk }) {
         <span className="ml-auto text-sm text-muted-foreground">${MENU.find((m) => m[0] === hal)[1]}</span>
       </header>
       <div className="p-4">
-        ${muat ? html`<div className="grid gap-3"><${K.Skeleton} className="h-6 w-1/2" /><${K.Skeleton} className="h-64 w-full" /></div>` : hal === "rute" ? html`<${Rute} />` : hal === "pakai" ? html`<${Pakai} garis=${garis} />` : html`<${Serah} />`}
+        ${muat ? html`<div className="grid gap-3"><${K.Skeleton} className="h-6 w-1/2" /><${K.Skeleton} className="h-64 w-full" /></div>` : hal === "rute" ? html`<${Rute} />` : hal === "pakai" ? html`<${Pakai} garis=${garis} />` : html`<${Serah} data=${data} />`}
       </div>
     </div>
     <${K.Sheet} open=${menu} onOpenChange=${setMenu}><${K.SheetContent} side="left" className="w-72 gap-0">
@@ -655,7 +655,7 @@ function App() {
       <${Harga} kat=${kat} setKat=${setKat} paket=${paket} setPaket=${setPaket} setPilih=${setPilih} bukaPesan=${bukaPesan} />
       <${Siklus} />
       <${Jadwal} tgl=${tgl} setTgl=${setTgl} bukaPesan=${bukaPesan} />
-      <${Rumah} bukaPesan=${bukaPesan} bukaLabel=${() => setLabel(true)} bukaMasuk=${() => setMasuk(true)} />
+      <${Rumah} data=${data} bukaPesan=${bukaPesan} bukaLabel=${() => setLabel(true)} bukaMasuk=${() => setMasuk(true)} />
       <${Pesanan} data=${data} bukaDetail=${setDetail} bukaPesan=${bukaPesan} />
       <${Obrolan} />
       <${Bagian} id="faq" sempit judul="Tanya jawab">

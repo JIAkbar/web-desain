@@ -193,7 +193,7 @@ const SURVEI = [
 ];
 const POS = [["bengkel", "Bengkel Jalan Kenanga"], ["warung", "Warung Bu Tini, RT 03"], ["pos", "Pos ronda RW 05"], ["koperasi", "Koperasi Melati"], ["fotokopi", "Fotokopi Jaya depan SD"], ["masjid", "Teras masjid Al Ikhlas"]].map(([value, label]) => ({ value, label }));
 
-function Titip({ pilih, setPilih, tambah }) {
+function Titip({ pilih, setPilih, tambah, rows }) {
   const [langkah, setLangkah] = useS(1);
   const [kondisi, setKondisi] = useS(null);
   const [f, setF] = useS({ nama: "", hp: "", sandi: "", pos: "bengkel", antar: false, benang: "Sewarna barang", bayar: "tunai", panjang: 30, catatan: "" });
@@ -221,7 +221,7 @@ function Titip({ pilih, setPilih, tambah }) {
     if (kode !== "4807") return setSalah(true);
     setProses(true);
     setTimeout(() => {
-      const no = "JP-124";
+      const no = "JP-" + (Math.max(123, ...rows.map((r) => +r.id.slice(3))) + 1);
       tambah({ id: no, barang: BARANG[pilih.b].nama + ", " + t.nama.toLowerCase(), pemilik: f.nama.trim(), janji: new Date(hari.getTime() + t.hari * 864e5), status: "antre", sandi: f.sandi, ongkos: t.ongkos });
       setBon({ no, teks: `Jarum Payung ${no}: ${BARANG[pilih.b].nama} (${t.nama.toLowerCase()}), ${rp(t.ongkos)}, antar ${tgl(hari)}.` });
       setProses(false); setOtp(false); toast.success("Label " + no + " dipasang di rak");
@@ -496,7 +496,7 @@ function App() {
       cta=${{ label: "Titip", aksi: "Menuju kartu titip dari kop", href: "#titip" }} />
     <main>
       <${Periksa} pilih=${pilih} setPilih=${setPilih} />
-      <${Titip} pilih=${pilih} setPilih=${setPilih} tambah=${data.add} />
+      <${Titip} pilih=${pilih} setPilih=${setPilih} tambah=${data.add} rows=${data.rows} />
       <${Rak} data=${data} />
       <${Hasil} />
       <${Tanya} />

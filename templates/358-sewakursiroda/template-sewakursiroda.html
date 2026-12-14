@@ -340,10 +340,11 @@ function Kartu({ rows, ubah }) {
   const pulih = (ids) => ubah((p) => {
     const bentrok = [];
     let n = p.filter((o) => !o.archived).length;
+    const pakai = new Set(p.filter((o) => !o.archived).map((o) => o.unit)); /* unit yang dipulihkan di putaran ini ikut dihitung */
     const hasil = p.map((r) => {
       if (!ids.includes(r.id)) return r;
-      if (!r.lama || n >= 3 || p.some((o) => !o.archived && o.unit === r.unit)) { bentrok.push(r.unit); return r; }
-      n++;
+      if (!r.lama || n >= 3 || pakai.has(r.unit)) { bentrok.push(r.unit); return r; }
+      n++; pakai.add(r.unit);
       return { ...r, archived: false, status: r.lama };
     });
     if (bentrok.length) setTimeout(() => { toast.dismiss(); toast.error(`${bentrok.join(", ")} tidak bisa dipulihkan: sudah selesai lama, unitnya dipakai pinjaman lain, atau kartu sudah berisi tiga alat.`); }, 0);

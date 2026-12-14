@@ -358,6 +358,8 @@ function Ambil({ tahap, setTahap, data }) {
   };
   const serah = (e) => {
     e.preventDefault();
+    if (!milik || milik.archived) { setGalat("Lot LT-104 sudah tidak ada di buku (diarsipkan atau dihapus)."); return; }
+    if (!milik || milik.archived) { setGalat("Lot LT-104 sudah tidak ada di buku (diarsipkan atau dihapus)."); return; }
     if (kode !== "5309") { setGalat("Empat angka itu tidak cocok dengan lot LT-104."); return; }
     data.ubah("LT-104", { status: "diambil", silo: "-" }); tutup(false); toast.success(`LT-104 diserahkan, ${milik.karung} karung keluar dari silo C`);
   };
@@ -367,7 +369,7 @@ function Ambil({ tahap, setTahap, data }) {
       <p className="text-sm">Kode ambil dari pesan singkat. Untuk mencoba: 5309.</p>
       <${InputOTP} maxLength=${4} value=${kode} onChange=${(v) => { setKode(v); setGalat(""); }} aria-label="Kode ambil 4 angka"><${InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${InputOTPSlot} key=${i} index=${i} />`)}<//><//>
       ${galat && html`<${FieldError}>${galat}<//>`}
-      <${Button} type="submit" disabled=${milik?.status !== "simpan"} data-aksi="Menyerahkan lot dengan kode ambil">${milik?.status === "simpan" ? "Serahkan lot" : "Lot sudah diambil"}<//>
+      <${Button} type="submit" disabled=${milik?.status !== "simpan" || milik.archived} data-aksi="Menyerahkan lot dengan kode ambil">${!milik || milik.archived ? "Lot sudah tidak ada" : milik.status === "simpan" ? "Serahkan lot" : "Lot sudah diambil"}<//>
     </form>` : html`<form noValidate onSubmit=${masuk} className="grid gap-3">
       <${Field} data-invalid=${!!galat}><${FieldLabel} htmlFor="pin">PIN anggota<//><${PasswordInput} id="pin" name="pin" autoComplete="current-password" />${galat ? html`<${FieldError}>${galat}<//>` : html`<${FieldDescription}>Sedikitnya 6 karakter.<//>`}<//>
       <${Button} type="submit" disabled=${sibuk} data-aksi="Memeriksa PIN anggota">${sibuk && html`<${Spinner} />`}Lanjut<//>
