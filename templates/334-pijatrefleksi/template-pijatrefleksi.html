@@ -132,11 +132,11 @@ const STATUS = {
 const Keliru = ({ pesan }) => pesan && html`<span role="alert" className="block text-sm text-destructive">${pesan}</span>`;
 
 function status(slot, p, tgl, janji) {
-  if (keDate(tgl).getDay() === p.libur) return "libur";
+  if (keDate(tgl).getDay() === p.libur || tgl === "2026-12-31") return "libur";
   if (lewat({ tgl, jam: slot })) return "lewat";
   if (janji.some((j) => !j.archived && j.p === p.id && j.tgl === tgl && j.jam === slot)) return "milikmu";
   /* jam yang dipakai warga lain: pola tetap per tanggal supaya sama tiap dibuka */
-  return keDate(tgl).getDate() % 2 === 0 && p.isi.includes(slot) ? "terisi" : "kosong";
+  return keDate(tgl).getDate() % 3 !== 1 && p.isi.includes(slot) ? "terisi" : "kosong";
 }
 
 /* ---------- telapak ---------- */
@@ -154,8 +154,8 @@ function Telapak({ zona, ubah }) {
 function Pembuka({ zona, ubah, menit, setMenit, besar, setBesar }) {
   const saran = zona.length >= 3 ? 120 : zona.length === 2 ? 90 : 60;
   return html`<section id="telapak" className="pita">
-    <div className="luas grid grid-cols-[minmax(0,1fr)] items-center gap-8 py-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1fr)]">
-      <div>
+    <div className="luas grid grid-cols-[minmax(0,1fr)] items-center gap-8 py-10 md:grid-cols-2 lg:grid-cols-3">
+      <div className="md:col-span-2 lg:col-span-1">
         <h1 className="text-4xl font-bold leading-tight lg:text-5xl">Telapak pegal? Pemijatnya yang datang.</h1>
         <p className="mt-3">Empat pemijat tunanetra dari satu paguyuban. Mereka diantar ojek langganan sampai pintu rumah.</p>
         <label className="mt-5 flex min-h-11 items-center gap-3"><${K.Switch} checked=${besar} onCheckedChange=${setBesar} className="border-primary-foreground" />Huruf besar</label>
@@ -163,7 +163,7 @@ function Pembuka({ zona, ubah, menit, setMenit, besar, setBesar }) {
       <div className="rounded-3xl bg-card p-4 text-card-foreground"><${Telapak} zona=${zona} ubah=${ubah} /></div>
       <div className="rounded-3xl bg-card p-5 text-card-foreground">
         <p className="font-semibold" id="tanya-zona">Mana yang pegal?</p>
-        <${K.ToggleGroup} type="multiple" variant="outline" className="mt-2 flex-wrap" aria-labelledby="tanya-zona" value=${zona} onValueChange=${ubah}>
+        <${K.ToggleGroup} type="multiple" variant="outline" spacing=${2} className="mt-2 w-full flex-wrap" aria-labelledby="tanya-zona" value=${zona} onValueChange=${ubah}>
           ${Object.entries(ZONA).map(([v, t]) => html`<${K.ToggleGroupItem} key=${v} value=${v} data-aksi=${"Menandai " + t}>${t}<//>`)}<//>
         <p className="mt-4" aria-live="polite">${zona.length ? `${zona.length} bagian ditandai, disarankan ${saran} menit.` : "Belum ada yang ditandai."}</p>
         <${K.Slider} className="mt-4" min=${60} max=${120} step=${30} value=${[menit]} onValueChange=${(v) => setMenit(v[0])} aria-label="Lama pijat dalam menit" />
@@ -176,7 +176,7 @@ function Pembuka({ zona, ubah, menit, setMenit, besar, setBesar }) {
 }
 
 /* ---------- papan jam + formulir ---------- */
-const POLOS = { kel: "", nama: "", hp: "", patokan: "", tekanan: "", hewan: false, setuju: false };
+const POLOS = { kel: "", nama: "", hp: "", patokan: "", tekanan: "", bayar: "", ruang: "kamar", hewan: false, setuju: false };
 function Jadwal({ data, zona, menit }) {
   const [tgl, setTgl] = useState(new Date(2026, 11, 15));
   const [jk, setJk] = useState("semua");
@@ -199,18 +199,19 @@ function Jadwal({ data, zona, menit }) {
     if (isian.nama.trim().length < 3) s.nama = "Isi nama penerima.";
     if (!/^08\d{8,11}$/.test(isian.hp.replace(/\D/g, ""))) s.hp = "Nomor telepon diawali 08.";
     if (isian.patokan.trim().length < 8) s.patokan = "Tulis alamat dan patokan untuk pengantar.";
+    if (!isian.bayar) s.bayar = "Pilih cara bayar.";
     if (!isian.setuju) s.setuju = "Perlu ada orang rumah yang menyambut di pintu.";
     setSalah(s);
     if (Object.keys(s).length) {
-      return requestAnimationFrame(() => { const el = document.querySelector("#formulir [aria-invalid=true]"); if (!el) return; el.scrollIntoView({ block: "center" }); (el.matches("input,textarea,button") ? el : el.querySelector("button,input"))?.focus({ preventScroll: true }); });
+      return requestAnimationFrame(() => { const el = document.querySelector("#formulir [aria-invalid=true]"); if (!el) return; el.scrollIntoView({ block: "center" }); (el.matches("input,textarea,button,[tabindex]") ? el : el.querySelector("button,input"))?.focus({ preventScroll: true }); });
     }
     setSibuk(true);
     setTimeout(() => {
       const janji = { id: Date.now(), p: pilih.p, tgl: pilih.tgl, jam: pilih.jam, menit, kel: isian.kel };
-      data.add(janji); setSibuk(false); setBukti({ ...janji, nama: isian.nama.trim(), patokan: isian.patokan.trim(), hewan: isian.hewan }); setPilih(null); toast.success("Janji disimpan");
+      data.add(janji); setSibuk(false); setBukti({ ...janji, bayar: isian.bayar, ruang: isian.ruang, nama: isian.nama.trim(), patokan: isian.patokan.trim(), hewan: isian.hewan }); setPilih(null); toast.success("Janji disimpan");
     }, 800);
   };
-  const surat = bukti && [`Janji pijat (contoh)`, `${orang(bukti.p).nama}, ${hari(bukti.tgl)} pukul ${bukti.jam}`, `${bukti.menit} menit untuk ${bukti.nama}`, `${bukti.patokan}, ${wil(bukti.kel).nama}`, bukti.hewan ? "Ada hewan peliharaan, mohon diikat." : "", `Total ${uang(HARGA[bukti.menit] + wil(bukti.kel).ongkos)}`].filter(Boolean).join("\n");
+  const surat = bukti && [`Janji pijat (contoh)`, `${orang(bukti.p).nama}, ${hari(bukti.tgl)} pukul ${bukti.jam}`, `${bukti.menit} menit untuk ${bukti.nama}`, `${bukti.patokan}, ${wil(bukti.kel).nama}`, bukti.hewan ? "Ada hewan peliharaan, mohon diikat." : "", `Dipijat di ${({ kamar: "kamar", tamu: "ruang tamu", teras: "teras" })[bukti.ruang]}`, `Total ${uang(HARGA[bukti.menit] + wil(bukti.kel).ongkos)}, ${bukti.bayar}`].filter(Boolean).join("\n");
 
   return html`<section id="jam" className="luas blok">
     <h2>Jam kosong</h2>
@@ -243,13 +244,17 @@ function Jadwal({ data, zona, menit }) {
           <${K.Button} className="mt-3 w-full" data-aksi="Membuat janji lagi" onClick=${() => { setBukti(null); setIsian(POLOS); setSalah({}); }}>Buat janji lagi<//></div>`
         : html`<form noValidate onSubmit=${kirim}>
           <h3 className="text-xl font-semibold">Buat janji</h3>
-          <div aria-invalid=${!!salah.slot} className="mt-2"><p className="rounded-xl bg-muted p-3">${pilih ? `${orang(pilih.p).nama}, ${hari(pilih.tgl)}, ${pilih.jam}, ${menit} menit` : "Belum ada jam dipilih."}${zona.length ? `. Fokus: ${zona.map((z) => ZONA[z].toLowerCase()).join(", ")}.` : ""}</p><${Keliru} pesan=${salah.slot} /></div>
+          <${K.Progress} className="mt-2" aria-label="Isian terisi" value=${[pilih, isian.kel, isian.nama, isian.hp, isian.patokan, isian.bayar, isian.setuju].filter(Boolean).length / 7 * 100} />
+          <div aria-invalid=${!!salah.slot} tabIndex="-1" className="mt-2"><p className="rounded-xl bg-muted p-3">${pilih ? `${orang(pilih.p).nama}, ${hari(pilih.tgl)}, ${pilih.jam}, ${menit} menit` : "Belum ada jam dipilih."}${zona.length ? `. Fokus: ${zona.map((z) => ZONA[z].toLowerCase()).join(", ")}.` : ""}</p><${Keliru} pesan=${salah.slot} /></div>
           <${P.FieldSet} className="mt-4"><${P.FieldLegend} className="sr-only">Data penerima<//><${P.FieldGroup} className="gap-4">
             <${P.Field}><${P.FieldLabel}>Kelurahan<//><${K.Combobox} aria-label="Kelurahan" className="w-full sm:w-full" aria-invalid=${!!salah.kel} value=${isian.kel} onValueChange=${tulis("kel")} placeholder="Cari kelurahan" options=${WILAYAH.map((w) => ({ value: w.id, label: w.nama.replace("Kelurahan ", "") }))} /><${Keliru} pesan=${salah.kel} /><//>
             <${P.Field}><${P.FieldLabel} htmlFor="pr-nama">Nama penerima<//><${K.Input} id="pr-nama" autoComplete="name" aria-invalid=${!!salah.nama} value=${isian.nama} onChange=${tulis("nama")} placeholder="Contoh: Ibu Ratna" /><${Keliru} pesan=${salah.nama} /><//>
             <${P.Field}><${P.FieldLabel} htmlFor="pr-hp">Telepon<//><${P.InputGroup}><${P.InputGroupInput} id="pr-hp" type="tel" aria-invalid=${!!salah.hp} value=${isian.hp} onChange=${tulis("hp")} placeholder="Contoh: 0857 0000 1200" /><${P.InputGroupAddon} align="inline-end">WA<//><//><${Keliru} pesan=${salah.hp} /><//>
             <${P.Field}><${P.FieldLabel} htmlFor="pr-patokan">Alamat dan patokan<//><${K.Textarea} id="pr-patokan" rows="2" aria-invalid=${!!salah.patokan} value=${isian.patokan} onChange=${tulis("patokan")} placeholder="Contoh: Jalan Contoh 8, seberang musala" /><${Keliru} pesan=${salah.patokan} /><//>
             <${P.Field}><${P.FieldLabel} htmlFor="pr-tekan">Tekanan pijat<//><${K.Select} value=${isian.tekanan} onValueChange=${tulis("tekanan")}><${K.SelectTrigger} id="pr-tekan" className="w-full" data-aksi="Membuka pilihan tekanan"><${K.SelectValue} placeholder="Ikut kebiasaan pemijat" /><//><${K.SelectContent}><${K.SelectItem} value="ringan">Ringan<//><${K.SelectItem} value="sedang">Sedang<//><${K.SelectItem} value="kuat">Kuat<//><//><//><//>
+            <${P.Field}><${P.FieldLabel} htmlFor="pr-ruang">Dipijat di<//><${P.NativeSelect} id="pr-ruang" value=${isian.ruang} onChange=${tulis("ruang")}><${P.NativeSelectOption} value="kamar">Kamar<//><${P.NativeSelectOption} value="tamu">Ruang tamu<//><${P.NativeSelectOption} value="teras">Teras<//><//><//>
+            <${P.Field}><${P.FieldLabel}>Cara bayar sesudah selesai<//><${K.RadioGroup} aria-label="Cara bayar" aria-invalid=${!!salah.bayar} value=${isian.bayar} onValueChange=${tulis("bayar")} className="flex flex-wrap gap-5">
+              <label className="flex min-h-11 items-center gap-2"><${K.RadioGroupItem} value="tunai" />Tunai</label><label className="flex min-h-11 items-center gap-2"><${K.RadioGroupItem} value="transfer" />Transfer</label><//><${Keliru} pesan=${salah.bayar} /><//>
             <label className="flex min-h-11 items-center gap-3"><${K.Checkbox} checked=${isian.hewan} onCheckedChange=${(v) => tulis("hewan")(v === true)} />Ada hewan peliharaan di rumah</label>
             <div><label className="flex items-start gap-3"><${K.Checkbox} aria-invalid=${!!salah.setuju} checked=${isian.setuju} onCheckedChange=${(v) => tulis("setuju")(v === true)} />Ada orang rumah yang menyambut dan menuntun pemijat dari pintu</label><${Keliru} pesan=${salah.setuju} /></div>
           <//><//>
@@ -259,7 +264,7 @@ function Jadwal({ data, zona, menit }) {
     </div>
     <${K.Sheet} open=${!!profil} onOpenChange=${(v) => { if (!v) setProfil(null); }}><${K.SheetContent} side="right">
       ${profil && html`<${K.SheetHeader}><${K.SheetTitle}>${profil.nama}<//><${K.SheetDescription}>Memijat sejak ${profil.sejak}. ${profil.gaya}<//><//>
-        <${K.ScrollArea} className="h-72 px-4"><${P.Typography}><${P.TypographyP}>Belajar pijat di panti rehabilitasi netra. Datang diantar ojek langganan paguyuban.<//><${P.TypographyList}><li>Membawa handuk dan minyak sendiri</li><li>Minta dituntun dengan memegang siku</li><li>Bayar tunai atau transfer sesudah selesai</li><//><//><//>`}
+        <${K.ScrollArea} className="h-72 px-4"><${P.Typography}><${P.TypographyP}>Belajar pijat di panti rehabilitasi netra. Datang diantar ojek langganan paguyuban.<//><//><${P.ItemGroup} className="mt-3 gap-2">${[["Bawaan", "Handuk dan minyak sendiri"], ["Dari pintu", "Minta dituntun dengan memegang siku"], ["Pembayaran", "Tunai atau transfer sesudah selesai"]].map(([a, b]) => html`<${P.Item} key=${a} variant="muted"><${P.ItemContent}><${P.ItemTitle}>${a}<//><${P.ItemDescription}>${b}<//><//><//>`)}<//><//>`}
     <//><//>
   </section>`;
 }
@@ -406,7 +411,7 @@ function Bawah({ rasa, setRasa }) {
         <${K.Tooltip}><${K.TooltipTrigger} asChild><${K.Button} variant="ghost" size="icon" aria-label="Kembali ke telapak" data-aksi="Kembali ke telapak" onClick=${() => ke("#telapak")}><${K.ArrowLeft} className="rotate-90" /><//><//><${K.TooltipContent}>Ke atas<//><//>
       </div>
       <${K.Table} className="mt-5"><${K.TableHeader}><${K.TableRow}><${K.TableHead}>Lama<//><${K.TableHead}>Harga pijat<//><//><//><${K.TableBody}>${Object.entries(HARGA).map(([m, h]) => html`<${K.TableRow} key=${m}><${K.TableCell}>${satuan === "jam" ? (m / 60).toLocaleString("id-ID") + " jam" : m + " menit"}<//><${K.TableCell}>${uang(h)}<//><//>`)}<//><//>
-      <p className="mt-3 text-sm">${["Jumat 11 Desember: paguyuban menerima anggota baru.", "Libur akhir tahun: 31 Desember, semua pemijat tidak berkeliling.", "Bu Wulan libur tiap Rabu, Bu Siti tiap Jumat."][warta - 1]}</p>
+      <p className="mt-3 text-sm">${["Jumat 11 Desember: paguyuban menerima anggota baru.", "Libur akhir tahun: 31 Desember, semua pemijat tidak berkeliling.", "Libur tetap: Pak Harun Minggu, Mas Dimas Selasa, Bu Wulan Rabu, Bu Siti Jumat."][warta - 1]}</p>
       <${K.Pagination} className="justify-start"><${K.PaginationContent}>${[1, 2, 3].map((n) => html`<${K.PaginationItem} key=${n}><${K.PaginationLink} href="#rini" isActive=${warta === n} data-aksi=${"Membaca warta " + n} onClick=${(e) => { e.preventDefault(); setWarta(n); }}>${n}<//><//>`)}<//><//>
     </div>
     <${K.NavigationMenu} viewport=${false} aria-label="Tautan bawah" className="mt-4 max-w-full justify-start"><${K.NavigationMenuList} className="flex-wrap justify-start">${LOMPAT.map(([h, n]) => html`<${K.NavigationMenuItem} key=${h}><${K.NavigationMenuLink} href=${h} className="bg-card text-card-foreground">${n}<//><//>`)}<//><//>
@@ -425,7 +430,7 @@ function Situs() {
   return html`<${P.DirectionProvider} dir="ltr"><div>
     <${K.SiteHeader} brand="Pijak Ringan" sub="Pijat panggilan, contoh" themeKey="pijakringan-theme" width="max-w-[1280px]"
       logo=${html`<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><ellipse cx="11" cy="15" rx="5" ry="7" /><circle cx="6" cy="6" r="2" /><circle cx="11" cy="4" r="2" /><circle cx="16" cy="5" r="1.700" /><circle cx="19" cy="9" r="1.500" /></svg>`}
-      nav=${LOMPAT.slice(1).map(([href, label]) => ({ href, label }))}
+      nav=${[{ label: "Jam", href: "#jam" }, { label: "Janji", href: "#janji" }, { label: "Ongkos", href: "#ongkos" }, { label: "Tanya", href: "#rini" }]}
       cta=${{ label: "Pesan jam", href: "#jam", aksi: "Menuju jam kosong" }} />
     <main>
       <${Pembuka} zona=${zona} ubah=${tandai} menit=${menit} setMenit=${setMenit} besar=${besar} setBesar=${setBesar} />
