@@ -13,7 +13,7 @@
  *
  * Penyimpangan sengaja dari sumber:
  *  - Ikon: SVG sebaris + ikon yang sudah diekspor kit.js (tanpa impor lucide baru). Kata Inggris diganti Indonesia.
- *  - Native Select tetap <select> bawaan (komponen resmi); pengecualian aturan 27 diberi komentar di tempatnya.
+ *  - Native Select digambar dengan Select/Combobox (bukan <select> bawaan), API lama dipertahankan (keputusan Johan 14 Des 2026).
  *  - Sidebar: cookie `sidebar_state` dibuang (landing tanpa spanduk cookie); mode telepon memakai Sheet dari kit (<dialog> asli).
  *  - Drawer memakai vaul (sesuai sumber), bukan <dialog>: tampil di <body>, bukan di dalam <dialog> modal lain.
  *  - Context Menu/Menubar: portal ke <body>; kit.js belum mengekspor useOverlayHost, jadi di dalam <dialog> modal menunya tertutup (lihat shortcut di bawah).
@@ -33,7 +33,8 @@ import {
   Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription,
   Tooltip, TooltipContent, TooltipProvider, TooltipTrigger,
   CheckIcon, ChevronRightIcon, ChevronDownIcon, CircleIcon, MinusIcon, Loader2Icon,
-  useOverlayHost,
+  useOverlayHost, OverlayHostCtx,
+  Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue, Combobox,
 } from "./kit.js";
 
 const h = React.createElement;
@@ -343,10 +344,11 @@ function DrawerOverlay({ className, ...props }) {
   return h(DrawerPrimitive.Overlay, { "data-slot": "drawer-overlay", className: cn("fixed inset-0 z-50 bg-black/50 data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:animate-in data-[state=open]:fade-in-0", className), ...props });
 }
 function DrawerContent({ className, children, ...props }) {
+  const [isi, setIsi] = React.useState(); // menu Select/Popover harus di dalam laci: vaul mematikan klik di luarnya
   return h(DrawerPortal, { "data-slot": "drawer-portal" },
     h(DrawerOverlay, null),
     h(DrawerPrimitive.Content, {
-      "data-slot": "drawer-content",
+      "data-slot": "drawer-content", ref: setIsi,
       className: cn(
         "group/drawer-content fixed z-50 flex h-auto flex-col bg-background text-foreground",
         "data-[vaul-drawer-direction=top]:inset-x-0 data-[vaul-drawer-direction=top]:top-0 data-[vaul-drawer-direction=top]:mb-24 data-[vaul-drawer-direction=top]:max-h-[80vh] data-[vaul-drawer-direction=top]:rounded-b-lg data-[vaul-drawer-direction=top]:border-b",
@@ -357,7 +359,7 @@ function DrawerContent({ className, children, ...props }) {
       ...props,
     },
       h("div", { className: "mx-auto mt-4 hidden h-2 w-[100px] shrink-0 rounded-full bg-muted group-data-[vaul-drawer-direction=bottom]/drawer-content:block" }),
-      children));
+      h(OverlayHostCtx.Provider, { value: isi }, children)));
 }
 function DrawerHeader({ className, ...props }) {
   return h("div", { "data-slot": "drawer-header", className: cn("flex flex-col gap-0.5 p-4 group-data-[vaul-drawer-direction=bottom]/drawer-content:text-center group-data-[vaul-drawer-direction=top]/drawer-content:text-center md:gap-1.5 md:text-left", className), ...props });
@@ -644,26 +646,51 @@ function MenubarSubContent({ className, ...props }) {
 // =====================================================================
 // 14. Native Select
 // =====================================================================
-// pengecualian aturan 27: komponen resmi Native Select memang <select> bawaan peramban
-function NativeSelect({ className, size = "default", ...props }) {
-  return h("div", { className: "group/native-select relative w-fit has-[select:disabled]:opacity-50", "data-slot": "native-select-wrapper" },
-    h("select", {
-      "data-slot": "native-select", "data-size": size,
-      className: cn(
-        "h-9 w-full min-w-0 appearance-none rounded-md border border-input bg-transparent px-3 py-2 pr-9 text-sm shadow-xs transition-[color,box-shadow] outline-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground disabled:pointer-events-none disabled:cursor-not-allowed data-[size=sm]:h-8 data-[size=sm]:py-1 dark:bg-input/30 dark:hover:bg-input/50",
-        "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
-        "aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40",
-        className),
-      ...props,
-    }),
-    h(ChevronDownIcon, { className: "pointer-events-none absolute top-1/2 right-3.5 size-4 -translate-y-1/2 text-muted-foreground opacity-50 select-none", "aria-hidden": "true", "data-slot": "native-select-icon" }));
+// NativeSelect: nama dan API lama dipertahankan (value, defaultValue, onChange(e.target.value), children <option>),
+// rupanya Select shadcn (aturan 27: tanpa menu bawaan peramban). Lebih dari 5 pilihan = Combobox ber-Cari.
+const KOSONG = "__kosong"; // Radix menolak item bernilai ""
+const teksAnak = (c) => React.Children.toArray(c).map((x) => (typeof x === "object" ? teksAnak(x.props.children) : String(x))).join("");
+function uraiOpsi(children) {
+  return React.Children.toArray(children).filter(React.isValidElement).flatMap((el) =>
+    el.type === NativeSelectOptGroup
+      ? [{ grup: el.props.label, isi: uraiOpsi(el.props.children) }]
+      : [{ value: String(el.props.value ?? teksAnak(el.props.children)) || KOSONG, label: teksAnak(el.props.children), disabled: el.props.disabled }]);
 }
-function NativeSelectOption({ className, ...props }) {
-  return h("option", { "data-slot": "native-select-option", className: cn("bg-[Canvas] text-[CanvasText]", className), ...props });
+function NativeSelect({ className, size = "default", children, value, defaultValue, onChange, disabled, name, ...props }) {
+  const opsi = uraiOpsi(children);
+  const rata = opsi.flatMap((o) => o.isi || [o]);
+  const awal = defaultValue ?? (rata.find((o) => !o.disabled) || rata[0])?.value;
+  const [dalam, setDalam] = React.useState(awal);
+  const akar = React.useRef(null);
+  React.useEffect(() => { // <select> ikut form.reset(), tiruannya harus juga
+    const form = akar.current?.closest("form");
+    const ulang = () => setDalam(awal);
+    form?.addEventListener("reset", ulang);
+    return () => form?.removeEventListener("reset", ulang);
+  }, [awal]);
+  const kini = String(value ?? dalam ?? "") || KOSONG;
+  const pilih = (v) => {
+    if (!v) return; // Combobox mengirim "" saat pilihan yang sama diketuk lagi
+    const asli = v === KOSONG ? "" : v;
+    setDalam(asli);
+    const t = { value: asli, name, id: props.id, selectedOptions: rata.filter((o) => o.value === v).map((o) => ({ value: asli, text: o.label })) };
+    onChange?.({ target: t, currentTarget: t });
+  };
+  const item = (o) => h(SelectItem, { key: o.value, value: o.value, disabled: o.disabled }, o.label);
+  const kelas = cn("w-full", className);
+  return h("div", { ref: akar, className: "w-fit", "data-slot": "native-select-wrapper" },
+    rata.length > 5
+      ? h(React.Fragment, null,
+          h(Combobox, { ...props, options: rata, value: kini, onValueChange: pilih, disabled, className: cn(kelas, "sm:w-full"), "data-slot": "native-select" }),
+          name && h("input", { type: "hidden", name, value: kini === KOSONG ? "" : kini }))
+      : h(Select, { value: kini, onValueChange: pilih, disabled, name },
+          h(SelectTrigger, { size, ...props, className: kelas, "data-slot": "native-select" }, h(SelectValue, null)),
+          h(SelectContent, { position: "popper" },
+            opsi.map((o) => (o.isi ? h(SelectGroup, { key: o.grup }, h(SelectLabel, null, o.grup), o.isi.map(item)) : item(o))))));
 }
-function NativeSelectOptGroup({ className, ...props }) {
-  return h("optgroup", { "data-slot": "native-select-optgroup", className: cn("bg-[Canvas] text-[CanvasText]", className), ...props });
-}
+// Keduanya hanya pembawa data; NativeSelect membaca props-nya.
+function NativeSelectOption() { return null; }
+function NativeSelectOptGroup() { return null; }
 
 // =====================================================================
 // 15. Resizable (react-resizable-panels 4.x: Group / Panel / Separator)

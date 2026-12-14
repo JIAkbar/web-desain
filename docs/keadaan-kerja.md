@@ -64,3 +64,4 @@
 - Sesudah selesai: perbaiki temuan, galeri63.py (tambah BIDANG), judul.py (ganti angka statis lama), commit. Berhenti menambah di 82%. Tanya Johan: NativeSelect (A ganti Select disarankan / B biarkan).
 - Sesudah ringkasan (kuota 81%): perbaikan 291-294 selesai menurut agen, belum di-commit. Menunggu a25ca9d7bc1798118 (arsip 295/296) dan aee77f4e5270aa5e5 (297/298). Tidak ada landing baru lagi.
 - 14 Des selesai: galeri 298, semua di-commit lokal, tanpa push. Kuota 81%, tidak ada landing baru. Menunggu Johan: NativeSelect (A ganti Select disarankan / B biarkan).
+- 14 Des: NativeSelect diganti di kit (Select/Combobox), di-commit, tanpa push.
