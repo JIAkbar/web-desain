@@ -167,6 +167,7 @@ function Pembuka({ k, setK, data }) {
 
 function Jadwal({ k, setK, data }) {
   const [pekan, setPekan] = useState(1);
+  React.useEffect(() => setPekan(KELAS[k].d <= 20 ? 1 : 2), [k]); /* kelas dipilih di tampah ikut tampil di daftar */
   const [cari, setCari] = useState(false);
   const [ajuan, setAjuan] = useState(false);
   const [usul, setUsul] = useState({ tgl: undefined, daerah: "", salah: "" });
@@ -174,8 +175,8 @@ function Jadwal({ k, setK, data }) {
   const dipilih = Object.entries(KELAS).filter(([, c]) => (pekan === 1 ? c.d <= 20 : c.d > 20));
   const ajukan = (e) => {
     e.preventDefault();
-    if (!usul.tgl || usul.tgl < DES(28)) return setUsul({ ...usul, salah: "Pilih tanggal 28 Des atau sesudahnya." });
-    if (!usul.daerah) return setUsul({ ...usul, salah: "Pilih daerah masakan." });
+    if (!usul.tgl || usul.tgl < DES(28)) return setUsul({ ...usul, bidang: "tgl", salah: "Pilih tanggal 28 Des atau sesudahnya." });
+    if (!usul.daerah) return setUsul({ ...usul, bidang: "daerah", salah: "Pilih daerah masakan." });
     setAjuan(false); toast.success("Usulan kelas " + usul.daerah + " tercatat (contoh)"); setUsul({ tgl: undefined, daerah: "", salah: "" });
   };
   return html`<section id="jadwal" className="border-y bg-muted"><div className="isi blok">
@@ -195,8 +196,8 @@ function Jadwal({ k, setK, data }) {
     <${K.CommandDialog} open=${cari} onOpenChange=${setCari} title="Cari masakan" description="Nama masakan, daerah, atau bahan"><${K.CommandInput} placeholder="Contoh: santan" /><${K.CommandList}><${K.CommandEmpty}>Belum ada kelasnya.<//><${K.CommandGroup} heading="Kelas Desember">${Object.entries(KELAS).map(([id, c]) => html`<${K.CommandItem} key=${id} value=${c.nama + " " + c.daerah + " " + c.bahan.map((b) => b[0]).join(" ")} onSelect=${() => { setCari(false); pilih(id); }}>${c.nama}, ${c.d} Des<//>`)}<//><//><//>
     <${K.Dialog} open=${ajuan} onOpenChange=${(v) => { setAjuan(v); setUsul((u) => ({ ...u, salah: "" })); }}><${K.DialogContent}><${K.DialogHeader}><${K.DialogTitle}>Kelas rombongan<//><${K.DialogDescription}>Untuk 5 sampai 8 orang, mulai 28 Desember. Contoh, tidak ada yang dikirim.<//><//>
       <form noValidate onSubmit=${ajukan} className="grid gap-3">
-        <${K.DatePicker} value=${usul.tgl} onChange=${(d) => setUsul({ ...usul, tgl: d, salah: "" })} aria-label="Tanggal yang diusulkan" placeholder="Pilih tanggal" />
-        <${K.Combobox} aria-label="Daerah masakan" className="w-full sm:w-full" value=${usul.daerah} onValueChange=${(v) => setUsul({ ...usul, daerah: v, salah: "" })} placeholder="Pilih daerah" searchPlaceholder="Cari daerah" options=${["Aceh", "Palembang", "Sunda", "Madura", "Bali", "Kupang", "Maluku", "Papua"].map((x) => ({ value: x, label: x }))} />
+        <div tabIndex="-1" aria-invalid=${!!usul.salah && usul.bidang === "tgl"}><${K.DatePicker} value=${usul.tgl} onChange=${(d) => setUsul({ ...usul, tgl: d, salah: "" })} aria-label="Tanggal yang diusulkan" placeholder="Pilih tanggal" /></div>
+        <div tabIndex="-1" aria-invalid=${!!usul.salah && usul.bidang === "daerah"}><${K.Combobox} aria-label="Daerah masakan" className="w-full sm:w-full" value=${usul.daerah} onValueChange=${(v) => setUsul({ ...usul, daerah: v, salah: "" })} placeholder="Pilih daerah" searchPlaceholder="Cari daerah" options=${["Aceh", "Palembang", "Sunda", "Madura", "Bali", "Kupang", "Maluku", "Papua"].map((x) => ({ value: x, label: x }))} /></div>
         ${usul.salah && html`<p role="alert" className="text-sm font-semibold text-destructive">${usul.salah}</p>`}
         <${Button} type="submit" data-aksi="Mengirim usulan kelas">Kirim usulan<//></form><//><//>
   </div></section>`;

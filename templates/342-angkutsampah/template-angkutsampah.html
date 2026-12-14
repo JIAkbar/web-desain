@@ -157,7 +157,7 @@ function Peta({ pilih, setPilih, rows }) {
       <div className="flex items-center gap-2">
         <${Button} variant="outline" data-aksi="Mencari nomor rumah" onClick=${() => setCari(true)}><${K.SearchIcon} />Cari nomor<//>
         <${P.Menubar}><${P.MenubarMenu}><${P.MenubarTrigger} data-aksi="Membuka pengaturan peta">Peta<//><${P.MenubarContent}><${P.MenubarCheckboxItem} checked=${nomorBesar} onCheckedChange=${setNomorBesar}>Nomor besar<//><//><//><//>
-        <${K.Popover}><${K.PopoverTrigger} asChild><${Button} variant="outline" data-aksi="Membuka arti warna">Arti warna<//><//><${K.PopoverContent} className="w-60 text-sm">Gelap: sudah berlangganan. Terang: masih bisa daftar. Kuning: yang sedang Anda pilih.<//><//>
+        <${K.Popover}><${K.PopoverTrigger} asChild><${Button} variant="outline" data-aksi="Membuka arti warna">Arti warna<//><//><${K.PopoverContent} className="w-60 text-sm">Kotak berwarna penuh: sudah berlangganan. Kotak berbingkai saja: masih bisa daftar. Kuning: yang sedang Anda pilih.<//><//>
       </div>
     </div>
     <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-[minmax(0,1fr)_17rem]">
@@ -231,7 +231,7 @@ function Daftar({ pilih, setPilih, data }) {
     setTimeout(() => {
       data.add({ id: Date.now(), gang: pilih.gang, no, paket: v.paket, nama: v.nama.trim() });
       setKarcis(`KARCIS GEROBAK BERSIH\n${g.nama} no. ${no}, ${v.nama.trim()}\n${PAKET[v.paket][0]}${v.dapur ? " + ember sisa dapur" : ""}\nAngkut pertama ${hariTgl(v.mulai)}\nWadah ditaruh ${v.taruh === "pagar" ? "digantung di pagar" : "di depan pintu"}\nIuran ${uang(total)} per bulan, ${v.bayar}${v.patokan.trim() ? "\nPatokan: " + v.patokan.trim() : ""}`);
-      setPilih({ gang: pilih.gang, no: 0 }); setV(BARU); setProses(false);
+      setPilih({ gang: pilih.gang, no: 0 }); setV(BARU); setProses(false); setTimeout(gulir("daftar"), 30);
       toast.success("Rumah terdaftar");
     }, 700);
   }
@@ -280,10 +280,10 @@ function Rumahku({ data, lewati, setLewati }) {
   };
   const pulih = (r) => { if (terisi(data.rows, r.gang, r.no)) return toast.error(alamat(r) + " sudah dipakai langganan lain."); data.restore([r.id]); toast.success(alamat(r) + " aktif lagi"); };
   const cek = (k) => { setKode(k); if (k === "274") { setLunas(true); toast.success("Iuran Desember tercatat lunas"); } };
-  return html`<section id="rumahku" className="wadah bagian"><h2>Rumah Bu Wati (contoh)</h2>
+  return html`<section id="rumahku" className="wadah bagian"><h2>Rumah terdaftar</h2>
     <${P.ItemGroup} className="grid gap-3 md:grid-cols-2">${aktif.map((r) => html`<${P.Item} key=${r.id} variant="outline" className="items-start">
       <${P.ItemMedia}><${K.Avatar}><${K.AvatarFallback}>${r.no}<//><//><//>
-      <${P.ItemContent} className="min-w-40"><${P.ItemTitle}>${alamat(r)}<//><${P.ItemDescription}>${PAKET[r.paket][0]}, ${uang(PAKET[r.paket][1])}<//><//>
+      <${P.ItemContent} className="min-w-40"><${P.ItemTitle}>${alamat(r)}<//><${P.ItemDescription}>${r.nama}. ${PAKET[r.paket][0]}, ${uang(PAKET[r.paket][1])}<//><//>
       <${P.ItemActions}><${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${Button} size="icon" variant="ghost" aria-label=${"Pilihan " + alamat(r)} data-aksi=${"Membuka pilihan " + alamat(r)}><${K.MoreHorizontalIcon} /><//><//><${K.DropdownMenuContent} align="end"><${K.DropdownMenuItem} onSelect=${() => toast.message(alamat(r) + " diangkut " + GANG[r.gang].teks)}>Lihat hari angkut<//><${K.DropdownMenuItem} onSelect=${() => setHapus(r)}>Arsipkan<//><//><//><//>
       <${P.ItemFooter} className="flex-wrap justify-start gap-2"><${K.DatePicker} aria-label=${"Lewati satu angkutan " + alamat(r)} placeholder="Lewati satu angkutan" onChange=${(d) => lewat(r, d)} /><${Button} variant="ghost" size="sm" data-aksi=${"Meminta arsip " + alamat(r)} onClick=${() => setHapus(r)}><${K.ArchiveIcon} />Arsipkan<//><//>
     <//>`)}<//>

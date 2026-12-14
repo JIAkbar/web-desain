@@ -200,7 +200,7 @@ function Antar({ f, ubah, setF, data }) {
       const kode = "SD-0" + (46 + data.rows.filter((r) => r.baru).length);
       data.add({ id: Date.now(), baru: true, kode, wa, nama: f.nama.trim(), kg: f.kg, sangrai: f.sangrai, giling: f.giling, hari: +f.hari, status: "antre" });
       setNota([kode + "  " + f.nama.trim() + ", dusun " + f.dusun, "Berat mentah  " + kilo(f.kg) + ", perkiraan jadi " + kilo(hasil(f.kg, f.sangrai)), "Sangrai       " + SANGRAI[f.sangrai].nama + ", " + GILING.find((x) => x[0] === f.giling)[1], "Kemasan       " + KEMAS[f.kemas], (f.jemput ? "Jemput karung " : "Antar karung  ") + tgl(f.antar.getDate()), "Hari sangrai  " + tgl(+f.hari), "Ongkos        " + rp(ongkos(f)) + ", " + f.bayar, f.catatan.trim() && "Catatan       " + f.catatan.trim()].filter(Boolean).join("\n"));
-      setSibuk(false); setF((p) => ({ ...AWAL, kg: p.kg, sangrai: p.sangrai })); setRonde((n) => n + 1);
+      setSibuk(false); setF((p) => ({ ...AWAL, kg: p.kg, sangrai: p.sangrai })); setRonde((n) => n + 1); setTimeout(ke("antar"), 30);
       toast.success("Giliran " + kode + " tercatat");
     }, 600);
   };
@@ -261,10 +261,10 @@ function Papan({ data }) {
         <${K.TabsContent} value="a" className="grid gap-2">${[15, 17, 19].map(kartuHari)}<//>
         <${K.TabsContent} value="b" className="grid gap-2 sm:grid-cols-2">${[22, 24, 26, 29, 31].map(kartuHari)}<//><//>
     </div>
-    <div className="min-w-0"><h2>Karung Pak Darmo (contoh)</h2>
+    <div className="min-w-0"><h2>Karung terdaftar</h2>
       <${P.ItemGroup} className="gap-2">${aktif.map((r) => html`<${P.ContextMenu} key=${r.id}><${P.ContextMenuTrigger} asChild><${P.Item} variant="outline" className="bg-card">
         <${P.ItemMedia}><span className="block size-9 rounded-full border" style=${{ background: SANGRAI[r.sangrai].warna }} aria-hidden="true"></span><//>
-        <${P.ItemContent} className="min-w-44"><${P.ItemTitle}>${r.kode} · ${kilo(r.kg)} ${SANGRAI[r.sangrai].nama.toLowerCase()}<//><${P.ItemDescription}>${r.status === "siap" ? "Disangrai " : "Drum "}${tgl(r.hari)}<//><span><${StatusBadge} status=${r.status} map=${STATUS} /></span><//>
+        <${P.ItemContent} className="min-w-44"><${P.ItemTitle}>${r.kode} · ${kilo(r.kg)} ${SANGRAI[r.sangrai].nama.toLowerCase()}<//><${P.ItemDescription}>${r.nama}, ${r.status === "siap" ? "disangrai " : "drum "}${tgl(r.hari)}<//><span><${StatusBadge} status=${r.status} map=${STATUS} /></span><//>
         <${P.ItemActions}>${r.status === "siap" && html`<${Button} size="sm" data-aksi=${"Menandai " + r.kode + " diambil"} onClick=${() => { data.remove([r.id]); data.add({ ...r, status: "diambil", archived: true }); toast.success(r.kode + " ditandai diambil dan masuk arsip"); }}>Sudah diambil<//>`}
           <${Button} size="icon" variant="ghost" aria-label=${"Arsipkan " + r.kode} data-aksi=${"Meminta arsip " + r.kode} onClick=${() => setTanya(r)}><${K.ArchiveIcon} /><//>
           <${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${Button} size="icon" variant="ghost" aria-label=${"Pilihan " + r.kode} data-aksi=${"Membuka pilihan " + r.kode}><${K.MoreHorizontalIcon} /><//><//><${K.DropdownMenuContent} align="end"><${K.DropdownMenuItem} onSelect=${() => rinci(r)}>Rincian karung<//><${K.DropdownMenuItem} onSelect=${() => setTanya(r)}>Arsipkan<//><//><//><//>
