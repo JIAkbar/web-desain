@@ -123,12 +123,12 @@ const sentuh = matchMedia("(hover: none)").matches;
 
 const STATUS = {
   jadwal: { label: "Menunggu hari foto", tone: "info", Icon: K.CalendarIcon },
-  cetak: { label: "Sedang dicetak", tone: "warning", Icon: K.TriangleAlertIcon },
+  cetak: { label: "Sedang dicetak", tone: "warning", Icon: K.Loader2Icon },
   siap: { label: "Cetakan siap diantar", tone: "success", Icon: K.CircleCheckIcon },
 };
 const AWAL = [
   { id: 1, tgl: "2026-12-15", jam: "09.00", nama: "Keluarga Contoh Wiryo", dusun: "Dusun Krajan", orang: 6, paket: "keluarga", latar: "tirai", status: "jadwal", kode: "2815" },
-  { id: 2, tgl: "2026-12-12", jam: "10.00", nama: "Keluarga Contoh Sutini", dusun: "Dusun Krajan", orang: 4, paket: "teras", latar: "sawah", status: "siap", kode: "4072" },
+  { id: 2, tgl: "2026-12-10", jam: "10.00", nama: "Keluarga Contoh Sutini", dusun: "Dusun Krajan", orang: 4, paket: "teras", latar: "sawah", status: "siap", kode: "4072" },
 ];
 const terisi = (rows, t) => [...(RUTE.find((r) => r.tgl === t)?.lain || []), ...rows.filter((r) => !r.archived && r.tgl === t).map((r) => r.jam)];
 const sisa = (rows, t) => JAM.length - terisi(rows, t).length;
@@ -166,7 +166,7 @@ function Studio({ rupa, setRupa }) {
       <figcaption><span>${orang} orang, latar ${LATAR[latar].nama.toLowerCase()}</span><span>Des 2026</span></figcaption>
     </figure>
     <div className="min-w-0">
-      <${K.Badge} variant="secondary">Keliling 15 sampai 26 Desember, data contoh<//>
+      <${K.Badge} variant="secondary">Putaran berikut 15 sampai 26 Desember, data contoh<//>
       <h1 className="judul mt-3 text-4xl leading-tight sm:text-5xl">Studionya datang ke teras rumah</h1>
       <p className="mt-3 text-muted-foreground">Kami bawa kain latar, lampu, dan bangku. Atur dulu susunannya di sini, lalu pilih jam pada hari kami lewat dusun Anda.</p>
       <div className="mt-5 grid gap-3">
@@ -339,6 +339,7 @@ function Album({ data }) {
   const [g, setG] = useState("");
   const [dikunci, setKunci] = useState(false);
   const r = data.rows.find((x) => x.kode === kode && !x.archived);
+  const contoh = data.rows.find((x) => x.status !== "jadwal" && !x.archived);
   const kunciAlbum = (e) => {
     e.preventDefault();
     if (sandi.length < 6) { setG("Sandi paling sedikit 6 huruf."); e.currentTarget.querySelector("input").focus(); return; }
@@ -347,7 +348,7 @@ function Album({ data }) {
   return html`<section id="album" className="wadah bab">
     <h2>Buka album dan bandingkan latar</h2>
     <div className="mt-4 grid grid-cols-[minmax(0,1fr)] gap-8 md:grid-cols-2">
-      <div className="min-w-0"><p className="mb-2 text-muted-foreground">Kode 4 angka ada di struk. Coba 4072.</p>
+      <div className="min-w-0"><p className="mb-2 text-muted-foreground">Kode 4 angka ada di struk.${contoh ? ` Coba ${contoh.kode}.` : ""}</p>
         <${P.InputOTP} maxLength=${4} value=${kode} onChange=${(v) => { setKode(v); setKunci(false); setSandi(""); setG(""); }} pattern=${P.REGEXP_ONLY_DIGITS} aria-label="Kode album"><${P.InputOTPGroup}>${[0, 1, 2, 3].map((i) => html`<${P.InputOTPSlot} key=${i} index=${i} />`)}<//><//>
         <p role="status" className="mt-2">${kode.length < 4 ? "" : !r ? "Kode tidak ditemukan." : r.status === "jadwal" ? `Belum difoto. Jadwalnya ${tgl(r.tgl)} ${r.jam}.` : `${r.nama}, difoto ${tgl(r.tgl)}.`}</p>
         ${r && r.status !== "jadwal" && html`<div className="mt-2 grid gap-2">

@@ -260,7 +260,7 @@ function Slip({ data, liter, setLiter }) {
         <ul className="mt-2">${POS.map((x) => html`<li key=${x.id} className="border-b py-2">
           <div className="flex items-center justify-between gap-2 text-sm"><${K.HoverCard}><${K.HoverCardTrigger} asChild><button type="button" className="min-h-9 text-left underline underline-offset-4" data-aksi=${"Melihat jam " + x.nama} onClick=${() => toast.message(`${x.nama}: ${bukaTeks(x)}`)}>${x.nama}</button><//><${K.HoverCardContent} className="text-sm">Buka ${bukaTeks(x)}<//><//><span className="shrink-0">${penuh(x) ? "penuh" : `${x.isi} dari ${x.kapasitas} L`}</span></div>
           <${K.Progress} value=${(x.isi / x.kapasitas) * 100} aria-label=${"Isi drum " + x.nama} /></li>`)}</ul>
-        <p className="mt-2 text-sm text-muted-foreground">Drum dikosongkan tiap Sabtu siang.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Drum diangkut ke dapur sabun begitu penuh.</p>
       </aside>
     </div>
   </section>`;
@@ -273,7 +273,7 @@ function Buku({ data }) {
   const [tanya, setTanya] = useState(null);
   const urut = [...data.rows].sort((a, b) => a.tgl.localeCompare(b.tgl));
   const aktif = urut.filter((r) => !r.archived);
-  const masuk = aktif.filter((r) => r.status !== "janji").reduce((n, r) => n + r.liter, 0);
+  const masuk = urut.filter((r) => r.status !== "janji").reduce((n, r) => n + r.liter, 0);
   const tunggu = aktif.filter((r) => r.status === "diterima").reduce((n, r) => n + sabunDari(r.liter), 0);
   const bawa = (r) => { data.remove([r.id]); data.add({ ...r, status: "diambil" }); setRinci(null); toast.success("Sabun ditandai sudah dibawa"); };
   const kolom = [
@@ -284,12 +284,12 @@ function Buku({ data }) {
       <${K.DropdownMenu}><${K.DropdownMenuTrigger} asChild><${K.Button} variant="outline" size="sm" data-aksi=${"Membuka tindakan setoran " + hari(r.tgl)}>Tindakan<//><//>
         <${K.DropdownMenuContent} align="end"><${K.DropdownMenuItem} onSelect=${() => setRinci(r)}>Lihat jalannya<//>
           ${r.diarsip ? html`<${K.DropdownMenuItem} onSelect=${() => { if (aktif.some((x) => x.tgl === r.tgl && x.pos === r.pos)) return toast.error("Sudah ada setoran di pos dan tanggal itu"); data.restore([r.id]); toast.success("Dikembalikan ke buku"); }}>Pulihkan<//><${K.DropdownMenuItem} variant="destructive" onSelect=${() => setTanya({ ...r, archived: true })}>Hapus permanen<//>`
-      : html`<${K.DropdownMenuItem} onSelect=${() => { data.archive([r.id]); toast.success("Dipindah ke arsip"); }}>${r.status === "janji" ? "Batalkan dan arsipkan" : "Arsipkan"}<//>`}<//><//></div>` },
+      : r.status === "diterima" ? html`<${K.DropdownMenuItem} disabled>Arsip sesudah sabun dibawa<//>` : html`<${K.DropdownMenuItem} onSelect=${() => { data.archive([r.id]); toast.success("Dipindah ke arsip"); }}>${r.status === "janji" ? "Batalkan dan arsipkan" : "Arsipkan"}<//>`}<//><//></div>` },
   ];
   const isi = urut.filter((r) => !!r.archived === (lihat === "arsip"));
   return html`<section id="buku" className="lebar blok">
     <h2>Buku setoran, Gang Melati nomor 7</h2>
-    <p className="mt-1 text-muted-foreground">Sudah diterima ${angka(masuk)} liter. ${tunggu} batang sabun menunggu di pos.</p>
+    <p className="mt-1 text-muted-foreground">Sudah diterima ${angka(masuk)} liter sejak November. ${tunggu} batang sabun menunggu di pos.</p>
     <${K.Tabs} value=${lihat} onValueChange=${setLihat} className="mt-3"><${K.TabsList}><${K.TabsTrigger} value="aktif">Buku (${aktif.length})<//><${K.TabsTrigger} value="arsip">Arsip (${urut.length - aktif.length})<//><//><//>
     ${lihat === "aktif" && aktif.some((r) => r.status === "janji") && html`<${K.Button} variant="outline" size="sm" className="mt-2 ml-0 sm:ml-2" data-aksi="Meminta konfirmasi batal setoran berikutnya" onClick=${() => setTanya(aktif.find((r) => r.status === "janji"))}>Batalkan setoran ${hari(aktif.find((r) => r.status === "janji").tgl)}<//>`}
     ${isi.length ? html`<div className="buku mt-2 rounded-lg border bg-card px-3 py-1"><${K.DataTable} key=${lihat} columns=${kolom} rows=${isi.map((r) => ({ ...r, diarsip: r.archived, archived: false }))} pageSize=${30} loadMs=${250} itemName="setoran" /></div>`
