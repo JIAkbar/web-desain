@@ -350,11 +350,13 @@ function CatatDialog({ open, setOpen, onSubmit }) {
     const butir = Number(String(f.get("butir") || "").replace(/\D/g, ""));
     if (!kdg) er.kdg = "Pilih kandangnya dulu.";
     if (!butir || butir > 2000) er.butir = "Isi jumlah butir antara 1 dan 2.000.";
+    const pecah = Number(String(f.get("pecah") || "0").replace(/\D/g, ""));
+    if (butir && pecah > butir) er.butir = "Telur pecah tidak boleh lebih dari jumlah butir.";
     if (String(f.get("pin") || "").length < 6) er.pin = "PIN petugas minimal 6 karakter.";
     if (!f.get("paham")) er.paham = "Centang dulu bahwa angkanya sudah dihitung ulang.";
     setErr(er);
     if (Object.keys(er).length) return;
-    onSubmit({ kdg, tanggal: tgl0 || new Date(2026, 11, 6), butir, pecah: Number(String(f.get("pecah") || "0").replace(/\D/g, "")) });
+    onSubmit({ kdg, tanggal: tgl0 || new Date(2026, 11, 6), butir, pecah });
     setOpen(false); setKdg(""); setErr({});
   };
   return html`<${Dialog} open=${open} onOpenChange=${(v) => { setOpen(v); if (!v) setErr({}); }}>
@@ -362,7 +364,7 @@ function CatatDialog({ open, setOpen, onSubmit }) {
       <form onSubmit=${kirim} noValidate className="grid gap-3">
         <${DialogHeader}><${DialogTitle}>Catat produksi harian<//><${DialogDescription}>Isian contoh. Tidak ada data yang dikirim ke mana pun.<//><//>
         <div className="grid gap-3 sm:grid-cols-2">
-          <div className="grid gap-1.5"><${Label}>Kandang<//><${Combobox} options=${OPT_KANDANG} value=${kdg} onValueChange=${(v) => setKdg(v || "")} placeholder="Pilih kandang" aria-label="Kandang yang dicatat" searchPlaceholder="Cari kandang…" className="w-full sm:w-full" />
+          <div className="grid gap-1.5"><${Label}>Kandang<//><${Combobox} aria-invalid=${!!err.kdg} options=${OPT_KANDANG} value=${kdg} onValueChange=${(v) => setKdg(v || "")} placeholder="Pilih kandang" aria-label="Kandang yang dicatat" searchPlaceholder="Cari kandang…" className="w-full sm:w-full" />
             ${err.kdg && html`<p role="alert" className="text-sm text-destructive">${err.kdg}</p>`}</div>
           <div className="grid gap-1.5"><${Label}>Tanggal<//><${DatePicker} value=${tgl0} onChange=${setTgl0} placeholder="Pilih tanggal" aria-label="Tanggal pencatatan" className="w-full" /></div>
           <div className="grid gap-1.5"><${Label} htmlFor="c-butir">Jumlah telur (butir)<//><${Input} id="c-butir" name="butir" inputMode="numeric" placeholder="mis. 910" aria-invalid=${!!err.butir} />
@@ -371,12 +373,12 @@ function CatatDialog({ open, setOpen, onSubmit }) {
           <div className="grid gap-1.5"><${Label} htmlFor="c-pin">PIN petugas<//><${PasswordInput} id="c-pin" name="pin" aria-invalid=${!!err.pin} />
             ${err.pin && html`<p role="alert" className="text-sm text-destructive">${err.pin}</p>`}</div>
           <div className="grid gap-1.5"><${Label}>Pengambilan<//>
-            <${RadioGroup} defaultValue="pagi" name="shift" className="flex gap-4"><div className="flex items-center gap-2"><${RadioGroupItem} value="pagi" id="s-pagi" /><${Label} htmlFor="s-pagi">Pagi<//></div><div className="flex items-center gap-2"><${RadioGroupItem} value="sore" id="s-sore" /><${Label} htmlFor="s-sore">Sore<//></div><//></div>
+            <${RadioGroup} aria-label="Pengambilan" defaultValue="pagi" name="shift" className="flex gap-4"><div className="flex items-center gap-2"><${RadioGroupItem} value="pagi" id="s-pagi" /><${Label} htmlFor="s-pagi">Pagi<//></div><div className="flex items-center gap-2"><${RadioGroupItem} value="sore" id="s-sore" /><${Label} htmlFor="s-sore">Sore<//></div><//></div>
         </div>
         <div className="grid gap-1.5"><${Label} htmlFor="c-cat">Catatan<//><${Textarea} id="c-cat" name="cat" rows="2" placeholder="Opsional, mis. cuaca panas, pakan baru" /></div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <div className="flex items-center gap-2"><${Checkbox} id="c-paham" name="paham" /><${Label} htmlFor="c-paham">Angka sudah dihitung ulang<//></div>
-          <div className="flex items-center gap-2"><${Switch} id="c-kirim" /><${Label} htmlFor="c-kirim">Kirim ringkasan ke pemilik<//></div>
+          <div className="flex items-center gap-2"><${Switch} aria-invalid=${!!err.paham} id="c-kirim" /><${Label} htmlFor="c-kirim">Kirim ringkasan ke pemilik<//></div>
         </div>
         ${err.paham && html`<p role="alert" className="text-sm text-destructive">${err.paham}</p>`}
         <${DialogFooter}>
@@ -409,7 +411,7 @@ function PesanDialog({ open, setOpen, ringkas }) {
           ${err.nama && html`<p role="alert" className="text-sm text-destructive">${err.nama}</p>`}</div>
         <div className="grid gap-1.5"><${Label}>Tanggal antar<//><${DatePicker} value=${tgl0} onChange=${setTgl0} placeholder="Pilih tanggal" aria-label="Tanggal antar" className="w-full" /></div>
         <${RadioGroup} defaultValue="antar" name="cara" className="flex gap-4"><div className="flex items-center gap-2"><${RadioGroupItem} value="antar" id="a-antar" /><${Label} htmlFor="a-antar">Diantar kurir<//></div><div className="flex items-center gap-2"><${RadioGroupItem} value="ambil" id="a-ambil" /><${Label} htmlFor="a-ambil">Ambil di kandang<//></div><//>
-        <div className="flex items-center gap-2"><${Checkbox} id="p-setuju" name="setuju" /><${Label} htmlFor="p-setuju">Saya paham ini pesanan contoh<//></div>
+        <div className="flex items-center gap-2"><${Checkbox} aria-invalid=${!!err.setuju} id="p-setuju" name="setuju" /><${Label} htmlFor="p-setuju">Saya paham ini pesanan contoh<//></div>
         ${err.setuju && html`<p role="alert" className="text-sm text-destructive">${err.setuju}</p>`}
         <${DialogFooter}>
           <${Button} type="button" variant="outline" data-aksi="Membatalkan dan menutup formulir pesan telur" onClick=${() => setOpen(false)}>Batal<//>
@@ -653,7 +655,7 @@ function App() {
               ${[10, 30, 60].map((b) => html`<${ToggleGroupItem} key=${b} value=${String(b)} className="flex-1 px-1" aria-label=${`Rak ${b} butir`} data-aksi=${`Memilih rak isi ${b} butir`}>${b} butir<//>`)}
             <//></div>
           <div className="grid content-start gap-2"><${Label}>Jenis telur<//>
-            <${RadioGroup} value=${jenis} onValueChange=${setJenis} className="grid gap-2">
+            <${RadioGroup} aria-label="Jenis telur" value=${jenis} onValueChange=${setJenis} className="grid gap-2">
               ${Object.entries(JENIS).map(([id, j]) => html`<div key=${id} className="flex items-start gap-3"><${RadioGroupItem} value=${id} id=${"j-" + id} className="mt-1" /><${Label} htmlFor=${"j-" + id} className="flex flex-col items-start gap-0.5"><span>${j.nama} <span className="tabular-nums text-muted-foreground">· ${rp(j.harga)}/butir</span></span><span className="text-sm font-normal text-muted-foreground">${j.ket}</span><//></div>`)}
             <//></div>
           <div className="grid content-start gap-4">

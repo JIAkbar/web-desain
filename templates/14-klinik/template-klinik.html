@@ -291,7 +291,7 @@ function Janji({ onTambah, label = "Buat janji temu", variant = "default", size,
     if (!f.get("setuju")) er.setuju = "Centang dulu bahwa ini data contoh.";
     setErr(er);
     if (Object.keys(er).length) return;
-    onTambah && onTambah({ id: Date.now(), nama: "Contoh " + nama.replace(/^contoh\s+/i, ""), poli, tgl, jam, jenis, status: "terjadwal" });
+    if (onTambah && onTambah({ id: Date.now(), nama: "Contoh " + nama.replace(/^contoh\s+/i, ""), poli, tgl, jam, jenis, status: "terjadwal" }) === false) { setErr({ nama: "Janji atas nama ini di poli, tanggal, dan jam yang sama sudah tercatat." }); return; }
     toast.success("Janji temu contoh tercatat dan masuk ke papan jepit. Tidak ada data yang dikirim.");
     tutup(false);
   };
@@ -361,7 +361,7 @@ function App() {
     { key: "jadwal", header: "Jadwal", width: "20%", cell: (r) => `${fmtS(r.tgl)} · ${r.jam}`, className: "tabular-nums" },
     { key: "status", header: "Status", width: "26%" },
   ];
-  const tambah = (r) => setRows((p) => [r, ...p]);
+  const tambah = (r) => { if (rows.some((x) => x.nama === r.nama && x.poli === r.poli && +x.tgl === +r.tgl && x.jam === r.jam)) return false; setRows((p) => [r, ...p]); };
   const poliAktif = POLI.find((p) => p.k === lihat) || POLI[0];
   return html`<div id="atas">
     <${SiteHeader} brand="Lentera Sehat" sub="Klinik keluarga" themeKey="lentera-klinik-theme"
