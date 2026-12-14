@@ -2821,7 +2821,7 @@ function Combobox({ options, value, onValueChange, placeholder = "Pilih…", sea
 
 // ---------- DatePicker (Popover + Calendar), satu tanggal atau rentang ----------
 const fmtTanggal = (d) => d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
-function DatePicker({ value, onChange, mode = "single", placeholder = "Pilih tanggal", className, "aria-label": ariaLabel, disabled }) {
+function DatePicker({ value, onChange, mode = "single", placeholder = "Pilih tanggal", className, "aria-label": ariaLabel, disabled, ...rest }) {
   const [open, setOpen] = React.useState(false);
   const range = mode === "range";
   const text = range
@@ -2830,7 +2830,7 @@ function DatePicker({ value, onChange, mode = "single", placeholder = "Pilih tan
   const wide = typeof matchMedia === "function" && matchMedia("(min-width:768px)").matches;
   return html`<${Popover} open=${open} onOpenChange=${setOpen}>
     <${PopoverTrigger} asChild>
-      <${Button} data-slot="date-picker" variant="outline" disabled=${disabled} aria-label=${ariaLabel || placeholder}
+      <${Button} ...${rest} data-slot="date-picker" variant="outline" disabled=${disabled} aria-label=${ariaLabel || placeholder}
         data-aksi=${`Membuka kalender ${ariaLabel || placeholder}`}
         className=${cn("w-full justify-start font-normal sm:w-auto sm:min-w-[200px]", !text && "text-muted-foreground", className)}>
         <${CalendarIcon} />
